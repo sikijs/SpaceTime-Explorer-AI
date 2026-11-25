@@ -228,7 +228,7 @@ export function RotatedObjectExperiment({ onComplete, onTutorComplete }: Rotated
 
   return (
     <div>
-      <h2>Experiment 10 — What Does a Photograph of a Fast Cube Look Like?</h2>
+      <h2>What Does a Photograph of a Fast Cube Look Like?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <RotatedObjectIntroduction />
 
