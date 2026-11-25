@@ -980,7 +980,8 @@ const chapters: Chapter[] = [
     next: "You saw stars, which are points. The next experiment asks what a fast object with a shape looks like.",
   },
   {
-    title: 'A fast object looks rotated, not squashed',
+    // Renamed in the audit of 2026-11-25 (docs/audit/spacetime-geometry/10-draft-wording.md, Question 1): the old title gave away the answer to Prediction 1.
+    title: 'What does a fast cube look like?',
     group: 'Spacetime Geometry: What Is Real, What Is Seen',
     Component: RotatedObjectExperiment,
     // Draft wording for the owner's review (CLAUDE.md §28.1), from the specification's chapter summary. Shown only after the tutor's

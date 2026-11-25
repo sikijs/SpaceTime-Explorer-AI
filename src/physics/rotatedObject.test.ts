@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest'
-import { apparentTurnDegrees, frontFaceWidth, photographWidth, runRotatedCube, sphereOutlineRadius, trailingFaceWidth } from './rotatedObject'
+import {
+  apparentTurnDegrees,
+  faceGuessMarker,
+  frontFaceWidth,
+  outcomeOfFace,
+  outcomeOfShape,
+  photographWidth,
+  runRotatedCube,
+  shapeGuessMarker,
+  sphereOutlineRadius,
+  trailingFaceWidth,
+} from './rotatedObject'
+import type { FaceGuess, ShapeGuess } from './rotatedObject'
 import type { CornerName } from './rotatedObject'
 
 // Tests for Experiment 10 (docs/experiments/spacetime-geometry/10-rotated-not-squashed.md, "Required Physics Tests"). The numbers in the
@@ -249,3 +261,72 @@ describe('out-of-range input (test 12)', () => {
     expect(() => sphereOutlineRadius(1, 1)).toThrow(RangeError)
   })
 })
+
+// ---- Added for the audit (docs/audit/spacetime-geometry/10-draft-wording.md, approved 2026-11-25) ----
+
+const SHAPE_GUESSES: ShapeGuess[] = ['squashed', 'same', 'stretched', 'turned']
+const FACE_GUESSES: FaceGuess[] = ['none', 'leading', 'trailing']
+
+describe('the guess markers (audit)', () => {
+  it('gives each shape answer its own marker kind, written out by hand', () => {
+    expect(shapeGuessMarker('squashed')).toBe('in')
+    expect(shapeGuessMarker('same')).toBe('same')
+    expect(shapeGuessMarker('stretched')).toBe('out')
+    expect(shapeGuessMarker('turned')).toBe('curved')
+    expect(new Set(SHAPE_GUESSES.map(shapeGuessMarker)).size).toBe(4)
+  })
+
+  it('gives each face answer its own place, written out by hand', () => {
+    expect(faceGuessMarker('none')).toBe('front-only')
+    expect(faceGuessMarker('leading')).toBe('right-edge')
+    expect(faceGuessMarker('trailing')).toBe('left-edge')
+    expect(new Set(FACE_GUESSES.map(faceGuessMarker)).size).toBe(3)
+  })
+
+  it('draws a kind of mark and never a size: every marker is a plain word, and it depends only on the guess, not on a speed or a run', () => {
+    expect(shapeGuessMarker.length).toBe(1)
+    expect(faceGuessMarker.length).toBe(1)
+    for (const guess of SHAPE_GUESSES) expect(typeof shapeGuessMarker(guess)).toBe('string')
+    for (const guess of FACE_GUESSES) expect(typeof faceGuessMarker(guess)).toBe('string')
+    // The same answer gives the same marker however often it is asked, whatever has been run before it.
+    for (const speed of SPEEDS) {
+      runRotatedCube(speed)
+      expect(shapeGuessMarker('turned')).toBe('curved')
+      expect(faceGuessMarker('trailing')).toBe('left-edge')
+    }
+  })
+})
+
+describe('what the run shows (audit)', () => {
+  it('is "turned" and the trailing face at 0.3c, 0.6c, 0.9c and 0.99c', () => {
+    for (const speed of SPEEDS) {
+      const result = runRotatedCube(speed)
+      expect(outcomeOfShape(result)).toBe('turned')
+      expect(outcomeOfFace(result)).toBe('trailing')
+    }
+  })
+
+  it('is "the same" and no other face for a cube at rest (speed 0), where there is no trailing face', () => {
+    const result = runRotatedCube(0)
+    expect(result.trailingFaceWidth).toBe(0)
+    expect(outcomeOfShape(result)).toBe('same')
+    expect(outcomeOfFace(result)).toBe('none')
+  })
+
+  it('never says "squashed", "stretched" or the leading face, which the photograph never shows (the photograph is wider than 1 at every moving speed)', () => {
+    for (const speed of SPEEDS) {
+      const result = runRotatedCube(speed)
+      expect(['squashed', 'stretched']).not.toContain(outcomeOfShape(result))
+      expect(outcomeOfFace(result)).not.toBe('leading')
+      expect(result.photographWidth).toBeGreaterThan(1)
+    }
+  })
+
+  it('agrees with the numbers of the run: "turned" exactly when the trailing face has a width', () => {
+    for (const speed of [0, ...SPEEDS]) {
+      const result = runRotatedCube(speed)
+      expect(outcomeOfShape(result) === 'turned').toBe(result.trailingFaceWidth > 0)
+    }
+  })
+})
+

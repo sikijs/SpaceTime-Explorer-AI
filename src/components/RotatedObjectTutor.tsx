@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { runRotatedCube, sphereOutlineRadius } from '../physics/rotatedObject'
+import { outcomeOfFace, outcomeOfShape, runRotatedCube, sphereOutlineRadius } from '../physics/rotatedObject'
 
 type ShapePrediction = 'squashed' | 'same' | 'stretched' | 'turned'
 type FacePrediction = 'none' | 'leading' | 'trailing'
@@ -51,10 +51,9 @@ export function RotatedObjectTutor({ speed, predictedShape, predictedFace, onExp
   const one = (value: number) => value.toFixed(1)
   const result = runRotatedCube(speed)
   const D = result.timeDilationFactor
-  // What the run showed: a trailing face beside the contracted front face looks like a turned cube. The leading face is the one that would
-  // show if a back leading corner appeared beyond the front leading corner.
-  const shapeOutcome: ShapePrediction = result.trailingFaceWidth > 1e-9 ? 'turned' : 'same'
-  const faceOutcome: FacePrediction = result.leadingFaceVisible ? 'leading' : result.trailingFaceWidth > 1e-9 ? 'trailing' : 'none'
+  // What the run showed, decided in the physics module (the same definition the results table's tags and the guess marks use).
+  const shapeOutcome: ShapePrediction = outcomeOfShape(result)
+  const faceOutcome: FacePrediction = outcomeOfFace(result)
   const restWidth = result.restPhotographWidth
 
   return (
@@ -73,9 +72,9 @@ export function RotatedObjectTutor({ speed, predictedShape, predictedFace, onExp
         <div>
           <p style={paragraphStyle}>
             {tutorStep === 'observe' &&
-              'Look at the three pictures and the table. What do you notice about the photograph of the moving cube, compared with the cube at rest and with the cube as the lab measures it?'}
+              'Look at the three pictures, the table and your white YOUR GUESS marks on Picture 3. What do you notice about the photograph of the moving cube, compared with the cube at rest and with the cube as the lab measures it?'}
             {tutorStep === 'compare' &&
-              `You predicted that the photograph would look ${shapeWords[predictedShape]}, and that, besides the front face, the camera could see ${faceWords[predictedFace]}. In this run, the front face was ${two(result.frontFaceWidth)} wide and the trailing face ${two(result.trailingFaceWidth)} wide. Comparing that with your predictions, what do you notice?`}
+              `You predicted that the photograph would look ${shapeWords[predictedShape]}, and that, besides the front face, the camera could see ${faceWords[predictedFace]}. Your guesses are the white marks on Picture 3. In this run, the front face was ${two(result.frontFaceWidth)} wide and the trailing face ${two(result.trailingFaceWidth)} wide. Comparing that with your marks, what do you notice?`}
             {tutorStep === 'conceptual' &&
               'The lab’s ruler says the cube is shorter. So why isn’t the cube squashed in the photograph? And why can the camera see a face that points away from the direction the cube is moving?'}
           </p>
@@ -164,13 +163,12 @@ export function RotatedObjectTutor({ speed, predictedShape, predictedFace, onExp
           <p style={paragraphStyle}>
             <strong>6. A sphere, and a name.</strong> A moving sphere keeps its round outline in the photograph: the contraction and the lag
             cancel, and its outline has radius {two(sphereOutlineRadius(speed))} for a sphere of radius 1.00, at every speed. Roger Penrose and James Terrell
-            found this independently, in 1959. The way a fast cube looks turned in a photograph is called the Terrell-Penrose effect, after
-            them.
+            each published this in 1959 (Penrose in January, in the <em>Proceedings of the Cambridge Philosophical Society</em>; Terrell in November, in <em>Physical Review</em>), and
+            physicists describe the way a fast cube looks turned in a photograph as the Terrell-Penrose effect.
           </p>
           <p style={paragraphStyle}>
             <strong>7. What was shown, and what was not.</strong> You saw a flat slice: the cube from above and its flat photograph, with a
-            camera very far away, looking straight across the path, with an instant shutter, and only the shape (not color or brightness). A
-            camera close to the path, a camera looking along it, and a human eye would all show different distortions. The cube has not turned,
+            camera very far away, looking straight across the path, with an instant shutter, and only the shape (not color or brightness). The turned look holds for a camera like that. Other cameras are not covered here. The cube has not turned,
             and it has not stopped being contracted. The lab’s ruler and the camera simply answer different questions.
           </p>
         </div>

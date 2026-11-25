@@ -134,3 +134,40 @@ export function sphereOutlineRadius(speed: number, radius = 1): number {
   const D = timeDilationFactorFor(speed)
   return Math.sqrt((D * radius) ** 2 + (speed * radius) ** 2)
 }
+
+// ---- Added for the audit (docs/audit/spacetime-geometry/10-draft-wording.md, approved 2026-11-25). Nothing above this line changed. ----
+
+export type ShapeGuess = 'squashed' | 'same' | 'stretched' | 'turned'
+export type FaceGuess = 'none' | 'leading' | 'trailing'
+
+// How a guess is drawn on the photograph. None of the answers has a size of its own, so a marker is a kind of mark and never a width, a
+// distance or an angle, and it is the same at every speed: two arrows pointing in ("squashed"), a flat bar with two heads ("the same as
+// at rest"), two arrows pointing out ("stretched") or one curved arrow ("turned").
+export type ShapeMarkerKind = 'in' | 'same' | 'out' | 'curved'
+
+export function shapeGuessMarker(guess: ShapeGuess): ShapeMarkerKind {
+  return guess === 'squashed' ? 'in' : guess === 'stretched' ? 'out' : guess === 'turned' ? 'curved' : 'same'
+}
+
+// Where the marker for the face guess stands: above the front face only ("none"), at the edge of the front face on the leading side
+// (+x, the right in the pictures) or at its edge on the trailing side (−x, the left in the pictures).
+export type FaceMarkerPlace = 'front-only' | 'right-edge' | 'left-edge'
+
+export function faceGuessMarker(guess: FaceGuess): FaceMarkerPlace {
+  return guess === 'leading' ? 'right-edge' : guess === 'trailing' ? 'left-edge' : 'front-only'
+}
+
+const FACE_TOLERANCE = 1e-9
+
+// What the run shows for Prediction 1. A trailing face beside the contracted front face makes the photograph look like a cube at rest
+// turned by arcsin β; with no trailing face (a cube at rest) the photograph is the same as at rest. A photograph is never squashed or
+// stretched in the sense of the four answers, because its total width is the front face plus the trailing face.
+export function outcomeOfShape(result: RotatedCubeResult): ShapeGuess {
+  return result.trailingFaceWidth > FACE_TOLERANCE ? 'turned' : 'same'
+}
+
+// What the run shows for Prediction 2: the other face the camera sees besides the front face. The leading face shows only if a back
+// leading corner appears beyond the front leading corner (`leadingFaceVisible`).
+export function outcomeOfFace(result: RotatedCubeResult): FaceGuess {
+  return result.leadingFaceVisible ? 'leading' : result.trailingFaceWidth > FACE_TOLERANCE ? 'trailing' : 'none'
+}
