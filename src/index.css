@@ -412,6 +412,11 @@ textarea {
     min-width: 520px;
   }
 
+  /* A drawing that is 720 units wide (Spacetime Geometry 5's bars) keeps its full width so its labels stay about 10px. */
+  svg.narrow-scroll.narrow-scroll-wide {
+    min-width: 720px;
+  }
+
   :has(> svg.narrow-scroll) {
     overflow-x: auto;
   }

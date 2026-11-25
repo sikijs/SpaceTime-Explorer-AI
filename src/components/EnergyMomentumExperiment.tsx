@@ -142,6 +142,7 @@ function Diagram({ kind, speed, passingSpeed, progress }: DiagramProps) {
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       role="img"
       aria-label={`${complete ? 'Result: ' : playing ? 'Playback: ' : 'Setup: '}the lab measures ${kindWords(kind)}${kind === 'particle' ? ` moving at ${speed}c` : ' moving to the right'}. In ${unit}, the lab finds an energy of ${lab.energy.toFixed(2)} and a momentum times c of ${lab.momentumTimesC.toFixed(2)}.${playing ? ` A passing observer moving at ${currentSpeed.toFixed(2)}c finds an energy of ${passing.energy.toFixed(2)} and a momentum times c of ${passing.momentumTimesC.toFixed(2)}.${result.own ? ' The particle’s own observer finds an energy of 1.00 and a momentum times c of 0.00.' : ''}` : ''}`}
@@ -325,6 +326,7 @@ export function ReadingBars({ rows, guess }: { rows: BarsRow[]; guess?: Predicti
 
   return (
     <svg
+      className="narrow-scroll narrow-scroll-wide"
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={`Bars of the energy, the momentum times c, and the combination E squared minus the square of momentum times c, for each observer. ${rows
@@ -886,7 +888,7 @@ export function EnergyMomentumExperiment({ onComplete, onTutorComplete }: Energy
 
   return (
     <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
-      <h2>Experiment 5 — Energy, Momentum and Mass: What Do All Observers Agree On?</h2>
+      <h2>Energy, Momentum and Mass: What Do All Observers Agree On?</h2>
 
       <div id={PART_ONE_ID} className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <h3 style={{ marginTop: 0 }}>Section A: Energy and momentum, seen by different observers</h3>

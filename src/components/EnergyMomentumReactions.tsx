@@ -471,6 +471,7 @@ export function ReactionDiagram({ kind, setting, passingSpeed, progress, own = f
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${VIEW_WIDTH} ${own ? VIEW_HEIGHT : VIEW_HEIGHT_WITH_SYSTEM}`}
       role="img"
       aria-label={`${complete ? 'Result: ' : playing ? 'Playback: ' : 'Setup: '}the lab's view of the reaction "${KIND_CHOICES.find((c) => c.value === kind)?.label.toLowerCase()}"${inMeV ? ', in MeV' : ''}. Before: ${piecesText(result.labBefore)}. A passing observer moves at ${passingLabel(passingSpeed)}.${afterText}${observerText}`}

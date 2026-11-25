@@ -122,3 +122,17 @@ Wording as built: `05-draft-wording-section-b.md` ("Update of 2026-11-22") and `
 
 **Checked in Chrome the same day:** the whole Section C flow (gating, playback, the lower panel with the "(c) and (b)" and "(a) and (a)" guesses, Part 3 and its two tags, the three tutor questions, the explanation's marks in both the "right" and "not this time" cases, Start over, and the new panel). **Not checked:** a real narrow window, the sidebar row below 850 px, keyboard use, and the three links were not opened from the page. All six guess pairs of Section C were later checked in Chrome. Wording as built: `05-draft-wording-section-c.md`, "Update of 2026-11-22".
 
+---
+
+## Progress log, 2026-11-25
+
+The paperwork for the 2026-11-21 and 22 build was never filled in (the PROGRESS row was blank). On 2026-11-25 the build was checked against the code and in Chrome (type check, 142 tests, Section A end to end with one guess, and the first-run behaviour of Sections B and C), and the row was completed.
+
+| Item | Result |
+|---|---|
+| Rules A, B and E, Parts 2 to 4 after the first Run, Start over, links and words box | Seen on the page in Section A, and the first-run behaviour in B and C; nothing missing. |
+| Rule C, narrow width | **Gap found:** none of the four pictures had `narrow-scroll`; smallest labels at 350 px were 4.9 px (Section A's bars), 6.7 px (B and C) and 8.4 px (Section A's map). **Fixed 2026-11-25:** the class on all four, a wider minimum (720 px) for the bars; smallest label 10 px at 400 px; no page overflow. |
+| Title | The "Experiment 5 —" prefix (kept at the owner's request on 2026-11-21) was removed on 2026-11-25 at the owner's request. |
+| Owner's approval of the built wording | Each section's draft was approved ("all defaults"); the 2026-11-22 additions are partly recorded as approved and partly "for the owner's approval". **Not recorded: an approval of the built page as a whole.** |
+
+**Not checked (2026-11-25):** the tutor flows in all three sections, the other guess pairs, Part 2's runs, the links, the sidebar below 850 px, keyboard use, other browsers, a real learner.

@@ -490,6 +490,7 @@ export function CollisionDiagram({ speed, passingSpeed, progress, own = false, g
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${VIEW_WIDTH} ${own ? VIEW_HEIGHT : VIEW_HEIGHT_WITH_TOTALS}`}
       role="img"
       aria-label={`${complete ? 'Result: ' : playing ? 'Playback: ' : 'Setup: '}the lab sees two identical lumps, each moving toward the other at ${speed}c, collide head-on and stick together. Lump 1 moves to the right with an energy of ${result.labBefore[0].energy.toFixed(2)} and a momentum times c of ${result.labBefore[0].momentumTimesC.toFixed(2)}. Lump 2 moves to the left with an energy of ${result.labBefore[1].energy.toFixed(2)} and a momentum times c of ${result.labBefore[1].momentumTimesC.toFixed(2)}. A passing observer moves at ${passingLabel(passingSpeed)}.${playing ? ` After the collision the lab sees one lump at rest, with an energy of ${result.labAfter.energy.toFixed(2)} and a mass of ${result.lumpMass.toFixed(2)} times one lump's mass, compared with 2 for the two added.` : ''}${showObserverPicture ? ` The passing observer sees the lumps moving at ${result.passingBefore[0].speed.toFixed(2)}c and ${result.passingBefore[1].speed.toFixed(2)}c, and the lump afterward moving at ${result.passingAfter.speed.toFixed(2)}c.` : ''}`}
