@@ -83,3 +83,20 @@ The code has not changed since the first report (the last commit that touched it
 8. **Captions and labels.** Default: one caption under each picture (Picture 2's caption moves beneath Picture 2); the dashed continuation, the path's end square and the two lines in Picture 2 get on-canvas labels; every "what to look for" item is rewritten as Look at / What it means / Why it matters; each picture gets a "Where the real picture comes from" line (calculated here from straight-line motion and the light's travel time; the spaceship is imagined, nothing was measured).
 
 **Size:** Medium to Large (a new layout, a marker strip, a check-up and links), larger than the first report said, because Rule E was not in it.
+
+---
+
+## Progress log, 2026-11-25
+
+Found on 2026-11-25: this report's "re-read" above (2026-11-21) was followed the same day by the build, but the report, the progress row and the specification were never updated.
+
+| Step | What is recorded |
+|---|---|
+| Gaps chosen | "All defaults" to the eight questions above, 2026-11-21 (recorded in `04-draft-wording.md`) |
+| Wording | The draft was approved on 2026-11-21. The owner's approval of the built page's wording is **not recorded**. |
+| Physics | `71d8f72`: `closedFormImageSpeed`, `imageComparedWithShip`, `stripPosition`, `guessStretch`, `checkUpRows` with tests |
+| Built | `bcb85e1` (introduction), `e56ff21` (interface, results, tutor) |
+| Browser | 2026-11-25, agent, Chrome: see the progress row. Everything in Rules A, B and E was seen on the page except the items listed as not checked. |
+| Gap found in the browser check | **Narrow width** (Rule C): none of the five pictures had the `narrow-scroll` class, so the smallest labels shrank to 5.8 to 8 px at 350 px wide. Fixed on 2026-11-25 (all five carry the class; smallest label 8.7 px at 400 px). |
+
+**Not checked (2026-11-25):** a Part 2 run; the tutor's questions and explanation; other speeds and the receding direction (label collisions at 0.9c); the links; keyboard use; other browsers; a real learner.

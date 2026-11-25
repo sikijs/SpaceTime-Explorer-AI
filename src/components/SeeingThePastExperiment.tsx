@@ -143,6 +143,7 @@ function Diagram({ direction, speed, progress, accent }: DiagramProps) {
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       role="img"
       aria-label={`${looking === null ? 'Setup: ' : complete ? 'Result: ' : 'Playback: '}the lab's eye and telescope are at position 0. A spaceship flies ${directionWords(direction)} at ${speed}c, from ${startPosition} light-seconds to ${endPosition} light-seconds, which takes ${run.measuredDuration.toFixed(2)} seconds on the lab's clock.${looking === null ? '' : ` The lab looks at ${looking.lookingTime.toFixed(2)} seconds. The spaceship really is ${looking.measuredPosition.toFixed(2)} light-seconds away, and it looks to be ${looking.seenPosition.toFixed(2)} light-seconds away, where it was at ${looking.emissionTime.toFixed(2)} seconds.`}`}
@@ -497,6 +498,7 @@ function PositionPlot({
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${PLOT_WIDTH} ${picHeight}`}
       role="img"
       aria-label={`Where the spaceship is and where it looks to be, against the lab's clock. At ${now.lookingTime.toFixed(2)} seconds the spaceship really is ${now.measuredPosition.toFixed(2)} light-seconds away, and it looks to be ${now.seenPosition.toFixed(2)} light-seconds away.${complete ? ` The spaceship's real speed is ${run.measuredSpeed.toFixed(2)}c and its image's speed is ${run.imageSpeed.toFixed(2)}c.` : ''}${showStrip ? ' Panel B below shows the two speeds on one strip, and the three answers as three stretches of it.' : ''}`}
@@ -593,6 +595,7 @@ function SpeedBars({ rows, accent }: { rows: SpeedRow[]; accent?: string }) {
 
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${BARS_VIEW_WIDTH} ${BARS_VIEW_HEIGHT}`}
       role="img"
       aria-label={`Bars of the two speeds on one scale, with a line at 1, the speed of light. ${rows

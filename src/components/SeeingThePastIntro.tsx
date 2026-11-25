@@ -47,6 +47,7 @@ export function LightTripFigure() {
   const flashY = 82
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${A_WIDTH} ${A_HEIGHT}`}
       role="img"
       aria-label="Figure A: a line of distance from the lab in light-seconds. The lab's telescope is at 0. A spaceship was at 3 light-seconds when it sent a flash of light. The flash takes 3 seconds to reach the telescope. The spaceship keeps flying, so when the flash arrives it is somewhere else along the line. The telescope shows the spaceship at 3 light-seconds, where it was."
@@ -166,6 +167,7 @@ export function ConeFigure() {
   const real = at(uReal)
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${B_WIDTH} ${B_HEIGHT}`}
       role="img"
       aria-label="Figure B: a map of space and time, position across and time up. The lab's clock line goes straight up from position 0. A yellow dot on it is the moment of looking. Two yellow lines go down from the dot at 45 degrees: the past light cone. A spaceship's path crosses the right-hand yellow line. A hollow square marks where the path crosses the line, where the spaceship looks to be. A solid square on the path level with the dot marks where the spaceship really is at that moment."
