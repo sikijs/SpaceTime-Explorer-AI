@@ -392,6 +392,18 @@ interface RunRecord {
   result: LengthContractionResult
 }
 
+// One line of Drawing A's "Runs so far" list. It uses the same names and colours as Drawing A above it (the violet clock, imagined, as long as at
+// rest; the amber clock, shorter), and "the known tick" is Step 5's own term. Every number comes from the module (CLAUDE.md §9).
+export function RunsSoFarLine({ result }: { result: LengthContractionResult }) {
+  return (
+    <>
+      <strong>{result.velocity}c.</strong> The violet clock (imagined), as long as at rest: {result.sameLength.lengthInLab.toFixed(3)} light-seconds, one tick{' '}
+      {result.sameLength.tickDuration.toFixed(3)} s. The amber clock, shorter: {result.shorterLength.lengthInLab.toFixed(3)} light-seconds, one tick{' '}
+      {result.shorterLength.tickDuration.toFixed(3)} s. The known tick, from time dilation, is {result.timeDilationTick.toFixed(3)} s.
+    </>
+  )
+}
+
 interface Experiment6Props {
   onComplete?: () => void
   onTutorComplete?: () => void
@@ -992,10 +1004,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
                 <ul style={{ fontSize: '0.875rem', marginTop: '0.25rem', paddingLeft: '1.25rem' }}>
                   {part2Runs.map((run, i) => (
                     <li key={i}>
-                      {run.result.velocity}c: mirrors as far apart as at rest (imagined) {run.result.sameLength.lengthInLab.toFixed(3)},
-                      one tick {run.result.sameLength.tickDuration.toFixed(3)} s; mirrors closer together{' '}
-                      {run.result.shorterLength.lengthInLab.toFixed(3)}, one tick {run.result.shorterLength.tickDuration.toFixed(3)} s,
-                      which is {run.result.timeDilationTick.toFixed(3)} s, the tick time dilation gives
+                      <RunsSoFarLine result={run.result} />
                     </li>
                   ))}
                 </ul>

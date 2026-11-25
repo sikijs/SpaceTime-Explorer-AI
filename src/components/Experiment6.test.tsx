@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { runLengthContractionExperiment } from '../physics/lengthContractionExperiment'
 import type { LengthChoice } from '../physics/lengthContractionExperiment'
-import { Experiment6, PART_LEADS, Part3Results } from './Experiment6'
+import { Experiment6, PART_LEADS, Part3Results, RunsSoFarLine } from './Experiment6'
 import { BarsCaption, GapBars, PanelsCaption, ThreeClockPanels } from './Experiment6Pictures'
 import { Experiment6Explanation, Experiment6Tutor } from './Experiment6Tutor'
 
@@ -576,6 +576,33 @@ describe('Relativity 6 tutor leads with length and uses light as a tape measure'
     for (const h of [explanation('longer', 0.6), explanation('same', 0.4)]) {
       expect(h).not.toMatch(/\b(wrong|correct|right answer)\b/i)
     }
+  })
+})
+
+describe('Part 2: the "Runs so far" lines', () => {
+  it('use the length-first names of Drawing A and the known tick, with every number from the module, and not the old mirror wording', () => {
+    for (const speed of SPEEDS) {
+      const r = runLengthContractionExperiment(speed)
+      const html = renderToStaticMarkup(createElement(RunsSoFarLine, { result: r })).replace(/<!-- -->/g, '')
+      for (const text of [
+        `${r.velocity}c.`,
+        'The violet clock (imagined), as long as at rest:',
+        `${r.sameLength.lengthInLab.toFixed(3)} light-seconds, one tick ${r.sameLength.tickDuration.toFixed(3)} s`,
+        'The amber clock, shorter:',
+        `${r.shorterLength.lengthInLab.toFixed(3)} light-seconds, one tick ${r.shorterLength.tickDuration.toFixed(3)} s`,
+        `The known tick, from time dilation, is ${r.timeDilationTick.toFixed(3)} s.`,
+      ]) {
+        expect(html).toContain(text)
+      }
+      for (const text of ['closer together', 'as far apart as at rest', 'mirrors', 'NaN']) expect(html).not.toContain(text)
+    }
+  })
+
+  it('at 0.5c the amber clock’s tick is the known tick (1.155 s) and the violet clock’s is longer (1.333 s)', () => {
+    const html = renderToStaticMarkup(createElement(RunsSoFarLine, { result: runLengthContractionExperiment(0.5) })).replace(/<!-- -->/g, '')
+    expect(html).toContain('0.500 light-seconds, one tick 1.333 s')
+    expect(html).toContain('0.433 light-seconds, one tick 1.155 s')
+    expect(html).toContain('The known tick, from time dilation, is 1.155 s.')
   })
 })
 
