@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import {
+  actualHalfTripNumbers,
   choiceMarker,
+  everydayHalfTripNumbers,
   guessPositionOnTickBars,
   invariantLightSpeedStateAt,
   tickBarsScaleEnd,
+  triangleSquaresOf,
 } from '../physics/invariantLightSpeedExperiment'
 import type { InvariantLightSpeedResult, RuleChoice } from '../physics/invariantLightSpeedExperiment'
 import { MUTED_COLOR, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
@@ -651,3 +654,193 @@ export function BarsCaption({
     </CaptionBox>
   )
 }
+
+// ---- The tutor's two-triangle figure: one trip up the light clock under each rule, as the lab sees it ----
+// Added 2026-11-25 (see the specification's Implementation Notes), wording approved by the owner ("go ahead as drafted"). It appears only in the tutor's explanation, after the run. White is not used (white means a guess only). Every number
+// comes from the physics module (CLAUDE.md §9); the figure draws both triangles on one scale so their sizes can be compared by eye.
+const TRI = { width: 660, height: 380 }
+const TRI_SCALE_MAX = 300 // drawing pixels per light-second
+const TRI_RISE_TOP = 92
+const TRI_HALO = { stroke: '#0b1020', strokeWidth: 4, paintOrder: 'stroke' } as const
+
+function TriangleDrawing({
+  originX,
+  rise,
+  sideways,
+  scale,
+  color,
+  title,
+  riseLabel,
+  sideLabel,
+  diagonalLabel,
+  roundTripLines,
+}: {
+  originX: number
+  rise: number
+  sideways: number
+  scale: number
+  color: string
+  title: string
+  riseLabel: string
+  sideLabel: string
+  diagonalLabel: string[]
+  roundTripLines: string[]
+}) {
+  const a = { x: originX, y: TRI_RISE_TOP + rise * scale } // where the flash leaves the bottom mirror
+  const b = { x: originX + sideways * scale, y: a.y } // directly below the top mirror's new place (the square corner)
+  const c = { x: b.x, y: TRI_RISE_TOP } // the top mirror's new place
+  const corner = 12
+  const mid = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }
+  return (
+    <g>
+      <text x={originX - 10} y={56} fill={color} fontSize="14" fontWeight="bold" {...TRI_HALO}>
+        {title}
+      </text>
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={4} />
+      <line x1={b.x} y1={b.y} x2={c.x} y2={c.y} stroke={color} strokeWidth={4} />
+      <line x1={a.x} y1={a.y} x2={c.x} y2={c.y} stroke={color} strokeWidth={4} strokeDasharray="9 5" />
+      {sideways > 0 && <polyline points={`${b.x - corner},${b.y} ${b.x - corner},${b.y - corner} ${b.x},${b.y - corner}`} fill="none" stroke={TEXT_COLOR} strokeWidth={1.5} />}
+      <circle cx={a.x} cy={a.y} r={5} fill={TEXT_COLOR} />
+      <circle cx={c.x} cy={c.y} r={5} fill={TEXT_COLOR} />
+      <text x={b.x + 12} y={(b.y + c.y) / 2 - 4} fill={color} fontSize="12" fontWeight="bold" {...TRI_HALO}>
+        The flash rises:
+      </text>
+      <text x={b.x + 12} y={(b.y + c.y) / 2 + 12} fill={color} fontSize="12" fontWeight="bold" {...TRI_HALO}>
+        {riseLabel}
+      </text>
+      <text x={(a.x + b.x) / 2} y={a.y + 20} fill={color} fontSize="12" fontWeight="bold" textAnchor="middle" {...TRI_HALO}>
+        The clock slides sideways: {sideLabel}
+      </text>
+      <text x={mid.x - 12} y={mid.y - 4} fill={color} fontSize="12" fontWeight="bold" textAnchor="end" {...TRI_HALO}>
+        {diagonalLabel[0]}
+      </text>
+      <text x={mid.x - 12} y={mid.y + 12} fill={color} fontSize="12" fontWeight="bold" textAnchor="end" {...TRI_HALO}>
+        {diagonalLabel[1]}
+      </text>
+      {roundTripLines.map((line, i) => (
+        <text key={line} x={originX - 10} y={a.y + 52 + i * 18} fill={TEXT_COLOR} fontSize="12" {...TRI_HALO}>
+          {line}
+        </text>
+      ))}
+    </g>
+  )
+}
+
+export function TwoTrianglesFigure({ experiment }: { experiment: InvariantLightSpeedResult }) {
+  const e = experiment
+  const everyday = everydayHalfTripNumbers(e)
+  const actual = actualHalfTripNumbers(e)
+  const widest = Math.max(everyday.sidewaysHalf, actual.sidewaysHalf, 1e-9)
+  // One scale for both triangles, so the sizes compare by eye; the rise stays at its drawn height unless the slide would not fit.
+  const scale = Math.min(TRI_SCALE_MAX, 130 / widest)
+  const t = (n: number) => n.toFixed(3)
+  const label = `The two rules side by side, for one trip up the light clock at ${e.velocity}c as the lab sees it. Under the everyday rule the flash rises ${t(everyday.rise)} light-seconds, the clock slides sideways ${t(everyday.sidewaysHalf)}, and the diagonal is ${t(everyday.diagonal)}. Under light's actual rule the flash rises ${t(actual.rise)}, the clock slides ${t(actual.sidewaysHalf)}, and the diagonal is ${t(actual.diagonal)}.`
+  return (
+    <svg className="narrow-scroll" width={TRI.width} height={TRI.height} viewBox={`0 0 ${TRI.width} ${TRI.height}`} style={svgStyle} role="img" aria-label={label}>
+      <text x={14} y={22} fill={TEXT_COLOR} fontSize="13" fontWeight="bold">
+        One trip up the light clock at {e.velocity}c, seen from the lab, under each rule (units: light-seconds)
+      </text>
+      <TriangleDrawing
+        originX={120}
+        rise={everyday.rise}
+        sideways={everyday.sidewaysHalf}
+        scale={scale}
+        color={IMAGINED_COLOR}
+        title="Everyday rule (imagined)"
+        riseLabel={t(everyday.rise)}
+        sideLabel={t(everyday.sidewaysHalf)}
+        diagonalLabel={['The diagonal:', `${t(everyday.diagonal)}`]}
+        roundTripLines={[
+          `Round trip: ${t(everyday.roundTrip)} light-seconds`,
+          `in ${t(e.everydayRule.movingTickDuration)} s of lab time = ${t(e.everydayRule.lightSpeedInLab)}c`,
+        ]}
+      />
+      <TriangleDrawing
+        originX={420}
+        rise={actual.rise}
+        sideways={actual.sidewaysHalf}
+        scale={scale}
+        color={ACTUAL_COLOR}
+        title="Light’s actual rule"
+        riseLabel={t(actual.rise)}
+        sideLabel={t(actual.sidewaysHalf)}
+        diagonalLabel={['The diagonal:', `${t(actual.diagonal)}`]}
+        roundTripLines={[
+          `Round trip: ${t(actual.roundTrip)} light-seconds`,
+          `in ${t(e.actualRule.movingTickDuration)} s of lab time = ${t(e.actualRule.lightSpeedInLab)}c`,
+        ]}
+      />
+      <text x={14} y={TRI.height - 28} fill={MUTED_COLOR} fontSize="11">
+        Solid sides: the flash rises, the clock slides sideways. Dashed side: the diagonal, the path the light follows.
+      </text>
+      <text x={14} y={TRI.height - 12} fill={MUTED_COLOR} fontSize="11">
+        Both triangles are drawn on the same scale, so their sizes can be compared by eye.
+      </text>
+    </svg>
+  )
+}
+
+export function TwoTrianglesCaption({ experiment }: { experiment: InvariantLightSpeedResult }) {
+  const e = experiment
+  const everyday = everydayHalfTripNumbers(e)
+  const actual = actualHalfTripNumbers(e)
+  const sqE = triangleSquaresOf(everyday)
+  const sqA = triangleSquaresOf(actual)
+  const t = (n: number) => n.toFixed(3)
+  const f4 = (n: number) => n.toFixed(4)
+  const items = [
+    {
+      look: 'the “flash rises” side of each triangle.',
+      means: `It is ${t(everyday.rise)} light-seconds under both rules, because the two mirrors are the same distance apart whichever rule is used.`,
+      matters: 'The up-and-down distance is the same, so any difference between the two rules must come from the other two sides.',
+    },
+    {
+      look: 'the two diagonals.',
+      means: `They are ${t(everyday.diagonal)} (everyday rule) and ${t(actual.diagonal)} (light’s actual rule) for one trip up, and each is longer than the ${t(everyday.rise)} that a trip straight up would be.`,
+      matters: 'Seen from the lab, the light has farther to go than the clock’s own view says, whichever rule is used.',
+    },
+    {
+      look: 'the two lines under the triangles.',
+      means: `${t(everyday.roundTrip)} ÷ ${t(e.everydayRule.movingTickDuration)} = ${t(e.everydayRule.lightSpeedInLab)}c for the everyday rule, and ${t(actual.roundTrip)} ÷ ${t(e.actualRule.movingTickDuration)} = ${t(e.actualRule.lightSpeedInLab)}c for light’s actual rule.`,
+      matters:
+        'Under the everyday rule the light would have to go faster than c to cover its longer path in the same tick. Under light’s actual rule it stays at c, so the tick has to last longer.',
+    },
+  ]
+  return (
+    <>
+      <p style={{ marginTop: '0.5rem', marginBottom: 0, fontSize: '0.75rem' }}>
+        <strong>Where the real picture comes from.</strong> <em>Calculated here:</em> every length, from the speed {e.velocity}c and this page’s light clock, with its mirrors{' '}
+        {t(e.mirrorSeparation)} light-second apart. <em>Measured:</em> nothing. <em>Imagined:</em> the light clock, and the everyday rule, which is only a “what if”.
+      </p>
+      <CaptionBox>
+        <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
+          <strong>How to read this drawing.</strong>
+        </p>
+        <ul style={{ margin: '0 0 0.5rem', paddingLeft: '1.25rem' }}>
+          <li>
+            <strong>Two triangles</strong>, side by side, on one scale. Each shows one trip up the light clock, as the lab sees it: the violet one for the everyday rule (a
+            “what if”, so it is imagined), the amber one for light’s actual rule. A <strong>right triangle</strong> has one square corner, drawn as a small square. Its long side,
+            opposite the square corner, is the <strong>diagonal</strong>.
+          </li>
+          <li>
+            <strong>The flash rises</strong> (the solid vertical side): how far up the light goes between the two mirrors. <strong>The clock slides sideways</strong> (the solid
+            bottom side): how far the clock moves along during that trip. <strong>The diagonal</strong> (the dashed side): the path the light follows, from the bottom mirror
+            to the top mirror’s new place. The white dots are those two places.
+          </li>
+          <li>
+            <strong>The two lines under each triangle</strong> give the whole round trip (the trip up and the trip back), the lab time it took, and the light’s speed in the lab.
+            All lengths are in light-seconds, the distance light travels in one second, and speeds are fractions of <em>c</em>, the speed of light.
+          </li>
+        </ul>
+        <p style={{ marginBottom: '0.5rem' }}>
+          <strong>A worked check.</strong> The rule from “Why time dilation happens”: multiply each short side by itself, add the results, and you get the diagonal multiplied by
+          itself. Everyday rule: {t(everyday.rise)} × {t(everyday.rise)} = {f4(sqE.riseSquared)}, and {t(everyday.sidewaysHalf)} × {t(everyday.sidewaysHalf)} ={' '}
+          {f4(sqE.sidewaysHalfSquared)}; added, {f4(sqE.sum)}, which is the diagonal × the diagonal ({f4(sqE.diagonalSquared)}). Light’s actual rule: {f4(sqA.riseSquared)} +{' '}
+          {f4(sqA.sidewaysHalfSquared)} = {f4(sqA.sum)}, and the diagonal × the diagonal is {f4(sqA.diagonalSquared)}. (The numbers are rounded.)
+        </p>
+        <LookFor items={items} />
+      </CaptionBox>
+    </>
+  )
+}
+

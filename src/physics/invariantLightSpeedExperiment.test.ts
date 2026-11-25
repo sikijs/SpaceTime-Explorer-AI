@@ -6,6 +6,8 @@ import {
   guessPositionOnTickBars,
   choiceMarker,
   everydayHalfTripNumbers,
+  actualHalfTripNumbers,
+  triangleSquaresOf,
 } from './invariantLightSpeedExperiment'
 import type { RuleChoice } from './invariantLightSpeedExperiment'
 import { lightClockStateAt, runLightClockExperiment } from './lightClockExperiment'
@@ -308,6 +310,55 @@ describe('Marks for the learner\'s guesses and numbers for the tutor', () => {
       expect(t.roundTrip).toBe(r.everydayRule.lightPath)
       expect(t.roundTrip).toBeCloseTo(Math.sqrt(1 + v * v), 12)
     })
+  })
+
+  it('the actual-rule half-trip numbers at 0.5c are 0.5, 0.2887, 0.5774 and 1.1547', () => {
+    const t = actualHalfTripNumbers(runInvariantLightSpeedExperiment(0.5))
+    expect(t.rise).toBe(0.5)
+    expect(t.sidewaysHalf).toBeCloseTo(0.2886751346, 9) // 0.5 × 1.1547 ÷ 2
+    expect(t.diagonal).toBeCloseTo(0.5773502692, 9) // 0.5 ÷ √0.75
+    expect(t.roundTrip).toBeCloseTo(1.1547005384, 9)
+  })
+
+  it('the actual-rule numbers fit the right-triangle rule, and the light covers the round trip at exactly c in the moving tick, at every allowed speed', () => {
+    allSpeeds.forEach((v) => {
+      const r = runInvariantLightSpeedExperiment(v)
+      const t = actualHalfTripNumbers(r)
+      expect(t.rise * t.rise + t.sidewaysHalf * t.sidewaysHalf).toBeCloseTo(t.diagonal * t.diagonal, 12)
+      expect(t.roundTrip).toBe(r.actualRule.lightPath)
+      expect(t.roundTrip / r.actualRule.movingTickDuration).toBeCloseTo(1, 12)
+    })
+  })
+
+  it('the mirrors are the same distance apart under both rules, and the actual-rule clock slides farther and its diagonal is longer (the tutor\'s two triangles)', () => {
+    allSpeeds.forEach((v) => {
+      const r = runInvariantLightSpeedExperiment(v)
+      const everyday = everydayHalfTripNumbers(r)
+      const actual = actualHalfTripNumbers(r)
+      expect(actual.rise).toBe(everyday.rise)
+      expect(actual.sidewaysHalf).toBeGreaterThan(everyday.sidewaysHalf)
+      expect(actual.diagonal).toBeGreaterThan(everyday.diagonal)
+      expect(actual.sidewaysHalf / everyday.sidewaysHalf).toBeCloseTo(r.actualRule.movingTickDuration / r.everydayRule.movingTickDuration, 12)
+    })
+  })
+
+  it('at v = 0 the two triangles are the same and have no sideways side', () => {
+    const r = runInvariantLightSpeedExperiment(0)
+    expect(actualHalfTripNumbers(r)).toEqual(everydayHalfTripNumbers(r))
+    expect(actualHalfTripNumbers(r).sidewaysHalf).toBe(0)
+  })
+
+  it('the squares of the two triangles at 0.5c are 0.25 + 0.0625 = 0.3125 and 0.25 + 0.0833 = 0.3333', () => {
+    const r = runInvariantLightSpeedExperiment(0.5)
+    const everyday = triangleSquaresOf(everydayHalfTripNumbers(r))
+    expect(everyday.riseSquared).toBeCloseTo(0.25, 12)
+    expect(everyday.sidewaysHalfSquared).toBeCloseTo(0.0625, 12)
+    expect(everyday.sum).toBeCloseTo(0.3125, 12)
+    expect(everyday.diagonalSquared).toBeCloseTo(everyday.sum, 12)
+    const actual = triangleSquaresOf(actualHalfTripNumbers(r))
+    expect(actual.sidewaysHalfSquared).toBeCloseTo(1 / 12, 12)
+    expect(actual.sum).toBeCloseTo(1 / 3, 12)
+    expect(actual.diagonalSquared).toBeCloseTo(actual.sum, 12)
   })
 
   it('the clock\'s own tick, which the tutor shows, is the rest tick: both moving clocks read it at the end of their tick', () => {

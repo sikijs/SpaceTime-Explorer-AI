@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { runInvariantLightSpeedExperiment } from '../physics/invariantLightSpeedExperiment'
 import type { RuleChoice } from '../physics/invariantLightSpeedExperiment'
 import { Experiment5 } from './Experiment5'
-import { BarsCaption, PanelsCaption, ThreeClockPanels, TickBars } from './Experiment5Pictures'
+import { BarsCaption, PanelsCaption, ThreeClockPanels, TickBars, TwoTrianglesCaption, TwoTrianglesFigure } from './Experiment5Pictures'
 import { Experiment5Explanation, Experiment5Tutor } from './Experiment5Tutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when guesses are given.
@@ -204,3 +204,64 @@ describe('Relativity 5 renders', () => {
     expect(html.match(/<strong>\d\. /g)?.length).toBe(4)
   })
 })
+
+describe('Relativity 5: the tutor’s two-triangle figure', () => {
+  const clean = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
+  const explanation = (speed: number) =>
+    clean(renderToStaticMarkup(createElement(Experiment5Explanation, { run: runInvariantLightSpeedExperiment(speed), prediction: { choice: 'actual', everydayTick: 1, actualTick: 1.155 } })))
+
+  it('appears in the explanation after "Light’s actual rule", with the lead-in, the figure, "Where the real picture comes from" and the caption, once', () => {
+    const html = explanation(0.5)
+    for (const text of [
+      'The two rules, side by side.',
+      'Each makes a <strong>right triangle</strong>: a triangle with one square corner.',
+      'Where the real picture comes from.',
+      'How to read this drawing.',
+      'What to look for.',
+    ]) {
+      expect(html).toContain(text)
+    }
+    expect(html.match(/The two rules, side by side\./g)?.length).toBe(1)
+    expect(html.indexOf('Light\'s actual rule.')).toBeLessThan(html.indexOf('The two rules, side by side.'))
+    expect(html.indexOf('The two rules, side by side.')).toBeLessThan(html.indexOf('The big idea.'))
+  })
+
+  it('is not shown in the tutor’s questions, only in the explanation', () => {
+    const run = runInvariantLightSpeedExperiment(0.5)
+    const html = renderToStaticMarkup(createElement(Experiment5Tutor, { run, prediction: { choice: 'same', everydayTick: 1, actualTick: 1.3 } }))
+    expect(html).not.toContain('The two rules, side by side.')
+    expect(html).not.toContain('right triangle')
+  })
+
+  it('draws both triangles with the module’s numbers at 0.5c, and the three-part look-for items', () => {
+    const html = clean(renderToStaticMarkup(createElement(TwoTrianglesFigure, { experiment: runInvariantLightSpeedExperiment(0.5) })))
+    for (const text of ['Everyday rule (imagined)', 'Light’s actual rule', 'The flash rises:', '0.500', 'The clock slides sideways: 0.250', 'The clock slides sideways: 0.289', 'The diagonal:', '0.559', '0.577', 'Round trip: 1.118 light-seconds', 'in 1.000 s of lab time = 1.118c', 'Round trip: 1.155 light-seconds', 'in 1.155 s of lab time = 1.000c']) {
+      expect(html).toContain(text)
+    }
+    const caption = clean(renderToStaticMarkup(createElement(TwoTrianglesCaption, { experiment: runInvariantLightSpeedExperiment(0.5) })))
+    expect((caption.match(/Look at:/g) || []).length).toBe(3)
+    expect((caption.match(/What it means:/g) || []).length).toBe(3)
+    expect((caption.match(/Why it matters:/g) || []).length).toBe(3)
+    for (const text of ['0.500 × 0.500 = 0.2500', '0.250 × 0.250 = 0.0625', '0.3125', '0.3333', '1.118 ÷ 1.000 = 1.118c', '1.155 ÷ 1.155 = 1.000c', 'Measured:</em> nothing']) {
+      expect(caption).toContain(text)
+    }
+  })
+
+  it('uses no white (white means a guess only) and no NaN at any allowed speed', () => {
+    for (const speed of SPEEDS) {
+      const run = runInvariantLightSpeedExperiment(speed)
+      const html = renderToStaticMarkup(createElement(TwoTrianglesFigure, { experiment: run })) + renderToStaticMarkup(createElement(TwoTrianglesCaption, { experiment: run }))
+      expect(html).not.toContain('NaN')
+      expect(html.toLowerCase()).not.toContain('#ffffff')
+      expect(html).not.toContain('YOUR GUESS')
+    }
+  })
+
+  it('the sentence that said the sideways slide is the same under both rules is gone; the corrected one gives both numbers from the module', () => {
+    const html = explanation(0.5)
+    expect(html).not.toContain('the same as under light')
+    expect(html).toContain('this tick is shorter than the one under light\'s actual rule, so the clock slides a little less: 0.289 there')
+    expect(html).toContain('0.250 light-seconds sideways')
+  })
+})
+

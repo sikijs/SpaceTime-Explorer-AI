@@ -179,3 +179,28 @@ export function everydayHalfTripNumbers(experiment: InvariantLightSpeedResult): 
     roundTrip: experiment.everydayRule.lightPath,
   }
 }
+
+// The same numbers under light's actual rule, for the tutor's two-triangle figure. The mirrors are the same distance apart, but the tick is longer
+// (the moving tick, not the rest tick), so the clock slides farther in one tick and the diagonal is longer than under the everyday rule.
+export type HalfTripNumbers = EverydayHalfTripNumbers
+export function actualHalfTripNumbers(experiment: InvariantLightSpeedResult): HalfTripNumbers {
+  return {
+    rise: experiment.mirrorSeparation,
+    sidewaysHalf: experiment.sidewaysDistancePerTick.actualRule / 2,
+    diagonal: experiment.actualRule.lightPath / 2,
+    roundTrip: experiment.actualRule.lightPath,
+  }
+}
+
+// The right-triangle check for one half trip: rise × rise + sideways × sideways equals diagonal × diagonal.
+export interface TriangleSquares {
+  riseSquared: number
+  sidewaysHalfSquared: number
+  sum: number
+  diagonalSquared: number
+}
+export function triangleSquaresOf(numbers: HalfTripNumbers): TriangleSquares {
+  const riseSquared = numbers.rise * numbers.rise
+  const sidewaysHalfSquared = numbers.sidewaysHalf * numbers.sidewaysHalf
+  return { riseSquared, sidewaysHalfSquared, sum: riseSquared + sidewaysHalfSquared, diagonalSquared: numbers.diagonal * numbers.diagonal }
+}

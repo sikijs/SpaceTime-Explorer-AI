@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import {
   choiceMarker,
+  actualHalfTripNumbers,
   everydayHalfTripNumbers,
   guessPositionOnTickBars,
   runInvariantLightSpeedExperiment,
 } from '../physics/invariantLightSpeedExperiment'
 import type { InvariantLightSpeedResult, RuleChoice } from '../physics/invariantLightSpeedExperiment'
+import { TwoTrianglesCaption, TwoTrianglesFigure } from './Experiment5Pictures'
 
 // Relativity of Time and Motion, Experiment 5's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/05-draft-wording.md, section 9, approved by the owner on 2026-11-09). The prompts point
@@ -135,6 +137,7 @@ function compareGuess(difference: number, real: number): string {
 
 export function Experiment5Explanation({ run, prediction }: { run: InvariantLightSpeedResult; prediction: Experiment5Prediction }) {
   const trip = everydayHalfTripNumbers(run)
+  const actualTrip = actualHalfTripNumbers(run)
   const marker = choiceMarker(run, prediction.choice)
   const everydayMark = guessPositionOnTickBars(run, 'everyday', prediction.everydayTick)
   const actualMark = guessPositionOnTickBars(run, 'actual', prediction.actualTick)
@@ -169,8 +172,8 @@ export function Experiment5Explanation({ run, prediction }: { run: InvariantLigh
       </p>
       <p style={textStyle}>
         <strong>Working the numbers.</strong> At {v}c, going up, the light rises {trip.rise} light-seconds (straight up, in the clock's
-        own view) while the clock carries it {trip.sidewaysHalf.toFixed(3)} light-seconds sideways (the same as under light's actual
-        rule, since both rules move the clock the same way). Combining those gives a diagonal length of {trip.diagonal.toFixed(3)}{' '}
+        own view) while the clock carries it {trip.sidewaysHalf.toFixed(3)} light-seconds sideways (the clock's speed is the same under
+        both rules, but this tick is shorter than the one under light's actual rule, so the clock slides a little less: {actualTrip.sidewaysHalf.toFixed(3)} there). Combining those gives a diagonal length of {trip.diagonal.toFixed(3)}{' '}
         light-seconds for the trip up, {trip.roundTrip.toFixed(3)} for the round trip. But under this rule the tick still takes
         exactly {everyday} second, so the light must have covered that longer distance faster than usual: {trip.roundTrip.toFixed(3)} ÷{' '}
         {everyday} = {run.everydayRule.lightSpeedInLab.toFixed(3)}c.
@@ -184,6 +187,13 @@ export function Experiment5Explanation({ run, prediction }: { run: InvariantLigh
         {rest} second divided by {actual} seconds), the same number you saw in &ldquo;A moving clock&rdquo; and &ldquo;Why time
         dilation happens&rdquo;.
       </p>
+      <p style={textStyle}>
+        <strong>The two rules, side by side.</strong> Here are the two rules for one trip up the clock, as the lab sees it. Each makes a{' '}
+        <strong>right triangle</strong>: a triangle with one square corner. Its long side, opposite the corner, is the{' '}
+        <strong>diagonal</strong>, and it is the path the light follows.
+      </p>
+      <TwoTrianglesFigure experiment={run} />
+      <TwoTrianglesCaption experiment={run} />
       <p style={textStyle}>
         <strong>The big idea.</strong> In this model, a moving clock runs slow because light always goes at c in the lab. If light
         could get the extra speed, like the ball on the train, the moving clock would tick normally. But then light would travel
