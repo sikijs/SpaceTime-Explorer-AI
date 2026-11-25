@@ -302,7 +302,7 @@ export function FlashToLinesSketch() {
             },
             {
               look:
-                'how steeply each dashed line leans compared with the leaning lines of the block sketch above (0.2 light-second per 0.2 s, against 0.1).',
+                'how far each dashed line leans compared with the leaning lines of the block sketch above (0.2 light-second per 0.2 s, against 0.1).',
               means:
                 'light leans twice as much as a block moving at 0.5c, because light goes 1 light-second every second and the block goes only 0.5.',
               matters:
@@ -311,7 +311,7 @@ export function FlashToLinesSketch() {
             {
               look: 'whether the sketch would change for a block moving faster or slower.',
               means:
-                'it would not. Nothing in the sketch depends on the block. In the real diagram the block’s two solid lines get steeper or shallower with its speed, but the light’s two dashed lines stay exactly as drawn here.',
+                'it would not. Nothing in the sketch depends on the block. In the real diagram the block’s two solid lines lean more or less with its speed, but the light’s two dashed lines stay exactly as drawn here.',
               matters:
                 'this is the key fact about light in this experiment. It always travels at c, so its lines have the same lean whatever the block does.',
             },

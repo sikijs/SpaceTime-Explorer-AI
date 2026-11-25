@@ -141,7 +141,7 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Time', meaning: 'when, in seconds, measured from the moment the flash was released.' },
   { term: 'Event', meaning: 'something that happens at one place and one moment: one point on the diagram.' },
   { term: 'Worldline', meaning: 'the line that shows where something was at every moment.' },
-  { term: 'Lean', meaning: 'how far a line tilts sideways as it goes up. A faster object leans more.' },
+  { term: 'Lean', meaning: 'how far a line tilts sideways as it goes up. A faster object leans more. A line that stands straight up has no lean: that object is not moving. On these diagrams time runs up, so a more tilted line means a faster object.' },
   { term: 'Block', meaning: 'a long, flat block, like a train car lying on the ground, not a pole standing upright. It is half a light-second long when it stands still, and it moves along its own length, front end first.' },
   { term: 'Rest length', meaning: 'the length of the block when it stands still: half a light-second.' },
   { term: 'Length seen from the lab', meaning: 'the length of the block as measured by the lab when the block moves along its own length. It is shorter than the rest length, as found in “Does motion change length?”.' },
@@ -389,7 +389,7 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
             right (the horizontal axis); time runs bottom to top (the vertical axis) — so later moments are higher up the page, and
             further-along positions are further to the right. A parked car draws a straight vertical line: its position never changes,
             only time passes. A car cruising at a steady speed draws a straight line that leans over instead — the faster it goes, the
-            more it leans. Nothing new so far; this is a graph you&rsquo;ve likely seen in a math class.
+            more it leans. Nothing new so far, with one difference: in many maths-class graphs time runs across the page, and there a faster car has the steeper line. Here time runs up the page, so a faster car leans further from upright. Whenever you read one of these diagrams, ask how far each line leans from straight up.
           </p>
           <p style={paragraph}>
             <strong>The same graph, new name.</strong> A spacetime diagram is exactly this kind of graph, just applied to physics:
@@ -414,7 +414,7 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
           <p style={paragraph}>
             <strong>Light&rsquo;s worldline.</strong> Light always travels at c, the same speed, in the lab (see &ldquo;Why can&rsquo;t
             light go faster?&rdquo;). So a flash of light always leans over by the same fixed amount, no matter how fast the block is
-            moving — only the block&rsquo;s lines get steeper or shallower as its speed changes. In this experiment, the flash is released
+            moving — only the block&rsquo;s lines change as its speed changes: the faster the block, the more its lines lean over, and a block that is not moving has lines that stand straight up. In this experiment, the flash is released
             from the block&rsquo;s exact center and spreads both ways at once, so it draws two worldlines from that single starting point
             — one leaning toward the back end, one toward the front — meeting only there. (It&rsquo;s two separate rays, not one ray
             reversing direction, so don&rsquo;t read it as dipping down and coming back up.)

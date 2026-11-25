@@ -103,7 +103,11 @@ export function Experiment8Tutor({ result, predictionOrder, onExplained }: Exper
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             <strong>A familiar version of this.</strong> If you've ever seen a graph of distance
             over time — say, two cars leaving the same spot at different speeds — this works the
-            same way. A steeper line means faster. Draw both cars' journeys on one graph, and the
+            same way, with one thing to watch. In this experiment time runs up the page and
+            position runs across, so a car that is parked draws a straight line up, and the faster a
+            car goes, the further its line leans over from upright. (On graphs where time runs
+            across the page, it is the other way round: the faster car has the steeper line. So
+            check which way time runs before you read a graph.) Draw both cars' journeys on one graph, and the
             point where two lines cross tells you exactly when and where they meet. A spacetime
             diagram is the same idea: instead of a car's distance from home, it's an object's
             position in space, and instead of two cars, it's the block's two ends and the flash of
@@ -121,8 +125,8 @@ export function Experiment8Tutor({ result, predictionOrder, onExplained }: Exper
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             <strong>2. Light's slope never changes.</strong> Light always travels at c in the lab
             (see “Why can't light go faster?”), so its worldline always leans over by the same fixed amount on this
-            diagram, at every block speed — only the block's own worldlines get steeper as it speeds
-            up. That's exactly why a worldline leaning toward the light reaches it sooner than a
+            diagram, at every block speed — only the block's own worldlines change as it speeds up:
+            the faster the block goes, the further they lean over. That's exactly why a worldline leaning toward the light reaches it sooner than a
             vertical (motionless) one would: the light's line is fixed, so whichever solid line
             leans to meet it halfway gets there first.
           </p>
