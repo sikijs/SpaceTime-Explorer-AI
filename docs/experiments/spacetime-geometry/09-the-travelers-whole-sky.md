@@ -368,7 +368,7 @@ Difference from the specification, for the owner's approval:
 
 ## Audit Update (2026-11-25)
 
-Written after the owner's "wording approved" (2026-11-25), given after the draft `docs/audit/spacetime-geometry/09-draft-wording.md` ("all defaults" to its questions, 2026-11-24) and after the additions below that were drafted and shown in chat. Not yet committed. The physics of the brightness factor is unchanged. The changes below supersede the earlier wording where they differ.
+Written after the owner's "wording approved" (2026-11-25), given after the draft `docs/audit/spacetime-geometry/09-draft-wording.md` ("all defaults" to its questions, 2026-11-24) and after the additions below that were drafted and shown in chat. Committed as `1ccb923` (code) and `ae86b31` (docs). The physics of the brightness factor is unchanged. The changes below supersede the earlier wording where they differ.
 
 1. **The four Parts:** the introduction, the "Words and formulas" box and the "Want to know more?" links sit above Part 1. Part 1 (amber) is fixed on 0.6c with both predictions; Part 2 (pink) holds the speed buttons; Part 3 (teal) the results; Part 4 (blue) the tutor. Parts 2 to 4 appear when the first Run has finished.
 2. **Predictions, locking and Start over:** the guesses lock at Run ("Your predictions are locked while you try other settings."); "Start over" is always visible, greyed out until there is a guess or a run and while a run plays. There is no "Change prediction" button. Changing the speed no longer clears the guesses.
