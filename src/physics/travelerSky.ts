@@ -64,3 +64,54 @@ export function runTravelerSky(speed: number, sourceNm = DEFAULT_SOURCE_NM, star
     travelerCrossingAngle: doppler.travelerCrossingAngle,
   }
 }
+
+// ---- Added for the audit (docs/audit/spacetime-geometry/09-draft-wording.md, approved 2026-11-24). Nothing above this line changed. ----
+
+export type BrightnessGuess = 'brighter' | 'same' | 'dimmer'
+
+// Where a guess is drawn on the brightness bar. A guess has no size, only a direction, so its marker stands one step (a factor of ten)
+// to the right of the lab's line for "brighter", on the line for "the same", and one step to the left for "dimmer".
+export function guessMarkerFactor(guess: BrightnessGuess): number {
+  return guess === 'brighter' ? 10 : guess === 'dimmer' ? 0.1 : 1
+}
+
+// Whether a brightness factor means brighter, the same or dimmer than the lab sees the star (1 within 1e-9 is "the same").
+export function outcomeOfFactor(factor: number): BrightnessGuess {
+  return Math.abs(factor - 1) < TOLERANCE ? 'same' : factor > 1 ? 'brighter' : 'dimmer'
+}
+
+// Einstein 1905, section 7: the strength of a light wave seen from a moving system changes as A'² ÷ A² = (1 − cos φ · v/c)² ÷ (1 − v²/c²),
+// where φ is the angle between the line source-observer and the observer's velocity. For a star the lab sees at angle θ from straight
+// ahead, φ = 180° − θ. For a plane wave the energy per volume (section 8) is proportional to A², and the energy flowing onto a surface
+// facing the star is proportional to the energy per volume, so this ratio should equal the brightness factor. It is written here from the
+// wave's side, without the photon route, so that the two can be compared.
+export function waveStrengthRatioOf(labAngleDegrees: number, speed: number): number {
+  if (!Number.isFinite(labAngleDegrees)) throw new RangeError('The angle must be a finite number.')
+  if (!(speed >= 0 && speed < 1)) throw new RangeError('The speed must be at least 0 and less than 1 (as a fraction of the speed of light).')
+  const phi = ((180 - labAngleDegrees) * Math.PI) / 180
+  return (1 - Math.cos(phi) * speed) ** 2 / (1 - speed * speed)
+}
+
+export type CheckUpReading = 'the same' | 'more' | 'less'
+
+export interface CheckUpRow {
+  star: string
+  labAngle: number
+  expected: number // Einstein 1905, section 7: A'² ÷ A²
+  found: number // this page's brightness factor
+  reading: CheckUpReading // the page's number against the expected one
+}
+
+// The three rows of the Results check-up: straight ahead, the star the lab sees sideways, and straight behind.
+export function checkUpRows(speed: number): CheckUpRow[] {
+  return [
+    { star: 'Straight ahead (0°)', labAngle: 0 },
+    { star: 'Sideways (90°)', labAngle: 90 },
+    { star: 'Straight behind (180°)', labAngle: 180 },
+  ].map(({ star, labAngle }) => {
+    const expected = waveStrengthRatioOf(labAngle, speed)
+    const found = brightnessFactorOf(labAngle, speed)
+    const reading: CheckUpReading = Math.abs(found - expected) < TOLERANCE * Math.max(1, expected) ? 'the same' : found > expected ? 'more' : 'less'
+    return { star, labAngle, expected, found, reading }
+  })
+}

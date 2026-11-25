@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { everydayFrequencyFactorOf, DEFAULT_SOURCE_NM } from '../physics/dopplerShift'
-import { everydayBrightnessFactorOf, runTravelerSky } from '../physics/travelerSky'
+import { everydayBrightnessFactorOf, outcomeOfFactor, runTravelerSky } from '../physics/travelerSky'
 import type { TravelerSkyStar } from '../physics/travelerSky'
 
 type Prediction = 'brighter' | 'same' | 'dimmer'
@@ -19,6 +19,42 @@ const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333
 
 // Two decimals, or three for a factor below 0.1 (so that 0.005 does not show as 0.01).
 const number = (value: number) => (value >= 0.1 ? value.toFixed(2) : value.toFixed(3))
+
+
+// Drawing T1: the two effects for the star straight ahead and the star straight behind. Every number comes from the physics module.
+function TwoEffectsDrawing({ aheadFactor, behindFactor, aheadBrightness, behindBrightness, speed }: { aheadFactor: number; behindFactor: number; aheadBrightness: number; behindBrightness: number; speed: number }) {
+  const rows = [
+    { label: 'Star straight ahead', factor: aheadFactor, result: aheadBrightness, y: 60 },
+    { label: 'Star straight behind', factor: behindFactor, result: behindBrightness, y: 150 },
+  ]
+  const width = (factor: number) => Math.max(8, Math.min(120, factor * 60))
+  return (
+    <div style={{ marginBottom: '1rem' }}>
+      <svg
+        viewBox="0 0 640 220"
+        style={{ display: 'block', width: '100%', maxWidth: '640px', height: 'auto', border: '1px solid #ccc', borderRadius: '8px', backgroundColor: '#0b1020' }}
+        role="img"
+        aria-label={`Drawing T1. At ${speed}c, for the star straight ahead the photons arrive ${number(aheadFactor)} times as often and each carries ${number(aheadFactor)} times the energy, so the brightness factor is ${number(aheadBrightness)}. For the star straight behind the two numbers are ${number(behindFactor)} and the brightness factor is ${number(behindBrightness)}.`}
+      >
+        <text x="12" y="24" fill="#e2e8f0" fontSize="18" fontWeight="bold">Drawing T1: the two effects at {speed}c</text>
+        {rows.map((row) => (
+          <g key={row.label}>
+            <text x="12" y={row.y - 14} fill="#e2e8f0" fontSize="15" fontWeight="bold">{row.label}</text>
+            <text x="12" y={row.y + 12} fill="#94a3b8" fontSize="13">photons each second</text>
+            <rect x="12" y={row.y + 18} width={width(row.factor)} height="14" fill="#38bdf8" />
+            <text x={20 + width(row.factor)} y={row.y + 30} fill="#38bdf8" fontSize="14">×{number(row.factor)}</text>
+            <text x="250" y={row.y + 12} fill="#94a3b8" fontSize="13">energy of each photon</text>
+            <rect x="250" y={row.y + 18} width={width(row.factor)} height="14" fill="#c4b5fd" />
+            <text x={258 + width(row.factor)} y={row.y + 30} fill="#c4b5fd" fontSize="14">×{number(row.factor)}</text>
+            <text x="452" y={row.y + 28} fill="#e2e8f0" fontSize="20">=</text>
+            <text x="476" y={row.y + 28} fill="#facc15" fontSize="16" fontWeight="bold">brightness ×{number(row.result)}</text>
+          </g>
+        ))}
+        <text x="12" y="212" fill="#94a3b8" fontSize="12">Bar lengths are for comparison only (a longer bar is a larger number). The numbers are exact.</text>
+      </svg>
+    </div>
+  )
+}
 
 // Draft wording for the owner's review (CLAUDE.md §28.1), from the specification's "AI Tutor Behavior": observe, compare with the
 // predictions, one conceptual question, then the explanation after the learner has responded. The explanation begins by marking each
@@ -52,8 +88,8 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
   const ahead: TravelerSkyStar = sky.stars[0]
   const sideways: TravelerSkyStar = sky.stars[6]
   const behind: TravelerSkyStar = sky.stars[12]
-  // A factor above 1 is brighter than the lab sees the star, below 1 dimmer, and exactly 1 the same.
-  const outcomeOf = (star: TravelerSkyStar): Prediction => (Math.abs(star.brightnessFactor - 1) < 1e-9 ? 'same' : star.brightnessFactor > 1 ? 'brighter' : 'dimmer')
+  // A factor above 1 is brighter than the lab sees the star, below 1 dimmer, and exactly 1 the same (decided in the physics module).
+  const outcomeOf = (star: TravelerSkyStar): Prediction => outcomeOfFactor(star.brightnessFactor)
   const everydayFrequency = (labAngle: number) => everydayFrequencyFactorOf(labAngle, speed)
   const everydayBrightness = (labAngle: number) => everydayBrightnessFactorOf(labAngle, speed)
 
@@ -73,9 +109,9 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
         <div>
           <p style={paragraphStyle}>
             {tutorStep === 'observe' &&
-              'Look at the two pictures, the bars and the table. What do you notice about the brightness of the stars in the lab’s sky and in the traveler’s sky? Compare it with the colors.'}
+              'Look at the traveler’s sky, the brightness bar with its three real marks and your white markers, and the tables. What do you notice about the glow and the numbers of the stars in the traveler’s sky, compared with the lab’s? Compare it with the colors.'}
             {tutorStep === 'compare' &&
-              `You predicted that the star straight ahead would look ${predictionWords[predictedAhead]} and the sideways star ${predictionWords[predictedSideways]}. In this run, the straight-ahead star’s brightness factor was ${number(ahead.brightnessFactor)} and the sideways star’s was ${number(sideways.brightnessFactor)}. Comparing that with your predictions, what do you notice?`}
+              `You predicted that the star straight ahead would look ${predictionWords[predictedAhead]} and the sideways star ${predictionWords[predictedSideways]}: those are your two white markers above the bar. In this run, the straight-ahead star’s real mark is ×${number(ahead.brightnessFactor)} and the star we follow (the sideways one) is ×${number(sideways.brightnessFactor)}. Look at each white marker and the real mark of the same star. What do you notice?`}
             {tutorStep === 'conceptual' &&
               'The stars have not changed. So why would a star that is neither ahead nor behind look brighter? And why would the brightness change by more than the color did?'}
           </p>
@@ -137,7 +173,7 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
             {two(behind.factor)}.
           </p>
           <p style={paragraphStyle}>
-            <strong>2. An everyday example: rain.</strong> Run into the rain and two things happen at once: more raindrops hit you each
+            <strong>2. An everyday example: rain.</strong> We kept this until now so that it would not hint at your predictions. Run into the rain and two things happen at once: more raindrops hit you each
             second, and each one hits harder. The rain has not changed. Run away from it and both go the other way: fewer drops, each
             weaker. Starlight does something like this. The two effects work together, so the change is bigger than either one alone. (The
             numbers for light are not the rain’s, but the idea of two effects at once is the same.)
@@ -152,13 +188,65 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
             second. For the star straight behind, f′ ÷ f = {two(behind.factor)}, so {two(behind.factor)} × {two(behind.factor)} ={' '}
             {number(behind.brightnessFactor)}.
           </p>
+          <TwoEffectsDrawing aheadFactor={ahead.factor} behindFactor={behind.factor} aheadBrightness={ahead.brightnessFactor} behindBrightness={behind.brightnessFactor} speed={speed} />
           <p style={paragraphStyle}>
-            <strong>4. Why the sideways star is brighter: time dilation, twice.</strong> The everyday rule for each of the two effects gives
-            {' '}{two(everydayFrequency(90))} for the star the lab sees exactly sideways, so the everyday brightness factor is{' '}
-            {two(everydayFrequency(90))} × {two(everydayFrequency(90))} = {two(everydayBrightness(90))}: no change. The traveler’s clock runs slow by
-            the factor D from Experiment 3. Here D = {two(D)}. Counting per tick of that slower clock raises each effect by 1 ÷ D, which is{' '}
-            {two(1 / D)}, so the brightness factor is {two(1 / D)} × {two(1 / D)} = {number(sideways.brightnessFactor)}. Compared with the star’s
-            color, which was changed by {two(1 / D)}, the brightness is changed by that number twice over.
+            <strong>4. Why the sideways star is brighter: time dilation, twice.</strong> This star is the puzzling one. The traveler is not flying toward it or away from it, so you
+            might expect nothing to change. Here is why something does, in four steps.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>Step A: what everyday thinking says.</strong> The two effects in item 3 come from moving toward or away from a star: flying toward it makes photons arrive more often
+            and hit harder, and flying away does the opposite. The everyday rule for each effect is (1 + β cos θ), where cos θ is about how much of your motion points toward the star. For
+            a star the lab sees exactly sideways, cos 90° = 0, so the rule gives {two(everydayFrequency(90))} for each effect. The everyday brightness factor is{' '}
+            {two(everydayFrequency(90))} × {two(everydayFrequency(90))} = {two(everydayBrightness(90))}, which means no change. A traveler who is only crossing sideways in front of the
+            starlight is neither running into it nor running away from it.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>Step B: what is left over, the traveler’s slow clock.</strong> In Experiment 3 you saw that a moving clock runs slow. The traveler’s clock runs slow by the factor D, and at{' '}
+            {speed}c, D = {two(D)}. Here is where that number comes from, as in Experiment 3: D = √(1 − β²), where β is the speed as a fraction of the speed of light. At {speed}c,
+            β = {speed}, so β² = {speed} × {speed} = {number(speed * speed)}, then 1 − {number(speed * speed)} = {number(1 - speed * speed)}, and D = √{number(1 - speed * speed)} = {two(D)}. That means that when the lab’s clock shows 1 second, the traveler’s clock shows only {two(D)} seconds. Turned around, one second on the traveler’s clock
+            takes {two(1 / D)} seconds on the lab’s clock. Everything the traveler counts is counted “per second of the traveler’s own clock”, so the traveler counts over a longer stretch of
+            the lab’s time than the lab does.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>An everyday comparison for Step B.</strong> Suppose a tap drips steadily, once every real second, and you time it with a watch that runs slow, so that one “watch second”
+            takes {two(1 / D)} real seconds. Per watch second you count {two(1 / D)} drips, even though the tap has not changed. The drips did not speed up; your clock slowed down. The traveler’s slow
+            clock does the same to everything it counts.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>Step C: the slow clock acts on both effects.</strong> It raises each of the two effects, not just one.
+          </p>
+          <ul style={{ ...paragraphStyle, paddingLeft: '1.25rem' }}>
+            <li>
+              <strong>How often photons arrive.</strong> Counted per second of the traveler’s clock, more photons arrive, by the factor 1 ÷ D = {two(1 / D)}.
+            </li>
+            <li>
+              <strong>The energy of each photon.</strong> A photon’s energy goes with the frequency of its light (as in the introduction, energy = h × frequency), and frequency is a
+              count of wave crests per second. Counted per second of the traveler’s clock, the traveler gets {two(1 / D)} times as many crests, so the traveler measures the light’s frequency,
+              and so each photon’s energy, at {two(1 / D)} times the lab’s value. This is the same number as the color’s shift factor for this star in Experiment 8: the sideways star is
+              bluer, by {two(1 / D)}.
+            </li>
+          </ul>
+          <p style={paragraphStyle}>
+            <strong>Step D: put them together, with made-up numbers.</strong> Suppose the lab’s sensor receives 100 photons each second, each with 1 unit of energy, so the lab measures 100
+            units of energy each second.
+          </p>
+          <ul style={{ ...paragraphStyle, paddingLeft: '1.25rem' }}>
+            <li>
+              <strong>Photons per second.</strong> Counted per second of the traveler’s clock, 100 × {two(1 / D)} = {Math.round(100 / D)} photons arrive.
+            </li>
+            <li>
+              <strong>Energy of each photon.</strong> 1 × {two(1 / D)} = {two(1 / D)} units.
+            </li>
+            <li>
+              <strong>Energy each second.</strong> {Math.round(100 / D)} × {two(1 / D)} = {number(100 * sideways.brightnessFactor)} units, which is {number(sideways.brightnessFactor)} times the lab’s 100 units.
+              This is the brightness factor in the table: (1 ÷ {two(D)}) × (1 ÷ {two(D)}) = {two(1 / D)} × {two(1 / D)} = {number(sideways.brightnessFactor)}.
+            </li>
+          </ul>
+          <p style={paragraphStyle}>
+            <strong>What this tells us.</strong> The star the lab sees sideways looks brighter to the traveler only because of the slow clock, and the slow clock affects the count of photons
+            and the energy of each one, so its effect is applied twice. The color of this star was changed once, by {two(1 / D)}. Its brightness is changed by that number twice over, which is{' '}
+            {number(sideways.brightnessFactor)}. This is also why, for this star, a traveler who is not moving toward or away from it still sees it change: time dilation (Experiment 3)
+            reaches into what the traveler sees.
           </p>
           <p style={paragraphStyle}>
             <strong>5. The worked formula.</strong> B′ ÷ B = (f′ ÷ f)² = ((1 + β cos θ) ÷ D)². For the star the lab sees sideways, cos 90° =

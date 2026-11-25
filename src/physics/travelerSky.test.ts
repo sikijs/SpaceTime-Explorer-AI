@@ -192,3 +192,70 @@ describe('out-of-range input (test 13)', () => {
     expect(() => runTravelerSky(1)).toThrow(RangeError)
   })
 })
+
+// ---- Audit additions (docs/audit/spacetime-geometry/09-draft-wording.md, section 8) ----
+import { checkUpRows, guessMarkerFactor, outcomeOfFactor, waveStrengthRatioOf } from './travelerSky'
+
+describe('the guess markers on the brightness bar', () => {
+  it('stands at x10, x1 and x0.1, on the side of the lab line that matches the guess', () => {
+    expect(guessMarkerFactor('brighter')).toBe(10)
+    expect(guessMarkerFactor('same')).toBe(1)
+    expect(guessMarkerFactor('dimmer')).toBe(0.1)
+    expect(guessMarkerFactor('brighter')).toBeGreaterThan(1)
+    expect(guessMarkerFactor('dimmer')).toBeLessThan(1)
+  })
+})
+
+describe('outcomeOfFactor', () => {
+  it('reads a factor as brighter, the same or dimmer', () => {
+    expect(outcomeOfFactor(4)).toBe('brighter')
+    expect(outcomeOfFactor(1)).toBe('same')
+    expect(outcomeOfFactor(1 + 1e-12)).toBe('same')
+    expect(outcomeOfFactor(0.25)).toBe('dimmer')
+  })
+  it('gives brighter for the star ahead and the sideways star, and dimmer behind, at every speed', () => {
+    for (const speed of SPEEDS) {
+      const stars = runTravelerSky(speed).stars
+      expect(outcomeOfFactor(stars[0].brightnessFactor)).toBe('brighter')
+      expect(outcomeOfFactor(stars[6].brightnessFactor)).toBe('brighter')
+      expect(outcomeOfFactor(stars[12].brightnessFactor)).toBe('dimmer')
+    }
+  })
+})
+
+describe("Einstein's 1905 wave-strength ratio (section 7)", () => {
+  it('equals the brightness factor at every star and speed', () => {
+    for (const speed of SPEEDS) {
+      for (const angle of [...LAB_ANGLES, 195, 270, 345]) {
+        expect(waveStrengthRatioOf(angle, speed)).toBeCloseTo(brightnessFactorOf(angle, speed), 9)
+      }
+    }
+  })
+  it('gives 4.00, 1.5625 and 0.25 at 0.6c ahead, sideways and behind (written by hand)', () => {
+    expect(waveStrengthRatioOf(0, 0.6)).toBeCloseTo(4, 9)
+    expect(waveStrengthRatioOf(90, 0.6)).toBeCloseTo(1.5625, 9)
+    expect(waveStrengthRatioOf(180, 0.6)).toBeCloseTo(0.25, 9)
+  })
+  it('is 1 at speed 0 and throws for a bad speed or angle', () => {
+    expect(waveStrengthRatioOf(37, 0)).toBe(1)
+    expect(() => waveStrengthRatioOf(0, -0.1)).toThrow(RangeError)
+    expect(() => waveStrengthRatioOf(0, 1)).toThrow(RangeError)
+    expect(() => waveStrengthRatioOf(Number.NaN, 0.5)).toThrow(RangeError)
+  })
+})
+
+describe('the check-up rows', () => {
+  it('has three rows, all "the same", at the four speeds', () => {
+    for (const speed of SPEEDS) {
+      const rows = checkUpRows(speed)
+      expect(rows.map((row) => row.labAngle)).toEqual([0, 90, 180])
+      for (const row of rows) expect(row.reading).toBe('the same')
+    }
+  })
+  it('carries the 0.6c numbers', () => {
+    const rows = checkUpRows(0.6)
+    expect(rows[0].found).toBeCloseTo(4, 9)
+    expect(rows[1].found).toBeCloseTo(1.5625, 9)
+    expect(rows[2].found).toBeCloseTo(0.25, 9)
+  })
+})
