@@ -111,6 +111,7 @@ export function SkyPicture({ title, color, stars, showWedges, followAngle, cross
   const ahead = pointAt(0, RADIUS)
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       style={SVG_STYLE}
       role="img"
@@ -363,6 +364,7 @@ export function BrightnessBar({ marks, guesses = null }: { marks: BarMark[]; gue
   }
   return (
     <svg
+      className="narrow-scroll"
       viewBox={`0 0 650 ${height}`}
       style={SVG_STYLE}
       role="img"
