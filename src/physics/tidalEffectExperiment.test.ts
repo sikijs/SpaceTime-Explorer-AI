@@ -10,6 +10,7 @@ import {
   markGuess,
   workedNumbers,
   moonTidalNumbers,
+  shoemakerLevy9Numbers,
   fixedTimeScaleEndSeconds,
   SEPARATION_AXIS_TOP_METERS,
 } from './tidalEffectExperiment'
@@ -249,5 +250,13 @@ describe('Audit update: outcome, guess markers, marking, axis and worked numbers
     expect(m.nearSideDistanceKm).toBe(378029)
     expect(m.farSideDistanceKm).toBe(390771)
     expect(m.nearToFarPullRatio.toFixed(3)).toBe('1.069')
+  })
+
+  it('Comet Shoemaker-Levy 9\'s 21 fragments spanned about 114,000 km, about 9 Earth widths', () => {
+    const c = shoemakerLevy9Numbers()
+    expect(c.fragmentCount).toBe(21)
+    expect(c.spanKm).toBe(114000)
+    expect(c.earthWidthKm).toBe(12742)
+    expect(c.spanInEarthWidths.toFixed(1)).toBe('8.9')
   })
 })

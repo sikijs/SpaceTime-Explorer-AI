@@ -223,3 +223,19 @@ export function moonTidalNumbers(): MoonTidalNumbers {
     nearToFarPullRatio: (farSideDistanceKm / nearSideDistanceKm) ** 2,
   }
 }
+
+// Comet Shoemaker-Levy 9 (the tutor's real example, added 26 November 2026). NASA's Hubble image of 17 May 1994 shows 21 fragments
+// spanning about 114,000 km (NASA, "Comet Shoemaker-Levy 9 Fragments (1994)"). Compared with the width of the Earth (twice the mean
+// radius) so the learner has a sense of scale. 114,000 / 12,742 = about 8.9.
+export interface CometFragmentNumbers {
+  fragmentCount: number
+  spanKm: number
+  earthWidthKm: number
+  spanInEarthWidths: number
+}
+
+export function shoemakerLevy9Numbers(): CometFragmentNumbers {
+  const earthWidthKm = 2 * moonTidalNumbers().earthRadiusKm
+  const spanKm = 114000
+  return { fragmentCount: 21, spanKm, earthWidthKm, spanInEarthWidths: spanKm / earthWidthKm }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { markGuess, finalSeparationMeters, moonTidalNumbers } from '../physics/tidalEffectExperiment'
+import { markGuess, finalSeparationMeters, moonTidalNumbers, shoemakerLevy9Numbers } from '../physics/tidalEffectExperiment'
 import type { PredictionChoice, TidalEffectExperimentResult } from '../physics/tidalEffectExperiment'
 
 // Gravity and Curved Spacetime, Experiment 3's tutor (Part 4), audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
@@ -38,6 +38,7 @@ export function TidalEffectExplanation({
   const planetEnd = finalSeparationMeters(result, 'planet').toFixed(3)
   const start = result.initialSeparationMeters.toFixed(1)
   const moon = moonTidalNumbers()
+  const comet = shoemakerLevy9Numbers()
   return (
     <div>
       <p style={pointStyle}>
@@ -91,6 +92,38 @@ export function TidalEffectExplanation({
         difference in pull is far too small to notice or measure with a ball, which is why one ball in a cabin cannot tell a planet from a
         rocket. Only a long separation, such as an ocean or a whole planet, makes the effect easy to see.
       </p>
+      <p style={pointStyle}>
+        <strong>8. A planet that pulled a comet apart.</strong> Tides can do more than raise the sea. In July 1992 a comet, Shoemaker-Levy 9,
+        passed very close to Jupiter. NASA says it was torn apart by tidal forces resulting from the planet&rsquo;s powerful gravity. The
+        side of the comet nearer Jupiter was pulled harder than the side farther away, which is the same difference you met in point 5. When the Hubble Space Telescope photographed it on 17 May 1994, there were {comet.fragmentCount}{' '}
+        fragments in a row, spanning about {comet.spanKm.toLocaleString('en-US')} km. That is about{' '}
+        {comet.spanInEarthWidths.toFixed(0)} times the width of the Earth ({comet.spanKm.toLocaleString('en-US')} ÷{' '}
+        {comet.earthWidthKm.toLocaleString('en-US')} = {comet.spanInEarthWidths.toFixed(1)}). In July 1994 the fragments hit Jupiter.
+      </p>
+      <figure style={{ margin: '1rem 0', padding: 0 }}>
+        <img
+          src={`${import.meta.env.BASE_URL}images/gravity-tidal/sl9-nasa-hubble-1994.jpg`}
+          alt="A diagonal line of about twenty small glowing red-orange fragments on a black background, each with a faint fuzzy tail."
+          width={1280}
+          height={640}
+          style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: '6px' }}
+        />
+        <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', color: '#333', lineHeight: '1.6' }}>
+          <strong>A real photograph: the fragments of Comet Shoemaker-Levy 9, seen by Hubble on 17 May 1994.</strong> <em>Image: NASA/ESA, H.
+          Weaver and E. Smith (STScI).</em>
+          <br />
+          <strong>What you are looking at.</strong> Each bright dot is one piece of the broken comet, and a faint fuzzy patch sits beside most
+          of them. The pieces are in a line, and the line is about {comet.spanKm.toLocaleString('en-US')} km long.
+          <br />
+          <strong>Why it matters.</strong> This is the stretching side of the tidal effect from point 5, at work on a real object far
+          bigger than your cabin. Jupiter pulled the near side of the comet harder than the far side until the comet could no longer hold
+          together.
+          <br />
+          <strong>Where the real picture comes from.</strong> <em>Measured</em>: photographed by the Hubble Space Telescope. It is a real
+          picture, not one of this page&rsquo;s drawings, and it carries no guess mark. The span and the count are NASA&rsquo;s; the
+          comparison with the Earth is calculated here.
+        </figcaption>
+      </figure>
       <p style={{ ...pointStyle, marginBottom: 0 }}>
         Try other settings in Part 2 to see the same thing: whatever acceleration you choose, the rocket cabin's line stays at {start} m, and
         the bigger the strength, the further the planet cabin's line ends from it.

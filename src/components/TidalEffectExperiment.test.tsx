@@ -10,6 +10,8 @@ import {
   LabelledCabin,
   Part1Caption,
   Part1Graph,
+  SetupSketch,
+  SetupSketchCaption,
   TidalEffectExperiment,
   INITIAL_HEIGHT_METERS,
   INITIAL_SEPARATION_METERS,
@@ -211,5 +213,35 @@ describe('Gravity 3 renders', () => {
     }
     const html = renderToStaticMarkup(createElement(TidalEffectExplanation, { planetPrediction: 'converge', rocketPrediction: 'same', result: at(1, 0.3) }))
     expect(html).toContain('matched')
+  })
+
+  it('the introduction sketch labels both cabins, the balls, the 1 m and 2 m, and draws no arrows or result', () => {
+    const html = renderToStaticMarkup(createElement(SetupSketch))
+    for (const label of ['Planet cabin', 'Rocket cabin', 'ground of a planet', '1 m apart', '2 m above', 'Gravity pulls the balls down', 'A rocket pushes the cabin up']) {
+      expect(html).toContain(label)
+    }
+    expect(html).not.toContain('<polygon points="270')
+    expect(html).not.toContain('NaN')
+    const caption = renderToStaticMarkup(createElement(SetupSketchCaption))
+    expect(caption).toContain('How to read this drawing.')
+    expect(caption).toContain('Why it matters:')
+    expect(caption).toContain('Imagined for explanation')
+    expect(caption).not.toContain('tidal')
+  })
+
+  it('the labelled cabin has the dark picture background', () => {
+    const html = renderToStaticMarkup(createElement(LabelledCabin, { label: 'x', result: at(1, 0.3), scene: 'planet', elapsedSeconds: 0, strengthG: 1 }))
+    expect(html).toContain('#0b1020')
+  })
+
+  it('the explanation gives the Shoemaker-Levy 9 photograph with the module\'s numbers and a credit', () => {
+    const html = renderToStaticMarkup(createElement(TidalEffectExplanation, { planetPrediction: 'converge', rocketPrediction: 'same', result: at(1, 0.3) }))
+    expect(html).toContain('A planet that pulled a comet apart.')
+    expect(html).toContain('sl9-nasa-hubble-1994.jpg')
+    expect(html).toContain('NASA/ESA, H.')
+    expect(html).toContain('21')
+    expect(html).toContain('114,000')
+    expect(html).toContain('8.9')
+    expect(html).toContain('Where the real picture comes from.')
   })
 })

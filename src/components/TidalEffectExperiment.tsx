@@ -158,6 +158,7 @@ export function LabelledCabin({
   const centerPx = 220 / 2
   const isPlanet = scene === 'planet'
   const color = isPlanet ? GRAVITY_ARROW_COLOR : ROCKET_ARROW_COLOR
+  const arrowColor = isPlanet ? '#4ade80' : '#f87171' // lighter green and red, so they show on the dark box
   const length = arrowLengthPx(strengthG)
 
   return (
@@ -169,7 +170,15 @@ export function LabelledCabin({
       {pinkNote && <p style={{ margin: '0 0 0.35rem', fontSize: '0.8rem', fontWeight: 'bold', color: YOURS_COLOR }}>{pinkNote}</p>}
       <div
         className="exp-card"
-        style={{ position: 'relative', height: `${CABIN_HEIGHT_PX}px`, width: '220px', margin: '0.4rem auto 0', overflow: 'hidden' }}
+        style={{
+          position: 'relative',
+          height: `${CABIN_HEIGHT_PX}px`,
+          width: '220px',
+          margin: '0.4rem auto 0',
+          overflow: 'hidden',
+          backgroundColor: '#0b1020', // dark picture background, like the page's other drawings
+          border: '1px solid #334155',
+        }}
       >
         {[
           { offsetMeters: positions.leftBallOffset, color: LEFT_BALL_COLOR },
@@ -200,13 +209,13 @@ export function LabelledCabin({
               gap: '2px',
             }}
           >
-            <Arrow direction="down" color={color} length={length} />
-            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color, marginTop: '3px' }}>gravity</span>
+            <Arrow direction="down" color={arrowColor} length={length} />
+            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: arrowColor, marginTop: '3px' }}>gravity</span>
           </div>
         ) : (
           <div style={{ position: 'absolute', right: '10px', bottom: '22px', display: 'flex', alignItems: 'flex-end', gap: '2px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color, marginBottom: '3px' }}>rocket push</span>
-            <Arrow direction="up" color={color} length={length} />
+            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: arrowColor, marginBottom: '3px' }}>rocket push</span>
+            <Arrow direction="up" color={arrowColor} length={length} />
           </div>
         )}
         <div
@@ -215,11 +224,11 @@ export function LabelledCabin({
             left: 0,
             right: 0,
             bottom: 0,
-            borderTop: '3px solid var(--text-muted)',
+            borderTop: '3px solid #8a94a6',
             textAlign: 'left',
             paddingLeft: '0.4rem',
             fontSize: '0.7rem',
-            color: 'var(--text-muted)',
+            color: '#cbd5e1',
           }}
         >
           floor
@@ -295,6 +304,16 @@ const START_LINKS = [
 ]
 
 const AFTER_LINKS = [
+  {
+    href: 'https://science.nasa.gov/solar-system/comets/p-shoemaker-levy-9',
+    label: 'NASA: "Comet Shoemaker-Levy 9"',
+    what: 'the story of the comet in the tutor’s point 8: it passed close to Jupiter in July 1992, was torn apart by tidal forces from the planet’s gravity, and its fragments hit Jupiter in July 1994. (NASA Science; page last updated 19 May 2025.)',
+  },
+  {
+    href: 'https://science.nasa.gov/resource/comet-shoemaker-levy-9-fragments-1994',
+    label: 'NASA: "Comet Shoemaker-Levy 9 Fragments (1994)"',
+    what: 'the Hubble photograph shown in the tutor, with NASA’s caption: all 21 fragments, spanning about 114,000 km (710,000 miles). (NASA Science; image of 17 May 1994, credit NASA/ESA, H. Weaver and E. Smith, STScI; page last updated 2 November 2024.)',
+  },
   {
     href: 'https://www.nesdis.noaa.gov/about/k-12-education/oceans-coasts/what-causes-tides',
     label: 'NOAA NESDIS: "What Causes Tides?"',
@@ -673,6 +692,89 @@ export function LookFor({ items }: { items: Array<{ look: string; means: string;
   )
 }
 
+// The introduction's setup sketch (added 26 November 2026): the two cabins and the two balls, before any drop. Like the labelled cabins
+// it draws no inward or slanted arrow, because a converging pull would show the answer before the learner has predicted (§12).
+export function SetupSketch() {
+  return (
+    <svg viewBox="0 0 600 300" role="img" aria-label="Two cabins side by side. On the left, the planet cabin sits on the ground of a planet. On the right, the rocket cabin has a rocket flame under it. Each cabin has two balls side by side, 1 metre apart, 2 metres above the floor." style={{ ...svgStyle, maxWidth: '600px' }}>
+      <rect x={0} y={0} width={600} height={300} fill="#0b1020" rx={8} />
+      {/* planet cabin */}
+      <text x={150} y={22} fontSize="13" fontWeight="bold" fill={PLANET_COLOR} textAnchor="middle">Planet cabin</text>
+      <rect x={60} y={34} width={180} height={190} fill="none" stroke={TEXT_COLOR} strokeWidth={3} />
+      <rect x={30} y={224} width={240} height={34} fill="#334155" />
+      <text x={150} y={246} fontSize="12" fill={TEXT_COLOR} textAnchor="middle">ground of a planet</text>
+      <circle cx={110} cy={80} r={11} fill={LEFT_BALL_COLOR} />
+      <circle cx={190} cy={80} r={11} fill={RIGHT_BALL_COLOR} />
+      <line x1={110} y1={104} x2={190} y2={104} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={110} y1={98} x2={110} y2={110} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={190} y1={98} x2={190} y2={110} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <text x={150} y={124} fontSize="12" fill={MUTED_COLOR} textAnchor="middle">1 m apart</text>
+      <line x1={70} y1={92} x2={70} y2={222} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <text x={76} y={170} fontSize="11" fill={MUTED_COLOR}>2 m above</text>
+      <text x={76} y={184} fontSize="11" fill={MUTED_COLOR}>the floor</text>
+      <text x={150} y={278} fontSize="12" fontWeight="bold" fill="#4ade80" textAnchor="middle">Gravity pulls the balls down</text>
+      {/* rocket cabin */}
+      <text x={450} y={22} fontSize="13" fontWeight="bold" fill={ROCKET_COLOR} textAnchor="middle">Rocket cabin</text>
+      <rect x={360} y={34} width={180} height={190} fill="none" stroke={TEXT_COLOR} strokeWidth={3} />
+      <polygon points="420,224 480,224 450,262" fill="#f97316" opacity={0.9} />
+      <circle cx={410} cy={80} r={11} fill={LEFT_BALL_COLOR} />
+      <circle cx={490} cy={80} r={11} fill={RIGHT_BALL_COLOR} />
+      <line x1={410} y1={104} x2={490} y2={104} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={410} y1={98} x2={410} y2={110} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={490} y1={98} x2={490} y2={110} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <text x={450} y={124} fontSize="12" fill={MUTED_COLOR} textAnchor="middle">1 m apart</text>
+      <line x1={370} y1={92} x2={370} y2={222} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <text x={376} y={170} fontSize="11" fill={MUTED_COLOR}>2 m above</text>
+      <text x={376} y={184} fontSize="11" fill={MUTED_COLOR}>the floor</text>
+      <text x={450} y={278} fontSize="12" fontWeight="bold" fill="#f87171" textAnchor="middle">A rocket pushes the cabin up</text>
+    </svg>
+  )
+}
+
+export function SetupSketchCaption() {
+  return (
+    <CaptionBox>
+      <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
+        <strong>How to read this drawing.</strong> It is a sketch of the setup before anything is dropped, made for this page. It shows
+        nothing that was measured or calculated, and it does not show what the balls do.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>The left box</strong> is the planet cabin. It sits on the ground of a planet (the grey strip), so gravity pulls the balls
+          toward the floor. <strong>The right box</strong> is the rocket cabin. It is in deep space, and the rocket flame under it pushes
+          the whole cabin upward.
+        </li>
+        <li>
+          <strong>The teal ball</strong> is the left ball and <strong>the red ball</strong> is the right ball, in both cabins. They are the
+          same colours in the animations below, so you can follow each one.
+        </li>
+        <li>
+          <strong>&ldquo;1 m apart&rdquo;</strong> is the gap between the two balls, side by side. <strong>The grey line on the
+          left</strong> shows that the balls start 2 metres above the floor. A metre is a little more than a big stride.
+        </li>
+      </ul>
+      <LookFor
+        items={[
+          {
+            look: 'The two balls in each box, 1 m apart.',
+            means: 'They start in two different places, side by side and at rest, exactly the same in both boxes.',
+            matters: 'Because they start the same way, any difference you see later in the gap between them has to come from the cabin, not from the start.',
+          },
+          {
+            look: 'The planet box with its gravity label, and the rocket box with its flame.',
+            means: 'One box is pulled by a planet, the other is pushed by a rocket, and the page makes the two as strong as each other.',
+            matters: 'This is Experiment 1\'s pair of boxes again, so any new difference is about having two balls, not about one box being stronger.',
+          },
+        ]}
+      />
+      <p style={{ marginTop: 0, marginBottom: 0 }}>
+        <strong>Where the real picture comes from.</strong> <em>Imagined for explanation:</em> a drawing made for this page. It is not a
+        photograph and not a measurement, and it carries no guess mark.
+      </p>
+    </CaptionBox>
+  )
+}
+
 export const listStyle = { marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' } as const
 
 export function Part1Caption() {
@@ -908,13 +1010,20 @@ export function TidalEffectExperiment({ onComplete, onTutorComplete }: TidalEffe
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
-            <strong>The question.</strong> In Experiment 1 (the equivalence principle), a single ball fell the same way whether your cabin
-            sat still under gravity or accelerated through space. This time we drop two balls side by side. Does the same hold for two
-            balls?
+            <strong>What Experiment 1 showed.</strong> Imagine you are sealed inside a closed box with no windows, and you let go of one
+            ball. If the box rests on the ground, gravity pulls the ball down to the floor. If the box is far out in empty space with a
+            rocket pushing it upward, faster and faster, nothing pulls the ball. It stays where you let go, and the floor speeds up to
+            meet it. Inside the box the two look exactly the same, so with one ball you cannot tell which box you are in.
           </p>
           <p style={paragraph}>
-            <strong>Why even ask this.</strong> One ball can only tell you how it moves. Two balls dropped side by side also let you watch
-            something new: the distance between them. This experiment looks at that distance in both cabins.
+            <strong>The question.</strong> This time we drop two balls side by side in each box, 1 metre apart. Do the two balls behave the
+            same way in both boxes?
+          </p>
+          <p style={paragraph}>
+            <strong>Why even ask this.</strong> One ball sits in one place. Two balls sit in two different places, and with two you can
+            watch something a single ball cannot show: the distance between them. If a planet&rsquo;s pull and a rocket&rsquo;s push were
+            the same in every way, that distance would behave the same in both boxes, and the two boxes still could not be told apart. If it
+            does not, they can. This experiment checks which.
           </p>
           <p style={paragraph}>
             <strong>How this page is laid out.</strong> Below this introduction the page is in four sections, called Parts, each with a
@@ -929,6 +1038,8 @@ export function TidalEffectExperiment({ onComplete, onTutorComplete }: TidalEffe
             pull and push are 1g (about 9.8 metres per second faster every second, explained in Experiment 1) and the strength is 0.3
             (explained below). In Part 2 you choose other values and drop the balls again.
           </p>
+          <SetupSketch />
+          <SetupSketchCaption />
           <p style={paragraph}>
             <strong>What &ldquo;strength&rdquo; means.</strong> Strength is one number that stands in for how big the cabin is compared
             with the planet it sits on. A real planet is so much bigger than any cabin that this number would be far too small to see, so
@@ -1303,8 +1414,9 @@ export function TidalEffectExperiment({ onComplete, onTutorComplete }: TidalEffe
             {explained && (
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> This page names tides, which the tutor names first, so
-                  it was held back until now. Checked on 12 November 2026. The link opens in a new tab.
+                  <strong>More to read, now that you have the explanation.</strong> These pages name tides and say what a planet&rsquo;s pull
+                  can do, which the tutor says first, so they were held back until now. Checked on 12 November 2026 (the two NASA
+                  Shoemaker-Levy 9 pages on 26 November 2026). Each link opens in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (
