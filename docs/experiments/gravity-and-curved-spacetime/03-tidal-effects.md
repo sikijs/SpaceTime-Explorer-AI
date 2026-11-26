@@ -275,3 +275,24 @@ Built to `docs/audit/gravity-and-curved-spacetime/03-draft-wording.md` ("all def
 | The sideways squeeze (the balls drifting together) | **No plain official page found.** Both tides pages describe ocean bulges along the line to the Moon, not the squeeze | Open (§29 rule 3(c)): the tutor's "the same kind of effect" rests on the NOAA page's "stretching and squashing" wording only |
 | Moon distance 384,400 km and Earth radius 6,371 km (tutor point 6) | Standard values, **no page fetched or linked for them** | Open: add a source if the owner wants one |
 | Other candidates | NASA Science, "Tides" (updated 12 February 2026): read, not linked (it calls the solid Earth "football-shaped, elongated at the equator and shortened at the poles", an odd simplification, and says nothing plain about the squeeze) | Not linked |
+
+## Audit Update: added detail (2026-11-26)
+
+Built at the owner's request ("audit exp 3 the same way"), to `docs/audit/gravity-and-curved-spacetime/03-enrichment-draft-wording.md`. **Not committed; the wording is not yet approved line by line** (§28.1). The prediction, graph, guess marks, Parts 2 and 3, the Words box and every existing physics number do not change.
+
+**What changed.**
+- **Introduction.** A new "What Experiment 1 showed" (the sealed box, one ball, both boxes looking the same); a sharper "The question" and "Why even ask this" (two balls sit in two places, and the distance between them is what a single ball cannot show); and a labelled setup drawing (both cabins, the teal and red balls, "1 m apart", "2 m above the floor") with a full caption. No arrows are drawn on the balls, so the drawing does not show the answer (§12).
+- **Tutor.** A new point 8, "A planet that pulled a comet apart": Comet Shoemaker-Levy 9, torn apart by Jupiter's tidal forces after a close approach in July 1992 (NASA); 21 fragments spanning about 114,000 km on 17 May 1994, about 9 Earth widths (module-computed); with NASA's Hubble photograph (credit NASA/ESA, H. Weaver and E. Smith, STScI), a caption in the four-part form, and a "Where the real picture comes from" line.
+- **Links after the tutor.** NASA, "Comet Shoemaker-Levy 9" and NASA, "Comet Shoemaker-Levy 9 Fragments (1994)", ahead of NOAA.
+- **Cabins.** `LabelledCabin` now has the dark picture background with lighter arrows and a light floor label. This also darkens **Gravity 5's** cabins, which use the same component.
+
+**Physics module (new, tested).** `shoemakerLevy9Numbers()` in `tidalEffectExperiment.ts` (21 fragments, 114,000 km, Earth width 12,742 km, 8.9 Earth widths): one new test (the file's tests: see the run). The page also has 3 new render tests in `TidalEffectExperiment.test.tsx` (intro sketch and caption, dark cabin, the comet point). The full suite passes (156 files, 4,706 tests).
+
+| Idea | Source | Status |
+|---|---|---|
+| A planet's tidal forces can tear a body apart; the 1992 close approach; 1994 impacts | NASA Science, "Comet Shoemaker-Levy 9" | Linked after the tutor; read through a helper on 2026-11-26 |
+| 21 fragments, about 114,000 km; the Hubble photograph | NASA Science, "Comet Shoemaker-Levy 9 Fragments (1994)" | Linked after the tutor and shown in it; image viewed. **Reuse terms not stated on the page** |
+| The sideways squeeze | still none | Unchanged: the comet shows the stretching side (point 5), not the squeeze. §29 rule 3(c) gap stays open |
+
+**Open.** The explanation that the near side was pulled harder is the page's wording, not NASA's. "A metre is a little more than a big stride" has no source. The two NASA pages were read through a helper's short quotes. NASA's reuse terms were not read. The tutor's explanation (with the photograph) was not opened in a browser; the intro drawing and dark cabins were. Not checked: narrow widths, dark mode, Gravity 5's cabins by eye, a real learner.
+
