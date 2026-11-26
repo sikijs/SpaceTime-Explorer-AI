@@ -251,7 +251,7 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
         {formatClockReading(ownReading)}
       </div>
       <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>{readingNote}</p>
-      <div style={{ backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.5rem' }}>
+      <div style={{ backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${viewWidth} ${VIEW_HEIGHT}`}
           role="img"
@@ -259,7 +259,7 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
           style={{ width: '100%', maxWidth: wide ? '100%' : '220px', height: 'auto' }}
         >
           {/* The title is split at its colon onto two lines, so it is not cut off at the edges of the narrow drawing. */}
-          <text x={viewWidth / 2} y={14} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#f1f5f9">
+          <text x={viewWidth / 2} y={14} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#222">
             {drawingTitle.split(': ').map((line, i, lines) => (
               <tspan key={i} x={viewWidth / 2} dy={i === 0 ? 0 : 12}>
                 {i < lines.length - 1 ? `${line}:` : line}
@@ -273,7 +273,7 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
                 y1={topY}
                 x2={startX + halfMirror}
                 y2={topY}
-                stroke="#8a94a6"
+                stroke="#999"
                 strokeWidth="2"
                 strokeDasharray="4 3"
               />
@@ -282,7 +282,7 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
                 y1={bottomY}
                 x2={startX + halfMirror}
                 y2={bottomY}
-                stroke="#8a94a6"
+                stroke="#999"
                 strokeWidth="2"
                 strokeDasharray="4 3"
               />
@@ -290,22 +290,22 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
           )}
           {showStartLabels && (
             <>
-              <text x={startX} y={topY - 24} textAnchor="middle" fontSize="10" fill="#aab4c4">
+              <text x={startX} y={topY - 24} textAnchor="middle" fontSize="10" fill="#666">
                 start
               </text>
-              <text x={startX} y={bottomY + 32} textAnchor="middle" fontSize="10" fill="#aab4c4">
+              <text x={startX} y={bottomY + 32} textAnchor="middle" fontSize="10" fill="#666">
                 start
               </text>
             </>
           )}
           <polyline points={trace.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#e6a700" strokeWidth="2" />
-          <line x1={currentX - halfMirror} y1={topY} x2={currentX + halfMirror} y2={topY} stroke="#e5e7eb" strokeWidth="6" />
-          <line x1={currentX - halfMirror} y1={bottomY} x2={currentX + halfMirror} y2={bottomY} stroke="#e5e7eb" strokeWidth="6" />
+          <line x1={currentX - halfMirror} y1={topY} x2={currentX + halfMirror} y2={topY} stroke="#333" strokeWidth="6" />
+          <line x1={currentX - halfMirror} y1={bottomY} x2={currentX + halfMirror} y2={bottomY} stroke="#333" strokeWidth="6" />
           <circle cx={currentX} cy={pulseY} r="6" fill="#e6a700" />
-          <text x={currentX} y={topY - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#f1f5f9">
+          <text x={currentX} y={topY - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#222">
             Top mirror
           </text>
-          <text x={currentX} y={bottomY + 18} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#f1f5f9">
+          <text x={currentX} y={bottomY + 18} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#222">
             Bottom mirror
           </text>
           <text
@@ -314,18 +314,18 @@ export function LightClockPanel({ title, readingNote, drawingTitle, geometry, st
             textAnchor={pulseLabelLeft ? 'end' : 'start'}
             fontSize="10"
             fontWeight="bold"
-            fill="#f5c542"
+            fill="#7a5600"
           >
             Light pulse
           </text>
           <line x1={10} y1={VIEW_HEIGHT - 26} x2={30} y2={VIEW_HEIGHT - 26} stroke="#e6a700" strokeWidth="2" />
-          <text x={36} y={VIEW_HEIGHT - 22} fontSize="10" fill="#cbd5e1">
+          <text x={36} y={VIEW_HEIGHT - 22} fontSize="10" fill="#444">
             Path of the light
           </text>
           {showStart && (
             <>
-              <line x1={10} y1={VIEW_HEIGHT - 10} x2={30} y2={VIEW_HEIGHT - 10} stroke="#8a94a6" strokeWidth="2" strokeDasharray="4 3" />
-              <text x={36} y={VIEW_HEIGHT - 6} fontSize="10" fill="#cbd5e1">
+              <line x1={10} y1={VIEW_HEIGHT - 10} x2={30} y2={VIEW_HEIGHT - 10} stroke="#999" strokeWidth="2" strokeDasharray="4 3" />
+              <text x={36} y={VIEW_HEIGHT - 6} fontSize="10" fill="#444">
                 Where the mirrors started
               </text>
             </>

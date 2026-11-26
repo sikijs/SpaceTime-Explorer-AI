@@ -78,7 +78,6 @@ function pixelsPerLightSecond(geometry: InvariantLightSpeedResult): number {
 interface PanelProps {
   title: string
   titleColor: string
-  svgTitleColor: string
   titleLines: string[] // drawn inside the picture, one line each, so a long title is not cut off at the edges
   readingNote: string
   geometry: InvariantLightSpeedResult
@@ -95,7 +94,6 @@ interface PanelProps {
 function LightClockPanel({
   title,
   titleColor,
-  svgTitleColor,
   titleLines,
   readingNote,
   geometry,
@@ -138,14 +136,14 @@ function LightClockPanel({
         {formatClockReading(clockReading)}
       </div>
       <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>{readingNote}</p>
-      <div style={{ backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.5rem' }}>
+      <div style={{ backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${viewWidth} ${VIEW_HEIGHT}`}
           role="img"
           aria-label={`${titleLines.join(' ')}: light pulse travelling between two mirrors`}
           style={{ width: '100%', maxWidth: wide ? '100%' : '220px', height: 'auto' }}
         >
-          <text x={viewWidth / 2} y={14} textAnchor="middle" fontSize="11" fontWeight="bold" fill={svgTitleColor}>
+          <text x={viewWidth / 2} y={14} textAnchor="middle" fontSize="11" fontWeight="bold" fill={titleColor}>
             {titleLines.map((line, i) => (
               <tspan key={i} x={viewWidth / 2} dy={i === 0 ? 0 : 12}>
                 {line}
@@ -154,28 +152,28 @@ function LightClockPanel({
           </text>
           {showStart && (
             <>
-              <line x1={startX - halfMirror} y1={topY} x2={startX + halfMirror} y2={topY} stroke="#8a94a6" strokeWidth="2" strokeDasharray="4 3" />
-              <line x1={startX - halfMirror} y1={bottomY} x2={startX + halfMirror} y2={bottomY} stroke="#8a94a6" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1={startX - halfMirror} y1={topY} x2={startX + halfMirror} y2={topY} stroke="#999" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1={startX - halfMirror} y1={bottomY} x2={startX + halfMirror} y2={bottomY} stroke="#999" strokeWidth="2" strokeDasharray="4 3" />
             </>
           )}
           {showStartLabels && (
             <>
-              <text x={startX} y={topY - 24} textAnchor="middle" fontSize="10" fill="#aab4c4">
+              <text x={startX} y={topY - 24} textAnchor="middle" fontSize="10" fill="#666">
                 start
               </text>
-              <text x={startX} y={bottomY + 32} textAnchor="middle" fontSize="10" fill="#aab4c4">
+              <text x={startX} y={bottomY + 32} textAnchor="middle" fontSize="10" fill="#666">
                 start
               </text>
             </>
           )}
           <polyline points={trace.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke={pulseColor} strokeWidth="2" />
-          <line x1={currentX - halfMirror} y1={topY} x2={currentX + halfMirror} y2={topY} stroke="#e5e7eb" strokeWidth="6" />
-          <line x1={currentX - halfMirror} y1={bottomY} x2={currentX + halfMirror} y2={bottomY} stroke="#e5e7eb" strokeWidth="6" />
+          <line x1={currentX - halfMirror} y1={topY} x2={currentX + halfMirror} y2={topY} stroke="#333" strokeWidth="6" />
+          <line x1={currentX - halfMirror} y1={bottomY} x2={currentX + halfMirror} y2={bottomY} stroke="#333" strokeWidth="6" />
           <circle cx={currentX} cy={pulseY} r="6" fill={pulseColor} />
-          <text x={currentX} y={topY - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#f1f5f9">
+          <text x={currentX} y={topY - 10} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#222">
             Top mirror
           </text>
-          <text x={currentX} y={bottomY + 18} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#f1f5f9">
+          <text x={currentX} y={bottomY + 18} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#222">
             Bottom mirror
           </text>
           <text
@@ -189,13 +187,13 @@ function LightClockPanel({
             Light pulse
           </text>
           <line x1={10} y1={VIEW_HEIGHT - 26} x2={30} y2={VIEW_HEIGHT - 26} stroke={pulseColor} strokeWidth="2" />
-          <text x={36} y={VIEW_HEIGHT - 22} fontSize="10" fill="#cbd5e1">
+          <text x={36} y={VIEW_HEIGHT - 22} fontSize="10" fill="#444">
             Path of the light
           </text>
           {showStart && (
             <>
-              <line x1={10} y1={VIEW_HEIGHT - 10} x2={30} y2={VIEW_HEIGHT - 10} stroke="#8a94a6" strokeWidth="2" strokeDasharray="4 3" />
-              <text x={36} y={VIEW_HEIGHT - 6} fontSize="10" fill="#cbd5e1">
+              <line x1={10} y1={VIEW_HEIGHT - 10} x2={30} y2={VIEW_HEIGHT - 10} stroke="#999" strokeWidth="2" strokeDasharray="4 3" />
+              <text x={36} y={VIEW_HEIGHT - 6} fontSize="10" fill="#444">
                 Where the mirrors started
               </text>
             </>
@@ -239,7 +237,6 @@ export function ThreeClockPanels({
         <LightClockPanel
           title="Rest Clock"
           titleColor={REST_DARK}
-          svgTitleColor={REST_COLOR}
           titleLines={['Rest clock:', 'at rest in the lab']}
           readingNote={readingNote}
           geometry={geometry}
@@ -249,12 +246,11 @@ export function ThreeClockPanels({
           phase={state.restClock.phase}
           sidewaysOffset={0}
           pulseColor="#e6a700"
-          pathLabelColor="#f5c542"
+          pathLabelColor="#7a5600"
         />
         <LightClockPanel
           title="Moving Clock, everyday rule (imagined)"
           titleColor={IMAGINED_DARK}
-          svgTitleColor={IMAGINED_COLOR}
           titleLines={['IMAGINED: moving clock,', 'everyday rule,', 'seen from the lab']}
           readingNote={readingNote}
           geometry={geometry}
@@ -263,13 +259,12 @@ export function ThreeClockPanels({
           pulseHeight={state.everydayRule.pulseHeight}
           phase={state.everydayRule.phase}
           sidewaysOffset={state.everydayRule.sidewaysOffset}
-          pulseColor={IMAGINED_COLOR}
-          pathLabelColor={IMAGINED_COLOR}
+          pulseColor={IMAGINED_DARK}
+          pathLabelColor={IMAGINED_DARK}
         />
         <LightClockPanel
           title="Moving Clock, light's actual rule"
           titleColor={ACTUAL_DARK}
-          svgTitleColor={ACTUAL_COLOR}
           titleLines={['Moving clock,', "light's actual rule:", 'seen from the lab']}
           readingNote={readingNote}
           geometry={geometry}
@@ -279,7 +274,7 @@ export function ThreeClockPanels({
           phase={state.actualRule.phase}
           sidewaysOffset={state.actualRule.sidewaysOffset}
           pulseColor="#e6a700"
-          pathLabelColor="#f5c542"
+          pathLabelColor="#7a5600"
         />
       </div>
     </div>
