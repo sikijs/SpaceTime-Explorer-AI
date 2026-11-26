@@ -33,6 +33,8 @@ const YOURS_LIGHT_COLOR = '#f9a8d4' // light pink: Cabin B in Part 2's own accel
 const REFERENCE_COLOR = '#9ca3af' // grey: the 1g curve from Part 1, for comparison
 const GRAVITY_COLOR = '#16a34a' // green: gravity's pull on the ball in Cabin A
 const ROCKET_COLOR = '#dc2626' // red: the rocket's push on the cabin in Cabin B
+const GRAVITY_LIGHT = '#4ade80' // the same green, lighter, for the black cabin box
+const ROCKET_LIGHT = '#f87171' // the same red, lighter, for the black cabin box
 
 // Part 1 uses 1g, the preset the page has always opened on; Part 2 lets the learner choose another.
 const PART1_RESULT = runEquivalencePrincipleExperiment(1 * EARTH_GRAVITY, INITIAL_HEIGHT_METERS)
@@ -106,7 +108,8 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 11 November 2026 (see the audit's draft wording, section 2). The first is linked from the start. The others say
+// Pages fetched on 11 November 2026 (see the audit's draft wording, section 2); the two NASA microgravity pages on 26 November 2026
+// (01-enrichment-draft-wording.md, section 2). The first is linked from the start. The others say
 // what the experiment is about and what real experiments found, so they appear only after the tutor's explanation (§12).
 const START_LINKS = [
   {
@@ -117,6 +120,16 @@ const START_LINKS = [
 ]
 
 const AFTER_LINKS = [
+  {
+    href: 'https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/',
+    label: 'NASA: "What Is Microgravity?" (for students)',
+    what: 'a plain account of why astronauts float: they are in free fall, falling around Earth with the station, and gravity at the station’s height is still about 90 percent of its strength on the ground. It also compares this with a falling cabin on a fun-park ride. (NASA STEM Team; published 15 February 2012, page updated 18 November 2026; written for students.)',
+  },
+  {
+    href: 'https://www.nasa.gov/centers-and-facilities/glenn/what-is-microgravity/',
+    label: 'NASA: "What is Microgravity?" (Glenn)',
+    what: 'the same idea with an apple: the apple, the astronaut and the station all fall together, around Earth and not toward it. It gives gravity at about 250 miles up as 88.8 percent of its strength on the ground. (NASA; published 13 February 2009, page updated 25 July 2023.)',
+  },
   {
     href: 'https://www.einstein-online.info/en/spotlight/equivalence_principle/',
     label: 'Einstein Online: "The elevator, the rocket, and gravity: the equivalence principle"',
@@ -264,6 +277,7 @@ export function Cabin({
           width: '190px',
           margin: '0.4rem auto 0',
           overflow: 'hidden',
+          backgroundColor: '#0b1020',
         }}
       >
         <div
@@ -275,7 +289,8 @@ export function Cabin({
             width: `${BALL_SIZE_PX}px`,
             height: `${BALL_SIZE_PX}px`,
             borderRadius: '50%',
-            background: 'var(--gradient-primary)',
+            background: 'radial-gradient(circle at 35% 30%, #a5f3fc, #22d3ee 55%, #06b6d4)', // bright cyan, so it shows on the black box
+            boxShadow: '0 0 8px rgba(34, 211, 238, 0.6)',
           }}
         />
         <span
@@ -284,20 +299,20 @@ export function Cabin({
             left: `calc(50% + ${BALL_SIZE_PX / 2 + 4}px)`,
             top: `${ballTopPx + 3}px`,
             fontSize: '0.7rem',
-            color: 'var(--text-muted)',
+            color: '#cbd5e1',
           }}
         >
           ball
         </span>
         {isGravity ? (
           <div style={{ position: 'absolute', right: `calc(50% + ${BALL_SIZE_PX / 2 + 6}px)`, top: `${Math.min(ballTopPx, CABIN_HEIGHT_PX - 24 - length)}px`, display: 'flex', alignItems: 'flex-start', gap: '2px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color, marginTop: '3px' }}>gravity</span>
-            <Arrow direction="down" color={color} length={length} />
+            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: GRAVITY_LIGHT, marginTop: '3px' }}>gravity</span>
+            <Arrow direction="down" color={GRAVITY_LIGHT} length={length} />
           </div>
         ) : (
           <div style={{ position: 'absolute', right: '10px', bottom: '22px', display: 'flex', alignItems: 'flex-end', gap: '2px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color, marginBottom: '3px' }}>rocket push</span>
-            <Arrow direction="up" color={color} length={length} />
+            <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: ROCKET_LIGHT, marginBottom: '3px' }}>rocket push</span>
+            <Arrow direction="up" color={ROCKET_LIGHT} length={length} />
           </div>
         )}
         <div
@@ -306,11 +321,11 @@ export function Cabin({
             left: 0,
             right: 0,
             bottom: 0,
-            borderTop: '3px solid var(--text-muted)',
+            borderTop: '3px solid #8a94a6',
             textAlign: 'left',
             paddingLeft: '0.4rem',
             fontSize: '0.7rem',
-            color: 'var(--text-muted)',
+            color: '#cbd5e1',
           }}
         >
           floor
@@ -1078,8 +1093,8 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
                   <strong>More to read, now that you have the explanation.</strong> These pages say what the experiment was about and
-                  what real experiments found, so they were held back until now. Checked on 11 November 2026. Each link opens in a new
-                  tab.
+                  what real experiments found, so they were held back until now. Checked on 11 November 2026 (the two NASA
+                  microgravity pages on 26 November 2026). Each link opens in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (

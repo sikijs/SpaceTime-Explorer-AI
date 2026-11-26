@@ -55,10 +55,10 @@ describe('Gravity 1 renders', () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
   })
 
-  it('only the first link is shown at rest; the four held back are not', () => {
+  it('only the first link is shown at rest; the six held back are not', () => {
     const html = renderToStaticMarkup(createElement(EquivalencePrincipleExperiment, {}))
     expect(html).toContain('free-fall-without-air-resistance')
-    for (const held of ['einstein-online.info', 'arxiv.org/abs/2209.15487', 'imperial.ac.uk', 'apollo_15_feather_drop']) {
+    for (const held of ['einstein-online.info', 'arxiv.org/abs/2209.15487', 'imperial.ac.uk', 'apollo_15_feather_drop', 'what-is-microgravity-grades-5-8', 'glenn/what-is-microgravity']) {
       expect(html).not.toContain(held)
     }
   })
@@ -189,5 +189,22 @@ describe('Gravity 1 renders', () => {
       expect(html).toContain('MICROSCOPE')
       expect(html).not.toContain('NaN')
     }
+  })
+
+  it('the explanation adds the free-fall point with a NASA photograph, its credit and caption, and renumbers the later points', () => {
+    const html = renderToStaticMarkup(createElement(EquivalencePrincipleExplanation, { predictionChoice: 'sameWay', result: at(1) }))
+    expect(html).toContain('3. The same idea, the other way round: free fall.')
+    expect(html).toContain('about 90 percent')
+    expect(html).toContain('17,500 miles an hour')
+    expect(html).toContain('images/gravity-equivalence/iss036e018295-nasa-water-bubble.jpg')
+    expect(html).toContain('Image: NASA (Johnson Space Center)')
+    for (const part of ['What you are looking at.', 'Why it matters.', 'Where the real picture comes from.']) expect(html).toContain(part)
+    expect(html).toContain('4. This is where Einstein started.')
+    expect(html).toContain('5. A word of care.')
+    // The free-fall point comes after the equivalence principle and before Einstein's starting point.
+    expect(html.indexOf('2. This is called the equivalence principle.')).toBeLessThan(html.indexOf('3. The same idea'))
+    expect(html.indexOf('3. The same idea')).toBeLessThan(html.indexOf('4. This is where Einstein started.'))
+    // The page claims no more than the draft: no claim that free fall and empty space look the same from inside.
+    expect(html).not.toContain('gravity can seem to disappear')
   })
 })

@@ -49,12 +49,48 @@ export function EquivalencePrincipleExplanation({
                 entirely inside the sealed cabin — can't tell them apart.
               </p>
               <p style={pointStyle}>
-                <strong>3. This is where Einstein started.</strong> If gravity and acceleration are genuinely indistinguishable, gravity
+                <strong>3. The same idea, the other way round: free fall.</strong> Astronauts on the International Space Station float. A
+                common guess is that there is no gravity up there. There is: NASA says Earth's gravity at the station's height is still
+                about 90 percent of its strength on the ground. A person who weighs 100 pounds on the ground would weigh about 90 pounds at
+                that height. The astronauts float because they are in <em>free fall</em>. The station, the astronaut and every object inside
+                are all falling toward Earth together, and they also move sideways so fast (about 17,500 miles an hour) that they keep
+                falling <em>around</em> Earth and never hit it. Because everything falls together, nothing presses the astronaut against
+                the floor. The astronaut and a dropped apple fall at the same rate, so the apple seems to hang in the air beside them.
+              </p>
+              <p style={pointStyle}>
+                You can feel a small taste of this on a fun-park drop ride. When the cabin starts to fall, you and a coin let go of in front
+                of you fall together, and the coin seems to hover. (NASA makes this same comparison.)
+              </p>
+              <figure style={{ margin: '1rem 0', padding: 0 }}>
+                <img
+                  src={`${import.meta.env.BASE_URL}images/gravity-equivalence/iss036e018295-nasa-water-bubble.jpg`}
+                  alt="A smiling astronaut with her hair floating out around her head, and a round water bubble hanging in the air in front of her face, with her upside-down reflection in it."
+                  width={1280}
+                  height={850}
+                  style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: '6px' }}
+                />
+                <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', color: '#333', lineHeight: '1.6' }}>
+                  <strong>A real photograph from inside the space station.</strong> NASA astronaut Karen Nyberg, 12 July 2013, with a
+                  water bubble floating in front of her face. Her hair floats too. <em>Image: NASA (Johnson Space Center), NASA Image and
+                  Video Library, ID iss036e018295, "Faces in water bubbles".</em>
+                  <br />
+                  <strong>What you are looking at.</strong> Nothing here is drawn or calculated. The water has no "down": the bubble hangs
+                  in the air, and her hair floats up and out.
+                  <br />
+                  <strong>Why it matters.</strong> The station is in free fall around Earth, and so are the astronaut, the water and the
+                  camera. Nothing presses the water against a floor, so it keeps its round shape and hangs there.
+                  <br />
+                  <strong>Where the real picture comes from.</strong> <em>Measured</em>: photographed by astronauts aboard the station. It
+                  is a real picture, not one of this page's drawings, and it carries no guess mark.
+                </figcaption>
+              </figure>
+              <p style={pointStyle}>
+                <strong>4. This is where Einstein started.</strong> If gravity and acceleration are genuinely indistinguishable, gravity
                 might not be an ordinary force at all, but something about the shape of space and time itself — a question later
                 experiments in this chapter will take up.
               </p>
               <p style={pointStyle}>
-                <strong>4. A word of care.</strong> What you saw is a calculation. We used one formula for both cabins, so it was certain
+                <strong>5. A word of care.</strong> What you saw is a calculation. We used one formula for both cabins, so it was certain
                 that they would agree: the agreement was built in, and nothing here tested it. Whether a real ball in a real rocket and a
                 real ball on a real planet move the same way is a question for real experiments. Real experiments have tested it for real
                 objects. One of them, the MICROSCOPE satellite, compared how two different metals fall in orbit and reported no difference at
