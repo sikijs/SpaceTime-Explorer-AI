@@ -10,13 +10,10 @@ import { LookForList } from './WideBinariesExperiment'
 // the owner's to approve line by line (CLAUDE.md §28.1).
 
 export const GUESS_COLOR = '#ffffff' // white: the learner's guess, and nothing else (CLAUDE.md §14)
-const BACK_COLOR = '#2563eb' // blue: the back end (on the light-blue panels)
-const FRONT_COLOR = '#7c3aed' // purple: the front end (on the light-blue panels)
-const BACK_LIGHT = '#60a5fa' // the same blue, lighter, for the dark strip
-const FRONT_LIGHT = '#a78bfa' // the same purple, lighter, for the dark strip
-const BACK_DARK = '#1d4ed8'
-const FRONT_DARK = '#6d28d9'
-const INK = '#1e293b'
+const BACK_COLOR = '#2563eb' // blue: the back end
+const FRONT_COLOR = '#7c3aed' // purple: the front end
+const BACK_LIGHT = '#60a5fa' // the same blue, lighter, for the dark panels and strip
+const FRONT_LIGHT = '#a78bfa' // the same purple, lighter, for the dark panels and strip
 
 const ORDER_TEXT: Record<OrderChoice, string> = {
   same: 'at the same time',
@@ -64,18 +61,18 @@ function Panel({ title, scale, state, backEventTime, frontEventTime }: PanelProp
           <strong style={{ color: FRONT_COLOR }}>Front end</strong> reached: {state.frontEventFired ? `${frontEventTime.toFixed(3)} s` : '—'}
         </p>
       </div>
-      <div style={{ flex: '1 1 320px', minWidth: 0, backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
+      <div style={{ flex: '1 1 320px', minWidth: 0, backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
           role="img"
           aria-label={`${title}: a flash of light travelling from the block's centre to both ends`}
           style={{ width: '100%', height: 'auto' }}
         >
-          <text x={8} y={18} fill={INK} fontSize="13" fontWeight="bold">
+          <text x={8} y={18} fill="#f1f5f9" fontSize="13" fontWeight="bold">
             {title}
           </text>
-          <line x1={x(0)} y1={28} x2={x(0)} y2={VIEW_HEIGHT - 18} stroke="#64748b" strokeWidth={1} strokeDasharray="2 3" />
-          <text x={x(0)} y={VIEW_HEIGHT - 5} fill="#475569" fontSize="11" textAnchor="middle">
+          <line x1={x(0)} y1={28} x2={x(0)} y2={VIEW_HEIGHT - 18} stroke="#8a94a6" strokeWidth={1} strokeDasharray="2 3" />
+          <text x={x(0)} y={VIEW_HEIGHT - 5} fill="#aab4c4" fontSize="11" textAnchor="middle">
             Flash released here (at the block’s centre at the start)
           </text>
           <rect
@@ -84,33 +81,33 @@ function Panel({ title, scale, state, backEventTime, frontEventTime }: PanelProp
             width={Math.max(0, x(state.frontMirrorPosition) - x(state.backMirrorPosition))}
             height={2 * MIRROR_HALF_HEIGHT}
             fill="#ffffff"
-            fillOpacity={0.55}
+            fillOpacity={0.12}
           />
-          <text x={centreX} y={mirrorTop + 11} fill={INK} fontSize="11" fontWeight="bold" textAnchor="middle">
+          <text x={centreX} y={mirrorTop + 11} fill="#f1f5f9" fontSize="11" fontWeight="bold" textAnchor="middle">
             BLOCK
           </text>
           {/* the block's own centre: a small marker that moves with the block, so it can be compared with the release point */}
           <polygon
             points={`${centreX - 6},${AXIS_Y + MIRROR_HALF_HEIGHT + 9} ${centreX + 6},${AXIS_Y + MIRROR_HALF_HEIGHT + 9} ${centreX},${AXIS_Y + MIRROR_HALF_HEIGHT + 1}`}
-            fill={INK}
+            fill="#f1f5f9"
           />
-          <text x={centreX} y={AXIS_Y + MIRROR_HALF_HEIGHT + 22} fill={INK} fontSize="10" fontWeight="bold" textAnchor="middle">
+          <text x={centreX} y={AXIS_Y + MIRROR_HALF_HEIGHT + 22} fill="#f1f5f9" fontSize="10" fontWeight="bold" textAnchor="middle">
             block’s centre
           </text>
-          {mirror(state.backMirrorPosition, BACK_COLOR)}
-          {mirror(state.frontMirrorPosition, FRONT_COLOR)}
-          <text x={x(state.backMirrorPosition)} y={mirrorTop - 5} fill={BACK_DARK} fontSize="11" fontWeight="bold" textAnchor="middle">
+          {mirror(state.backMirrorPosition, BACK_LIGHT)}
+          {mirror(state.frontMirrorPosition, FRONT_LIGHT)}
+          <text x={x(state.backMirrorPosition)} y={mirrorTop - 5} fill={BACK_LIGHT} fontSize="11" fontWeight="bold" textAnchor="middle">
             Back end
           </text>
-          <text x={x(state.frontMirrorPosition)} y={mirrorTop - 5} fill={FRONT_DARK} fontSize="11" fontWeight="bold" textAnchor="middle">
+          <text x={x(state.frontMirrorPosition)} y={mirrorTop - 5} fill={FRONT_LIGHT} fontSize="11" fontWeight="bold" textAnchor="middle">
             Front end
           </text>
-          <circle cx={x(state.leftPulsePosition)} cy={AXIS_Y} r="7" stroke="#1e293b" strokeWidth={1.5} fill={state.backEventFired ? '#2e7d32' : '#e6a700'} />
-          <circle cx={x(state.rightPulsePosition)} cy={AXIS_Y} r="7" stroke="#1e293b" strokeWidth={1.5} fill={state.frontEventFired ? '#2e7d32' : '#e6a700'} />
-          <text x={x(state.leftPulsePosition) - 8} y={AXIS_Y + MIRROR_HALF_HEIGHT + 36} fill={state.backEventFired ? '#166534' : '#92400e'} fontSize="10" textAnchor="end">
+          <circle cx={x(state.leftPulsePosition)} cy={AXIS_Y} r="7" stroke="#f1f5f9" strokeWidth={1.5} fill={state.backEventFired ? '#4ade80' : '#e6a700'} />
+          <circle cx={x(state.rightPulsePosition)} cy={AXIS_Y} r="7" stroke="#f1f5f9" strokeWidth={1.5} fill={state.frontEventFired ? '#4ade80' : '#e6a700'} />
+          <text x={x(state.leftPulsePosition) - 8} y={AXIS_Y + MIRROR_HALF_HEIGHT + 36} fill={state.backEventFired ? '#4ade80' : '#f5c542'} fontSize="10" textAnchor="end">
             {state.backEventFired ? 'flash: reached' : 'flash'}
           </text>
-          <text x={x(state.rightPulsePosition) + 8} y={AXIS_Y + MIRROR_HALF_HEIGHT + 36} fill={state.frontEventFired ? '#166534' : '#92400e'} fontSize="10" textAnchor="start">
+          <text x={x(state.rightPulsePosition) + 8} y={AXIS_Y + MIRROR_HALF_HEIGHT + 36} fill={state.frontEventFired ? '#4ade80' : '#f5c542'} fontSize="10" textAnchor="start">
             {state.frontEventFired ? 'flash: reached' : 'flash'}
           </text>
         </svg>

@@ -11,9 +11,9 @@ const SKETCH_SPEED = 0.5 // c
 const PHOTO_COUNT = 4
 const PHOTO_STEP = 0.2 // seconds
 
-const BACK_COLOR = '#2563eb' // blue: the back end (same as the real diagram)
-const FRONT_COLOR = '#7c3aed' // purple: the front end (same as the real diagram)
-const INK = '#1e293b'
+const BACK_COLOR = '#60a5fa' // blue: the back end (same as the real diagram, lighter for the dark ground)
+const FRONT_COLOR = '#a78bfa' // purple: the front end (same as the real diagram, lighter for the dark ground)
+const INK = '#f1f5f9' // light ink for the dark ground
 
 const VIEW_WIDTH = 720
 const VIEW_HEIGHT = 300
@@ -28,7 +28,7 @@ const LEFT_BLOCK_Y = 150
 function BlockRect({ x1, x2, y }: { x1: number; x2: number; y: number }) {
   return (
     <g>
-      <rect x={x1} y={y - BLOCK_HEIGHT / 2} width={x2 - x1} height={BLOCK_HEIGHT} fill="#ffffff" fillOpacity={0.6} />
+      <rect x={x1} y={y - BLOCK_HEIGHT / 2} width={x2 - x1} height={BLOCK_HEIGHT} fill="#ffffff" fillOpacity={0.12} />
       <line x1={x1} y1={y - BLOCK_HEIGHT / 2} x2={x1} y2={y + BLOCK_HEIGHT / 2} stroke={BACK_COLOR} strokeWidth={5} />
       <line x1={x2} y1={y - BLOCK_HEIGHT / 2} x2={x2} y2={y + BLOCK_HEIGHT / 2} stroke={FRONT_COLOR} strokeWidth={5} />
     </g>
@@ -46,7 +46,7 @@ export function BlockToLinesSketch() {
   return (
     <div style={{ margin: '0.75rem 0 1rem' }}>
       <p style={{ margin: '0 0 0.5rem', fontWeight: 'bold' }}>From a block to two leaning lines (a sketch, not the real diagram)</p>
-      <div style={{ backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
+      <div style={{ backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
           role="img"
@@ -67,7 +67,7 @@ export function BlockToLinesSketch() {
           <text x={LEFT_CENTER_X} y={LEFT_BLOCK_Y + 4} fill={INK} fontSize="12" fontWeight="bold" textAnchor="middle">
             BLOCK
           </text>
-          <text x={LEFT_CENTER_X} y={LEFT_BLOCK_Y + BLOCK_HEIGHT / 2 + 22} fill="#475569" fontSize="11" textAnchor="middle">
+          <text x={LEFT_CENTER_X} y={LEFT_BLOCK_Y + BLOCK_HEIGHT / 2 + 22} fill="#aab4c4" fontSize="11" textAnchor="middle">
             a photo of the block at one moment
           </text>
 
@@ -199,7 +199,7 @@ export function FlashToLinesSketch() {
   return (
     <div style={{ margin: '0.75rem 0 1rem' }}>
       <p style={{ margin: '0 0 0.5rem', fontWeight: 'bold' }}>From a flash to two leaning lines (a sketch, not the real diagram)</p>
-      <div style={{ backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
+      <div style={{ backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
           role="img"
