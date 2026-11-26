@@ -72,6 +72,7 @@ function pixelsPerLightSecond(geometry: LengthContractionResult): number {
 interface LightClockPanelProps {
   title: string
   titleColor: string
+  svgTitleColor: string
   titleLines: string[] // drawn inside the picture, one line each, so a long title is not cut off at the edges
   readingNote: string
   scale: number
@@ -91,6 +92,7 @@ interface LightClockPanelProps {
 function LightClockPanel({
   title,
   titleColor,
+  svgTitleColor,
   titleLines,
   readingNote,
   scale,
@@ -159,14 +161,14 @@ function LightClockPanel({
         </div>
         <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>{readingNote}</p>
       </div>
-      <div style={{ flex: '1 1 320px', minWidth: 0, backgroundColor: '#d9ecff', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
+      <div style={{ flex: '1 1 320px', minWidth: 0, backgroundColor: '#0b1020', borderRadius: '6px', padding: '0.25rem 0.5rem' }}>
         <svg className="narrow-scroll"
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
           role="img"
           aria-label={`${titleLines.join(' ')}: light pulse travelling between two mirrors along the direction of motion`}
           style={{ width: '100%', height: 'auto' }}
         >
-          <text x={LEFT_MARGIN} y={14} fontSize="12" fontWeight="bold" fill={titleColor}>
+          <text x={LEFT_MARGIN} y={14} fontSize="12" fontWeight="bold" fill={svgTitleColor}>
             {titleLines.map((line, i) => (
               <tspan key={i} x={LEFT_MARGIN} dy={i === 0 ? 0 : 13}>
                 {line}
@@ -175,21 +177,21 @@ function LightClockPanel({
           </text>
           {startFrontPosition !== null && (
             <>
-              {mirror(0, 'start-back', '#999', true)}
-              {mirror(startFrontPosition, 'start-front', '#999', true)}
+              {mirror(0, 'start-back', '#8a94a6', true)}
+              {mirror(startFrontPosition, 'start-front', '#8a94a6', true)}
             </>
           )}
           {showTurnMark && (
             <>
-              {mirror(turnPosition, 'turn', '#333', false, 0.3)}
-              <text x={x(turnPosition)} y={AXIS_Y - MIRROR_HALF_HEIGHT - 5} textAnchor={turnLabelAnchor} fontSize="11" fill="#666">
+              {mirror(turnPosition, 'turn', '#e5e7eb', false, 0.3)}
+              <text x={x(turnPosition)} y={AXIS_Y - MIRROR_HALF_HEIGHT - 5} textAnchor={turnLabelAnchor} fontSize="11" fill="#aab4c4">
                 front mirror when the pulse hit it
               </text>
             </>
           )}
           <polyline points={trace.map(([px, py]) => `${px},${py}`).join(' ')} fill="none" stroke={pulseColor} strokeWidth="2" />
-          {mirror(backMirrorPosition, 'back', '#333')}
-          {mirror(frontMirrorPosition, 'front', '#333')}
+          {mirror(backMirrorPosition, 'back', '#e5e7eb')}
+          {mirror(frontMirrorPosition, 'front', '#e5e7eb')}
           <circle cx={x(pulsePosition)} cy={pulseY} r="5" fill={pulseColor} />
           <text
             x={pulseLabelLeft ? pulseX - pulseLabelDx : pulseX + pulseLabelDx}
@@ -201,30 +203,30 @@ function LightClockPanel({
           >
             Light pulse
           </text>
-          <text x={backLabelAtEdge ? Math.max(4, x(backMirrorPosition) - 8) : x(backMirrorPosition)} y={mirrorLabelY} textAnchor={mirrorsClose ? 'end' : backLabelAtEdge ? 'start' : 'middle'} fontSize="10" fontWeight="bold" fill="#222">
+          <text x={backLabelAtEdge ? Math.max(4, x(backMirrorPosition) - 8) : x(backMirrorPosition)} y={mirrorLabelY} textAnchor={mirrorsClose ? 'end' : backLabelAtEdge ? 'start' : 'middle'} fontSize="10" fontWeight="bold" fill="#f1f5f9">
             Back mirror
           </text>
-          <text x={x(frontMirrorPosition)} y={mirrorLabelY} textAnchor={mirrorsClose ? 'start' : 'middle'} fontSize="10" fontWeight="bold" fill="#222">
+          <text x={x(frontMirrorPosition)} y={mirrorLabelY} textAnchor={mirrorsClose ? 'start' : 'middle'} fontSize="10" fontWeight="bold" fill="#f1f5f9">
             Front mirror
           </text>
-          <g stroke="#222" strokeWidth="1" fill="#222">
+          <g stroke="#f1f5f9" strokeWidth="1" fill="#f1f5f9">
             <line x1={arrowLeft} y1={mirrorLabelY + 6} x2={arrowLeft} y2={lengthArrowY + 4} strokeDasharray="2 2" />
             <line x1={arrowRight} y1={mirrorLabelY + 6} x2={arrowRight} y2={lengthArrowY + 4} strokeDasharray="2 2" />
             <line x1={arrowLeft + 4} y1={lengthArrowY} x2={arrowRight - 4} y2={lengthArrowY} />
             <polygon points={`${arrowLeft},${lengthArrowY} ${arrowLeft + 7},${lengthArrowY - 3.5} ${arrowLeft + 7},${lengthArrowY + 3.5}`} stroke="none" />
             <polygon points={`${arrowRight},${lengthArrowY} ${arrowRight - 7},${lengthArrowY - 3.5} ${arrowRight - 7},${lengthArrowY + 3.5}`} stroke="none" />
           </g>
-          <text x={(arrowLeft + arrowRight) / 2} y={lengthArrowY - 4} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#222">
+          <text x={(arrowLeft + arrowRight) / 2} y={lengthArrowY - 4} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#f1f5f9">
             length of the clock
           </text>
           <line x1={10} y1={VIEW_HEIGHT - 12} x2={30} y2={VIEW_HEIGHT - 12} stroke={pulseColor} strokeWidth="2" />
-          <text x={36} y={VIEW_HEIGHT - 8} fontSize="10" fill="#444">
+          <text x={36} y={VIEW_HEIGHT - 8} fontSize="10" fill="#cbd5e1">
             Path of the light (forward leg and return leg)
           </text>
           {startFrontPosition !== null && (
             <>
-              <line x1={300} y1={VIEW_HEIGHT - 12} x2={320} y2={VIEW_HEIGHT - 12} stroke="#999" strokeWidth="2" strokeDasharray="4 3" />
-              <text x={326} y={VIEW_HEIGHT - 8} fontSize="10" fill="#444">
+              <line x1={300} y1={VIEW_HEIGHT - 12} x2={320} y2={VIEW_HEIGHT - 12} stroke="#8a94a6" strokeWidth="2" strokeDasharray="4 3" />
+              <text x={326} y={VIEW_HEIGHT - 8} fontSize="10" fill="#cbd5e1">
                 Where the mirrors started
               </text>
             </>
@@ -262,6 +264,7 @@ export function ThreeClockPanels({
         <LightClockPanel
           title="Rest clock"
           titleColor={REST_DARK}
+          svgTitleColor={REST_COLOR}
           titleLines={[`Rest clock: length ${geometry.restLength.toFixed(3)} light-seconds`, 'at rest in the lab']}
           readingNote={readingNote}
           scale={scale}
@@ -273,11 +276,12 @@ export function ThreeClockPanels({
           frontMirrorPosition={state.restClock.frontMirrorPosition}
           pulsePosition={state.restClock.pulsePosition}
           pulseColor="#e6a700"
-          pathLabelColor="#7a5600"
+          pathLabelColor="#f5c542"
         />
         <LightClockPanel
           title="Moving clock: same length as at rest (imagined)"
           titleColor={IMAGINED_DARK}
+          svgTitleColor={IMAGINED_COLOR}
           titleLines={['IMAGINED: moving clock,', 'same length as at rest, seen from the lab']}
           readingNote={readingNote}
           scale={scale}
@@ -288,12 +292,13 @@ export function ThreeClockPanels({
           backMirrorPosition={state.sameLength.backMirrorPosition}
           frontMirrorPosition={state.sameLength.frontMirrorPosition}
           pulsePosition={state.sameLength.pulsePosition}
-          pulseColor={IMAGINED_DARK}
-          pathLabelColor={IMAGINED_DARK}
+          pulseColor={IMAGINED_COLOR}
+          pathLabelColor={IMAGINED_COLOR}
         />
         <LightClockPanel
           title="Moving clock: shorter"
           titleColor={CLOSER_DARK}
+          svgTitleColor={CLOSER_COLOR}
           titleLines={['Moving clock, shorter:', 'seen from the lab']}
           readingNote={readingNote}
           scale={scale}
@@ -305,7 +310,7 @@ export function ThreeClockPanels({
           frontMirrorPosition={state.shorterLength.frontMirrorPosition}
           pulsePosition={state.shorterLength.pulsePosition}
           pulseColor="#e6a700"
-          pathLabelColor="#7a5600"
+          pathLabelColor="#f5c542"
         />
       </div>
     </div>
