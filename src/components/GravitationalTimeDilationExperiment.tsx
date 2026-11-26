@@ -61,16 +61,20 @@ export function labelFor(choice: PredictionChoice): string {
 // Exported so Experiment 5 (What Curves Spacetime?) can reuse this rendering unchanged,
 // fed a strength derived from mass and distance instead of a learner-picked one.
 export function RocketCabinClocks({ ceilingTicks, floorTicks }: { ceilingTicks: number; floorTicks: number }) {
+  // Dark picture background (#0b1020) with light text, like the page's other drawings.
   return (
-    <div className="exp-card" style={{ padding: '1rem', maxWidth: '260px', margin: '0 auto' }}>
+    <div
+      className="exp-card"
+      style={{ padding: '1rem', maxWidth: '260px', margin: '0 auto', backgroundColor: '#0b1020', color: '#e2e8f0', border: '1px solid #334155' }}
+    >
       <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-        <p style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: '#f59e0b' }}>Ceiling clock</p>
+        <p style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: CEILING_COLOR }}>Ceiling clock</p>
         <p style={{ fontSize: '0.8rem', margin: 0 }}>
           Ticks: <strong>{ceilingTicks.toFixed(2)}</strong>
         </p>
       </div>
-      <div style={{ textAlign: 'center', paddingTop: '1rem', borderTop: '1px dashed var(--border)' }}>
-        <p style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: '#4f46e5' }}>Floor clock</p>
+      <div style={{ textAlign: 'center', paddingTop: '1rem', borderTop: '1px dashed #64748b' }}>
+        <p style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: FLOOR_COLOR }}>Floor clock</p>
         <p style={{ fontSize: '0.8rem', margin: 0 }}>
           Ticks: <strong>{floorTicks.toFixed(2)}</strong>
         </p>
@@ -148,6 +152,16 @@ const AFTER_LINKS = [
     href: 'https://www.nasa.gov/image-article/einsteins-theory-of-relativity-critical-gps-seen-distant-stars/',
     label: 'NASA: "Einstein’s Theory of Relativity, Critical For GPS, Seen In Distant Stars"',
     what: 'a short NASA article on a real measurement: astronomers saw gravity stretching light from a pair of stars about 29,000 light-years away, the same effect that GPS engineers must allow for so that your phone’s position is right. (NASA, from the Chandra X-ray Observatory; 22 October 2020.)',
+  },
+  {
+    href: 'https://www.nist.gov/news-events/news/2010/09/nist-pair-aluminum-atomic-clocks-reveal-einsteins-relativity-personal-scale',
+    label: 'NIST: "Pair of Aluminum Atomic Clocks Reveal Einstein’s Relativity at a Personal Scale"',
+    what: 'the news release for the real test in the tutor’s point 4: two atomic clocks, one raised 33 centimeters (about 1 foot), and the higher one ran slightly faster. It gives the size of the difference, about 90 billionths of a second over a 79-year lifetime, and compares it to aging a little faster on a higher stair. (NIST; released 23 September 2010, updated 3 February 2025. The result was published in Science, 24 September 2010.)',
+  },
+  {
+    href: 'https://www.colorado.edu/jila/2022/02/16/jila-atomic-clocks-measure-einsteins-general-relativity-millimeter-scale',
+    label: 'JILA: "JILA Atomic Clocks Measure Einstein’s General Relativity at Millimeter Scale"',
+    what: 'the release for a 2022 test on the smallest height yet: the top and bottom of one cloud of about 100,000 ultracold strontium atoms, separated by about a millimeter, the width of a sharp pencil tip. The atoms at the two heights ticked at different rates, as predicted. (JILA, a joint institute of CU Boulder and NIST; published 16 February 2022; the result is in the 17 February 2022 issue of Nature.)',
   },
   {
     href: 'https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test',
@@ -535,6 +549,100 @@ function LookFor({ items }: { items: Array<{ look: string; means: string; matter
   )
 }
 
+// The introduction's setup sketch (added 26 November 2026). It is a drawing of the rocket cabin and the two clocks; it shows no result
+// and carries no guess mark, so it can be seen before the learner predicts (§12).
+export function SetupSketch() {
+  return (
+    <svg viewBox="0 0 560 300" role="img" aria-label="A rocket cabin with a clock on the floor, a clock on the ceiling, and a rocket flame underneath pushing it upward." style={{ ...svgStyle, maxWidth: '560px' }}>
+      <rect x={0} y={0} width={560} height={300} fill="#0b1020" rx={8} />
+      {/* the cabin */}
+      <rect x={170} y={30} width={220} height={190} fill="none" stroke={TEXT_COLOR} strokeWidth={3} />
+      <text x={280} y={22} fontSize="12" fontWeight="bold" fill={TEXT_COLOR} textAnchor="middle">
+        Rocket cabin (closed box)
+      </text>
+      {/* ceiling clock */}
+      <circle cx={280} cy={62} r={20} fill="none" stroke={CEILING_COLOR} strokeWidth={3} />
+      <line x1={280} y1={62} x2={280} y2={48} stroke={CEILING_COLOR} strokeWidth={2} />
+      <line x1={280} y1={62} x2={290} y2={66} stroke={CEILING_COLOR} strokeWidth={2} />
+      <text x={310} y={66} fontSize="12" fontWeight="bold" fill={CEILING_COLOR}>
+        Ceiling clock
+      </text>
+      {/* floor clock */}
+      <circle cx={280} cy={188} r={20} fill="none" stroke={FLOOR_COLOR} strokeWidth={3} />
+      <line x1={280} y1={188} x2={280} y2={174} stroke={FLOOR_COLOR} strokeWidth={2} />
+      <line x1={280} y1={188} x2={290} y2={192} stroke={FLOOR_COLOR} strokeWidth={2} />
+      <text x={310} y={192} fontSize="12" fontWeight="bold" fill={FLOOR_COLOR}>
+        Floor clock
+      </text>
+      {/* the gap between the clocks */}
+      <line x1={215} y1={62} x2={215} y2={188} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={209} y1={62} x2={221} y2={62} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <line x1={209} y1={188} x2={221} y2={188} stroke={MUTED_COLOR} strokeWidth={1.5} />
+      <text x={205} y={129} fontSize="12" fill={MUTED_COLOR} textAnchor="end">
+        gap between the clocks
+      </text>
+      {/* the flame and the push */}
+      <polygon points="250,220 310,220 280,262" fill="#f97316" opacity={0.9} />
+      <text x={280} y={282} fontSize="12" fontWeight="bold" fill="#f97316" textAnchor="middle">
+        Rocket flame
+      </text>
+      <line x1={450} y1={200} x2={450} y2={90} stroke={TEXT_COLOR} strokeWidth={3} />
+      <polygon points="450,76 440,96 460,96" fill={TEXT_COLOR} />
+      <text x={450} y={226} fontSize="12" fontWeight="bold" fill={TEXT_COLOR} textAnchor="middle">
+        The push: the
+      </text>
+      <text x={450} y={241} fontSize="12" fontWeight="bold" fill={TEXT_COLOR} textAnchor="middle">
+        cabin speeds up
+      </text>
+    </svg>
+  )
+}
+
+export function SetupSketchCaption() {
+  return (
+    <CaptionBox>
+      <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
+        <strong>How to read this drawing.</strong> It is a sketch of the setup, drawn for this page. It shows nothing that was
+        measured or calculated, and it does not show what the clocks do.
+      </p>
+      <ul style={listStyle}>
+        <li>
+          <strong>The square box</strong> is the rocket cabin, a closed box. <strong>The flame underneath</strong> is the rocket, and{' '}
+          <strong>the white arrow on the right</strong> says the push makes the cabin go faster and faster, upward.
+        </li>
+        <li>
+          <strong>The solid indigo clock</strong> is fixed to the floor. <strong>The amber clock</strong> is fixed to the ceiling. They
+          are identical, and the page uses the same colours for them in the graphs: indigo for the floor clock, amber for the ceiling
+          clock.
+        </li>
+        <li>
+          <strong>The grey line on the left</strong> marks the gap between the two clocks, the height of the cabin. A tall cabin has a big
+          gap; a short one has a small gap.
+        </li>
+      </ul>
+      <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+        <strong>What to look at:</strong>
+      </p>
+      <ul style={listStyle}>
+        <li>
+          <strong>Look at</strong> the two clocks, one low and one high. <strong>What it means:</strong> they are in the same cabin,
+          pushed together, but at different heights. <strong>Why it matters:</strong> the height difference is the only difference
+          between them, so it is the thing the experiment tests.
+        </li>
+        <li>
+          <strong>Look at</strong> the gap and the push. <strong>What it means:</strong> together they decide the &ldquo;strength&rdquo;
+          explained above: a harder push or a bigger gap gives a larger strength. <strong>Why it matters:</strong> this is why Part 2
+          has one strength control instead of two.
+        </li>
+      </ul>
+      <p style={{ marginTop: 0, marginBottom: 0 }}>
+        <strong>Where the real picture comes from.</strong> <em>Imagined for explanation:</em> a drawing made for this page. It is not a
+        photograph and not a measurement, and it carries no guess mark.
+      </p>
+    </CaptionBox>
+  )
+}
+
 const listStyle = { marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' } as const
 
 export function Part1Caption() {
@@ -714,9 +822,34 @@ export function GravitationalTimeDilationExperiment({
             different heights in that same accelerating rocket, do they tick at the same rate?
           </p>
           <p style={paragraph}>
-            <strong>Why even ask this.</strong> In everyday life we take it for granted that a clock on your kitchen counter and a
-            clock on a high shelf tick at the same rate. This experiment checks that, by applying Experiment 1&rsquo;s finding, that
-            gravity and acceleration can&rsquo;t be told apart from inside a closed cabin, to clocks instead of a falling ball.
+            <strong>What Experiment 1 showed.</strong> Imagine you are sealed inside a closed box with no windows, and you let go of a
+            ball. There are two ways the box could be set up:
+          </p>
+          <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+            <li>
+              <strong>On the ground.</strong> The box rests on the surface of a planet. Gravity pulls the ball down, and it falls to
+              the floor.
+            </li>
+            <li>
+              <strong>In a rocket.</strong> The box is far out in empty space, where there is no gravity at all, and a rocket underneath
+              pushes it upward, faster and faster. The ball is not pulled by anything. It simply stays where you let go, while the floor
+              speeds up toward it and meets it.
+            </li>
+          </ul>
+          <p style={paragraph}>
+            Inside the box, both look exactly the same: the ball moves toward the floor in the same way, at the same rate. You have no
+            window, so nothing you can do inside the box tells you which of the two you are in. You may have felt a small version of this
+            in a lift that starts moving upward. For a moment you feel heavier, as if gravity had grown stronger, though nothing about
+            gravity changed. The lift&rsquo;s push felt like gravity. Experiment 1 called this the idea that gravity and acceleration (a
+            steadily growing speed) cannot be told apart from inside a closed box.
+          </p>
+          <p style={paragraph}>
+            <strong>Why even ask this.</strong> Experiment 1 only tried it with a falling ball. This experiment uses the same idea on a
+            new object: a pair of clocks. In everyday life we take it for granted that a clock on your kitchen counter and a clock on a
+            high shelf tick at the same rate, and nobody has ever noticed otherwise. The rocket is the easy case to think through,
+            because there we can follow exactly what the push does to the two clocks. If the rocket and the ground really are
+            indistinguishable from inside the box, then whatever we find out in the rocket also has to be true for clocks sitting at two
+            heights under gravity. So we watch two clocks in the rocket first, and ask what that tells us about clocks on the ground.
           </p>
           <p style={paragraph}>
             <strong>How this page is laid out.</strong> Below this introduction the page is in four sections, called Parts, each with a
@@ -729,6 +862,15 @@ export function GravitationalTimeDilationExperiment({
             of a clock, like one &ldquo;tock&rdquo; of a ticking clock. The floor clock is our yardstick: it ticks once for every second
             of its own time, so after 10 seconds it has counted 10 ticks. In Part 1 the strength is 0.3 (explained below). In Part 2
             you choose another strength and run it again.
+          </p>
+          <SetupSketch />
+          <SetupSketchCaption />
+          <p style={{ ...paragraph, marginTop: '0.75rem' }}>
+            <strong>Why clocks make a good test.</strong> A clock is only as useful as it is steady. The best atomic clocks today are
+            extremely steady: NIST reports one that would keep time to within 1 second in about 3.7 billion years. A clock that steady
+            would show up even a very small disagreement with another clock. So if there were any difference between a clock low in the
+            cabin and a clock high in the cabin, these are the instruments that could find it. This page asks the question first in a simple, exaggerated form, so
+            that you can see it.
           </p>
           <p style={paragraph}>
             <strong>What &ldquo;strength&rdquo; means.</strong> Strength is one number that stands in for two things at once: how
@@ -1059,7 +1201,7 @@ export function GravitationalTimeDilationExperiment({
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
                   <strong>More to read, now that you have the explanation.</strong> These pages say what the experiment was about, so they
-                  were held back until now. Checked on 12 November 2026. Each link opens in a new tab.
+                  were held back until now. Checked on 12 November 2026 (the 2010 NIST release and the 2022 JILA release on 26 November 2026). Each link opens in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (

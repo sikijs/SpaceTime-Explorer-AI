@@ -10,8 +10,10 @@ import {
   Part1Graph,
   RocketCabinClocks,
   RUN_DURATION_FLOOR_SECONDS,
+  SetupSketch,
+  SetupSketchCaption,
 } from './GravitationalTimeDilationExperiment'
-import { GravitationalTimeDilationExplanation, GravitationalTimeDilationTutor } from './GravitationalTimeDilationTutor'
+import { GravitationalTimeDilationExplanation, StairStepPicture, GravitationalTimeDilationTutor } from './GravitationalTimeDilationTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marker appears exactly when a guess is given and
 // the graph is complete. They do not check how the page looks.
@@ -173,5 +175,36 @@ describe('Gravity 2 renders', () => {
       expect(html).not.toContain('Experiment 4')
       expect(html).not.toContain('NaN')
     }
+  })
+
+  it('the explanation gives the 2010 NIST one-foot test with its figures', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'sameRate', result: at(0.3) }))
+    expect(html).toContain('A real test, one step up a staircase.')
+    expect(html).toContain('33 centimeters')
+    expect(html).toContain('90 billionths of a second over a 79-year lifetime')
+  })
+
+  it('the explanation also gives the 2022 JILA millimeter test', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'sameRate', result: at(0.3) }))
+    expect(html).toContain('JILA')
+    expect(html).toContain('sharp pencil tip')
+  })
+
+  it('the introduction sketch labels the cabin, both clocks, the gap and the flame, and shows no result', () => {
+    const html = renderToStaticMarkup(createElement(SetupSketch))
+    for (const label of ['Rocket cabin', 'Ceiling clock', 'Floor clock', 'gap between the clocks', 'Rocket flame']) expect(html).toContain(label)
+    const caption = renderToStaticMarkup(createElement(SetupSketchCaption))
+    expect(caption).toContain('How to read this drawing.')
+    expect(caption).toContain('Look at')
+    expect(caption).toContain('Why it matters')
+  })
+
+  it('the tutor\'s staircase picture labels both clocks and gives only the NIST numbers', () => {
+    const html = renderToStaticMarkup(createElement(StairStepPicture))
+    for (const text of ['Lower clock', 'Higher clock', '33 cm', '90 billionths of a second over a 79-year lifetime', 'not to scale', 'Why it matters']) {
+      expect(html).toContain(text)
+    }
+    const full = renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'sameRate', result: at(0.3) }))
+    expect(full).toContain('Lower clock')
   })
 })
