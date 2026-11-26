@@ -278,7 +278,7 @@ Built to `docs/audit/gravity-and-curved-spacetime/03-draft-wording.md` ("all def
 
 ## Audit Update: added detail (2026-11-26)
 
-Built at the owner's request ("audit exp 3 the same way"), to `docs/audit/gravity-and-curved-spacetime/03-enrichment-draft-wording.md`. **Not committed; the wording is not yet approved line by line** (§28.1). The prediction, graph, guess marks, Parts 2 and 3, the Words box and every existing physics number do not change.
+Built at the owner's request ("audit exp 3 the same way"), to `docs/audit/gravity-and-curved-spacetime/03-enrichment-draft-wording.md`. Committed `e9986b4` (code) and `d683c04` (docs). The owner answered "keep" to both open wording decisions on 2026-11-26; the rest of the wording is not yet approved line by line (§28.1). The prediction, graph, guess marks, Parts 2 and 3, the Words box and every existing physics number do not change.
 
 **What changed.**
 - **Introduction.** A new "What Experiment 1 showed" (the sealed box, one ball, both boxes looking the same); a sharper "The question" and "Why even ask this" (two balls sit in two places, and the distance between them is what a single ball cannot show); and a labelled setup drawing (both cabins, the teal and red balls, "1 m apart", "2 m above the floor") with a full caption. No arrows are drawn on the balls, so the drawing does not show the answer (§12).
@@ -294,5 +294,9 @@ Built at the owner's request ("audit exp 3 the same way"), to `docs/audit/gravit
 | 21 fragments, about 114,000 km; the Hubble photograph | NASA Science, "Comet Shoemaker-Levy 9 Fragments (1994)" | Linked after the tutor and shown in it; image viewed. **Reuse terms not stated on the page** |
 | The sideways squeeze | still none | Unchanged: the comet shows the stretching side (point 5), not the squeeze. §29 rule 3(c) gap stays open |
 
-**Open.** The explanation that the near side was pulled harder is the page's wording, not NASA's. "A metre is a little more than a big stride" has no source. The two NASA pages were read through a helper's short quotes. NASA's reuse terms were not read. The tutor's explanation (with the photograph) was not opened in a browser; the intro drawing and dark cabins were. Not checked: narrow widths, dark mode, Gravity 5's cabins by eye, a real learner.
+**Decided (owner, 2026-11-26): keep both.** The explanation that the near side was pulled harder is the page's wording, not NASA's. "A metre is a little more than a big stride" has no source.
+
+**Checked in a browser (2026-11-26).** The intro drawing and caption, the dark cabins, the tutor's point 8 with the photograph, its caption and credit, both NASA links, and Gravity 5's Part 1 cabins. The caption's "grey line on the left" was changed to "the thin grey line down the left side of each box", because the line is drawn in both boxes. Seen and not changed: the photo's alt text says "red-orange" (the visible caption makes no colour claim); in Gravity 5's planet cabin the label "gravity" touches the teal ball at one moment.
+
+**Open.** The two NASA pages were read through a helper's short quotes. NASA's reuse terms were not read. Not checked: narrow widths, dark mode, a real learner.
 

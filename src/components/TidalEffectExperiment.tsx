@@ -749,8 +749,8 @@ export function SetupSketchCaption() {
           same colours in the animations below, so you can follow each one.
         </li>
         <li>
-          <strong>&ldquo;1 m apart&rdquo;</strong> is the gap between the two balls, side by side. <strong>The grey line on the
-          left</strong> shows that the balls start 2 metres above the floor. A metre is a little more than a big stride.
+          <strong>&ldquo;1 m apart&rdquo;</strong> is the gap between the two balls, side by side. <strong>The thin grey line down the left side of
+          each box</strong> shows that the balls start 2 metres above the floor. A metre is a little more than a big stride.
         </li>
       </ul>
       <LookFor
