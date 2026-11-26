@@ -253,3 +253,25 @@ Built to `docs/audit/gravity-and-curved-spacetime/02-draft-wording.md` ("all def
 **Facts that may change.** The worked example uses g = 9.8 m/s² (the rounded value) and c = 299,792,458 m/s.
 
 **Open.** The tutor's "no matter who's watching ... everyone agrees" claim has no source check. The source pages were read through helpers and not line by line. Not checked: narrow widths, dark mode, other browsers, Gravity 5 by eye (it is covered by its tests and the type check only), and a real learner.
+
+## Audit Update: added detail (2026-11-26)
+
+Built at the owner's request, committed `6c56d4a`, to `docs/audit/gravity-and-curved-spacetime/02-enrichment-draft-wording.md` (the pattern of Gravity 1's `01-enrichment-draft-wording.md`). The wording is **not yet approved line by line** (§28.1). The physics model, its numbers, the guess marks, Parts 1 to 3 and the Words box do not change.
+
+**What changed.**
+- **Introduction.** A new "What Experiment 1 showed" account (the sealed box on the ground and in a rocket, both looking the same from inside, with a lift as the daily-life example); a rewritten "Why even ask this" that says why the rocket is the easy case and why what holds there must hold under gravity; a labelled setup drawing (cabin, floor clock, ceiling clock, gap, rocket flame, push arrow) with a full caption; and "Why clocks make a good test" (one NIST clock keeps time to within 1 second in about 3.7 billion years). None of it says what the clocks do (§12).
+- **Tutor.** A new point 4, "A real test, one step up a staircase": NIST, 2010 (two aluminum-ion clocks, one raised 33 cm, the higher one ran slightly faster, about 90 billionths of a second over a 79-year lifetime) and JILA, 2022 (about 1 mm across one cloud of ultracold atoms, the lower atoms ticked more slowly), with a staircase drawing and a caption whose "Where the real picture comes from" line separates what was measured from what was imagined.
+- **Links after the tutor.** NIST, "Pair of Aluminum Atomic Clocks Reveal Einstein's Relativity at a Personal Scale" (23 September 2010) and JILA, "JILA Atomic Clocks Measure Einstein's General Relativity at Millimeter Scale" (16 February 2022).
+- **Clock box.** `RocketCabinClocks` now has a dark background with light text. This **replaces** the earlier note above that the shared clock panel is unchanged: Gravity 5 uses the same component, so its clock box is dark too.
+
+**Tests.** Four new render tests in `GravitationalTimeDilationExperiment.test.tsx` (19 in the file): the NIST figures, the JILA result, the setup drawing's labels and caption, the staircase drawing's labels and numbers. No physics-module code was added.
+
+| Idea | Source | Status |
+|---|---|---|
+| A clock raised 33 cm ticks faster; 90 billionths of a second in 79 years | NIST release, 23 September 2010 | Linked after the tutor; read through a helper on 2026-11-26 |
+| Two regions about 1 mm apart tick at different rates | JILA release, 16 February 2022 | Linked after the tutor; read through a helper on 2026-11-26 |
+| Pound-Rebka tower experiment (1959) | none | **No page could be read** (APS and Harvard pages returned 403). Not mentioned on the page (§29 rule 3(c)) |
+| A photograph or licensed picture | none | None embedded: the NIST collage mixes in third-party photos of unknown origin, the NIST image is a small cartoon, and the other candidates are credited to Nature or the Smithsonian |
+
+**Open.** Pound-Rebka has no source. No photograph was added; the drawings are the page's own. The two new pages were read through a helper's short quotes, not line by line. The JILA page never says "faster", so "the lower atoms ticked more slowly" rests on its sentence "a clock ticks more slowly at lower elevations". The lift example in the introduction has no source. Not checked: how the new pieces look in a browser, narrow widths, dark mode, Gravity 5's clock box by eye, a real learner.
+
