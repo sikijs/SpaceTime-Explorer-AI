@@ -403,3 +403,31 @@ Written after the owner's "wording approved" (2026-11-25), given after the draft
 * **Visible range:** the page uses a round 400 nm; NASA gives 380 to 700 nm, and the links list says so.
 * **Wording approval:** "wording approved" on 2026-11-25. The owner reviewed the chat-drafted additions listed in items 4, 5 and 8 and the links; the owner did not separately list every line of the draft file.
 
+## Added detail: more on photons (2026-11-27)
+
+Added at the owner's request from the owner's own text in `photon-creation.md` (not committed to the repository). The owner looked at the built page in a browser and said "everything looks good now" (2026-11-27). Code committed as `686def8`. Only `TravelerSkyIntro.tsx` changed; the physics, the tutor, the results and the tests did not. The type check and the 18 render tests pass.
+
+1. **In the "First, what is a photon?" box** (the owner's wording, lightly edited to fit the page and to skip what it already said):
+   * **A packet of the electromagnetic field**, under "What the photon is, really": the field fills space and is not a substance carrying photons; a photon is a quantum of the field; it has no rest mass but carries energy and momentum; it can spread and interfere like a wave yet be absorbed at one spot; "EMF" means electromotive force, so the page says "electromagnetic field".
+   * **Under "What 'carries away' really means":** the electron does not turn into the photon; the field gains one excitation; the photon takes almost all the energy of an atom that starts at rest and alone, with a little going into recoil.
+   * **After "Every photon has a color":** "Photons are not only visible light" (radio and microwaves, infrared, visible, ultraviolet, X-rays and gamma rays; free photons are not tied to an atom's steps), and "A stronger beam means more photons, not bigger ones".
+   * **In the "Where they come from" list:** thermal radiation (skin gives out mostly infrared; a glowing heating element gives out infrared and visible light); "A photon and heat are not the same thing" (heat is energy moving because of a temperature difference; conduction and convection).
+   * **Before "You have seen them":** "Is every change in the field a photon?" (a still charge, a still magnet and radiation; the note that this is a simple first split).
+   * **A caution under "It goes in a straight line":** a single photon generally has no definite path between being made and being caught; "a straight line" is the right picture for the direction a star's light arrives from. **Added by Claude to reconcile the owner's text with the page's "straight line"; the owner saw it on the built page and did not change it.**
+2. **A collapsed box**, "Two everyday comparisons: feeling and seeing a fire, and a ripple on a pond", the last item of "Where they come from" (the owner's request to collapse them; the first title said "pictures" and was renamed because the box then held none).
+   * **Drawing E, "one fire, two kinds of photon":** a fire; red infrared photons to a hand ("skin warms up"); yellow visible photons to an eye ("you see light"). No numbers are drawn.
+   * **Drawing F, "a ripple, and light across empty space":** the pond with rings spreading through water, beside an atom sending separate photon dots across empty space to an eye or skin; a bottom line "energy leaves one place → travels → arrives somewhere else".
+   * **Each has a caption** with "How to read this diagram" (every shape, dot and colour named), a worked moment (the 656 nm red photon of about 3.0 × 10⁻¹⁹ J from the page's own check), two look-for items in the three parts (Look at, What it means, Why it matters) and a "Where this drawing comes from" line saying it is an illustration, nothing measured, nothing to scale. The captions say nothing that a prediction asks (§12).
+3. **Two new words**, "Electromagnetic field" and "Thermal radiation", in "Some new words", in the always-visible "Words and formulas" entries (`REFERENCE_ENTRIES`) and in the introduction's word list.
+
+**Source status (added 2026-11-27):**
+
+| Statement | Source | Status |
+|---|---|---|
+| Items 1 and 2 above: the photon as a quantum of the field, recoil, the spectrum, thermal radiation, photon versus heat, conduction and convection, static fields versus radiation, no definite path, the fire and the pond | The owner's own text in `photon-creation.md` | **No source read.** The owner supplied it; no page was fetched and no link added |
+| The infrared photon has less energy than the 656 nm red photon because its wavelength is longer | Standard physics (E = h × frequency, frequency = speed of light ÷ wavelength) | **No source read**; follows from the formula already on the page |
+
+**Open:**
+* **No new links.** The "Want to know more?" list was not extended for this material. A plain official page for each new idea (the electromagnetic field, thermal radiation, photon versus heat) has **not been searched for** (§29 rule 3(c) applies if none is found).
+* **Not checked:** the new text at narrow widths (the two drawings were drawn for a 640-unit width and were not looked at below about 420 px); other browsers; keyboard use of the collapsed box; a real learner. The owner's approval is of the page as seen, and is not a line-by-line approval of the captions.
+* **Page length:** the introduction is longer again; the fire and pond material was collapsed to help.
