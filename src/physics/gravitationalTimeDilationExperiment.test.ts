@@ -8,6 +8,8 @@ import {
   markGuess,
   tickAxisTop,
   workedNumbers,
+  towerNumbers,
+  towerFractionalGain,
   RUN_DURATION_FLOOR_SECONDS,
 } from './gravitationalTimeDilationExperiment'
 import type { PredictionChoice } from './gravitationalTimeDilationExperiment'
@@ -165,5 +167,32 @@ describe('Audit update: outcome, guess marker, marking, axis and worked numbers'
     // g * h / c^2 = 9.8 * 10 / 299,792,458^2 = 1.0904e-15
     expect(w.realStrength1g10m).toBeCloseTo(1.09e-15, 17)
     expect(w.realStrength1g10m.toPrecision(3)).toBe('1.09e-15')
+  })
+
+  it('towerNumbers match the "Going deeper" wording', () => {
+    const t = towerNumbers()
+    expect(t.parkEdgesMetres).toBe(700)
+    expect(t.parkStraightMetres).toBeCloseTo(500, 9)
+    expect(t.gh).toBeCloseTo(981, 9)
+    expect(t.fractionalGain.toPrecision(3)).toBe('1.09e-14')
+    expect(t.secondsPerDay).toBe(86400)
+    // 100 m for one day: about 0.94 nanoseconds
+    expect(t.gainPerDaySeconds * 1e9).toBeCloseTo(0.94, 2)
+    // 1 m, 10 m, 100 m, 1 km: 9.4 ps, 94 ps, 0.94 ns, 9.4 ns
+    expect(t.table.map((r) => r.gainPerDaySeconds * 1e12)).toEqual([
+      expect.closeTo(9.4, 1),
+      expect.closeTo(94, 0),
+      expect.closeTo(943, -1),
+      expect.closeTo(9430, -2),
+    ])
+    // g at the top of the tower is about 0.003% smaller
+    expect(t.gDropPercent).toBeCloseTo(0.0031, 4)
+    expect(t.illustration.lowerSeconds).toBeCloseTo(8, 12)
+    expect(t.illustration.higherSeconds).toBeCloseTo(9, 12)
+  })
+
+  it('towerFractionalGain grows in proportion to the height', () => {
+    expect(towerFractionalGain(200)).toBeCloseTo(2 * towerFractionalGain(100), 25)
+    expect(towerFractionalGain(0)).toBe(0)
   })
 })

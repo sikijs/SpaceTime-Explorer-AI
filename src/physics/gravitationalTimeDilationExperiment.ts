@@ -155,3 +155,65 @@ export function workedNumbers(): WorkedNumbers {
     realStrength1g10m: worked1g10mStrength(),
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Numbers for the tutor's "Going deeper" box (added 27 November 2026, from the owner's file time-at-different-heights.md). They use
+// the file's own inputs: g = 9.81 m/s², a 100 m tower, Earth's mean radius 6,371 km and the exact c. Nothing here changes the run.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const GRAVITY_FOR_TOWER_METRES_PER_SECOND_SQUARED = 9.81
+const EARTH_RADIUS_METRES = 6_371_000
+const SECONDS_PER_DAY = 24 * 60 * 60
+
+// The weak-gravity clock-rate difference, g × h ÷ c², for a pair of stationary clocks h metres apart.
+export function towerFractionalGain(heightMetres: number): number {
+  return (GRAVITY_FOR_TOWER_METRES_PER_SECOND_SQUARED * heightMetres) / SPEED_OF_LIGHT_METRES_PER_SECOND ** 2
+}
+
+// Extra time (in seconds) the upper clock records over one day.
+export function towerGainPerDaySeconds(heightMetres: number): number {
+  return towerFractionalGain(heightMetres) * SECONDS_PER_DAY
+}
+
+export interface TowerNumbers {
+  parkEdgesMetres: number
+  parkStraightMetres: number
+  g: number
+  heightMetres: number
+  cSquared: number
+  gh: number
+  fractionalGain: number
+  secondsPerDay: number
+  gainPerDaySeconds: number
+  table: { heightMetres: number; gainPerDaySeconds: number }[]
+  // How much smaller g is at the top of the 100 m tower than at its foot, in percent (g ∝ 1/r²).
+  gDropPercent: number
+  // The stronger-gravity illustration: factors 0.80 and 0.90 over 10 s of shared coordinate time.
+  illustration: { lowerFactor: number; higherFactor: number; coordinateSeconds: number; lowerSeconds: number; higherSeconds: number }
+}
+
+export function towerNumbers(): TowerNumbers {
+  const heightMetres = 100
+  const lowerFactor = 0.8
+  const higherFactor = 0.9
+  const coordinateSeconds = 10
+  return {
+    parkEdgesMetres: 300 + 400,
+    parkStraightMetres: Math.sqrt(300 ** 2 + 400 ** 2),
+    g: GRAVITY_FOR_TOWER_METRES_PER_SECOND_SQUARED,
+    heightMetres,
+    cSquared: SPEED_OF_LIGHT_METRES_PER_SECOND ** 2,
+    gh: GRAVITY_FOR_TOWER_METRES_PER_SECOND_SQUARED * heightMetres,
+    fractionalGain: towerFractionalGain(heightMetres),
+    secondsPerDay: SECONDS_PER_DAY,
+    gainPerDaySeconds: towerGainPerDaySeconds(heightMetres),
+    table: [1, 10, 100, 1000].map((h) => ({ heightMetres: h, gainPerDaySeconds: towerGainPerDaySeconds(h) })),
+    gDropPercent: (1 - (EARTH_RADIUS_METRES / (EARTH_RADIUS_METRES + heightMetres)) ** 2) * 100,
+    illustration: {
+      lowerFactor,
+      higherFactor,
+      coordinateSeconds,
+      lowerSeconds: coordinateSeconds * lowerFactor,
+      higherSeconds: coordinateSeconds * higherFactor,
+    },
+  }
+}

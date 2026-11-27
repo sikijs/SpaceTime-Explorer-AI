@@ -2,6 +2,8 @@
 
 **Status: built, complete-flow tested, and reviewed against this specification (`CLAUDE.md` §21 Steps 9–10).** Physics model, tests, interface, prediction, results panel, and AI tutor are built and wired into the guided journey (`src/physics/gravitationalTimeDilationExperiment.ts`, `src/physics/gravitationalTimeDilationExperiment.test.ts`, `src/components/GravitationalTimeDilationExperiment.tsx`, `src/components/GravitationalTimeDilationTutor.tsx`, `src/App.tsx`). The tutor follows the predict → observe → explain pattern used throughout the app. See "Implementation Notes" below for what the review found and fixed. The owner's line-by-line wording approval (`CLAUDE.md` §28.1) is complete (2026-09-25); the only change made during that review was to the introduction's "What we assume" explanation of "strength," which the owner found unclear in its first draft — see the updated Introductory text below.
 
+**Scope note, 2026-11-27.** The tutor now has a collapsed "Going deeper" box (see "Added detail: Going deeper box (2026-11-27)" at the end). It covers worldlines, geodesics, the metric and tidal effects. **Where it differs from "Not introduced", "AI Tutor Behavior" and Success Criterion 6 above, the owner's decision of 2026-11-27 wins**, for that box only; the rest of the page keeps those limits.
+
 **Audit update, 2026-11-12 (built; see "Audit Update (2026-11-12)" at the end).** The page is rebuilt to the newer rules: four Parts, Part 1 fixed at strength 0.3 with the strength choice in Part 2, a white ring marker, Start over, a words box, links and a tutor that marks the guess. Where the Audit Update and the older sections (Learner Controls, Prediction Activity, Experiment Behavior, Results Display, AI Tutor Behavior) differ, **the Audit Update wins**. The physics model is unchanged.
 
 The five open questions from the Stage 2 proposal conversation were settled by the owner and are folded into this draft (see "Decisions Confirmed" below).
@@ -274,4 +276,19 @@ Built at the owner's request, committed `6c56d4a`, to `docs/audit/gravity-and-cu
 | A photograph or licensed picture | none | None embedded: the NIST collage mixes in third-party photos of unknown origin, the NIST image is a small cartoon, and the other candidates are credited to Nature or the Smithsonian |
 
 **Open.** Pound-Rebka has no source. No photograph was added; the drawings are the page's own. The two new pages were read through a helper's short quotes, not line by line. The JILA page never says "faster", so "the lower atoms ticked more slowly" rests on its sentence "a clock ticks more slowly at lower elevations". The lift example in the introduction has no source. Not checked: how the new pieces look in a browser, narrow widths, dark mode, Gravity 5's clock box by eye, a real learner.
+
+## Added detail: Going deeper box (2026-11-27)
+
+Built at the owner's request, from the owner's file `time-at-different-heights.md`, **the whole file**, after the owner chose that over a version cut to the in-scope parts. The owner viewed it in a browser on 2026-11-27 and asked for no changes. The physics model, its numbers, the guess marks, Parts 1 to 3 and the Words box do not change.
+
+**What changed.**
+- **Tutor (Part 4).** A collapsed box, "Going deeper: why do clocks at different heights tick at different rates?", at the end of the explanation, after point 4 and its staircase drawing. It appears only after the learner has predicted, run and answered the tutor's questions, because its first paragraph gives the answer (§12). Contents, in the owner's wording: the park-route example; events, worldlines and proper time; what Earth changes; geodesics and why a clock on a shelf is not on one; the metric, `dτ = dt × √(1 − 2GM/(rc²))`; what the people beside the clocks see; the equivalence-principle bridge; where g enters, `1 + gh/c²`; the 100 m tower worked example (about 0.94 ns a day) with a table for 1 m, 10 m, 100 m and 1 km; gravitational potential; four misunderstandings (including tidal effects and why curvature alone does not give clock rates); and the idea to take away.
+- **Formulas** are written as plain text and HTML (the page does not render LaTeX).
+- **Diagrams** (park, tower, spacetime sketch, shelf and release, light pulses, accelerating spacecraft, two released balls) are the file's text diagrams in dark boxes, each with an accessible label. They are **not** redrawn as labelled pictures with "How to read this diagram" captions.
+
+**Physics module (new, with tests; `gravitationalTimeDilationExperiment.ts`).** `towerNumbers()`, `towerFractionalGain()` and `towerGainPerDaySeconds()`. Inputs: g = 9.81 m/s², h = 100 m, Earth's mean radius 6,371 km, exact c. Two physics tests (21 in the file) and one render test in `GravitationalTimeDilationExperiment.test.tsx`. The full suite passes.
+
+**Source.** The owner's file. No external source was fetched for it. Its figures were recomputed by the module; the 0.94 ns a day agrees with the file.
+
+**Open.** The diagrams are text. The box overlaps ideas that Experiments 3 and 4 teach (tidal effects, curved spacetime). Not checked: narrow widths and dark mode beyond the owner's look, other browsers, a real learner.
 

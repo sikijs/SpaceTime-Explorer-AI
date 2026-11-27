@@ -207,4 +207,14 @@ describe('Gravity 2 renders', () => {
     const full = renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'sameRate', result: at(0.3) }))
     expect(full).toContain('Lower clock')
   })
+
+  it('the tutor\'s explanation holds a collapsed "Going deeper" box with the tower numbers from the physics module', () => {
+    const full = renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'differentRates', result: at(0.3) }))
+    expect(full).toContain('Going deeper: why do clocks at different heights tick at different rates?')
+    // collapsed by default: the <details> has no "open" attribute
+    expect(full).not.toMatch(/<details[^>]*\sopen/)
+    for (const text of ['700 metres', '500 metres', '0.94 nanoseconds', '9.4 picoseconds', '94 picoseconds', '9.4 nanoseconds', '0.003% smaller', '8 seconds', '9 seconds', 'Schwarzschild', 'geodesic', 'The idea to take away']) {
+      expect(full).toContain(text)
+    }
+  })
 })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { markGuess, ceilingTicksPerFloorTick, worked1g10mStrength } from '../physics/gravitationalTimeDilationExperiment'
+import { TimeAtDifferentHeights } from './TimeAtDifferentHeights'
 import { MUTED_COLOR, TEXT_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import type { GravitationalTimeDilationExperimentResult, PredictionChoice } from '../physics/gravitationalTimeDilationExperiment'
 
@@ -213,6 +214,7 @@ export function GravitationalTimeDilationExplanation({
             (JILA release, 16 February 2022.)
           </p>
           <StairStepPicture />
+          <TimeAtDifferentHeights />
           <p style={{ marginBottom: '0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             Try other strengths in Part 2 to see the same thing: the bigger the strength, the
             bigger the gap between the two lines.
