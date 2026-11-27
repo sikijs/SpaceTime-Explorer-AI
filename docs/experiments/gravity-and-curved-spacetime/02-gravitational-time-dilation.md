@@ -279,7 +279,7 @@ Built at the owner's request, committed `6c56d4a`, to `docs/audit/gravity-and-cu
 
 ## Added detail: Going deeper box (2026-11-27)
 
-Built at the owner's request, from the owner's file `time-at-different-heights.md`, **the whole file**, after the owner chose that over a version cut to the in-scope parts. The owner viewed it in a browser on 2026-11-27 and asked for no changes. The physics model, its numbers, the guess marks, Parts 1 to 3 and the Words box do not change.
+Built at the owner's request, from the owner's file `time-at-different-heights.md` (kept in `docs/owner-source-text/`), **the whole file**, after the owner chose that over a version cut to the in-scope parts. The owner viewed it in a browser on 2026-11-27 and asked for no changes. The physics model, its numbers, the guess marks, Parts 1 to 3 and the Words box do not change.
 
 **What changed.**
 - **Tutor (Part 4).** A collapsed box, "Going deeper: why do clocks at different heights tick at different rates?", at the end of the explanation, after point 4 and its staircase drawing. It appears only after the learner has predicted, run and answered the tutor's questions, because its first paragraph gives the answer (§12). Contents, in the owner's wording: the park-route example; events, worldlines and proper time; what Earth changes; geodesics and why a clock on a shelf is not on one; the metric, `dτ = dt × √(1 − 2GM/(rc²))`; what the people beside the clocks see; the equivalence-principle bridge; where g enters, `1 + gh/c²`; the 100 m tower worked example (about 0.94 ns a day) with a table for 1 m, 10 m, 100 m and 1 km; gravitational potential; four misunderstandings (including tidal effects and why curvature alone does not give clock rates); and the idea to take away.

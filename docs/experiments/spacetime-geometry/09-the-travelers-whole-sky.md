@@ -405,7 +405,7 @@ Written after the owner's "wording approved" (2026-11-25), given after the draft
 
 ## Added detail: more on photons (2026-11-27)
 
-Added at the owner's request from the owner's own text in `photon-creation.md` (not committed to the repository). The owner looked at the built page in a browser and said "everything looks good now" (2026-11-27). Code committed as `686def8`. Only `TravelerSkyIntro.tsx` changed; the physics, the tutor, the results and the tests did not. The type check and the 18 render tests pass.
+Added at the owner's request from the owner's own text in `photon-creation.md` (kept in `docs/owner-source-text/`). The owner looked at the built page in a browser and said "everything looks good now" (2026-11-27). Code committed as `686def8`. Only `TravelerSkyIntro.tsx` changed; the physics, the tutor, the results and the tests did not. The type check and the 18 render tests pass.
 
 1. **In the "First, what is a photon?" box** (the owner's wording, lightly edited to fit the page and to skip what it already said):
    * **A packet of the electromagnetic field**, under "What the photon is, really": the field fills space and is not a substance carrying photons; a photon is a quantum of the field; it has no rest mass but carries energy and momentum; it can spread and interfere like a wave yet be absorbed at one spot; "EMF" means electromotive force, so the page says "electromagnetic field".
@@ -424,7 +424,7 @@ Added at the owner's request from the owner's own text in `photon-creation.md` (
 
 | Statement | Source | Status |
 |---|---|---|
-| Items 1 and 2 above: the photon as a quantum of the field, recoil, the spectrum, thermal radiation, photon versus heat, conduction and convection, static fields versus radiation, no definite path, the fire and the pond | The owner's own text in `photon-creation.md` | **No source read.** The owner supplied it; no page was fetched and no link added |
+| Items 1 and 2 above: the photon as a quantum of the field, recoil, the spectrum, thermal radiation, photon versus heat, conduction and convection, static fields versus radiation, no definite path, the fire and the pond | The owner's own text in `docs/owner-source-text/photon-creation.md` | **No source read.** The owner supplied it; no page was fetched and no link added |
 | The infrared photon has less energy than the 656 nm red photon because its wavelength is longer | Standard physics (E = h × frequency, frequency = speed of light ÷ wavelength) | **No source read**; follows from the formula already on the page |
 
 **Open:**
