@@ -27,6 +27,8 @@ export const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
     meaning:
       'the energy of one photon is its frequency multiplied by Planck’s constant, h = 6.626 × 10⁻³⁴ joule-seconds. The frequency of light is the speed of light, 3.0 × 10⁸ metres per second, divided by its wavelength in metres. Worked example, hydrogen’s red photon of 656 nm: frequency = 3.0 × 10⁸ ÷ 6.56 × 10⁻⁷ ≈ 4.6 × 10¹⁴ per second, so energy ≈ 6.626 × 10⁻³⁴ × 4.6 × 10¹⁴ ≈ 3.0 × 10⁻¹⁹ joules. Its violet photon of 410 nm has about 7.3 × 10¹⁴ per second, so about 4.8 × 10⁻¹⁹ joules, about 1.6 times as much.',
   },
+  { term: 'Electromagnetic field', meaning: 'the field that fills space and carries light and other radiation. A photon is one packet of energy of that field. It is not a substance that carries photons.' },
+  { term: 'Thermal radiation', meaning: 'the photons that any hot object gives out because it is hot. Your skin gives out mostly infrared, and a glowing heating element gives out infrared and visible light. Heat itself is energy moving from hotter to cooler; a photon carries energy but is not “heat inside a packet”.' },
   { term: 'Sensor facing the star', meaning: 'a flat surface turned toward the star that collects its light. Brightness is measured by what lands on it.' },
   { term: 'Brightness', meaning: 'how much energy the light from a star brings to a surface facing the star each second. A brighter star brings more. It is the number of photons arriving each second multiplied by the energy of each. Here it means what an instrument facing the star measures, not what an eye reports.' },
   { term: 'The brightness factor B′ ÷ B', meaning: 'the brightness the traveler measures divided by the brightness the lab measures for the same star. 2.00 means twice as bright, and 0.50 means half as bright.' },
@@ -204,6 +206,136 @@ function DrawingD() {
   )
 }
 
+// Drawing E: one fire sends out two kinds of photon, and each lands on something different. An illustration only: no measured numbers are drawn.
+function photonDots(x0: number, y0: number, x1: number, y1: number, n: number) {
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n
+    return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t }
+  })
+}
+
+function DrawingE() {
+  const IR = '#f87171'
+  const VIS = '#facc15'
+  return (
+    <svg viewBox="0 0 640 320" style={SVG} role="img" aria-label="Drawing E. A fire on the left sends out two kinds of photon. Infrared photons travel to a hand on the upper right and are absorbed by the skin, which warms up. Visible photons travel to an eye on the lower right and the eye detects them, so you see light. Both kinds are photons.">
+      <defs>
+        <marker id="arrE-ir" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={IR} /></marker>
+        <marker id="arrE-vis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={VIS} /></marker>
+      </defs>
+      <text x="12" y="24" fill={TEXT} fontSize="18" fontWeight="bold">Drawing E: one fire, two kinds of photon</text>
+      <path d="M70,215 C40,185 58,160 66,138 C72,160 88,150 84,120 C112,150 118,190 98,215 Z" fill="#fb923c" />
+      <path d="M72,215 C58,198 68,184 76,170 C82,186 92,196 84,215 Z" fill="#facc15" />
+      <text x="76" y="240" fill={TEXT} fontSize="15" textAnchor="middle">a fire</text>
+      <text x="76" y="258" fill={MUTED} fontSize="13" textAnchor="middle">(gives out photons of many energies)</text>
+
+      <line x1="130" y1="150" x2="470" y2="100" stroke={IR} strokeWidth="2" strokeDasharray="6 5" markerEnd="url(#arrE-ir)" />
+      {photonDots(140, 148.5, 455, 102, 5).map((p, i) => (<circle key={i} cx={p.x} cy={p.y} r="5" fill={IR} />))}
+      <text x="270" y="102" fill={IR} fontSize="14" textAnchor="middle">infrared photons (lower energy)</text>
+      <rect x="482" y="62" width="130" height="64" rx="16" fill="#7c2d12" stroke="#fdba74" strokeWidth="2" />
+      <text x="547" y="88" fill={TEXT} fontSize="14" textAnchor="middle" fontWeight="bold">your hand</text>
+      <text x="547" y="108" fill={TEXT} fontSize="13" textAnchor="middle">(skin) warms up</text>
+      <text x="547" y="146" fill={IR} fontSize="13" textAnchor="middle">the skin absorbs them</text>
+
+      <line x1="130" y1="190" x2="470" y2="236" stroke={VIS} strokeWidth="2" strokeDasharray="6 5" markerEnd="url(#arrE-vis)" />
+      {photonDots(140, 191.5, 455, 234, 5).map((p, i) => (<circle key={i} cx={p.x} cy={p.y} r="5" fill={VIS} />))}
+      <text x="270" y="232" fill={VIS} fontSize="14" textAnchor="middle">visible photons (higher energy)</text>
+      <ellipse cx="540" cy="240" rx="40" ry="22" fill="none" stroke={TEXT} strokeWidth="2" />
+      <circle cx="540" cy="240" r="11" fill={TEXT} />
+      <circle cx="540" cy="240" r="5" fill="#0b1020" />
+      <text x="540" y="282" fill={TEXT} fontSize="14" textAnchor="middle" fontWeight="bold">your eye</text>
+      <text x="540" y="300" fill={VIS} fontSize="13" textAnchor="middle">detects them: you see light</text>
+    </svg>
+  )
+}
+
+// Drawing F: a pond ripple beside light crossing empty space. Left: a disturbance in a material, any size. Right: packets crossing empty space.
+function DrawingF() {
+  const WATER = '#38bdf8'
+  const PH = '#facc15'
+  return (
+    <svg viewBox="0 0 640 340" style={SVG} role="img" aria-label="Drawing F. Left panel, a ripple on a pond: a stone drops into water and rings of ripple spread out through the water, carrying energy away; the ripple can be any size and needs the water. Right panel, light across empty space: an atom gives out photons, drawn as separate dots, that cross empty space with no material and land on an eye or skin. Under both, one line: energy leaves one place, travels, and arrives somewhere else.">
+      <defs>
+        <clipPath id="clipF-water"><rect x="20" y="86" width="284" height="124" /></clipPath>
+        <marker id="arrF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill={PH} /></marker>
+      </defs>
+      <text x="12" y="24" fill={TEXT} fontSize="18" fontWeight="bold">Drawing F: a ripple, and light across empty space</text>
+
+      <text x="162" y="62" fill={TEXT} fontSize="15" textAnchor="middle" fontWeight="bold">A ripple on a pond</text>
+      <rect x="20" y="86" width="284" height="124" fill="#0c4a6e" stroke={MUTED} />
+      <g clipPath="url(#clipF-water)" fill="none" stroke={WATER} strokeWidth="2">
+        {[22, 48, 76, 106, 138].map((r) => (<circle key={r} cx="64" cy="148" r={r} opacity={1 - r / 190} />))}
+      </g>
+      <circle cx="64" cy="148" r="7" fill={TEXT} />
+      <text x="64" y="176" fill={TEXT} fontSize="12" textAnchor="middle">stone</text>
+      <text x="162" y="230" fill={WATER} fontSize="13" textAnchor="middle">water: the material it needs</text>
+      <text x="162" y="248" fill={WATER} fontSize="13" textAnchor="middle">energy spreads out as rings</text>
+      <text x="162" y="266" fill={MUTED} fontSize="12" textAnchor="middle">the ripple can be any size you like</text>
+
+      <text x="478" y="62" fill={TEXT} fontSize="15" textAnchor="middle" fontWeight="bold">Light across empty space</text>
+      <rect x="336" y="86" width="284" height="124" fill="#070b16" stroke={MUTED} strokeDasharray="5 4" />
+      <circle cx="366" cy="148" r="12" fill="none" stroke="#c4b5fd" strokeWidth="2" />
+      <circle cx="366" cy="148" r="4" fill="#c4b5fd" />
+      <text x="366" y="176" fill="#c4b5fd" fontSize="12" textAnchor="middle">atom drops</text>
+      <line x1="386" y1="148" x2="582" y2="148" stroke={PH} strokeWidth="2" strokeDasharray="6 5" markerEnd="url(#arrF)" />
+      {[420, 470, 520].map((x) => (<circle key={x} cx={x} cy="148" r="6" fill={PH} />))}
+      <rect x="590" y="130" width="22" height="36" rx="4" fill={TEXT} />
+      <text x="601" y="184" fill={TEXT} fontSize="12" textAnchor="middle">eye or skin</text>
+      <text x="478" y="230" fill={PH} fontSize="13" textAnchor="middle">nothing in between: no water, no air</text>
+      <text x="478" y="248" fill={PH} fontSize="13" textAnchor="middle">energy goes in separate packets, photons</text>
+      <text x="478" y="266" fill={MUTED} fontSize="12" textAnchor="middle">each dot is one whole photon</text>
+
+      <rect x="12" y="288" width="616" height="40" rx="4" fill="none" stroke={MUTED} />
+      <text x="320" y="313" fill={TEXT} fontSize="15" textAnchor="middle">energy leaves one place → travels → arrives somewhere else</text>
+    </svg>
+  )
+}
+
+const capBox: CSSProperties = { margin: '0.25rem 0 0.75rem', fontSize: '0.8125rem', padding: '0.5rem 0.75rem', borderLeft: '4px solid var(--border-color, #ccc)' }
+const capList: CSSProperties = { margin: '0.25rem 0', paddingLeft: '1.25rem' }
+
+function FireCaption() {
+  return (
+    <div style={capBox}>
+      <strong>How to read this diagram.</strong> It shows one fire and what two different kinds of its light do when they arrive. It is an illustration, not a measurement: no real numbers are drawn.
+      <ul style={capList}>
+        <li><strong>The fire</strong> on the left is the source. A hot fire gives out photons of many different energies.</li>
+        <li><strong>Red dots on a dashed line</strong> are infrared photons. Each dot is one photon. They carry less energy each than visible photons. The line is the direction they travel.</li>
+        <li><strong>Yellow dots on a dashed line</strong> are visible photons, the ones our eyes can detect. They carry more energy each than infrared photons.</li>
+        <li><strong>Your hand</strong> (upper right) is what the infrared photons land on. <strong>Your eye</strong> (lower right) is what the visible photons land on.</li>
+        <li><strong>Infrared</strong> is light of a lower frequency than red light, too low for the eye to see. “Visible” means the small range of colors the eye can see.</li>
+      </ul>
+      <strong>A worked moment.</strong> The red photon of hydrogen at 656 nm, worked out above, carries about 3.0 × 10<sup>−19</sup> joules. An infrared photon has less than that, because its wavelength is longer. A fire gives out both
+      at once: you feel the infrared on your hand while you see the yellow-orange light in your eye.
+      <ul style={capList}>
+        <li><strong>Look at</strong> the red and yellow dots leaving the same fire. <strong>What it means:</strong> both are photons; the fire does not send out one thing called “heat” and another called “light”. <strong>Why it matters:</strong> it shows that what we call heat radiation and light are one kind of thing, with different energies.</li>
+        <li><strong>Look at</strong> what is written under the hand and the eye. <strong>What it means:</strong> the same kind of packet has a different effect depending on what absorbs it. <strong>Why it matters:</strong> it is the reason a photon is not “heat inside a packet”: warming is what happens when skin takes in a photon’s energy.</li>
+      </ul>
+      <strong>Where this drawing comes from.</strong> It is an illustration made for this page. Nothing in it was measured, and no size or number in it is to scale.
+    </div>
+  )
+}
+
+function PondCaption() {
+  return (
+    <div style={capBox}>
+      <strong>How to read this diagram.</strong> It puts a pond ripple (left) beside light crossing empty space (right), so you can see what the comparison gets right and where it stops. It is an illustration, not a measurement.
+      <ul style={capList}>
+        <li><strong>Left panel, the pond.</strong> The blue rectangle is water. The white dot is a stone dropping in. The blue rings are the ripple: the energy of the stone spreading out through the water. Fainter rings are farther from the stone.</li>
+        <li><strong>Right panel, empty space.</strong> The dark rectangle with the dashed edge is empty space, with nothing in it. The purple ring is an atom whose electron has just dropped a step. The yellow dots are photons, drawn one by one, travelling along the dashed line to an eye or to skin.</li>
+        <li><strong>The line at the bottom</strong> is what both panels have in common: energy leaves one place, travels, and arrives somewhere else.</li>
+      </ul>
+      <strong>A worked moment.</strong> Drop a stone and the ripple can be tiny or large, with any amount of energy, because it can be made as small as you like. A photon cannot: the dots are whole packets, and the energy of each is its frequency times Planck’s constant. The red photon
+      of 656 nm is about 3.0 × 10<sup>−19</sup> joules, and you can receive 1 or 2 or 1,000 of them but never one and a half.
+      <ul style={capList}>
+        <li><strong>Look at</strong> the water in the left panel and the empty space in the right. <strong>What it means:</strong> a ripple needs water to travel through, and light needs nothing. <strong>Why it matters:</strong> it is why starlight can cross the empty space between a star and us.</li>
+        <li><strong>Look at</strong> the smooth rings on the left and the separate dots on the right. <strong>What it means:</strong> the ripple can be any size, but light gives and takes its energy in whole photons. <strong>Why it matters:</strong> it is the limit of the comparison, and the reason photons can be counted when we measure brightness.</li>
+      </ul>
+      <strong>Where this drawing comes from.</strong> It is an illustration made for this page. Nothing in it was measured, and no size or number in it is to scale.
+    </div>
+  )
+}
+
 export function TravelerSkyIntroduction() {
   return (
     <div style={{ marginBottom: '2rem', ...small }}>
@@ -259,6 +391,12 @@ export function TravelerSkyIntroduction() {
                       property of that packet, the way the frequency is a property of a wave. It is not cargo that the packet is carrying.
                     </li>
                     <li>
+                      <strong>A packet of the electromagnetic field.</strong> The electromagnetic field is the field that fills space and carries light and other radiation. It is not a
+                      substance that carries photons the way a river carries leaves. A photon is a quantum of that field: a single, smallest packet of energy that the field can give or take.
+                      It has no rest mass, but it carries energy and momentum. It is neither an ordinary ball nor an ordinary water wave: it can spread and interfere like a wave, yet be
+                      absorbed in one single, small spot. (We write “electromagnetic field” and not “EMF”, because EMF usually means electromotive force, or voltage.)
+                    </li>
+                    <li>
                       <strong>The frequency fixes the energy.</strong> The energy of a photon is its frequency multiplied by a fixed number called Planck’s constant, h:
                       <strong> energy = h × frequency</strong>. Here h = 6.626 × 10<sup>−34</sup> joule-seconds (a joule is the everyday scientific unit of energy). A higher frequency means
                       more energy in every photon of that color.
@@ -269,7 +407,14 @@ export function TravelerSkyIntroduction() {
                   <strong>What “carries away” really means.</strong> We say the photon “carries away” the energy the electron lost, but this only means that no energy goes missing.
                   <ul style={{ margin: '0.25rem 0', paddingLeft: '1.25rem' }}>
                     <li>The atom’s energy goes down by some amount when the electron drops.</li>
-                    <li>A photon appears with exactly that much energy.</li>
+                    <li>
+                      The electromagnetic field gains one excitation, a photon. The electron does <em>not</em> turn into the photon, and the photon was not hiding inside the electron. The atom
+                      changes to a lower state while a new photon is created in the field. What links the two is the pull between the atom’s charged particles and the field.
+                    </li>
+                    <li>
+                      A photon appears with exactly that much energy. (To be exact: for an atom that starts out at rest and alone, the photon takes almost all of the energy the atom lost,
+                      and a tiny amount goes into the atom’s recoil.)
+                    </li>
                     <li>The total energy is the same before and after, so nothing has been lost. The photon is not a container that the energy is put into.</li>
                     <li>It is the same bookkeeping as the ball on the stairs: the energy the ball loses shows up again as sound and heat.</li>
                   </ul>
@@ -314,12 +459,63 @@ export function TravelerSkyIntroduction() {
                   sensor. Everyday example: how hot something is changes the color it shines with. NASA gives the example of a star at 3,000 °C looking reddish, the Sun at 5,500 °C looking
                   yellow, and a star at 12,000 °C looking blue. A hotter object gives out more of its light at shorter wavelengths.
                 </li>
+                <li>
+                  <strong>Light that comes from heat is called thermal radiation.</strong> Any hot object can give out photons. Your skin gives out mostly infrared. A glowing heating element
+                  gives out both infrared and visible light.
+                </li>
+                <li>
+                  <strong>A photon and heat are not the same thing.</strong> A photon carries energy. Heat is energy that moves from a hotter place to a cooler place because of the
+                  difference in temperature. When your skin absorbs photons from something hotter, their energy adds to the skin’s own energy and it warms up. Heat is not a separate
+                  substance inside the photon. Energy can also pass from hot to cool without travelling as radiation: a hot spoon warms your hand by <em>conduction</em> (touch), and moving
+                  warm air carries energy by <em>convection</em>.
+                </li>
+                <li style={{ listStyle: 'none', marginLeft: '-1.25rem' }}>
+                  <details style={{ margin: '0.25rem 0', padding: '0.5rem 0.75rem', border: '1px solid var(--border-color, #ccc)', borderRadius: '8px' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>Two everyday comparisons: feeling and seeing a fire, and a ripple on a pond</summary>
+                    <p style={{ margin: '0.5rem 0' }}>
+                      <strong>Feeling and seeing a fire.</strong> Hold your hand near a fire and you feel warmth without touching it: infrared photons are landing on your skin and warming it. Now look
+                      at the fire: other photons, visible ones, enter your eyes and you see light. Both are photons. The fire is not sending out two substances called “light” and “heat”. It gives
+                      out radiation across a range of frequencies, and what happens on arrival depends on the frequency and on what absorbs it. Your eyes detect visible photons. Your skin absorbs
+                      infrared photons and warms up (visible photons can warm it too).
+                    </p>
+                    <div style={{ margin: '0.5rem 0 0' }}>
+                      <DrawingE />
+                    </div>
+                    <FireCaption />
+                    <p style={{ margin: '0.5rem 0 0' }}>
+                      <strong>A ripple on a pond.</strong> Make a ripple in a pond: you put energy into the water, and the disturbance carries energy away. In the same way, energy put into the
+                      electromagnetic field can travel away as radiation. Unlike the ripple, radiation needs no water or other material. The comparison has a limit too: the ripple can be any
+                      size, but radiation gives and takes its energy in packets, the photons. So the whole path is: energy leaves one place, travels as a photon, and arrives somewhere else,
+                      where it might produce a signal in your eye or warmth in your skin.
+                    </p>
+                    <div style={{ margin: '0.5rem 0 0' }}>
+                      <DrawingF />
+                    </div>
+                    <PondCaption />
+                  </details>
+                </li>
               </ul>
             </li>
             <li>
               <strong>Every photon has a color.</strong> The color of a photon is the frequency of its light. Photons of the same color all carry exactly the same amount of energy. The photon
               is not a tiny colored ball: the color is a property of the packet, the way the frequency is a property of the wave. (This is the wave and the packet seen as two sides of the same
               light.)
+            </li>
+            <li>
+              <strong>Photons are not only visible light.</strong> Photons make up electromagnetic radiation across the whole spectrum. They are all the same kind of excitation, with
+              different frequencies and energies.
+              <ul style={{ margin: '0.25rem 0', paddingLeft: '1.25rem' }}>
+                <li><strong>Radio waves and microwaves:</strong> lower-energy photons.</li>
+                <li><strong>Infrared:</strong> photons we usually link with warmth.</li>
+                <li><strong>Visible light:</strong> the small range our eyes can detect.</li>
+                <li><strong>Ultraviolet, X-rays and gamma rays:</strong> higher-energy photons.</li>
+              </ul>
+              Atomic drops make photons only of certain energies, because an atom’s steps have certain gaps. A photon already travelling freely through space is not tied to those steps,
+              so for free light we simply say “photons with different energies”.
+            </li>
+            <li>
+              <strong>A stronger beam means more photons, not bigger ones.</strong> A stronger light beam usually means more photons arriving each second, not more energy in each photon.
+              The energy of one photon depends only on its frequency.
             </li>
             <li>
               <strong>How they travel.</strong> A photon is not like a thrown ball that slows down and drops. Here is what it does instead:
@@ -356,7 +552,9 @@ export function TravelerSkyIntroduction() {
                 </li>
                 <li>
                   <strong>It goes in a straight line.</strong> In empty space a photon keeps heading in the same direction. That is why we can say a star is “in a direction”: the photons we
-                  receive from it came straight along that line. (In this experiment nothing bends them.)
+                  receive from it came straight along that line. (In this experiment nothing bends them.) One caution: quantum theory says that a single photon generally has no definite path
+                  between being made and being caught. It describes how the photon’s state travels and predicts where it might be detected. “A straight line” is the right picture for the
+                  direction a star’s light arrives from, which is all this experiment needs.
                   <br />
                   <strong>This does not clash with the wavy drawings of light.</strong> When light is drawn as a wavy line, the wiggle is <em>not</em> the path the light takes. The wiggle shows how
                   strong the electric and magnetic fields are at each point along the path, rising and falling, and it is drawn <em>across</em> the path. (How this connects to photons is explained in the box below, “How the wave and the photons fit together”.) The path itself is the straight line
@@ -382,6 +580,17 @@ export function TravelerSkyIntroduction() {
                   away and at rest, and we look only at the photons as they arrive.
                 </li>
               </ul>
+            </li>
+            <li>
+              <strong>Is every change in the field a photon?</strong> No. A photon is a quantum of electromagnetic <em>radiation</em>, not just any change in field strength. The electric field
+              where you stand changes when a charge walks toward you, yet that is not radiation travelling away.
+              <ul style={{ margin: '0.25rem 0', paddingLeft: '1.25rem' }}>
+                <li><strong>Around a still electric charge</strong> there is an electric field. It can push or pull another charge, and the charge sends out no light.</li>
+                <li><strong>Around a still magnet</strong> there is a magnetic field. It can turn a compass needle, and no beam of photons runs from the magnet to the compass.</li>
+                <li><strong>In electromagnetic radiation</strong>, energy travels away through the field. Photons are the packets of that radiation.</li>
+              </ul>
+              So the field can store energy around charges and magnets, and it can carry energy away as radiation. (This is a simple first split, not a claim that still fields fall outside
+              quantum physics.)
             </li>
             <li>
               <strong>You have seen them.</strong> Take a photo in a very dim room and the picture comes out grainy and speckled. A camera’s sensor is catching so few photons that it registers
@@ -541,7 +750,7 @@ export function TravelerSkyIntroduction() {
 
       <div style={{ marginBottom: '0.75rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>Some new words.</strong> Most of these you have already met. The new ones are brightness, photon, photon energy, sensor facing the star and the brightness factor.
+          <strong>Some new words.</strong> Most of these you have already met. The new ones are brightness, photon, photon energy, electromagnetic field, thermal radiation, sensor facing the star and the brightness factor.
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
@@ -560,6 +769,14 @@ export function TravelerSkyIntroduction() {
           <li>
             <strong>Photon energy:</strong> the energy of one photon is its frequency multiplied by a fixed number, Planck’s constant (energy = h × frequency). A higher frequency means more
             energy in each photon. The worked example is under “Where they come from”, above.
+          </li>
+          <li>
+            <strong>Electromagnetic field:</strong> the field that fills space and carries light and other radiation. A photon is one packet of energy of that field. It is not a
+            substance that carries photons.
+          </li>
+          <li>
+            <strong>Thermal radiation:</strong> the photons that any hot object gives out because it is hot. Your skin gives out mostly infrared, and a glowing heating element gives out
+            infrared and visible light.
           </li>
           <li>
             <strong>Sensor facing the star:</strong> a flat surface turned toward the star that collects its light.
