@@ -9,9 +9,11 @@ import {
   pushEdgeForCollisionSize,
   pushEdges,
   pushSummary,
+  realOrbitNumbers,
   tutorMarking,
 } from '../physics/orbitExperiment'
 import type { OrbitOutcome, YesNo } from '../physics/orbitExperiment'
+import { OumuamuaOrbitFigure } from './OrbitRealPictures'
 
 // Gravity and Curved Spacetime, Experiment 6's tutor (Part 4), audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
 // 06-draft-wording.md, section 9, approved by the owner on 2026-11-12). The prompts point to the three white marks on the graph by
@@ -24,6 +26,9 @@ interface OrbitTutorProps {
   slowPrediction: OrbitOutcome
   fastPrediction: OrbitOutcome
   inBetweenPrediction: YesNo
+  // How many of the three Part 1 pushes have run. Before all three, only the first question is shown (CLAUDE.md §14, "Parts 2, 3 and 4
+  // appear after the first Run"): the other questions and the explanation need all three results.
+  pushesWatched?: number
   onExplained?: () => void
 }
 
@@ -40,6 +45,7 @@ const matchText = (matches: boolean) => (matches ? 'That matches what you guesse
 export function OrbitExplanation({ slowPrediction, fastPrediction, inBetweenPrediction }: Omit<OrbitTutorProps, 'onExplained'>) {
   const marking = tutorMarking(slowPrediction, fastPrediction, inBetweenPrediction)
   const edges = pushEdges()
+  const real = realOrbitNumbers()
   const weak = push100(PART_ONE_PUSHES.weak)
   const strong = push100(PART_ONE_PUSHES.strong)
   const farthest = (f: number) => farthestPointFraction(f)
@@ -118,20 +124,58 @@ export function OrbitExplanation({ slowPrediction, fastPrediction, inBetweenPred
         allows, and it curves because spacetime near the mass is curved (Experiment 4), by an amount that depends on the mass and distance
         (Experiment 5, what curves spacetime).
       </p>
-      <p style={{ ...pointStyle, marginBottom: 0 }}>
+      <p style={pointStyle}>
         <strong>7. This used ordinary, first-order gravity</strong> &mdash; the same rule used to predict real satellites and planets
         &mdash; not the exact general-relativistic calculation, the same simplification Experiments 2, 3 and 5 of this chapter use.
+      </p>
+      <p style={pointStyle}>
+        <strong>8. Real orbits and a real escape.</strong> The page used made-up units, but the same kinds of path happen in real life.
+      </p>
+      <ul style={{ ...pointStyle, paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>A real orbit: the International Space Station.</strong> NASA says it travels at &ldquo;five miles per second&rdquo;, about{' '}
+          {Math.round(real.stationNasaKmPerSecond)} kilometres a second, and goes round the Earth about every {real.stationPeriodMinutes}{' '}
+          minutes, {real.stationOrbitsPerDay} times in a day ({real.stationOrbitsPerDay} × {real.stationPeriodMinutes} ={' '}
+          {real.minutesInTheOrbits.toLocaleString('en-US')} minutes, which is 24 hours). ESA gives about {real.lowOrbitKmPerSecond} kilometres a
+          second for satellites in low orbits, which is about {(Math.round(real.lowOrbitKmPerHour / 1000) * 1000).toLocaleString('en-US')} kilometres an hour (
+          {real.lowOrbitKmPerSecond} × 3,600 = {real.lowOrbitKmPerHour.toLocaleString('en-US')}). The astronauts float because they and the
+          station are falling all the time, as in point 1: the station moves sideways so fast that the Earth curves away beneath it as fast
+          as it falls.
+        </li>
+        <li>
+          <strong>A real escape: &lsquo;Oumuamua.</strong> In October 2017 astronomers found an object that came from outside our solar
+          system. ESO&rsquo;s orbit chart (below) says it is &ldquo;not bound by gravity to the Sun&rdquo;: it came from interstellar space
+          and will go back there. Its path is a <strong>hyperbolic orbit</strong>, an open curve that bends round the Sun once and does not
+          close, so the object never comes back. That is this page&rsquo;s third kind of path, the one that flies away. NASA gives its speed
+          as {real.oumuamuaClosestKmPerSecond} kilometres a second at its closest to the Sun, in September 2017, and{' '}
+          {real.oumuamuaOutboundKmPerSecond} kilometres a second relative to the Sun when it was tracked on its way out.
+        </li>
+        <li>
+          <strong>Where the {push100(edges.escapesFrom)} comes from, with real numbers.</strong> Point 4 said the escape speed is the square
+          root of 2 times the circular-orbit speed, which is {real.escapeRatio.toFixed(3)} times. For the space station that is{' '}
+          {real.escapeRatio.toFixed(3)} × {real.lowOrbitKmPerSecond} ≈ {Math.round(real.escapeKmPerSecond)} kilometres a second. ESA says a
+          spacecraft that reaches escape velocity follows a hyperbolic path.
+        </li>
+      </ul>
+      <OumuamuaOrbitFigure />
+      <p style={{ ...pointStyle, marginBottom: 0 }}>
+        <strong>Two limits.</strong> A circular orbit&rsquo;s speed depends on its height. ESA gives about {real.lowOrbitKmPerSecond}{' '}
+        kilometres a second in low orbits, about {real.at800KmPerSecond} at 800 kilometres and about {real.geostationaryKmPerSecond} at{' '}
+        {real.geostationaryAltitudeKm.toLocaleString('en-US')} kilometres, so the {Math.round(real.escapeKmPerSecond)} is for the
+        station&rsquo;s height only. And the {Math.round(real.escapeKmPerSecond)} is calculated here from this page&rsquo;s rule (point 4) and
+        the ESA speed. No page I read states it.
       </p>
     </div>
   )
 }
 
-export function OrbitTutor({ slowPrediction, fastPrediction, inBetweenPrediction, onExplained }: OrbitTutorProps) {
+export function OrbitTutor({ slowPrediction, fastPrediction, inBetweenPrediction, pushesWatched = 3, onExplained }: OrbitTutorProps) {
+  const waiting = pushesWatched < 3
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
-    if (responseInput.trim() === '') return
+    if (responseInput.trim() === '' || waiting) return
 
     if (tutorStep === 'observe') {
       setTutorStep('compare')
@@ -164,7 +208,9 @@ export function OrbitTutor({ slowPrediction, fastPrediction, inBetweenPrediction
         <div>
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333' }}>
             {tutorStep === 'observe' &&
-              'Look at the drawing and the graph. What happened to each of the three pushes? Say what you saw on each path.'}
+              (waiting
+                ? 'Look at the drawing and the graph. What happened to the push you have run so far? Say what you saw on the path.'
+                : 'Look at the drawing and the graph. What happened to each of the three pushes? Say what you saw on each path.')}
             {tutorStep === 'compare' &&
               `Your guesses are the three white marks on the graph. You guessed that a very weak push ${outcomeText(slowPrediction)} and that a very strong push ${outcomeText(fastPrediction)}, and you guessed ${inBetweenPrediction === 'yes' ? 'yes' : 'no'} to something different happening in between. Look at where each white mark sits compared with the heavy teal (blue-green) line. What do you notice, and was anything a surprise?`}
             {tutorStep === 'conceptual' &&
@@ -187,7 +233,13 @@ export function OrbitTutor({ slowPrediction, fastPrediction, inBetweenPrediction
             }}
           />
 
-          <button
+          {waiting ? (
+            <p style={{ marginTop: '0.75rem', marginBottom: 0, fontSize: '0.875rem', color: '#333', lineHeight: '1.6' }}>
+              <strong>The other questions and the explanation come after you run the other {3 - pushesWatched === 1 ? 'push' : 'two pushes'}.</strong>{' '}
+              Pushes watched: {pushesWatched} of 3. Pick the next push in Part 1 and press Run. Your answer above is kept.
+            </p>
+          ) : (
+            <button
             onClick={handleContinue}
             disabled={isResponseEmpty}
             style={{
@@ -204,7 +256,8 @@ export function OrbitTutor({ slowPrediction, fastPrediction, inBetweenPrediction
             }}
           >
             Continue
-          </button>
+            </button>
+          )}
         </div>
       )}
 

@@ -651,6 +651,14 @@ function referenceEntries(allRun: boolean): { term: string; meaning: string }[] 
     const b = pushSummary(0.45)
     entries.push(
       {
+        term: 'Interstellar',
+        meaning: 'between the stars. An interstellar object comes from outside our solar system.',
+      },
+      {
+        term: 'Bound',
+        meaning: 'held by gravity to a mass, so that it orbits it or falls into it and does not leave for good. An object that is “not bound” to the Sun, like ʻOumuamua, can leave and not come back.',
+      },
+      {
         term: 'Circular-orbit speed',
         meaning: 'the starting speed that makes a perfect circle round the mass. It depends on the mass’s pull and on the starting distance (square root of pull ÷ distance), and Part 2 explains how. Push strength 100 means exactly this speed.',
       },
@@ -695,6 +703,21 @@ const AFTER_LINKS = [
     href: 'https://www.esa.int/Enabling_Support/Space_Transportation/Types_of_orbits',
     label: 'ESA: "Types of orbits"',
     what: 'a tower and a thrown ball: a weak throw lands, a very powerful throw makes the ground curve away before the ball reaches it. It also explains "eccentricity", how round or squashed an orbit is. A long page with some jargon: read the "Reaching orbit" part first. (European Space Agency; marked archive content, 30 March 2020, and updated since.)',
+  },
+  {
+    href: 'https://www.eso.org/public/news/eso1737/',
+    label: 'ESO: "ʻOumuamua" release (eso1737)',
+    what: 'the European Southern Observatory’s announcement that the object came from interstellar space, with the orbit chart shown in the tutor’s point 8 and an artist’s impression. (Dated 20 November 2017; read on 27 November 2026.)',
+  },
+  {
+    href: 'https://science.nasa.gov/solar-system/comets/oumuamua/',
+    label: 'NASA Science: "ʻOumuamua"',
+    what: 'NASA’s page on the first confirmed object from another star to visit our solar system: where it came from, when it was found, its speeds and where it is heading (the constellation Pegasus). (Page last updated 13 November 2025; read on 27 November 2026.)',
+  },
+  {
+    href: 'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
+    label: 'NASA: "Station Facts"',
+    what: 'NASA’s facts about the International Space Station, including its speed of five miles a second, an orbit about every 90 minutes and 16 orbits a day. (Page last updated 16 July 2024; read on 27 November 2026.)',
   },
 ]
 
@@ -1004,7 +1027,7 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ margin: 0 }}>
-            <strong>Want to know more?</strong> {START_NOTE} This page uses no measured result, so there is no research paper to cite for it.
+            <strong>Want to know more?</strong> {START_NOTE} The page itself uses no measured result, so there is no research paper to cite for it. The tutor ends with two real examples, and their sources are listed after it.
           </p>
         </div>
 
@@ -1081,7 +1104,30 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
           Start over
         </button>
         {!hasAllGuesses && !locked && <p style={smallNote}>Answer all three questions above to run the pushes.</p>}
-        <p style={smallNote}>Pushes watched: {part1Done.length} of 3.</p>
+        <div
+          style={{
+            marginTop: '0.75rem',
+            padding: '0.6rem 0.9rem',
+            border: '1px solid #d97706',
+            borderLeftWidth: '5px',
+            borderRadius: '6px',
+            fontSize: '0.95rem',
+            lineHeight: 1.6,
+          }}
+        >
+          {allThree ? (
+            <>
+              <strong>All three pushes watched (3 of 3).</strong> You have seen all three paths, so the tutor’s other questions and its explanation in Part 4 are now open.
+            </>
+          ) : (
+            <>
+              <strong>You need to press Run three times, once for each push.</strong> Choose a push, press Run and watch it. Then choose the
+              next push (one without a &#10003;) and press Run again, until all three have a &#10003;.{' '}
+              <strong>Pushes watched: {part1Done.length} of 3.</strong>
+              {part1Done.length > 0 && <> Choose a push without a &#10003; and press Run.</>}
+            </>
+          )}
+        </div>
 
         <Block>
           <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -1376,22 +1422,23 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
             <PartHeader color="#0066cc" title="Part 4: The tutor">
               Talk through what you saw. The tutor points to your three white marks on the graph, then explains.
             </PartHeader>
-            {allThree && submitted ? (
+            {submitted ? (
               <>
                 <OrbitTutor
                   slowPrediction={submitted.weak}
                   fastPrediction={submitted.strong}
                   inBetweenPrediction={submitted.inBetween}
+                  pushesWatched={part1Done.length}
                   onExplained={() => {
                     setExplained(true)
                     onTutorComplete?.()
                   }}
                 />
-                {explained && (
+                {allThree && explained && (
                   <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                     <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
                       <strong>More to read, now that you have the explanation.</strong> These pages show an orbit as falling, which the
-                      tutor says first, so they were held back until now. Checked on 12 November 2026. Each link opens in a new tab.
+                      tutor says first, so they were held back until now. Checked on 12 November 2026 (the three new pages on 27 November 2026). Each link opens in a new tab.
                     </p>
                     <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                       {AFTER_LINKS.map((link) => (
@@ -1404,10 +1451,7 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
                 )}
               </>
             ) : (
-              <p style={smallNote}>
-                The tutor starts when all three pushes in Part 1 have run, because its questions are about all three paths and your three
-                guesses. Pushes watched: {part1Done.length} of 3.
-              </p>
+              <p style={smallNote}>The tutor starts once you have made your guesses and pressed Run in Part 1.</p>
             )}
           </>
         )}

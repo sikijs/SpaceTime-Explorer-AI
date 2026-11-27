@@ -13,6 +13,7 @@ import {
   pushEdgeForCollisionSize,
   pushEdges,
   pushSummary,
+  realOrbitNumbers,
   runOrbitExperiment,
   tutorMarking,
 } from './orbitExperiment'
@@ -292,5 +293,65 @@ describe('audit update: outcome graph numbers (Gravity 6)', () => {
   it('is deterministic across repeated calls', () => {
     expect(outcomeSweep(0.1)).toEqual(outcomeSweep(0.1))
     expect(edgeCheck()).toEqual(edgeCheck())
+  })
+
+  describe('real orbits and a real escape (tutor point 8)', () => {
+    it('holds the sources\' figures', () => {
+      const n = realOrbitNumbers()
+      expect(n.stationNasaMilesPerSecond).toBe(5)
+      expect(n.stationPeriodMinutes).toBe(90)
+      expect(n.stationOrbitsPerDay).toBe(16)
+      expect(n.lowOrbitKmPerSecond).toBe(7.8)
+      expect(n.at800KmPerSecond).toBe(7.5)
+      expect(n.geostationaryKmPerSecond).toBe(3)
+      expect(n.geostationaryAltitudeKm).toBe(35786)
+      expect(n.oumuamuaClosestKmPerSecond).toBe(87.3)
+      expect(n.oumuamuaOutboundKmPerSecond).toBe(38.3)
+    })
+
+    it('16 orbits of 90 minutes make exactly 24 hours', () => {
+      expect(realOrbitNumbers().minutesInTheOrbits).toBe(24 * 60)
+    })
+
+    it('NASA\'s five miles a second is about 8 km/s, a little above ESA\'s 7.8', () => {
+      const n = realOrbitNumbers()
+      expect(n.stationNasaKmPerSecond.toFixed(2)).toBe('8.05')
+      expect(n.stationNasaKmPerSecond).toBeGreaterThan(n.lowOrbitKmPerSecond)
+      expect(n.stationNasaKmPerSecond - n.lowOrbitKmPerSecond).toBeLessThan(0.5)
+    })
+
+    it('7.8 km/s is 28,080 km/h', () => {
+      expect(realOrbitNumbers().lowOrbitKmPerHour).toBe(28080)
+    })
+
+    it('a higher orbit is slower, as ESA gives (7.8, 7.5, 3)', () => {
+      const n = realOrbitNumbers()
+      expect(n.lowOrbitKmPerSecond).toBeGreaterThan(n.at800KmPerSecond)
+      expect(n.at800KmPerSecond).toBeGreaterThan(n.geostationaryKmPerSecond)
+    })
+
+    it('uses the page\'s own escape ratio, the square root of 2, and gets about 11 km/s for the station', () => {
+      const n = realOrbitNumbers()
+      expect(n.escapeRatio).toBe(pushEdges().escapesFrom)
+      expect(n.escapeRatio).toBeCloseTo(1.41421, 4)
+      expect(n.escapeKmPerSecond.toFixed(2)).toBe('11.03')
+      expect(Math.round(n.escapeKmPerSecond)).toBe(11)
+    })
+
+    it('the escape speed is above the station\'s own speed (so a push of 141 percent leaves)', () => {
+      const n = realOrbitNumbers()
+      expect(n.escapeKmPerSecond).toBeGreaterThan(n.lowOrbitKmPerSecond)
+      expect(outcomeForPush(n.escapeRatio + 0.01)).toBe('escapes')
+      expect(outcomeForPush(1)).toBe('orbits')
+    })
+
+    it('ʻOumuamua moves faster at its closest to the Sun than on the way out', () => {
+      const n = realOrbitNumbers()
+      expect(n.oumuamuaClosestKmPerSecond).toBeGreaterThan(n.oumuamuaOutboundKmPerSecond)
+    })
+
+    it('is deterministic', () => {
+      expect(realOrbitNumbers()).toEqual(realOrbitNumbers())
+    })
   })
 })

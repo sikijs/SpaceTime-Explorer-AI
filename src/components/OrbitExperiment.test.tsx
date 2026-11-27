@@ -5,6 +5,7 @@ import { PART_ONE_PUSHES, runOrbitExperiment } from '../physics/orbitExperiment'
 import type { OrbitOutcome, YesNo } from '../physics/orbitExperiment'
 import { OrbitDrawing, OrbitExperiment, OutcomeGraph, Part1Caption, Part2Caption, PushStrengthExplanation } from './OrbitExperiment'
 import { OrbitExplanation, OrbitTutor } from './OrbitTutor'
+import { OumuamuaOrbitFigure } from './OrbitRealPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // graph is complete. They do not check how the page looks.
@@ -202,5 +203,87 @@ describe('Gravity 6 renders', () => {
       }
     }
     expect(PART_ONE_PUSHES.weak).toBe(0.2)
+  })
+
+  it('the tutor\'s point 8 (real orbits and a real escape) uses the module\'s numbers and carries the "Two limits" paragraph', () => {
+    const html = renderToStaticMarkup(createElement(OrbitExplanation, { slowPrediction: 'falls-in', fastPrediction: 'escapes', inBetweenPrediction: 'yes' })).replace(/<!-- -->/g, '')
+    expect(html).toContain('8. Real orbits and a real escape.')
+    expect(html).toContain('five miles per second')
+    expect(html).toContain('about 8 kilometres a second')
+    expect(html).toContain('16 × 90 = 1,440 minutes, which is 24 hours')
+    expect(html).toContain('7.8 × 3,600 = 28,080')
+    expect(html).toContain('about 28,000 kilometres an hour')
+    expect(html).toContain('not bound by gravity to the Sun')
+    expect(html).toContain('hyperbolic orbit')
+    expect(html).toContain('87.3 kilometres a second')
+    expect(html).toContain('38.3 kilometres a second relative to the Sun')
+    expect(html).toContain('1.414 × 7.8 ≈ 11 kilometres a second')
+    expect(html).toContain('The astronauts float because they and the station are falling all the time')
+    expect(html).toContain('Two limits.')
+    expect(html).toContain('about 7.5 at 800 kilometres and about 3 at 35,786 kilometres')
+    expect(html).toContain('No page I read states it.')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the orbit chart shows ESO\'s credit and licence, says white is ESO\'s own colour, names no distance from the Sun and carries no guess mark', () => {
+    const html = renderToStaticMarkup(createElement(OumuamuaOrbitFigure, {})).replace(/<!-- -->/g, '')
+    expect(html).toContain('gravity-orbits/eso1737c-oumuamua-orbit.jpg')
+    expect(html).toContain('ESO/K. Meech et al.')
+    expect(html).toContain('CC BY 4.0')
+    expect(html).toContain('Shown unchanged')
+    expect(html).toContain('How to read this diagram.')
+    expect(html).toContain('This white is ESO’s own colour for the path.')
+    expect(html.match(/Look at:/g)?.length).toBe(2)
+    expect(html.match(/What it means:/g)?.length).toBe(2)
+    expect(html.match(/Why it matters:/g)?.length).toBe(2)
+    expect(html).toContain('Where the real picture comes from.')
+    expect(html).toContain('carries no guess mark')
+    expect(html).toContain('87.3 kilometres a second')
+    expect(html).not.toMatch(/\d[\d.,]* ?(au|AU|million km|million kilometres)/)
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the three new links appear only after the tutor, and the always-visible note stays truthful', () => {
+    const html = renderToStaticMarkup(createElement(OrbitExperiment, {}))
+    expect(html).not.toContain('eso.org/public/news/eso1737')
+    expect(html).not.toContain('space-station-facts-and-figures')
+    expect(html).toContain('The tutor ends with two real examples, and their sources are listed after it.')
+    expect(html).not.toContain('there is no research paper to cite for it.</p>')
+  })
+
+  it('after one push the tutor already shows its first question (reworded for one push), with a note and no Continue button', () => {
+    const base = { slowPrediction: 'falls-in' as const, fastPrediction: 'escapes' as const, inBetweenPrediction: 'yes' as const }
+    for (const watched of [1, 2]) {
+      const html = renderToStaticMarkup(createElement(OrbitTutor, { ...base, pushesWatched: watched })).replace(/<!-- -->/g, '')
+      expect(html).toContain('Let&#x27;s reflect on what you observed')
+      expect(html).toContain('What happened to the push you have run so far? Say what you saw on the path.')
+      expect(html).toContain('<textarea')
+      expect(html).toContain(`Pushes watched: ${watched} of 3.`)
+      expect(html).toContain(watched === 1 ? 'after you run the other two pushes.' : 'after you run the other push.')
+      expect(html).toContain('Your answer above is kept.')
+      expect(html).not.toContain('>Continue<')
+      expect(html).not.toContain('Real orbits and a real escape')
+      expect(html).not.toContain('Your guesses, marked.')
+    }
+  })
+
+  it('after all three pushes the tutor shows the original question and its Continue button, and no waiting note', () => {
+    const base = { slowPrediction: 'falls-in' as const, fastPrediction: 'escapes' as const, inBetweenPrediction: 'yes' as const }
+    for (const props of [{ ...base, pushesWatched: 3 }, base]) {
+      const html = renderToStaticMarkup(createElement(OrbitTutor, props)).replace(/<!-- -->/g, '')
+      expect(html).toContain('What happened to each of the three pushes? Say what you saw on each path.')
+      expect(html).toContain('>Continue<')
+      expect(html).not.toContain('Pushes watched:')
+      expect(html).not.toContain('What happened to the push you have run so far')
+    }
+  })
+
+  it('under the Run button, Part 1 says plainly that Run must be pressed three times, with the count', () => {
+    const html = renderToStaticMarkup(createElement(OrbitExperiment, {})).replace(/<!-- -->/g, '')
+    expect(html).toContain('You need to press Run three times, once for each push.')
+    expect(html).toContain('Choose a push, press Run and watch it.')
+    expect(html).toContain('until all three have a ✓.')
+    expect(html).toContain('Pushes watched: 0 of 3.')
+    expect(html).not.toContain('All three pushes watched (3 of 3).')
   })
 })

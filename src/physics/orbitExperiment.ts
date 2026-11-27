@@ -385,3 +385,52 @@ export function pushSummary(fraction: number): PushSummary {
     farthestPoint: farthestPointFraction(fraction),
   }
 }
+
+export interface RealOrbitNumbers {
+  // The International Space Station (NASA "Station Facts"): five miles a second, an orbit about every 90 minutes, 16 orbits in 24 hours.
+  stationNasaMilesPerSecond: number
+  stationNasaKmPerSecond: number
+  stationPeriodMinutes: number
+  stationOrbitsPerDay: number
+  minutesInTheOrbits: number
+  // ESA "Types of orbits": about 7.8 km/s in low orbits (and the two other heights it gives), here also as km/h.
+  lowOrbitKmPerSecond: number
+  lowOrbitKmPerHour: number
+  at800KmPerSecond: number
+  geostationaryKmPerSecond: number
+  geostationaryAltitudeKm: number
+  // The page's own escape ratio (point 4: the square root of 2) applied to the low-orbit speed. Calculated here; no page states it.
+  escapeRatio: number
+  escapeKmPerSecond: number
+  // NASA Science "ʻOumuamua": 87.3 km/s at its closest to the Sun (September 2017) and 38.3 km/s relative to the Sun on the way out.
+  oumuamuaClosestKmPerSecond: number
+  oumuamuaOutboundKmPerSecond: number
+}
+
+const KM_PER_MILE = 1.609344
+
+// The real figures behind the tutor's point 8. Only the source figures are typed in; the conversions and the escape speed are calculated
+// from them and from this page's own escape ratio (CLAUDE.md §9).
+export function realOrbitNumbers(): RealOrbitNumbers {
+  const nasaMilesPerSecond = 5
+  const period = 90
+  const orbits = 16
+  const low = 7.8
+  const ratio = pushEdges().escapesFrom
+  return {
+    stationNasaMilesPerSecond: nasaMilesPerSecond,
+    stationNasaKmPerSecond: nasaMilesPerSecond * KM_PER_MILE,
+    stationPeriodMinutes: period,
+    stationOrbitsPerDay: orbits,
+    minutesInTheOrbits: period * orbits,
+    lowOrbitKmPerSecond: low,
+    lowOrbitKmPerHour: low * 3600,
+    at800KmPerSecond: 7.5,
+    geostationaryKmPerSecond: 3,
+    geostationaryAltitudeKm: 35786,
+    escapeRatio: ratio,
+    escapeKmPerSecond: low * ratio,
+    oumuamuaClosestKmPerSecond: 87.3,
+    oumuamuaOutboundKmPerSecond: 38.3,
+  }
+}
