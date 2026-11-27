@@ -19,6 +19,7 @@ import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './Gr
 import { LightBendingResults } from './LightBendingResults'
 import { LightBendingTutor } from './LightBendingTutor'
 import { Block, CaptionBox, LookFor, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
+import { EmSpectrumFigure, FieldWaveFigure, HowFastText, SetupCaption, SetupDrawing, WaveDiagramFigure } from './LightBendingIntroPictures'
 
 // Gravity and Curved Spacetime, Experiment 8, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/08-draft-wording.md,
 // approved by the owner on 2026-11-13). Every number comes from the physics module; this file only draws and words it.
@@ -666,16 +667,77 @@ function Intro() {
         <strong>The question.</strong> Experiment 7, &ldquo;What is a black hole?&rdquo;, showed that light aimed straight at a massive enough object can&rsquo;t escape it. But
         what about light that isn&rsquo;t aimed at the mass at all, light that just happens to pass nearby? Does gravity do anything to it?
       </p>
+      <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
+        <strong>What Experiments 1 to 7 showed.</strong> This experiment builds on a few things you have already met.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>Experiments 2 to 5:</strong> a mass changes how clocks tick and how nearby paths move, and the effect is bigger for a bigger mass and for a closer one.
+        </li>
+        <li>
+          <strong>Experiment 6:</strong> an object that passes a mass with a push either falls in, goes round and round, or flies away. Gravity pulls on it the whole time it is nearby.
+        </li>
+        <li>
+          <strong>Experiment 7:</strong> light aimed straight at a mass that is small and dense enough cannot get out again. The distance inside which that happens is the{' '}
+          <strong>event horizon</strong>. For this page&rsquo;s mass it is 0.5.
+        </li>
+      </ul>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        Those were about light aimed at a mass, or about objects. This experiment is about light that is not aimed at the mass at all.
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>Why even ask this?</strong> Everything we know about a star comes from its light, and we say where a star is by the direction its light arrives from. On its way to us, a
+        star&rsquo;s light can pass near other masses. In everyday life a beam of light
+        goes straight: a laser pointer draws a straight line across a room. So whether gravity does anything to the path of light matters for how we read the sky.
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
+        <strong>Light, in plain words.</strong> Here is what NASA&rsquo;s pages say about light, so that we mean the same thing by the word.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>Light is one kind of wave among many.</strong> Radio waves, microwaves, X-rays and the colours we see are all the same kind of thing, called electromagnetic radiation. They
+          differ in how long the wave is and in how much energy it carries.
+        </li>
+        <li>
+          <strong>A wave has a wavelength and a frequency.</strong> The wavelength is the distance between two crests. The frequency is how many crests pass a point in one second. One wave a
+          second is one hertz. NASA says energy increases as the wavelength shortens.
+        </li>
+        <li>
+          <strong>The eye sees only a little of it.</strong> Our eyes see wavelengths of about 400 to 700 nanometres, from violet to red. A nanometre is a billionth of a metre.
+        </li>
+        <li>
+          <strong>A light wave is two linked fields.</strong> An electric field and a magnetic field change together: NASA says a changing magnetic field makes a changing electric field, and
+          the other way round.
+        </li>
+        <li>
+          <strong>Light needs nothing to travel through.</strong> Sound cannot cross empty space, but NASA says electromagnetic waves can travel through the vacuum of space.
+        </li>
+      </ul>
+      <EmSpectrumFigure />
+      <WaveDiagramFigure />
+      <FieldWaveFigure />
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>How fast, for scale.</strong> <HowFastText /> On this page the speed of light is a made-up 2 units, so that only comparisons matter.
+      </p>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>What happens.</strong> You will guess three things, then watch light pass a fixed mass three times. Each time, you will see how closely the light passes, its
         &ldquo;aim&rdquo;: how close it would come if gravity did nothing at all. A graph fills in as you watch. Then you can choose an aim of your own.
       </p>
+      <div style={{ margin: '0.5rem 0 0.25rem' }}>
+        <SetupDrawing />
+        <SetupCaption />
+      </div>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>Your job.</strong> Guess first. Then watch what the light does, and what the graph shows. Then try your own aim and compare.
       </p>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>Your guesses and the real pictures.</strong> Your guesses never change the real pictures or the numbers. They are drawn on the pictures in white, in a box
         marked YOUR GUESS, and shown again beside the results. The aim you choose in Part 2 does change the drawing and the graph, because it is a real setting. Your guesses do not.
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>How the page is laid out.</strong> Part 1 (amber) is where you make three guesses and then watch three passes of light, one at a time: choose a pass, press Run, then choose the next
+        pass and press Run again. Part 2 (pink) lets you choose an aim of your own. Part 3 (teal) holds the results and Part 4 (blue) is the tutor, whose first question opens after your first pass.
+        More reading is listed after the tutor.
       </p>
       <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
         <strong>Words first.</strong>
@@ -719,6 +781,13 @@ function referenceEntries(firstDone: boolean, explained: boolean): { term: strin
     { term: 'Relative units', meaning: 'numbers that only compare things (this is twice that) instead of real kilometres or kilograms.' },
     { term: 'Speed of light', meaning: 'the fastest speed anything can have. In this page’s made-up units it is 2.' },
     {
+      term: 'Light (electromagnetic radiation)',
+      meaning: 'radio waves, microwaves, infrared, the colours we see, ultraviolet, X-rays and gamma rays are all the same kind of thing. They differ in how long the wave is and how much energy it carries.',
+    },
+    { term: 'Wavelength', meaning: 'the distance between two crests of a wave.' },
+    { term: 'Frequency', meaning: 'how many crests of a wave pass a point in one second. One wave a second is one hertz.' },
+    { term: 'Nanometre', meaning: 'a billionth of a metre. The eye sees light of about 400 to 700 nanometres.' },
+    {
       term: 'Event horizon (from Experiment 7)',
       meaning: 'the distance from a mass at which even light cannot escape. For this page’s mass it is 0.5.',
     },
@@ -756,7 +825,21 @@ function referenceEntries(firstDone: boolean, explained: boolean): { term: strin
 }
 
 const START_NOTE =
-  'Plain pages and the original sources are listed after the tutor, because each of them says whether and how light bends, which is what you are about to guess.'
+  'Two plain NASA pages about light are listed here. The pages that say whether and how gravity bends light, and the original sources, are listed after the tutor, because they would give away what you are about to guess.'
+
+// Read in full on 2026-11-27: neither page says anything about gravity or bending light.
+const START_LINKS = [
+  {
+    href: 'https://imagine.gsfc.nasa.gov/science/toolbox/emspectrum1.html',
+    label: 'NASA, Imagine the Universe!: "Electromagnetic Spectrum: Introduction"',
+    what: 'plain language: visible light, radio waves and X-rays are all the same kind of thing, electromagnetic radiation, travelling as waves at the speed of light. (Page last updated 14 November 2014; read on 27 November 2026.)',
+  },
+  {
+    href: 'https://science.nasa.gov/ems/02_anatomy/',
+    label: 'NASA Science: "Anatomy of an Electromagnetic Wave"',
+    what: 'plain language: unlike sound or water waves, light needs no material to travel through, and it travels at the speed of light. (Page last updated 3 August 2023; read on 27 November 2026.)',
+  },
+]
 
 const LINKS: Array<{ href: string; label: string; what: string }> = [
   {
@@ -768,6 +851,11 @@ const LINKS: Array<{ href: string; label: string; what: string }> = [
     href: 'https://www.jpl.nasa.gov/news/euclid-discovers-einstein-ring-in-our-cosmic-backyard/',
     label: 'NASA JPL: "Euclid Discovers Einstein Ring in Our Cosmic Backyard"',
     what: 'a news release about a real Einstein ring, light from a distant galaxy bent into a ring around a nearer one. It is about one discovery, not a general explainer. (NASA Jet Propulsion Laboratory, 10 February 2025.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/1403.7377',
+    label: 'Clifford M. Will: "The Confrontation between General Relativity and Experiment"',
+    what: 'a long review for physicists (Living Reviews in Relativity 17, 2014), free on arXiv. Section 4.1 gives the light-bending numbers used in the tutor: the radio-telescope result of 0.99992 ± 0.00023 and the Cassini result. A harder page: read section 4.1 only. (Submitted 28 March 2014; read on 27 November 2026 in the arXiv HTML version.)',
   },
   {
     href: 'https://physicstoday.aip.org/features/testing-relativity-from-the-1919-eclipse-a-question-of-bias',
@@ -1074,6 +1162,16 @@ export function LightBendingExperiment({ onComplete, onTutorComplete }: LightBen
           <p style={{ margin: 0 }}>
             <strong>Want to know more?</strong> {START_NOTE}
           </p>
+          <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
+            {START_LINKS.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                </a>{' '}
+                — {l.what}
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* ===== Part 1 ===== */}
@@ -1291,7 +1389,7 @@ export function LightBendingExperiment({ onComplete, onTutorComplete }: LightBen
                 <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
                 <p style={{ ...smallNote, marginTop: 0 }}>
                   Each link opens in a new tab. They are listed here, after the tutor, because each one says whether and how light bends. They were read through
-                  summaries on 2026-11-13, so a quotation on this page should be checked against the live page. The original 1920 report of the eclipse measurement (Dyson,
+                  summaries on 2026-11-13 (Will’s review on 2026-11-27, in the arXiv text), so a quotation on this page should be checked against the live page. The original 1920 report of the eclipse measurement (Dyson,
                   Eddington and Davidson, Philosophical Transactions of the Royal Society A) is not linked: its page could not be opened for reading.
                 </p>
                 <ul style={listStyle}>

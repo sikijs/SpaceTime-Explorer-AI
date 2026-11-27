@@ -367,3 +367,72 @@ export function workedNumbers(aim: number): WorkedNumbers {
     realFormulaDegrees: s.realFormulaDegrees,
   }
 }
+
+export interface LightBendingTestNumbers {
+  // On the scale the tutor uses: 1 means exactly twice the ordinary-gravity bend, 0.5 means only the ordinary bend. (Will's factor is
+  // (1 + gamma) ÷ 2: 1 in general relativity; the ordinary part is the "1/2" half of it.)
+  exactlyTwiceMark: number
+  ordinaryOnlyMark: number
+  // Radio telescopes, a 2004 analysis: 0.99992 ± 0.00023, from almost 2 million observations of 541 radio sources (Will, Living Reviews in
+  // Relativity 17, 2014, Section 4.1.1).
+  radioFactor: number
+  radioGiveOrTake: number
+  radioSources: number
+  // The give-or-take as a percent of the factor. Calculated here.
+  radioPercent: number
+  // Cassini radio tracking, 2003: the factor is "within at most 0.0012 percent of unity" (Section 4.1.2; a time-delay test of the same factor).
+  cassiniPercent: number
+  // Will's Eq. (60): a ray grazing the Sun is bent by (1 + gamma) ÷ 2 × 1.7505 arcseconds. The ordinary value is half of it. Calculated here.
+  grazingRealArcseconds: number
+  grazingOrdinaryArcseconds: number
+}
+
+// The numbers behind the tutor's "How well has the factor of two been tested?". Only the sources' figures are typed in; the percent and the
+// ordinary value are calculated here from them (CLAUDE.md §9).
+export function lightBendingTestNumbers(): LightBendingTestNumbers {
+  const radioFactor = 0.99992
+  const radioGiveOrTake = 0.00023
+  const grazing = 1.7505
+  return {
+    exactlyTwiceMark: 1,
+    ordinaryOnlyMark: 0.5,
+    radioFactor,
+    radioGiveOrTake,
+    radioSources: 541,
+    radioPercent: (radioGiveOrTake / radioFactor) * 100,
+    cassiniPercent: 0.0012,
+    grazingRealArcseconds: grazing,
+    grazingOrdinaryArcseconds: grazing / 2,
+  }
+}
+
+export interface LightSpeedFacts {
+  speedKmPerSecond: number
+  earthCircumferenceKm: number
+  // How many times light could go round the Earth in one second. Calculated here.
+  lapsPerSecond: number
+}
+
+// Standard figures for the introduction's "How fast, for scale" (no source read): light goes about 300,000 km every second and the Earth is
+// about 40,075 km round.
+export function lightSpeedFacts(): LightSpeedFacts {
+  const speedKmPerSecond = 300_000
+  const earthCircumferenceKm = 40_075
+  return { speedKmPerSecond, earthCircumferenceKm, lapsPerSecond: speedKmPerSecond / earthCircumferenceKm }
+}
+
+export interface SetupDrawingNumbers {
+  // The page's own mass and the two example aims of the introduction's set-up drawing (the Part 1 far and close passes).
+  farAim: number
+  closeAim: number
+  // Event-horizon radius of the page's mass: 2 × mass ÷ (speed of light squared). Experiment 7's formula.
+  eventHorizonRadius: number
+}
+
+export function setupDrawingNumbers(): SetupDrawingNumbers {
+  return {
+    farAim: PART_ONE_AIMS.far,
+    closeAim: PART_ONE_AIMS.close,
+    eventHorizonRadius: evaluateBlackHole(LIGHT_MASS, 1).eventHorizonRadius,
+  }
+}

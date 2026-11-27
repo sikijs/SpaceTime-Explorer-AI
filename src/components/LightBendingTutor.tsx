@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { aimSweep, fallsInEdge, flybySummary, PART_ONE_AIMS, publishedSunRatio, tutorMarking, workedNumbers, SUN_PUBLISHED } from '../physics/lightBendingExperiment'
+import { aimSweep, fallsInEdge, flybySummary, lightBendingTestNumbers, PART_ONE_AIMS, publishedSunRatio, tutorMarking, workedNumbers, SUN_PUBLISHED } from '../physics/lightBendingExperiment'
 import type { BendChoice, MoreLessSameChoice } from '../physics/lightBendingExperiment'
+import { Cluster0024Figure, CosmicHorseshoeFigure, LensingDiagramFigure } from './LightBendingLensingPictures'
 
 // Gravity and Curved Spacetime, Experiment 8, Part 4: the tutor (docs/audit/gravity-and-curved-spacetime/08-draft-wording.md, section 6,
 // approved by the owner on 2026-11-13). The observe and compare steps state no outcome and no verdict (CLAUDE.md §12, §13); the
@@ -118,6 +119,7 @@ export function LightBendingExplanation({ bentGuess, closerGuess, realGuess }: {
   const sweep = aimSweep()
   const edge = fallsInEdge()
   const two = workedNumbers(2)
+  const tests = lightBendingTestNumbers()
   const far = flybySummary(PART_ONE_AIMS.far)
   const close = flybySummary(PART_ONE_AIMS.close)
   const four = workedNumbers(4)
@@ -176,11 +178,36 @@ export function LightBendingExplanation({ bentGuess, closerGuess, realGuess }: {
           factor of 2 as this page&rsquo;s two curves. Why curved space adds exactly the same amount again needs the equations of general relativity, which this page does not go into. It is
           stated here as a fact, as physics books state it.
         </p>
+        <p style={{ margin: '0.75rem 0 0.25rem' }}>
+          <strong>How well has the factor of two been tested?</strong> The physicist Clifford Will collected the best measurements in a review of 2014. Think of a scale on which{' '}
+          <strong>{tests.exactlyTwiceMark} means exactly twice the ordinary-gravity bend</strong> (the green curve) and <strong>{tests.ordinaryOnlyMark} would mean only the ordinary bend</strong> (the
+          amber curve).
+        </p>
+        <ul style={subListStyle}>
+          <li>
+            <strong>Radio telescopes.</strong> A worldwide network of radio telescopes measured how the Sun bends the radio waves of {tests.radioSources} faraway radio sources, in almost 2 million
+            observations (an analysis of 2004). The result on that scale is <strong>{tests.radioFactor}, give or take {tests.radioGiveOrTake}</strong>. The give-or-take is {tests.radioGiveOrTake} ÷{' '}
+            {tests.radioFactor} ≈ {tests.radioPercent.toFixed(3)} percent, so the real bend matches exactly twice the ordinary bend to about 0.02 percent. A bend of only the ordinary amount would
+            read {tests.ordinaryOnlyMark}, and that is ruled out.
+          </li>
+          <li>
+            <strong>A spacecraft.</strong> In 2003 radio signals to and from the Cassini spacecraft, on its way to Saturn, were tracked as they passed near the Sun. That tests a different effect, a
+            slight delay in the signals, but it depends on the same two-part factor. Will says it holds to within <strong>{tests.cassiniPercent} percent</strong>.
+          </li>
+          <li>
+            <strong>The two halves.</strong> Will says the first half, the pull, can be worked out by ordinary reasoning (Einstein did it in 1911, before general relativity was finished). The second
+            half comes from the curving of space: &ldquo;local straight lines are bent&hellip; by just enough to yield the remaining&rdquo; half. These are the two effects above.
+          </li>
+        </ul>
+        <p style={{ margin: '0.5rem 0 0' }}>
+          <strong>Two limits.</strong> These measure the factor for radio waves passing the Sun, not for visible light. And &ldquo;twice the ordinary value&rdquo; is this page&rsquo;s wording for
+          Will&rsquo;s factor &frac12;(1+&gamma;): his review does not use that phrase, it calls the first half the &ldquo;1/2&rdquo; part.
+        </p>
       </div>
       <p style={pointStyle}>
         <strong>4. Real numbers for the Sun.</strong> For light grazing the Sun&rsquo;s edge, the ordinary-gravity value is about {SUN_PUBLISHED.ordinaryArcseconds} arcseconds and the real
         value about {SUN_PUBLISHED.realArcseconds} arcseconds (Physics Today, Kennefick, 2009). An arcsecond is 1/3600 of a degree, so {SUN_PUBLISHED.realArcseconds} arcseconds is{' '}
-        {SUN_PUBLISHED.realArcseconds} ÷ 3600, about 0.0005 of a degree. The angles on this page, tens of degrees, are on a made-up scale and are far bigger than the real ones.
+        {SUN_PUBLISHED.realArcseconds} ÷ 3600, about 0.0005 of a degree. The angles on this page, tens of degrees, are on a made-up scale and are far bigger than the real ones. <strong>A second source gives the same numbers.</strong> Will&rsquo;s review gives the real bend of a ray grazing the Sun as {tests.grazingRealArcseconds} arcseconds. Half of that, {tests.grazingOrdinaryArcseconds.toFixed(3)}, is the ordinary value, which Physics Today gives as {SUN_PUBLISHED.ordinaryArcseconds}.
       </p>
       <p style={pointStyle}>
         <strong>5. The 1919 eclipse.</strong> In 1919 astronomers photographed stars near the Sun during a total solar eclipse and measured how far their light was bent. Royal Museums
@@ -210,6 +237,7 @@ export function LightBendingExplanation({ bentGuess, closerGuess, realGuess }: {
           side. By symmetry, a beam at aim {far.aim.toFixed(1)} on either side turns by {deg(far.simulatedDegrees)} on the simulated scale of this page. So light from the same galaxy can reach us by two
           different routes, one on each side of the mass, and we see the galaxy in two places.
         </p>
+        <LensingDiagramFigure />
         <ul style={subListStyle}>
           <li>
             <strong>Rings.</strong> If the galaxy, the mass and we are lined up exactly, light comes around every side at once and we see a ring. NASA JPL describes an Einstein ring as light
@@ -220,6 +248,8 @@ export function LightBendingExplanation({ bentGuess, closerGuess, realGuess }: {
             distorted, banana-like shape, or even rings.
           </li>
         </ul>
+        <CosmicHorseshoeFigure />
+        <Cluster0024Figure />
 
         <p style={{ margin: '0.75rem 0 0.25rem' }}>
           <strong>(c) Why the images are stretched into arcs.</strong>

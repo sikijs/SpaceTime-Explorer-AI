@@ -13,6 +13,7 @@ import {
   Part2DrawingCaption,
   Part2GraphCaption,
 } from './LightBendingExperiment'
+import { EmSpectrumFigure, FieldWaveFigure, SetupCaption, SetupDrawing, WaveDiagramFigure } from './LightBendingIntroPictures'
 import { LightBendingResults } from './LightBendingResults'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and
@@ -296,5 +297,76 @@ describe('Gravity 8 renders (Part 3)', () => {
     expect(b).toContain('closer bends less')
     expect(a.replace(/Yes, it bends|closer bends more|real bends more/g, '')).toContain('28.47°')
     expect(b).toContain('28.47°')
+  })
+
+  it('the introduction has the recap, the reason to ask, the NASA light block, the scale and the page layout, and gives nothing away', () => {
+    const html = renderToStaticMarkup(createElement(LightBendingExperiment, {})).replace(/<!-- -->/g, '')
+    expect(html).toContain('What Experiments 1 to 7 showed.')
+    expect(html).toContain('Why even ask this?')
+    expect(html).toContain('a laser pointer draws a straight line across a room')
+    expect(html).toContain('Light, in plain words.')
+    expect(html).toContain('wavelengths of about 400 to 700 nanometres')
+    expect(html).toContain('How fast, for scale.')
+    expect(html).toContain('300,000 ÷ 40,075 ≈ 7.5')
+    expect(html).toContain('How the page is laid out.')
+    expect(html).toContain('choose the next')
+    expect(html).not.toContain('Experiment 7 of &ldquo;Relativity of Time and Motion&rdquo; showed how much the direction matters')
+    expect(html).not.toContain('showed how much the direction matters')
+    expect(html).not.toContain('1919')
+    expect(html).not.toContain('Eddington')
+  })
+
+  it('the two neutral NASA links are shown from the start, and the pages that say how light bends are still held back', () => {
+    const html = renderToStaticMarkup(createElement(LightBendingExperiment, {}))
+    expect(html).toContain('imagine.gsfc.nasa.gov/science/toolbox/emspectrum1.html')
+    expect(html).toContain('science.nasa.gov/ems/02_anatomy/')
+    expect(html).toContain('Two plain NASA pages about light are listed here.')
+    expect(html).not.toContain('esahubble.org/science/gravitational_lensing')
+    expect(html).not.toContain('physicstoday')
+  })
+
+  it('the set-up drawing uses the page\'s numbers (aims 3 and 1, horizon 0.5), draws no bent path and no white', () => {
+    const svg = renderToStaticMarkup(createElement(SetupDrawing, {})).replace(/<!-- -->/g, '')
+    expect(svg).toContain('aim 3')
+    expect(svg).toContain('aim 1')
+    expect(svg).toContain('event horizon, radius 0.5')
+    expect(svg).toContain('1 unit')
+    expect(svg).toContain('light starts here')
+    expect(svg).toContain('the mass (it does not move)')
+    expect(svg).toContain('Nothing else is drawn: only the straight lines.')
+    expect(svg.toLowerCase()).not.toContain('white')
+    expect(svg.toLowerCase()).not.toContain('#fff"')
+    expect(svg).not.toContain('NaN')
+    const cap = renderToStaticMarkup(createElement(SetupCaption, {})).replace(/<!-- -->/g, '')
+    expect(cap).toContain('How to read this drawing.')
+    expect(cap).toContain('3 times as far away')
+    expect(cap).toContain('at 2 times its radius')
+    expect(cap).toContain('carries no guess mark')
+    expect(cap.match(/Look at:/g)?.length).toBe(2)
+  })
+
+  it('the three NASA pictures are credited, linked to NASA\'s terms, and every new caption is neutral', () => {
+    const parts = [SetupDrawing, SetupCaption, EmSpectrumFigure, WaveDiagramFigure, FieldWaveFigure].map((C) =>
+      renderToStaticMarkup(createElement(C, {})).replace(/<!-- -->/g, '')
+    )
+    for (const f of parts) {
+      expect(f).not.toMatch(/\b(bend|bends|bent|bending|deflect|twice|lens|lensing)\b/i)
+      expect(f).not.toContain('YOUR GUESS')
+      expect(f).not.toContain('NaN')
+    }
+    for (const f of parts.slice(2)) {
+      expect(f).toContain('nasa.gov/nasa-brand-center/images-and-media/')
+      expect(f).toContain('Where the real picture comes from.')
+      expect(f).toContain('carries no guess mark')
+      expect(f).toContain('How to read this diagram.')
+      expect(f.match(/Look at:/g)?.length).toBe(2)
+      expect(f.match(/What it means:/g)?.length).toBe(2)
+      expect(f.match(/Why it matters:/g)?.length).toBe(2)
+    }
+    expect(parts[2]).toContain('images/light/nasa-em-spectrum-imagine-the-universe.jpg')
+    expect(parts[2]).toContain('NASA’s Imagine the Universe')
+    expect(parts[3]).toContain('images/light/nasa-anatomy-em-wave-frequency-wavelength.jpg')
+    expect(parts[4]).toContain('images/light/nasa-anatomy-em-wave-electric-magnetic.jpg')
+    expect(parts[3]).toContain('no individual credit line is given on the page')
   })
 })

@@ -7,6 +7,9 @@ import {
   GUESS_LINE_RISE_DEGREES,
   GUESS_RING_AIM,
   GUESS_RING_OFFSET_DEGREES,
+  lightBendingTestNumbers,
+  lightSpeedFacts,
+  setupDrawingNumbers,
   PART_ONE_AIMS,
   SUN_PUBLISHED,
   aimSweep,
@@ -263,5 +266,80 @@ describe('Gravity 8 audit update: pictures, marks and check-ups', () => {
     expect(four.ordinaryFormulaDegrees).toBeCloseTo(7.16, 1)
     expect(four.simulatedDegrees!).toBeCloseTo(7.02, 1)
     expect(four.realFormulaDegrees).toBeCloseTo(14.32, 1)
+  })
+})
+
+describe('how well the factor of two has been tested (tutor point 3)', () => {
+  it('holds the source figures (Will 2014, Section 4.1)', () => {
+    const n = lightBendingTestNumbers()
+    expect(n.radioFactor).toBe(0.99992)
+    expect(n.radioGiveOrTake).toBe(0.00023)
+    expect(n.radioSources).toBe(541)
+    expect(n.cassiniPercent).toBe(0.0012)
+    expect(n.grazingRealArcseconds).toBe(1.7505)
+  })
+
+  it('the radio give-or-take is 0.023 percent of the factor', () => {
+    const n = lightBendingTestNumbers()
+    expect(n.radioPercent.toFixed(3)).toBe('0.023')
+    expect(n.radioPercent).toBeLessThan(0.03)
+  })
+
+  it('the radio result is within 0.001 of "exactly twice" (1) and far from "ordinary only" (0.5)', () => {
+    const n = lightBendingTestNumbers()
+    expect(Math.abs(n.radioFactor - n.exactlyTwiceMark)).toBeLessThan(0.001)
+    expect(Math.abs(n.radioFactor - n.ordinaryOnlyMark)).toBeGreaterThan(0.4)
+    // the give-or-take is much smaller than the distance to 0.5, so "ordinary only" is ruled out
+    expect(n.radioFactor - n.ordinaryOnlyMark).toBeGreaterThan(1000 * n.radioGiveOrTake)
+  })
+
+  it('the Cassini bound is tighter than the radio-telescope give-or-take', () => {
+    const n = lightBendingTestNumbers()
+    expect(n.cassiniPercent).toBeLessThan(n.radioPercent)
+  })
+
+  it('half of Will\'s grazing value is 0.875, within 0.01 of the page\'s 0.87, and the real value rounds to the page\'s 1.75', () => {
+    const n = lightBendingTestNumbers()
+    expect(n.grazingOrdinaryArcseconds).toBeCloseTo(0.87525, 5)
+    expect(Math.abs(n.grazingOrdinaryArcseconds - SUN_PUBLISHED.ordinaryArcseconds)).toBeLessThan(0.01)
+    expect(n.grazingRealArcseconds.toFixed(2)).toBe(SUN_PUBLISHED.realArcseconds.toFixed(2))
+  })
+
+  it('the real value is twice the ordinary one, as the green and amber curves are', () => {
+    const n = lightBendingTestNumbers()
+    expect(n.grazingRealArcseconds / n.grazingOrdinaryArcseconds).toBeCloseTo(realToOrdinaryRatio(2), 6)
+  })
+
+  it('is deterministic', () => {
+    expect(lightBendingTestNumbers()).toEqual(lightBendingTestNumbers())
+  })
+})
+
+describe('the introduction\'s numbers', () => {
+  it('light goes round the Earth about seven and a half times in a second', () => {
+    const f = lightSpeedFacts()
+    expect(f.speedKmPerSecond).toBe(300_000)
+    expect(f.earthCircumferenceKm).toBe(40_075)
+    expect(f.lapsPerSecond.toFixed(2)).toBe('7.49')
+    expect(Math.round(f.lapsPerSecond * 2) / 2).toBe(7.5)
+  })
+
+  it('the set-up drawing uses the Part 1 aims (3 and 1), the far aim being three times the close one', () => {
+    const d = setupDrawingNumbers()
+    expect(d.farAim).toBe(PART_ONE_AIMS.far)
+    expect(d.closeAim).toBe(PART_ONE_AIMS.close)
+    expect(d.farAim / d.closeAim).toBe(3)
+  })
+
+  it('the page\'s event horizon is 0.5, so the close pass (aim 1) is outside it, at twice its radius', () => {
+    const d = setupDrawingNumbers()
+    expect(d.eventHorizonRadius).toBe(0.5)
+    expect(d.closeAim).toBeGreaterThan(d.eventHorizonRadius)
+    expect(d.closeAim / d.eventHorizonRadius).toBe(2)
+  })
+
+  it('is deterministic', () => {
+    expect(lightSpeedFacts()).toEqual(lightSpeedFacts())
+    expect(setupDrawingNumbers()).toEqual(setupDrawingNumbers())
   })
 })
