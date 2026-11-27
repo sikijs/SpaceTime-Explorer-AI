@@ -285,3 +285,6 @@ Built to `docs/audit/gravity-and-curved-spacetime/07-draft-wording.md`, under th
 - Not used, because not read word for word: the "Holmberg 15A" mass and Michell's "500 times the Sun's diameter".
 - Not checked: narrow widths, dark mode, other browsers, a real learner; the horizon-circle and ring changes were looked at by the owner (the ring: "I see the grey ring now"), the rest of the finished page is not recorded here as reviewed line by line by the owner.
 
+## Added detail (2026-11-27): considered and skipped, at the owner's decision
+
+The owner chose on 2026-11-27 to skip the added-detail pass for this experiment. The page already carries the owner's special brief of 2026-11-13 (see "Audit Update (2026-11-13)"): a nine-section field guide after the tutor, two credited Event Horizon Telescope images and a NASA visualization, and about 24 links to official sources. A further pass would repeat the Black Holes chapter. **Nothing was changed.**
