@@ -245,3 +245,32 @@ Built to `docs/audit/gravity-and-curved-spacetime/04-draft-wording.md` ("all def
 - The sphere sketch's description ("drawn as they would look from outside") was drafted from the code, not confirmed against the intended view.
 - The 10 m reference radius and the three presets (0.2, 0.5, 0.8) are choices of the original build, with no physical meaning.
 - Not checked: narrow widths, dark mode, other browsers, the introduction's words box, the Part 1 captions and Part 3 by eye, a strength other than 0.5 and 0.8, a real learner.
+
+## Audit Update: added detail (2026-11-26)
+
+Built at the owner's request ("start the audit for exp 4"), to `docs/audit/gravity-and-curved-spacetime/04-enrichment-draft-wording.md`. The owner answered "all defaults" to its six decisions and approved the built page the same day. Committed `a9090dd` (code). The prediction, the graph, the guess marks, Parts 2 and 3 and every existing physics number do not change.
+
+**What changed.**
+- **Introduction.** A new "What Experiment 3 showed" recap; a sharper "The question" and "Why even ask this" (the falling balls were not steered, a traveler who never turns is doing the same, so can the shape of the ground change the distance?); and a labelled setup drawing (flat surface and sphere, the teal and red travelers, "1 m apart", "each walks straight ahead") with a full caption in the four-part form. The drawing shows only the starting line, with no path and no pole, so it does not show the answer (§12).
+- **Tutor.** A new point 6, "A real test of curved spacetime: Gravity Probe B": launched 20 April 2004; four gyroscopes; a polar orbit about 642 km up; Stanford's description of the effect, "the amount by which the Earth warps the local spacetime in which it resides" (quoted, with no explanation of the mechanism added); a predicted turn of 6,606.1 milliarcseconds a year (0.0018 degrees, 6,606.1 ÷ 3,600,000 = 0.001835); a measured 6,601.8 ± 18.3 between 28 August 2004 and 14 August 2005; a difference of 4.3, smaller than the 18.3; and 18.3 is about 0.28 percent of 6,601.8, **calculated here, because the paper states no percent** (the text says so). Under it a labelled drawing made for the page (the Earth, the dashed polar orbit, the satellite, a cyan arrow for the gyroscope direction at the start, an amber arrow a year later, a distant star), with the turn drawn about 14,000 times too big and labelled so, and a caption in the four-part form with a "Where the real picture comes from" line. **Cyan and amber, not white**, because white is the learner's guess (§14). Frame-dragging is left out.
+- **Links after the tutor.** Four added ahead of the ESA link: Stanford's mission overview, Stanford's final-results page, the paper (Everitt and 26 others, *Physical Review Letters* 106, 221101, 2011, free on arXiv:1105.3456) and NASA's short mission page. The lead-in says they name geodesics, curved spacetime and a real test of it, so they are held back until the explanation; the introduction's "Want to know more?" paragraph now says the one measured result appears after the tutor and its paper is listed there.
+- **Words box.** Four entries: gyroscope, milliarcsecond (with the worked 6,606.1 ÷ 3,600,000 = 0.001835 degrees), orbit, Gravity Probe B. The "Some new words" line names them.
+- **Pictures.** The flat and sphere surface pictures now have the dark picture background, with lighter outline and labels.
+
+**Physics module (new, tested; `curvedSpacetimeExperiment.ts`).** `gravityProbeBNumbers()` and `MILLIARCSECONDS_PER_DEGREE`: the source numbers, the difference (4.3), the uncertainty as a percent (0.28), the prediction in degrees, the orbit as a share of the Earth's radius (642 ÷ 6,371 = 0.10) and the drawing's angle (25 degrees, about 14,000 times the real turn): 6 new tests (27 in the file). The page has 5 new render tests (`CurvedSpacetimeExperiment.test.tsx`, which pass with the existing ones). New file `CurvedSpacetimePictures.tsx` holds the three new pictures and captions. The full suite (156 files, 4,717 tests) and the build pass.
+
+| Idea | Source | Status |
+|---|---|---|
+| Launch 20 April 2004; four gyroscopes; polar orbit; "geodetic and frame-dragging effects" | NASA Science, "Gravity Probe B" (updated 23 October 2026) | Linked after the tutor; read through a helper 2026-11-26. A short page with no measured values |
+| Orbit 642 km; predicted 6,606 milliarcseconds (0.0018 degrees); "warps" wording | Stanford, mission overview (no date shown) | Linked after the tutor; read through a helper |
+| Measured -6,601.8 ± 18.3 and predicted -6,606.1 (geodetic); data 28 August 2004 to 14 August 2005 | Stanford results page (4 May 2011); Everitt et al., arXiv:1105.3456 (17 May 2011), PRL 106, 221101 | Linked after the tutor; the arXiv abstract read through a helper. **The paper states no percent; 0.28 is calculated here.** The journal page (APS) returned 403 and was not read |
+| A photograph or picture of the satellite | NASA's mission-page image: a computer-rendered artist's concept, 640×480, **no credit line or reuse terms stated** | **Not used.** Own drawing only. Stanford's gallery (about 95 images) has no credit lines |
+| Why a gyroscope's direction turns (an arrow carried along a straight path on a sphere) | **No source found** | Not stated on the page (the owner chose to quote Stanford only) |
+| Straight paths on a sphere that start side by side meet at a pole | **No plain official page found** | Open from the first audit (§29 rule 3(c)); no NOAA, NASA or USGS page read says it |
+| The ESA link and NASA "Facts About Earth" | | Both load (HTTP 200) on 2026-11-26. The USGS "Great Circle" page returned 403 to a command-line request; not confirmed in a browser |
+
+**Decided (owner, 2026-11-26).** "A metre is a little more than a big stride" kept; Stanford quoted only; frame-dragging left out; "smaller than the give-or-take" kept; no photograph; the NASA stub page in the links.
+
+**Checked in a browser (2026-11-26).** The setup drawing and caption (the "1 m apart" label that sat on the sphere's outline was fixed), the dark surface pictures, tutor point 6 with its drawing and caption (the "satellite" label that crossed the orbit ring was moved), and all five links' addresses and new-tab behaviour.
+
+**Open.** Not checked: narrow widths, dark mode, the Part 2 pictures by eye, the APS journal page, whether the USGS link opens in a browser, a real learner. No plain official page for the experiment's own result, and tutor points 3 and 5 still have no linked source.
