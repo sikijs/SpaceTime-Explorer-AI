@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PREDICTION_KEYS } from '../physics/spacetimeCurvatureSourceExperiment'
 import type { PredictionChoice, PredictionKey } from '../physics/spacetimeCurvatureSourceExperiment'
 import { Part1Caption, Part1Graphs, Part2Caption, Part2Graphs, SpacetimeCurvatureSourceExperiment } from './SpacetimeCurvatureSourceExperiment'
+import { SunMoonBarsCaption, SunMoonBarsDrawing, SolarLunarTidesFigure } from './SpacetimeCurvatureSourcePictures'
 import { SpacetimeCurvatureSourceExplanation, SpacetimeCurvatureSourceTutor } from './SpacetimeCurvatureSourceTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
@@ -225,5 +226,68 @@ describe('Gravity 5 renders', () => {
     const wrong = renderToStaticMarkup(createElement(SpacetimeCurvatureSourceExplanation, { predictions: all('weaker') }))
     expect(wrong.match(/different from your guess/g)?.length).toBe(4)
     expect(PREDICTION_KEYS.length).toBe(4)
+  })
+
+  it('the tutor\'s point 8 (the Sun and the Moon) uses the module\'s numbers and carries the "Two limits" sentence', () => {
+    const html = renderToStaticMarkup(createElement(SpacetimeCurvatureSourceExplanation, { predictions: all('stronger') })).replace(/<!-- -->/g, '')
+    expect(html).toContain('8. A real example: the Sun and the Moon.')
+    expect(html).toContain('27,000,000')
+    expect(html).toContain('152,100')
+    expect(html).toContain('59,319,000')
+    expect(html).toContain('≈ 177.5 times')
+    expect(html).toContain('≈ 0.46 of the Moon')
+    expect(html).toContain('69,000')
+    expect(html).toContain('The same two bodies give three different answers.')
+    expect(html).toContain('Two limits.')
+    expect(html).toContain('the same for every clock on the')
+    expect(html).toContain('as the note below says')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the bar drawing has three titled panels, each on its own scale, the Moon always 1, and no white', () => {
+    const svg = renderToStaticMarkup(createElement(SunMoonBarsDrawing, {})).replace(/<!-- -->/g, '')
+    for (const title of ['The plain pull on the Earth', 'Tidal strength', 'Time-dilation strength']) expect(svg).toContain(title)
+    expect(svg.match(/this panel has its own scale/g)?.length).toBe(3)
+    expect(svg).toContain('Moon: 1')
+    expect(svg).toContain('Sun: 177.5 times')
+    expect(svg).toContain('Sun: 0.46 times')
+    expect(svg).toContain('about 69,000 times')
+    expect(svg).toContain('runs off the scale')
+    expect(svg).not.toContain('NaN')
+    expect(svg.toLowerCase()).not.toContain('#fff"')
+    expect(svg.toLowerCase()).not.toContain('white')
+    expect(svg).not.toContain('YOUR GUESS')
+  })
+
+  it('the bar drawing\'s tidal bar is shorter than the Moon\'s and its pull bar is longer', () => {
+    const svg = renderToStaticMarkup(createElement(SunMoonBarsDrawing, {})).replace(/<!-- -->/g, '')
+    const widths = [...svg.matchAll(/<rect x="(\d+)" y="(112|164)" width="([\d.]+)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), w: Number(m[3]) }))
+    const at = (x: number, y: number) => widths.find((r) => r.x === x && r.y === y)!.w
+    expect(at(226, 164)).toBeLessThan(at(226, 112))
+    expect(at(16, 164)).toBeGreaterThan(at(16, 112))
+    expect(at(436, 164)).toBeGreaterThan(at(436, 112))
+  })
+
+  it('both captions say where the picture comes from, with look-at items in three parts and no verdict on a guess', () => {
+    const bars = renderToStaticMarkup(createElement(SunMoonBarsCaption, {})).replace(/<!-- -->/g, '')
+    const nasa = renderToStaticMarkup(createElement(SolarLunarTidesFigure, {})).replace(/<!-- -->/g, '')
+    for (const html of [bars, nasa]) {
+      expect(html).toContain('Where the real picture comes from.')
+      expect(html).toMatch(/Why it matters[.:]/)
+      expect(html).toContain('carries no guess mark')
+      expect(html).not.toContain('NaN')
+    }
+    expect(bars).toContain('How to read this drawing.')
+    expect(bars.match(/Look at:/g)?.length).toBe(2)
+    expect(bars.match(/What it means:/g)?.length).toBe(2)
+    expect(nasa).toContain('NASA/Vi Nguyen')
+    expect(nasa).toContain('gravity-curvature/nasa-solar-lunar-tides.gif')
+    expect(nasa).toContain('What you are looking at.')
+  })
+
+  it('the two tides links appear only after the tutor, with the dates read', () => {
+    const html = renderToStaticMarkup(createElement(SpacetimeCurvatureSourceExperiment, {}))
+    expect(html).not.toContain('science.nasa.gov/moon/tides')
+    expect(html).not.toContain('tides02_cause')
   })
 })

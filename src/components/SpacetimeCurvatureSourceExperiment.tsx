@@ -127,6 +127,16 @@ const AFTER_LINKS = [
     what: 'a short, plain page on how the Moon’s pull on the Earth differs from place to place, which links to the tidal drifting-together of Experiment 3. (NOAA’s K-12 education pages, made with NASA’s Space Place team at JPL; 2 September 2025; for grades 5 to 8.)',
   },
   {
+    href: 'https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html',
+    label: 'NOAA Ocean Service: "What Causes Tides?"',
+    what: 'the Sun and the Moon compared in numbers: the Sun is 27 million times more massive but 390 times farther away, its pull on the Earth is more than 177 times the Moon’s, and its tide-generating force is about half the Moon’s because that force falls with the cube of the distance. (NOAA National Ocean Service education tutorial; no date shown on the page; read on 27 November 2026.)',
+  },
+  {
+    href: 'https://science.nasa.gov/moon/tides/',
+    label: 'NASA Science: "Tides"',
+    what: 'how the Moon raises two bulges of water on the Earth, spring and neap tides, and the Sun “about 390 times farther away than the Moon”, which gives it “a little less than half of the Moon’s tide-generating force”. It has the animation shown in the tutor’s point 8. (NASA Science, Earth’s Moon; page last updated 12 February 2026; read on 27 November 2026.)',
+  },
+  {
     href: 'https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test',
     label: 'NIST: "Putting Einstein to the Test"',
     what: 'how clocks at different heights tick at slightly different rates, and why GPS clocks need correcting. It names the size of the GPS correction: about 38 millionths of a second per day. (NIST; created 3 April 2025, updated 17 April 2025.)',
@@ -1262,7 +1272,7 @@ export function SpacetimeCurvatureSourceExperiment({ onComplete, onTutorComplete
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
                   <strong>More to read, now that you have the explanation.</strong> These pages say how gravity depends on mass and
                   distance, why the pull differs from place to place, and how it changes clock rates, so they were held back until now.
-                  Checked on 12 November 2026. Each link opens in a new tab.
+                  Checked on 12 November 2026 (the two tides pages on 27 November 2026). Each link opens in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (

@@ -10,6 +10,7 @@ import {
   rawStrength,
   strengthOf,
   isCapped,
+  sunMoonNumbers,
   strengthLine,
   strengthLineFor,
   sweepRange,
@@ -253,6 +254,53 @@ describe('What Curves Spacetime? Experiment Physics', () => {
       expect(largeClose.ceilingTicksPerFloorTick.toFixed(2)).toBe('10.00')
       expect(largeClose.ceilingTicksAfterRun.toFixed(2)).toBe('100.00')
       expect(largeClose.planetLandingSeparation.toFixed(3)).toBe('0.100')
+    })
+  })
+
+  describe('the Sun and the Moon (tutor point 9)', () => {
+    it('holds the sources\' two round figures', () => {
+      const n = sunMoonNumbers()
+      expect(n.massRatio).toBe(27_000_000)
+      expect(n.distanceRatio).toBe(390)
+    })
+
+    it('gives the working numbers: 390 squared and 390 cubed', () => {
+      const n = sunMoonNumbers()
+      expect(n.distanceSquared).toBe(152_100)
+      expect(n.distanceCubed).toBe(59_319_000)
+    })
+
+    it('the plain pull comes to about 177, as NOAA says ("more than 177 times")', () => {
+      expect(sunMoonNumbers().pullRatio.toFixed(1)).toBe('177.5')
+    })
+
+    it('the tidal ratio is 0.455, a little under half (NASA: "a little less than half"; NOAA: "about half")', () => {
+      const t = sunMoonNumbers().tidalRatio
+      expect(t.toFixed(3)).toBe('0.455')
+      expect(t.toFixed(2)).toBe('0.46')
+      expect(t).toBeLessThan(0.5)
+      expect(t).toBeGreaterThan(0.45)
+    })
+
+    it('the time-dilation ratio is about 69,000', () => {
+      expect(Math.round(sunMoonNumbers().dilationRatio)).toBe(69_231)
+    })
+
+    it('the contrast the point makes: the Sun wins on pull and time dilation but loses on the tide', () => {
+      const n = sunMoonNumbers()
+      expect(n.pullRatio).toBeGreaterThan(1)
+      expect(n.dilationRatio).toBeGreaterThan(1)
+      expect(n.tidalRatio).toBeLessThan(1)
+    })
+
+    it('agrees with the page\'s own rules: a body 390 times farther away divides the tidal strength by 390 cubed and the dilation strength by 390', () => {
+      const n = sunMoonNumbers()
+      expect(n.tidalRatio * n.distanceCubed).toBeCloseTo(n.massRatio, 3)
+      expect(n.dilationRatio * n.distanceRatio).toBeCloseTo(n.massRatio, 3)
+    })
+
+    it('is deterministic', () => {
+      expect(sunMoonNumbers()).toEqual(sunMoonNumbers())
     })
   })
 })

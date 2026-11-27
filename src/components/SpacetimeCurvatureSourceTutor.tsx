@@ -7,6 +7,7 @@ import {
   strengthOf,
   workedNumbers,
   part2Examples,
+  sunMoonNumbers,
   SMALL_MASS,
   LARGE_MASS,
   FAR_DISTANCE,
@@ -14,6 +15,7 @@ import {
   MEDIUM_MASS,
 } from '../physics/spacetimeCurvatureSourceExperiment'
 import type { PredictionChoice, PredictionKey } from '../physics/spacetimeCurvatureSourceExperiment'
+import { SolarLunarTidesFigure, SunMoonBarsCaption, SunMoonBarsDrawing } from './SpacetimeCurvatureSourcePictures'
 
 // Gravity and Curved Spacetime, Experiment 5's tutor (Part 4), audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
 // 05-draft-wording.md, section 9, approved by the owner on 2026-11-12 "all approved"). The prompts point to the four white marks on
@@ -42,6 +44,7 @@ export function SpacetimeCurvatureSourceExplanation({ predictions }: { predictio
   const mediumDilation = strengthOf('dilation', MEDIUM_MASS, MEDIUM_DISTANCE)
   const farTidal = strengthOf('tidal', MEDIUM_MASS, FAR_DISTANCE)
   const farDilation = strengthOf('dilation', MEDIUM_MASS, FAR_DISTANCE)
+  const sm = sunMoonNumbers()
   const massSteps = [SMALL_MASS, MEDIUM_MASS, LARGE_MASS].map((m) => formatStrength(strengthOf('dilation', m, MEDIUM_DISTANCE)))
   return (
     <div>
@@ -106,6 +109,48 @@ export function SpacetimeCurvatureSourceExplanation({ predictions }: { predictio
         <strong>7. This connects back to Experiment 4 (curved spacetime).</strong> The same curved spacetime that bent the two
         travelers&rsquo; paths together on the sphere is what&rsquo;s doing both jobs here: stretching light signals between the floor and
         ceiling clocks, and pulling the two falling balls together. Different symptoms, same underlying cause.
+      </p>
+      <p style={pointStyle}>
+        <strong>8. A real example: the Sun and the Moon.</strong> Do these rules work on real bodies? Take the two that pull hardest on the
+        Earth, the Sun and the Moon. The Sun has about {sm.massRatio.toLocaleString('en-US')} times the Moon&rsquo;s mass, and it is about{' '}
+        {sm.distanceRatio} times farther away. Here is what the plain pull and each of the page&rsquo;s rules say about them:
+      </p>
+      <ul style={{ ...pointStyle, paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>The plain pull</strong> gets weaker with the square of the distance: {sm.distanceRatio} × {sm.distanceRatio} ={' '}
+          {sm.distanceSquared.toLocaleString('en-US')}. So the Sun&rsquo;s pull on the Earth is about{' '}
+          {sm.massRatio.toLocaleString('en-US')} ÷ {sm.distanceSquared.toLocaleString('en-US')} ≈ {sm.pullRatio.toFixed(1)} times the
+          Moon&rsquo;s. (NOAA gives &ldquo;more than 177 times&rdquo;.)
+        </li>
+        <li>
+          <strong>Tidal strength</strong> goes as mass ÷ distance × distance × distance. {sm.distanceRatio} × {sm.distanceRatio} ×{' '}
+          {sm.distanceRatio} = {sm.distanceCubed.toLocaleString('en-US')}, about 59 million. So the Sun&rsquo;s tidal strength is about 27
+          million ÷ 59 million ≈ {sm.tidalRatio.toFixed(2)} of the Moon&rsquo;s, a little less than half. NOAA says &ldquo;about half&rdquo;
+          and NASA &ldquo;a little less than half&rdquo;.
+        </li>
+        <li>
+          <strong>Time-dilation strength</strong> goes as mass ÷ distance. So the Sun&rsquo;s is about{' '}
+          {sm.massRatio.toLocaleString('en-US')} ÷ {sm.distanceRatio} ≈ {(Math.round(sm.dilationRatio / 1000) * 1000).toLocaleString('en-US')}{' '}
+          times the Moon&rsquo;s.
+        </li>
+      </ul>
+      <p style={pointStyle}>
+        <strong>The same two bodies give three different answers.</strong> The Sun wins by {sm.pullRatio.toFixed(1)} times on the plain
+        pull and by about {(Math.round(sm.dilationRatio / 1000) * 1000).toLocaleString('en-US')} times on time-dilation strength, but it
+        loses on tidal strength, because tidal strength is far more sensitive to distance. That is the same thing the ÷2 against ÷8 in point
+        3 showed. Experiment 3&rsquo;s tidal effect comes from the difference in pull between nearby places, and from {sm.distanceRatio}{' '}
+        times farther away that difference is small.
+      </p>
+      <figure style={{ margin: '1rem 0', padding: 0 }}>
+        <SunMoonBarsDrawing />
+        <SunMoonBarsCaption />
+      </figure>
+      <SolarLunarTidesFigure />
+      <p style={pointStyle}>
+        <strong>Two limits.</strong> These use rounded figures, and they are the page&rsquo;s simplified rules, as the note below says. And
+        the time-dilation figure compares how strong each body&rsquo;s own effect is. It is not something you could measure by comparing two
+        clocks on the Earth, because the Sun&rsquo;s effect on a clock at the Earth&rsquo;s distance is the same for every clock on the
+        Earth.
       </p>
       <p style={pointStyle}>
         <strong>A note on how real these numbers are.</strong> The step from a mass and a distance to the two strengths is a further

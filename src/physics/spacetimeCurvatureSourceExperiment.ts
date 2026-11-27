@@ -360,3 +360,33 @@ export function part2Examples(): Part2Example[] {
     }
   })
 }
+
+export interface SunMoonNumbers {
+  // The sources' round figures (NOAA "What Causes Tides?"; NASA Science "Tides"): the Sun's mass over the Moon's, and the Sun's distance
+  // from the Earth over the Moon's.
+  massRatio: number
+  distanceRatio: number
+  // distance × distance and distance × distance × distance, for the working shown to the learner.
+  distanceSquared: number
+  distanceCubed: number
+  // The Sun's amount divided by the Moon's, on three rules. Calculated here from the two figures above.
+  pullRatio: number // plain pull: mass ÷ distance²
+  tidalRatio: number // this page's tidal rule: mass ÷ distance³
+  dilationRatio: number // this page's time-dilation rule: mass ÷ distance
+}
+
+// The real example in the tutor's point 9: the Sun and the Moon acting on the Earth. Only the two source figures are typed in; every ratio is
+// calculated from them with this page's own rules (the 177 is NOAA's figure and is checked in the tests, not typed).
+export function sunMoonNumbers(): SunMoonNumbers {
+  const massRatio = 27_000_000
+  const distanceRatio = 390
+  return {
+    massRatio,
+    distanceRatio,
+    distanceSquared: distanceRatio ** 2,
+    distanceCubed: distanceRatio ** 3,
+    pullRatio: massRatio / distanceRatio ** 2,
+    tidalRatio: massRatio / distanceRatio ** 3,
+    dilationRatio: massRatio / distanceRatio,
+  }
+}
