@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { markGuess, finalSeparationMeters, workedNumbers } from '../physics/curvedSpacetimeExperiment'
+import { markGuess, finalSeparationMeters, workedNumbers, gravityProbeBNumbers } from '../physics/curvedSpacetimeExperiment'
+import { GravityProbeBCaption, GravityProbeBDrawing } from './CurvedSpacetimePictures'
 import type { CurvedSpacetimeExperimentResult, PredictionChoice } from '../physics/curvedSpacetimeExperiment'
 
 // Gravity and Curved Spacetime, Experiment 4's tutor (Part 4), audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
@@ -37,6 +38,7 @@ export function CurvedSpacetimeExplanation({
   const sphereEnd = finalSeparationMeters(result, 'sphere').toFixed(3)
   const start = result.initialSeparationMeters.toFixed(1)
   const w = workedNumbers()
+  const gpb = gravityProbeBNumbers()
   return (
     <div>
       <p style={pointStyle}>
@@ -66,6 +68,26 @@ export function CurvedSpacetimeExplanation({
         <strong>5. A rocket's uniform acceleration, however hard it pushes, moves through flat spacetime</strong>, and flat spacetime can
         never make dead-straight paths converge — which is exactly why Experiment 3's rocket balls never drifted together.
       </p>
+      <p style={pointStyle}>
+        <strong>6. A real test of curved spacetime: Gravity Probe B.</strong> Is the idea only a picture, or can it be measured? NASA and
+        Stanford University launched a satellite called Gravity Probe B on 20 April 2004. It carried four small, almost perfectly round
+        spinning balls, called gyroscopes, that keep pointing at one fixed direction, a distant star. The satellite circled the Earth in
+        an orbit passing over both poles, about {gpb.orbitAltitudeKm} km up. Stanford describes the effect it was looking for as &ldquo;the
+        amount by which the Earth warps the local spacetime in which it resides&rdquo;. General relativity predicts that this turns the
+        gyroscopes&rsquo; direction very slowly, by {gpb.predictedMasPerYear.toLocaleString('en-US')} milliarcseconds a year. A
+        milliarcsecond is a thousandth of 1/3,600 of a degree, so {gpb.predictedMasPerYear.toLocaleString('en-US')} of them are only about{' '}
+        {gpb.predictedDegreesPerYear.toFixed(4)} degrees ({gpb.predictedMasPerYear.toLocaleString('en-US')} ÷ 3,600,000 ={' '}
+        {gpb.predictedDegreesPerYear.toFixed(6)}). Between 28 August 2004 and 14 August 2005 the team measured{' '}
+        {gpb.measuredMasPerYear.toLocaleString('en-US')} milliarcseconds a year, give or take {gpb.uncertaintyMasPerYear}. The measured and
+        predicted numbers differ by {gpb.differenceMasPerYear.toFixed(1)}, which is smaller than the {gpb.uncertaintyMasPerYear}{' '}
+        give-or-take, and {gpb.uncertaintyMasPerYear} is about {gpb.uncertaintyPercent.toFixed(2)} percent of{' '}
+        {gpb.measuredMasPerYear.toLocaleString('en-US')}. (The team&rsquo;s paper gives the numbers and the give-or-take, and not the
+        percentage.)
+      </p>
+      <figure style={{ margin: '1rem 0', padding: 0 }}>
+        <GravityProbeBDrawing />
+        <GravityProbeBCaption />
+      </figure>
       <p style={pointStyle}>
         <strong>A note on the sphere:</strong> the sphere here is an analogy, not a literal claim about spacetime's shape. Real spacetime
         curvature is four-dimensional and involves time as well as space — this experiment only builds intuition for what "curved" means.

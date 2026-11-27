@@ -5,6 +5,7 @@ import { runCurvedSpacetimeExperiment } from '../physics/curvedSpacetimeExperime
 import type { PredictionChoice } from '../physics/curvedSpacetimeExperiment'
 import { CurvedSpacetimeExperiment, DrawingA, DrawingACaption, Part1Caption, Part1Graph, Scene } from './CurvedSpacetimeExperiment'
 import { CurvedSpacetimeExplanation, CurvedSpacetimeTutor } from './CurvedSpacetimeTutor'
+import { GravityProbeBCaption, GravityProbeBDrawing, SetupSketch, SetupSketchCaption } from './CurvedSpacetimePictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // graph is complete. They do not check how the page looks.
@@ -206,5 +207,67 @@ describe('Gravity 4 renders', () => {
     }
     const html = renderToStaticMarkup(createElement(CurvedSpacetimeExplanation, { flatPrediction: 'same', spherePrediction: 'converge', result: at(0.5) }))
     expect(html).toContain('matched')
+  })
+
+  it('the introduction recaps Experiment 3 and has the labelled setup drawing with its caption, and shows no path and no pole', () => {
+    const html = renderToStaticMarkup(createElement(CurvedSpacetimeExperiment, {}))
+    expect(html).toContain('What Experiment 3 showed.')
+    expect(html).toContain('How to read this drawing.')
+    expect(html).toContain('Where the real picture comes from.')
+    const sketch = renderToStaticMarkup(createElement(SetupSketch, {}))
+    expect(sketch).toContain('Flat surface')
+    expect(sketch).toContain('Curved surface (a sphere)')
+    expect(sketch).toContain('1 m apart')
+    expect(sketch).toContain('each walks straight ahead')
+    expect(sketch).toContain('#0b1020')
+    expect(sketch).not.toContain('the pole')
+    expect(sketch.match(/marker-end/g)?.length).toBe(4) // only the four starting arrows: no path is drawn beyond them
+    expect(sketch).not.toContain('NaN')
+    const caption = renderToStaticMarkup(createElement(SetupSketchCaption, {}))
+    expect(caption).toContain('Look at')
+    expect(caption).toContain('What it means')
+    expect(caption).toContain('Why it matters')
+  })
+
+  it('the surface pictures have the dark picture background', () => {
+    const sphere = renderToStaticMarkup(createElement(Scene, { label: 'Curved surface', result: at(0.5), scene: 'sphere', distanceMeters: 0 }))
+    expect(sphere).toContain('background:#0b1020')
+  })
+
+  it('the Gravity Probe B story and the Stanford and paper links are held back until after the tutor', () => {
+    const html = renderToStaticMarkup(createElement(CurvedSpacetimeExperiment, {}))
+    expect(html).not.toContain('einstein.stanford.edu')
+    expect(html).not.toContain('arxiv.org')
+    expect(html).not.toContain('A real test of curved spacetime')
+  })
+
+  it('the explanation gives Gravity Probe B with the module\'s numbers, and no word the sources do not use for the turn', () => {
+    const html = renderToStaticMarkup(createElement(CurvedSpacetimeExplanation, { flatPrediction: 'same', spherePrediction: 'converge', result: at(0.5) }))
+    expect(html).toContain('A real test of curved spacetime: Gravity Probe B.')
+    expect(html).toContain('6,606.1')
+    expect(html).toContain('6,601.8')
+    expect(html).toContain('18.3')
+    expect(html).toContain('0.001835')
+    expect(html).toContain('0.28 percent')
+    expect(html).toContain('4.3')
+    expect(html).toContain('642')
+    expect(html).toContain('28 August 2004')
+    expect(html).toContain('Physical Review Letters')
+    expect(html).not.toContain('frame-dragging')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the Gravity Probe B drawing is labelled, uses no white, and says the turn is exaggerated', () => {
+    const drawing = renderToStaticMarkup(createElement(GravityProbeBDrawing, {}))
+    for (const label of ['Earth', 'North Pole', 'South Pole', 'satellite', 'a distant star', 'the turn (drawn far too big)', 'Direction a year later']) {
+      expect(drawing).toContain(label)
+    }
+    expect(drawing).not.toContain('#ffffff')
+    expect(drawing).not.toContain('NaN')
+    const caption = renderToStaticMarkup(createElement(GravityProbeBCaption, {}))
+    expect(caption).toContain('14,000 times too big')
+    expect(caption).toContain('0.0018 degrees a year')
+    expect(caption).toContain('Look at')
+    expect(caption).toContain('Where the real picture comes from.')
   })
 })

@@ -207,3 +207,45 @@ export function workedNumbers(): WorkedNumbers {
     smallestChoosableStrength: SMALLEST_CHOOSABLE_STRENGTH,
   }
 }
+
+// ---- Gravity Probe B (the tutor's real-world point, audit "added detail" 2026-11-26) ----
+// The numbers are Stanford's and the team's paper's: Everitt and 26 others, Physical Review Letters 106, 221101 (2011), arXiv:1105.3456
+// (geodetic drift rate -6,601.8 ± 18.3 mas/yr measured, -6,606.1 mas/yr predicted by general relativity; data 28 August 2004 to
+// 14 August 2005), and Stanford's mission overview (orbit 642 km; 0.0018 degrees). The minus signs in the paper only give the
+// direction of the turn, so magnitudes are used. The paper states no percent: the percent, the difference and the degree conversion
+// are calculated here. The drawn angle is a picture size chosen only so that the turn can be seen; it is not a measurement.
+export const MILLIARCSECONDS_PER_DEGREE = 3600 * 1000
+export const GRAVITY_PROBE_B_DRAWN_ANGLE_DEGREES = 25
+
+export interface GravityProbeBNumbers {
+  measuredMasPerYear: number
+  uncertaintyMasPerYear: number
+  predictedMasPerYear: number
+  differenceMasPerYear: number
+  uncertaintyPercent: number
+  predictedDegreesPerYear: number
+  orbitAltitudeKm: number
+  orbitOverEarthRadius: number
+  drawnAngleDegrees: number
+  drawnAngleOverRealAngle: number
+}
+
+export function gravityProbeBNumbers(): GravityProbeBNumbers {
+  const measured = 6601.8
+  const uncertainty = 18.3
+  const predicted = 6606.1
+  const orbitAltitudeKm = 642
+  const predictedDegrees = predicted / MILLIARCSECONDS_PER_DEGREE
+  return {
+    measuredMasPerYear: measured,
+    uncertaintyMasPerYear: uncertainty,
+    predictedMasPerYear: predicted,
+    differenceMasPerYear: Math.abs(predicted - measured),
+    uncertaintyPercent: (uncertainty / measured) * 100,
+    predictedDegreesPerYear: predictedDegrees,
+    orbitAltitudeKm,
+    orbitOverEarthRadius: orbitAltitudeKm / (EARTH_RADIUS_METERS / 1000),
+    drawnAngleDegrees: GRAVITY_PROBE_B_DRAWN_ANGLE_DEGREES,
+    drawnAngleOverRealAngle: GRAVITY_PROBE_B_DRAWN_ANGLE_DEGREES / predictedDegrees,
+  }
+}

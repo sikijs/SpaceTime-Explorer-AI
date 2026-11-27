@@ -6,11 +6,13 @@ import {
   guessMarkerFor,
   distanceAxisEndMeters,
   workedNumbers,
+  gravityProbeBNumbers,
   SEPARATION_AXIS_TOP_METERS,
   FIXED_DISTANCE_AXIS_METERS,
 } from '../physics/curvedSpacetimeExperiment'
 import type { CurvedSpacetimeExperimentResult, CurvedSpacetimeScene, PredictionChoice } from '../physics/curvedSpacetimeExperiment'
 import { CurvedSpacetimeTutor } from './CurvedSpacetimeTutor'
+import { SetupSketch, SetupSketchCaption } from './CurvedSpacetimePictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import {
@@ -117,6 +119,7 @@ export function Scene({
           width: `${SCENE_WIDTH_PX}px`,
           margin: '0 auto',
           overflow: 'hidden',
+          background: '#0b1020',
         }}
       >
         <svg
@@ -137,10 +140,10 @@ export function Scene({
                 rx={SCENE_WIDTH_PX / 2 - 2}
                 ry={SCENE_HEIGHT_PX / 2 - 6}
                 fill="none"
-                stroke="#ccc"
-                strokeWidth={1}
+                stroke="#64748b"
+                strokeWidth={1.5}
               />
-              <text x={SCENE_WIDTH_PX / 2} y={20} fontSize="9" fill="#888" textAnchor="middle">
+              <text x={SCENE_WIDTH_PX / 2} y={20} fontSize="9" fill={MUTED_COLOR} textAnchor="middle">
                 sphere (outline)
               </text>
             </>
@@ -148,11 +151,11 @@ export function Scene({
           {/* Each traveler gets one consistent colour, matching the Tidal Effect experiment's two balls. */}
           <path d={guidePathFor(-1)} fill="none" stroke={LEFT_COLOR} strokeWidth={1} strokeDasharray="4 3" />
           <path d={guidePathFor(1)} fill="none" stroke={RIGHT_COLOR} strokeWidth={1} strokeDasharray="4 3" />
-          <text x={4} y={SCENE_HEIGHT_PX - 6} fontSize="9" fill="#888">
+          <text x={4} y={SCENE_HEIGHT_PX - 6} fontSize="9" fill={MUTED_COLOR}>
             start
           </text>
           {scene === 'sphere' && (
-            <text x={SCENE_WIDTH_PX - 4} y={centerY - 6} fontSize="9" fill="#888" textAnchor="end">
+            <text x={SCENE_WIDTH_PX - 4} y={centerY - 6} fontSize="9" fill={MUTED_COLOR} textAnchor="end">
               the pole
             </text>
           )}
@@ -245,6 +248,26 @@ const START_LINKS = [
 
 const AFTER_LINKS = [
   {
+    href: 'https://einstein.stanford.edu/MISSION/mission1.html',
+    label: 'Stanford University: "Gravity Probe B, mission overview"',
+    what: 'Stanford’s own description of what the satellite measured and why, including how it says the Earth warps the spacetime around it and the prediction of 6,606 milliarcseconds a year. (Gravity Probe B team, Stanford University; no date shown on the page.)',
+  },
+  {
+    href: 'https://einstein.stanford.edu/highlights/status1.html',
+    label: 'Stanford University: "Gravity Probe B final results"',
+    what: 'the team’s results page, with the measured and predicted numbers set out in a table. (Gravity Probe B team, Stanford University; the page is titled "GP-B Status Update, May 4, 2011".)',
+  },
+  {
+    href: 'https://arxiv.org/abs/1105.3456',
+    label: 'The paper: Everitt and 26 others, "Gravity Probe B: Final Results of a Space Experiment to Test General Relativity"',
+    what: 'the original research paper, published in Physical Review Letters 106, 221101 (2011) and free to read here. It is written for physicists, so read the abstract, which has the measured and predicted turns. (arXiv, submitted 17 May 2011.)',
+  },
+  {
+    href: 'https://science.nasa.gov/mission/gravity-probe-b/',
+    label: 'NASA: "Gravity Probe B"',
+    what: 'NASA’s short mission page. It says the satellite tested two effects of general relativity and links to Stanford for the results; it has no measured numbers of its own. (NASA Science; page last updated 23 October 2026.)',
+  },
+  {
     href: 'https://www.esa.int/ESA_Multimedia/Images/2015/09/Measuring_spacetime_curvature',
     label: 'ESA: "Measuring spacetime curvature"',
     what: 'an illustrated caption showing two objects falling freely along geodesics, which it calls the equivalent of straight lines in curved geometry, and how ESA’s LISA Pathfinder thinking measures the curvature between them. It is more advanced than this page, so read the first paragraph. (European Space Agency image page, credit ESA/ATG medialab, 7 September 2015.)',
@@ -255,6 +278,7 @@ const AFTER_LINKS = [
 // show the answer to the prediction (§12), so it appears in the Part 1 caption after the run.
 function referenceEntries(): { term: string; meaning: string }[] {
   const w = workedNumbers()
+  const gpb = gravityProbeBNumbers()
   return [
     {
       term: 'Traveler',
@@ -295,6 +319,22 @@ function referenceEntries(): { term: string; meaning: string }[] {
         'using something familiar (a sphere) to help understand something harder (spacetime). It is a help for thinking, not a claim that the two are the same thing.',
     },
     { term: 'Curved spacetime', meaning: 'the name for what the tutor explains after your run.' },
+    {
+      term: 'Gyroscope',
+      meaning: 'a spinning wheel or ball that keeps pointing in the same direction unless something turns it. The tutor tells the story of a satellite that carried four of them.',
+    },
+    {
+      term: 'Milliarcsecond',
+      meaning: `a very small angle. A degree is split into 3,600 arcseconds, and an arcsecond into 1,000 milliarcseconds, so one milliarcsecond is 1 ÷ 3,600,000 of a degree. Worked example: ${gpb.predictedMasPerYear.toLocaleString('en-US')} milliarcseconds ÷ 3,600,000 = ${gpb.predictedDegreesPerYear.toFixed(6)} degrees.`,
+    },
+    {
+      term: 'Orbit',
+      meaning: 'the path a satellite follows round a planet.',
+    },
+    {
+      term: 'Gravity Probe B',
+      meaning: 'a satellite built by NASA and Stanford University and launched on 20 April 2004. It carried four gyroscopes. The tutor tells its story after your run.',
+    },
     {
       term: 'Formulas (the ones this page uses before the run)',
       meaning: `radius = 10 ÷ curvature strength, for example 10 ÷ 0.5 = ${w.radiusAt0p5} m; distance to the pole = radius × π ÷ 2, for example ${w.radiusAt0p5} × 1.5708 = ${w.poleDistanceAt0p5.toFixed(1)} m. Worked example from this page: strength 0.8 gives a radius of 10 ÷ 0.8 = ${w.radiusAt0p8} m, and the pole is ${w.radiusAt0p8} × 1.5708 = ${w.poleDistanceAt0p8.toFixed(1)} m away.`,
@@ -745,14 +785,18 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
-            <strong>The question.</strong> In Experiment 3 (tidal effects), two balls fell side by side. This time we step back from gravity
-            and ask a question about surfaces. Two travelers set off side by side and each walks straight ahead. Does the distance between
-            them change?
+            <strong>What Experiment 3 showed.</strong> Two balls dropped side by side above a planet drift a little towards each other as
+            they fall. Two balls in a rocket cabin out in space do not. Experiment 3 did not say why.
           </p>
           <p style={paragraph}>
-            <strong>Why even ask this.</strong> Experiment 3 showed that two falling balls behave differently on a planet and in a rocket,
-            but not why. Before we come back to gravity, we look at the idea underneath: what it means to move in a straight line, and
-            whether the shape of the surface the travelers walk on makes any difference.
+            <strong>The question.</strong> This time we leave gravity out and walk on a surface. Two travelers start side by side, 1 metre
+            apart, and each walks straight ahead without ever turning. Does the distance between them change?
+          </p>
+          <p style={paragraph}>
+            <strong>Why even ask this.</strong> The falling balls in Experiment 3 were not being steered by anything: each one just did the
+            most natural thing it could. A traveler who never turns is doing the same thing on the ground. So we ask whether the shape of
+            the ground can change the distance between two such walkers, even though nobody pushes either of them sideways. We test it on
+            two grounds: a flat one and a curved one.
           </p>
           <p style={paragraph}>
             <strong>How this page is laid out.</strong> Below this introduction the page is in four sections, called Parts, each with a
@@ -766,6 +810,10 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
             like the Earth. A graph draws the distance between the travelers as they walk. In Part 1 the curved surface has a curvature
             strength of 0.5, which is explained below. In Part 2 you choose your own strength and send them walking again.
           </p>
+          <div style={{ marginBottom: '1rem' }}>
+            <SetupSketch />
+            <SetupSketchCaption />
+          </div>
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>What &ldquo;curvature strength&rdquo; means.</strong> Curvature strength says how sharply curved the sphere is. Think
             of a basketball and the Earth. Both are spheres, but the basketball bends away quickly, while the Earth is so big that the
@@ -805,7 +853,7 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one with a short plain meaning:
             traveler, flat surface, curved surface, sphere, radius, the pole, separation, geodesic, graph, curvature strength, analogy,
-            curved spacetime.
+            curved spacetime, gyroscope, milliarcsecond, orbit, Gravity Probe B.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -836,8 +884,8 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>Want to know more?</strong> Two plain-language pages from official sources are listed here. Checked on 12 November 2026.
             Each link opens in a new tab. Another page, about geodesics and curved spacetime, is held back because it names the idea you are
-            about to work out. It appears below the tutor&rsquo;s explanation. This page uses no measured result, so there is no research
-            paper to cite for it.
+            about to work out. It appears below the tutor&rsquo;s explanation. The one measured result on this page appears after the tutor&rsquo;s
+            explanation, and its research paper is listed there.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {START_LINKS.map((link) => (
@@ -1123,8 +1171,9 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
             {explained && (
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> This page names geodesics and curved spacetime, which
-                  the tutor names first, so it was held back until now. Checked on 12 November 2026. The link opens in a new tab.
+                  <strong>More to read, now that you have the explanation.</strong> These pages name geodesics, curved spacetime and a real
+                  test of it, which the tutor names first, so they were held back until now. Checked on 26 November 2026. Each link opens
+                  in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (

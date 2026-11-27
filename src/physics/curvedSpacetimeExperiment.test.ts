@@ -11,6 +11,8 @@ import {
   workedNumbers,
   SEPARATION_AXIS_TOP_METERS,
   FIXED_DISTANCE_AXIS_METERS,
+  gravityProbeBNumbers,
+  MILLIARCSECONDS_PER_DEGREE,
 } from './curvedSpacetimeExperiment'
 import type { PredictionChoice } from './curvedSpacetimeExperiment'
 
@@ -187,6 +189,43 @@ describe('Separation Over Distance Traveled', () => {
       expect(w.earthStrengthOnThisScale.toFixed(7)).toBe('0.0000016')
       expect(w.smallestChoosableStrength).toBe(0.01)
       expect(w.earthStrengthOnThisScale).toBeLessThan(w.smallestChoosableStrength)
+    })
+  })
+
+  describe('Gravity Probe B (the tutor\'s real-world point)', () => {
+    it('holds the source numbers: 6,601.8 ± 18.3 measured, 6,606.1 predicted, orbit 642 km', () => {
+      const g = gravityProbeBNumbers()
+      expect(g.measuredMasPerYear).toBe(6601.8)
+      expect(g.uncertaintyMasPerYear).toBe(18.3)
+      expect(g.predictedMasPerYear).toBe(6606.1)
+      expect(g.orbitAltitudeKm).toBe(642)
+    })
+
+    it('the measured and predicted values differ by 4.3, which is smaller than the 18.3 uncertainty', () => {
+      const g = gravityProbeBNumbers()
+      expect(g.differenceMasPerYear.toFixed(1)).toBe('4.3')
+      expect(g.differenceMasPerYear).toBeLessThan(g.uncertaintyMasPerYear)
+    })
+
+    it('the uncertainty is about 0.28 percent of the measured value (calculated, not stated by the paper)', () => {
+      expect(gravityProbeBNumbers().uncertaintyPercent.toFixed(2)).toBe('0.28')
+    })
+
+    it('converts the prediction to degrees: 6,606.1 ÷ 3,600,000 = 0.001835, which rounds to Stanford\'s 0.0018', () => {
+      const g = gravityProbeBNumbers()
+      expect(MILLIARCSECONDS_PER_DEGREE).toBe(3600000)
+      expect(g.predictedDegreesPerYear.toFixed(6)).toBe('0.001835')
+      expect(g.predictedDegreesPerYear.toFixed(4)).toBe('0.0018')
+    })
+
+    it('the orbit is about a tenth of the Earth\'s radius above its surface (642 ÷ 6,371)', () => {
+      expect(gravityProbeBNumbers().orbitOverEarthRadius.toFixed(2)).toBe('0.10')
+    })
+
+    it('the drawing\'s angle (25 degrees) is about 14,000 times the real turn', () => {
+      const g = gravityProbeBNumbers()
+      expect(g.drawnAngleDegrees).toBe(25)
+      expect(Math.round(g.drawnAngleOverRealAngle / 1000) * 1000).toBe(14000)
     })
   })
 })
