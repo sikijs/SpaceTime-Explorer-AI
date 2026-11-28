@@ -99,8 +99,10 @@ import {
   ashbyDistanceKm,
   balanceAltitudeKm,
   balanceRadiusCheck,
+  deeperNumbers,
   distanceEquivalentKm,
   effectSweep,
+  fileWorkedNumbers,
   gpsDirectionCheck,
   guessMarkers,
   hasBalanceAltitude,
@@ -108,6 +110,8 @@ import {
   microsecondsPerDay,
   netFractionCheck,
   orbitSummary,
+  realTestNumbers,
+  signalTravelNumbers,
   tutorMarking,
   workedNumbers,
 } from './gpsTimeDilationExperiment'
@@ -241,5 +245,166 @@ describe('Gravity 9 audit update: pictures, marks and check-ups', () => {
     expect(w.gravityFractionApprox).toBeCloseTo(5.29e-10, 12)
     expect(w.gravityFractionApprox).toBeCloseTo(r.gravityEffectFraction, 18)
     expect(w.speedMicroseconds + w.gravityMicroseconds).toBeCloseTo(w.netMicroseconds, 9)
+  })
+})
+
+describe('added detail (2026-11-28): signal travel and the real tests', () => {
+  it('signalTravelNumbers: the overhead signal at 20,200 km takes about 0.067 s, and 1 ns is about 30 cm', () => {
+    const s = signalTravelNumbers()
+    expect(s.speedOfLightMetersPerSecond).toBe(299_792_458)
+    expect(s.overheadAltitudeKm).toBe(20_200)
+    expect(s.overheadTravelSeconds).toBeCloseTo(0.0674, 4)
+    expect(Math.abs(s.metersPerNanosecond - 0.3) / 0.3).toBeLessThan(0.01)
+    expect(s.metersPerMicrosecond).toBeCloseTo(299.79, 1)
+  })
+
+  it('NTS-2 (Ashby 2003): the source figures, the gap and the daily size', () => {
+    const n = realTestNumbers().nts2
+    expect(n.measuredPartsIn1e12).toBe(442.5)
+    expect(n.predictedPartsIn1e12).toBe(446.5)
+    expect(n.gapPartsIn1e12).toBeCloseTo(4.0, 9)
+    expect(n.gapPercent).toBeCloseTo(0.896, 3)
+    expect(n.gapPercent).toBeLessThan(1)
+    expect(n.predictedFraction).toBeCloseTo(4.465e-10, 13)
+    expect(n.predictedMicrosecondsPerDay).toBeCloseTo(38.58, 2)
+  })
+
+  it('NTS-2 daily size is within 0.1 µs of the page\'s own GPS net, and its orbit is almost the GPS height', () => {
+    const n = realTestNumbers().nts2
+    expect(Math.abs(n.predictedMicrosecondsPerDay - orbitSummary(ORBIT_PRESETS_KM.gps).netMicrosecondsPerDay)).toBeLessThan(0.1)
+    expect(n.gpsEarthRadiiFromCentre).toBeCloseTo(4.17, 2)
+    expect(Math.abs(n.gpsEarthRadiiFromCentre - n.earthRadiiFromCentre)).toBeLessThan(0.05)
+  })
+
+  it('Galileo 5 and 6: the source figures and what 2.48e-5 means', () => {
+    const g = realTestNumbers().galileo
+    expect(g.days).toBe(1008)
+    expect(g.deviation).toBeCloseTo(0.19e-5, 12)
+    expect(g.uncertainty).toBeCloseTo(2.48e-5, 12)
+    expect(g.deviation).toBeLessThan(g.uncertainty)
+    expect(g.uncertaintyPercent).toBeCloseTo(0.00248, 6)
+    expect(g.improvementFactor).toBe(5.6)
+    expect(g.scaleErrorGrams).toBeCloseTo(1.736, 3)
+    expect(g.herrmannValue).toBeCloseTo(4.5e-5, 12)
+    expect(g.herrmannUncertainty).toBeCloseTo(3.1e-5, 12)
+    expect(g.swingKm).toBe(8500)
+  })
+
+  it('the three bars are in order, shortest last, and 2018 is about 360 times closer than 1977', () => {
+    const t = realTestNumbers()
+    expect(t.gravityProbeA.uncertaintyPercent).toBeCloseTo(0.014, 6)
+    const [nts2, gpa, galileo] = t.barPercents
+    expect(nts2).toBeGreaterThan(gpa)
+    expect(gpa).toBeGreaterThan(galileo)
+    expect(t.galileoOverNts2).toBeGreaterThan(355)
+    expect(t.galileoOverNts2).toBeLessThan(365)
+  })
+
+  it('NIST\'s 7, 45 and 38 agree with the page\'s own split to within 1 µs/day (they do not equal it rounded: 45.72 rounds to 46)', () => {
+    const nist = realTestNumbers().nist
+    const gps = orbitSummary(ORBIT_PRESETS_KM.gps)
+    expect(Math.abs(Math.abs(gps.speedEffectMicrosecondsPerDay) - nist.speedMicroseconds)).toBeLessThan(1)
+    expect(Math.abs(gps.gravityEffectMicrosecondsPerDay - nist.heightMicroseconds)).toBeLessThan(1)
+    expect(Math.abs(gps.netMicrosecondsPerDay - nist.netMicroseconds)).toBeLessThan(1)
+    expect(nist.heightMicroseconds - nist.speedMicroseconds).toBe(nist.netMicroseconds)
+  })
+
+  it('is deterministic', () => {
+    expect(realTestNumbers()).toEqual(realTestNumbers())
+    expect(signalTravelNumbers()).toEqual(signalTravelNumbers())
+  })
+})
+
+describe('added detail (2026-11-28): the "Go deeper" numbers', () => {
+  const d = deeperNumbers()
+
+  it('the old rule would give a closing speed of 0.4c for a train at 0.6c, not c', () => {
+    expect(d.oldRuleClosingSpeedFractionOfC).toBeCloseTo(0.4, 12)
+  })
+
+  it('gamma at 0.6c is 1.25, and gamma squared times (1 - 0.36) is 1', () => {
+    expect(d.simultaneity.gamma).toBeCloseTo(1.25, 12)
+    expect(d.simultaneity.gamma ** 2 * (1 - 0.36)).toBeCloseTo(1, 12)
+  })
+
+  it('the picture\'s flashes (4 light-seconds apart) are 3 seconds apart in the moving frame: A at +1.5, B at -1.5', () => {
+    const s = d.simultaneity
+    expect(s.timeOfAInSPrime).toBeCloseTo(1.5, 12)
+    expect(s.timeOfBInSPrime).toBeCloseTo(-1.5, 12)
+    expect(s.differenceSeconds).toBeCloseTo(-3, 12)
+  })
+
+  it('flashes 1 light-second apart give -0.75 s, and the time difference is shorter than the light-travel time (cause cannot follow effect)', () => {
+    const s = d.simultaneity
+    expect(s.oneLightSecondDifferenceSeconds).toBeCloseTo(-0.75, 12)
+    expect(Math.abs(s.oneLightSecondDifferenceSeconds)).toBeLessThan(1)
+    expect(Math.abs(s.differenceSeconds)).toBeLessThan(s.separationLightSeconds)
+  })
+
+  it('the 10 m rod at 0.8c measures 6 m; the twins count 10 and 6 years with a turnaround 4 light-years away', () => {
+    expect(d.lengthContraction.measuredLengthMetres).toBeCloseTo(6, 12)
+    expect(d.twins.earthYears).toBe(10)
+    expect(d.twins.travellerYears).toBeCloseTo(6, 12)
+    expect(d.twins.turnaroundLightYears).toBeCloseTo(4, 12)
+  })
+
+  it('one gram has 9e13 J of rest energy, and gamma grows without limit toward c', () => {
+    expect(d.energy.oneGramJoules).toBeCloseTo(9e13, 0)
+    expect(d.energy.gammaAt08).toBeCloseTo(5 / 3, 12)
+    expect(d.energy.gammaAt098).toBeGreaterThan(5)
+    expect(d.energy.gammaAt098).toBeGreaterThan(d.energy.gammaAt08)
+  })
+
+  it('a shelf accelerometer reads 9.81 and a freely falling one 0', () => {
+    expect(d.accelerometer.shelfMetresPerSecondSquared).toBe(9.81)
+    expect(d.accelerometer.freeFallMetresPerSecondSquared).toBe(0)
+  })
+
+  it('a clock 100 m higher gains 0.94 ns a day; the gain is in proportion to the height', () => {
+    expect(d.height.nanosecondsPerDayAt100m).toBeCloseTo(0.94, 2)
+    expect(d.height.nanosecondsPerDayAt200m).toBeCloseTo(2 * d.height.nanosecondsPerDayAt100m, 12)
+    expect(d.height.nanosecondsPerDayAt1000m).toBeCloseTo(9.43, 2)
+  })
+
+  it('the exercises: 16 s, 0.8c, and 0.976c (never c or more)', () => {
+    expect(d.exercises.movingClockSeconds).toBeCloseTo(16, 12)
+    expect(d.exercises.twoSpeedsFractionOfC).toBeCloseTo(0.8, 12)
+    expect(d.exercises.twoFastSpeedsFractionOfC).toBeCloseTo(0.9756, 4)
+    expect(d.exercises.twoFastSpeedsFractionOfC).toBeLessThan(1)
+  })
+
+  it('is deterministic', () => {
+    expect(deeperNumbers()).toEqual(deeperNumbers())
+  })
+})
+
+describe('added detail (2026-11-28): the figures in the owner\'s Introduction A and B', () => {
+  const f = fileWorkedNumbers()
+
+  it('a mirror 150 m away gives a round trip of 1 microsecond (A2.3), and the synchronization example reads 0.5 microseconds', () => {
+    expect(f.lightSpeedMeasurement.roundTripSeconds).toBeCloseTo(1e-6, 15)
+    expect(f.lightSpeedMeasurement.synchronizationReflectionMicroseconds).toBe(0.5)
+  })
+
+  it('the light clock at 0.6c has factor 0.8, so 10 seconds becomes 8 (A4)', () => {
+    expect(f.lightClock.factor).toBeCloseTo(0.8, 12)
+    expect(f.lightClock.tenSecondsBecomesSeconds).toBeCloseTo(8, 12)
+  })
+
+  it('the interval example is 25 − 9 = 16 (light-seconds)², an interval of 4 light-seconds and 4 seconds on the clock (A7)', () => {
+    expect(f.interval.intervalSquared).toBe(16)
+    expect(f.interval.intervalLightSeconds).toBe(4)
+    expect(f.interval.properTimeSeconds).toBe(4)
+    expect(f.interval.properTimeSeconds).toBeLessThan(f.interval.elapsedSeconds)
+  })
+
+  it('factors 0.80 and 0.90 give 8 and 9 seconds for a 10-second coordinate interval (B2.3), and the higher factor records more', () => {
+    expect(f.staticClockFactors.aRecordsSeconds).toBeCloseTo(8, 12)
+    expect(f.staticClockFactors.bRecordsSeconds).toBeCloseTo(9, 12)
+    expect(f.staticClockFactors.bRecordsSeconds).toBeGreaterThan(f.staticClockFactors.aRecordsSeconds)
+  })
+
+  it('is deterministic', () => {
+    expect(fileWorkedNumbers()).toEqual(fileWorkedNumbers())
   })
 })

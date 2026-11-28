@@ -350,3 +350,191 @@ export function workedNumbers(altitudeKm: number = ORBIT_PRESETS_KM.gps): Worked
     netMicroseconds: s.netMicrosecondsPerDay,
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Added detail, 2026-11-28 (docs/audit/gravity-and-curved-spacetime/09-enrichment-draft-wording.md, approved by the owner on
+// 2026-11-28 with "all defaults"). These functions only hold published figures and do arithmetic on them; no existing function or
+// number above changes. Sources are in the draft's source table.
+
+export interface SignalTravelNumbers {
+  speedOfLightMetersPerSecond: number
+  overheadAltitudeKm: number
+  overheadTravelSeconds: number // altitude / c, for a satellite straight overhead
+  metersPerNanosecond: number // distance light goes in one nanosecond
+  metersPerMicrosecond: number
+}
+
+// How GPS turns a signal's travel time into a distance (the introduction's worked example). Calculated here from c.
+export function signalTravelNumbers(): SignalTravelNumbers {
+  const c = REAL_SPEED_OF_LIGHT
+  return {
+    speedOfLightMetersPerSecond: c,
+    overheadAltitudeKm: ORBIT_PRESETS_KM.gps,
+    overheadTravelSeconds: (ORBIT_PRESETS_KM.gps * 1000) / c,
+    metersPerNanosecond: c * 1e-9,
+    metersPerMicrosecond: c * 1e-6,
+  }
+}
+
+export interface RealTestNumbers {
+  nts2: {
+    measuredPartsIn1e12: number // Ashby 2003, Section 5
+    predictedPartsIn1e12: number
+    gapPartsIn1e12: number
+    gapPercent: number
+    predictedFraction: number
+    predictedMicrosecondsPerDay: number
+    earthRadiiFromCentre: number // Ashby: 4.2
+    gpsEarthRadiiFromCentre: number // this page's GPS orbit
+  }
+  galileo: {
+    days: number // Delva et al. 2018
+    deviation: number
+    uncertainty: number
+    uncertaintyPercent: number
+    improvementFactor: number
+    scaleKg: number
+    scaleErrorGrams: number
+    herrmannValue: number // Herrmann et al. 2018, redshift only
+    herrmannUncertainty: number
+    swingKm: number // ESA: climbs and falls about 8,500 km twice a day
+  }
+  gravityProbeA: { uncertainty: number; uncertaintyPercent: number }
+  // Percent apart / uncertainty for the comparison drawing, in the order NTS-2, Gravity Probe A, Galileo (shortest bar last).
+  barPercents: [number, number, number]
+  galileoOverNts2: number // how many times closer 2018 is than 1977
+  nist: { speedMicroseconds: number; heightMicroseconds: number; netMicroseconds: number } // NIST, "Putting Einstein to the Test"
+}
+
+export function realTestNumbers(): RealTestNumbers {
+  const measured = 442.5
+  const predicted = 446.5
+  const gap = predicted - measured
+  const gapPercent = (gap / predicted) * 100
+  const predictedFraction = predicted * 1e-12
+  const galileoUncertainty = 2.48e-5
+  const galileoPercent = galileoUncertainty * 100
+  const gpaUncertainty = 1.4e-4
+  return {
+    nts2: {
+      measuredPartsIn1e12: measured,
+      predictedPartsIn1e12: predicted,
+      gapPartsIn1e12: gap,
+      gapPercent,
+      predictedFraction,
+      predictedMicrosecondsPerDay: microsecondsPerDay(predictedFraction),
+      earthRadiiFromCentre: 4.2,
+      gpsEarthRadiiFromCentre: altitudeToRadiusMeters(ORBIT_PRESETS_KM.gps) / EARTH_RADIUS_METERS,
+    },
+    galileo: {
+      days: 1008,
+      deviation: 0.19e-5,
+      uncertainty: galileoUncertainty,
+      uncertaintyPercent: galileoPercent,
+      improvementFactor: 5.6,
+      scaleKg: 70,
+      scaleErrorGrams: 70 * galileoUncertainty * 1000,
+      herrmannValue: 4.5e-5,
+      herrmannUncertainty: 3.1e-5,
+      swingKm: 8500,
+    },
+    gravityProbeA: { uncertainty: gpaUncertainty, uncertaintyPercent: gpaUncertainty * 100 },
+    barPercents: [gapPercent, gpaUncertainty * 100, galileoPercent],
+    galileoOverNts2: gapPercent / galileoPercent,
+    nist: { speedMicroseconds: 7, heightMicroseconds: 45, netMicroseconds: 38 },
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Added detail, 2026-11-28 (docs/audit/gravity-and-curved-spacetime/09-synthesis-go-deeper-draft-wording.md, approved by the owner on
+// 2026-11-28 with "all defaults"): the worked numbers of the synthesis's collapsed "Go deeper" box. Plain arithmetic on the standard
+// special-relativity formulas, with no new physics; the figures come from the owner's file "einstein-relativity-illustrated .md".
+
+const lorentzGamma = (beta: number) => 1 / Math.sqrt(1 - beta * beta)
+export const NEAR_EARTH_G = 9.81 // m/s^2, the owner's file
+
+export interface DeeperNumbers {
+  // The "conflict" paragraph: a train at 0.6c following a light pulse.
+  oldRuleClosingSpeedFractionOfC: number // c - v, in units of c (0.4)
+  // The Lorentz example: two flashes simultaneous in S, at rest in S, seen from S' moving at 0.6c (the picture's A and B).
+  simultaneity: {
+    beta: number
+    gamma: number
+    separationLightSeconds: number // the picture: A at -2, B at +2
+    timeOfAInSPrime: number
+    timeOfBInSPrime: number
+    differenceSeconds: number // t'B - t'A
+    oneLightSecondDifferenceSeconds: number // the same arithmetic for flashes 1 light-second apart
+  }
+  lengthContraction: { beta: number; properLengthMetres: number; measuredLengthMetres: number }
+  twins: { beta: number; earthYears: number; travellerYears: number; turnaroundLightYears: number }
+  energy: {
+    oneGramJoules: number
+    gammaAt06: number
+    gammaAt08: number
+    gammaAt098: number
+  }
+  accelerometer: { shelfMetresPerSecondSquared: number; freeFallMetresPerSecondSquared: number }
+  height: { nanosecondsPerDayAt100m: number; nanosecondsPerDayAt200m: number; nanosecondsPerDayAt1000m: number }
+  exercises: { movingClockSeconds: number; twoSpeedsFractionOfC: number; twoFastSpeedsFractionOfC: number }
+}
+
+const velocityAddition = (a: number, b: number) => (a + b) / (1 + a * b)
+
+export function deeperNumbers(): DeeperNumbers {
+  const c = REAL_SPEED_OF_LIGHT
+  const gammaA = lorentzGamma(0.6)
+  const separation = 4
+  const tPrime = (x: number) => gammaA * (0 - 0.6 * x) // t' of an event at t = 0, x in light-seconds (v x / c^2 = beta x in seconds)
+  const nsPerDay = (h: number) => ((NEAR_EARTH_G * h) / (c * c)) * 86_400 * 1e9
+  return {
+    oldRuleClosingSpeedFractionOfC: 1 - 0.6,
+    simultaneity: {
+      beta: 0.6,
+      gamma: gammaA,
+      separationLightSeconds: separation,
+      timeOfAInSPrime: tPrime(-separation / 2),
+      timeOfBInSPrime: tPrime(separation / 2),
+      differenceSeconds: tPrime(separation / 2) - tPrime(-separation / 2),
+      oneLightSecondDifferenceSeconds: tPrime(1) - tPrime(0),
+    },
+    lengthContraction: { beta: 0.8, properLengthMetres: 10, measuredLengthMetres: 10 / lorentzGamma(0.8) },
+    twins: { beta: 0.8, earthYears: 10, travellerYears: 2 * 5 * Math.sqrt(1 - 0.64), turnaroundLightYears: 0.8 * 5 },
+    energy: {
+      oneGramJoules: 0.001 * 3e8 * 3e8,
+      gammaAt06: gammaA,
+      gammaAt08: lorentzGamma(0.8),
+      gammaAt098: lorentzGamma(0.98),
+    },
+    accelerometer: { shelfMetresPerSecondSquared: NEAR_EARTH_G, freeFallMetresPerSecondSquared: 0 },
+    height: { nanosecondsPerDayAt100m: nsPerDay(100), nanosecondsPerDayAt200m: nsPerDay(200), nanosecondsPerDayAt1000m: nsPerDay(1000) },
+    exercises: {
+      movingClockSeconds: 20 * Math.sqrt(1 - 0.36),
+      twoSpeedsFractionOfC: velocityAddition(0.5, 0.5),
+      twoFastSpeedsFractionOfC: velocityAddition(0.8, 0.8),
+    },
+  }
+}
+
+// The worked figures in the owner's Introduction A and B (lines 21 to 757 of "einstein-relativity-illustrated .md"), which the box shows word for
+// word. They are the owner's text, converted by a script; these functions hold the same figures, computed, so that tests can show each one is
+// right (CLAUDE.md §9, §10).
+export interface FileWorkedNumbers {
+  lightSpeedMeasurement: { armLengthMetres: number; roundTripSeconds: number; synchronizationReflectionMicroseconds: number }
+  lightClock: { beta: number; factor: number; tenSecondsBecomesSeconds: number }
+  interval: { elapsedSeconds: number; lightSeconds: number; intervalSquared: number; intervalLightSeconds: number; properTimeSeconds: number }
+  staticClockFactors: { factorA: number; factorB: number; coordinateSeconds: number; aRecordsSeconds: number; bRecordsSeconds: number }
+}
+
+export function fileWorkedNumbers(): FileWorkedNumbers {
+  const c = 3e8
+  const arm = 150
+  const factor = Math.sqrt(1 - 0.6 * 0.6)
+  const interval2 = 5 * 5 - 3 * 3
+  return {
+    lightSpeedMeasurement: { armLengthMetres: arm, roundTripSeconds: (2 * arm) / c, synchronizationReflectionMicroseconds: (0 + 1) / 2 },
+    lightClock: { beta: 0.6, factor, tenSecondsBecomesSeconds: 10 * factor },
+    interval: { elapsedSeconds: 5, lightSeconds: 3, intervalSquared: interval2, intervalLightSeconds: Math.sqrt(interval2), properTimeSeconds: Math.sqrt(interval2) },
+    staticClockFactors: { factorA: 0.8, factorB: 0.9, coordinateSeconds: 10, aRecordsSeconds: 10 * 0.8, bRecordsSeconds: 10 * 0.9 },
+  }
+}
