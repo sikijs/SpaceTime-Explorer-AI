@@ -7,6 +7,7 @@ import {
   DEFAULT_ALTITUDE_KM,
   ORBIT_PRESETS_KM,
   orbitSummary,
+  signalTravelNumbers,
 } from '../physics/gpsTimeDilationExperiment'
 import type { MoreLessSameChoice, YesNoChoice } from '../physics/gpsTimeDilationExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
@@ -22,6 +23,8 @@ import {
   signed,
 } from './GpsTimeDilationPictures'
 import type { OrbitKey } from './GpsTimeDilationPictures'
+import { GoDeeperBox } from './GpsTimeDilationDeeper'
+import { SetupCaption, SetupDrawing } from './GpsTimeDilationIntroPictures'
 import { GpsTimeDilationResults } from './GpsTimeDilationResults'
 import { GpsTimeDilationTutor } from './GpsTimeDilationTutor'
 import { PartHeader } from './GravitationalWaveExperiment'
@@ -50,12 +53,54 @@ const fmtKm = (km: number) => `${Math.round(km).toLocaleString('en-US')} km`
 
 // ---- the introduction (no answers: §12) ----
 function Intro() {
+  const signalTravel = signalTravelNumbers()
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>The question.</strong> A GPS satellite carries a very accurate clock. A tiny error in that clock turns into a real error in where your phone thinks you are. Earlier you met two things that change how fast a clock ticks. In &ldquo;Relativity of Time and
         Motion&rdquo; (Experiments 3 and 4), moving changed a clock&rsquo;s rate. In this group&rsquo;s Experiment 2, height in a gravitational field changed it. A satellite is moving <em>and</em> high up at the same time. So what happens to its clock, compared with a clock on the
         ground?
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+        <strong>What the earlier experiments showed.</strong> This page puts together three things you have met.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>&ldquo;Relativity of Time and Motion&rdquo;, Experiments 3 and 4:</strong> movement changes how fast a clock ticks.
+        </li>
+        <li>
+          <strong>This group&rsquo;s Experiment 2:</strong> height in a gravitational field changes how fast a clock ticks.
+        </li>
+        <li>
+          <strong>This group&rsquo;s Experiment 6:</strong> a satellite in a circular orbit has a speed that goes with its height, so a higher orbit means a different speed.
+        </li>
+      </ul>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        Those were separate experiments. A satellite is in all three situations at once, and this page asks what that does to its clock.
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+        <strong>Why does a GPS satellite need a clock at all?</strong> A GPS satellite does not look at you. It sends out a radio signal that carries two things: where the satellite is, and what time its own clock shows when it sends the
+        signal. Your phone notes the time the signal arrives. The signal travels at the speed of light, so the difference between the two times gives the distance:
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+        <li>distance = speed of light &times; travel time.</li>
+        <li>
+          <strong>Worked example.</strong> A satellite straight overhead at {signalTravel.overheadAltitudeKm.toLocaleString('en-US')} km: {signalTravel.overheadAltitudeKm.toLocaleString('en-US')} km &divide;{' '}
+          {Math.round(signalTravel.speedOfLightMetersPerSecond / 1000).toLocaleString('en-US')} km/s &asymp; {signalTravel.overheadTravelSeconds.toFixed(3)} seconds, about 67 thousandths of a second. (A real signal usually
+          travels further, because the satellite is rarely straight overhead.)
+        </li>
+        <li>
+          <strong>A tiny clock error is a real distance error.</strong> Light goes about {signalTravel.metersPerNanosecond.toFixed(1)} metres (30 cm) in one nanosecond, a billionth of a second. So a clock that is wrong by 1 nanosecond puts the
+          distance wrong by about 30 cm, and one that is wrong by 1 microsecond (1,000 nanoseconds) puts it wrong by about {Math.round(signalTravel.metersPerMicrosecond)} metres.
+        </li>
+        <li>
+          <strong>One satellite is not enough.</strong> With the distance to four or more satellites, a receiver can work out where it is, as NASA Space Place says. GPS.gov says the satellites are arranged so that a user can see at
+          least four from almost anywhere on Earth.
+        </li>
+      </ul>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>How big is the system?</strong> GPS.gov counted 31 operational GPS satellites on 3 July 2023. They fly at about 20,200 km, and NASA says each goes round Earth every 12 hours. Each carries atomic clocks. So the signal&rsquo;s time
+        is only as good as the clock that sends it.
       </p>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>A daily-life picture.</strong> Think of a bank account where a deposit and a withdrawal both happen on the same day. The balance at the end of the day depends on how big each one is, not on the fact that there were two. A satellite&rsquo;s clock has two changes happening at
@@ -65,12 +110,20 @@ function Intro() {
         <strong>What happens.</strong> You will guess three things. Then you will see three real satellite orbits (a low one, a GPS one and a very high one), and a graph will fill in. For each orbit we calculate the satellite&rsquo;s real speed, as in this group&rsquo;s Experiment 6, and
         from it two effects on its clock, using real numbers for Earth. Then you can choose an altitude of your own.
       </p>
+      <div style={{ marginBottom: '0.75rem' }}>
+        <SetupDrawing />
+        <SetupCaption />
+      </div>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>Your job.</strong> Guess first. Then watch the three orbits, and see what the graph shows. Then try an altitude of your own and compare.
       </p>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>Your guesses and the real pictures.</strong> Your guesses never change the real pictures or the numbers. They are drawn on the pictures in white, in a box marked YOUR GUESS, and shown again beside the results. The altitude you choose in Part 2 does change the
         drawing and the graph, because it is a real setting. Your guesses do not.
+      </p>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>How the page is laid out.</strong> Part 1 (amber) is where you make three guesses and then watch three orbits, one at a time: choose an orbit, press Run, then choose the next. Part 2 (pink) lets you choose an altitude
+        of your own. Part 3 (teal) holds the results and Part 4 (blue) is the tutor, which opens after you have run all three orbits. More reading is listed after the tutor.
       </p>
       <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
         <strong>Words first.</strong>
@@ -82,6 +135,10 @@ function Intro() {
         <li>
           <strong>µs/day</strong>: how many microseconds a clock gains or loses in one day compared with a ground clock. A plus sign means it gains (runs fast); a minus sign means it loses (runs slow).
         </li>
+        <li><strong>A nanosecond (ns)</strong>: one billionth of a second. 1,000 ns is 1 µs.</li>
+        <li><strong>Atomic clock</strong>: a very steady clock that counts the vibrations of atoms. GPS satellites carry them.</li>
+        <li><strong>Receiver</strong>: the part of a phone or other device that picks up the satellites&rsquo; signals.</li>
+        <li><strong>Constellation</strong>: a group of satellites working together. GPS has more than 30.</li>
         <li>
           <strong>Geostationary orbit</strong>: an orbit so high that the satellite goes round Earth once in about one day, the same time Earth takes to spin once. The two keep pace, so to someone on the ground the satellite looks fixed in the sky, above the same spot on the
           equator.
@@ -113,6 +170,10 @@ function referenceEntries(firstDone: boolean, explained: boolean): { term: strin
       meaning: 'an orbit is the path a satellite follows around Earth. It keeps falling toward Earth but moves sideways fast enough never to hit it (NASA Space Place).',
     },
     { term: 'Orbital speed', meaning: 'how fast the satellite moves along its orbit.' },
+    { term: 'Nanosecond (ns)', meaning: 'one billionth of a second. 1,000 ns is 1 µs. Light goes about 30 cm in one nanosecond.' },
+    { term: 'Atomic clock', meaning: 'a very steady clock that counts the vibrations of atoms. GPS satellites carry them.' },
+    { term: 'Receiver', meaning: 'the part of a phone or other device that picks up the satellites’ signals.' },
+    { term: 'Constellation', meaning: 'a group of satellites working together. GPS has more than 30.' },
     { term: 'Microsecond (µs)', meaning: 'one millionth of a second.' },
     { term: 'µs/day', meaning: 'microseconds gained (+) or lost (−) by the satellite’s clock in one day, compared with a ground clock.' },
     {
@@ -156,14 +217,24 @@ function referenceEntries(firstDone: boolean, explained: boolean): { term: strin
       {
         term: 'Balance altitude',
         meaning: 'the height where the speed effect and the gravity effect cancel. It is 1.5 Earth radii from Earth’s centre, an exact result of these two formulas: 1.5 × 6,371 km = 9,557 km, which is about 3,186 km above the surface.',
-      }
+      },
+      { term: 'Event', meaning: 'something that happens at one place and one moment, such as a flash or a clock’s thousandth tick.' },
+      { term: 'Worldline', meaning: 'the history of a thing drawn on a graph of place against time.' },
+      { term: 'Proper time', meaning: 'the time a clock records along its own worldline: the real elapsed time on that clock.' },
+      { term: 'Metric', meaning: 'the rule that turns coordinates (labels for places and times) into real distances and times. In general relativity it describes the shape of spacetime.' },
+      { term: 'Geodesic', meaning: 'the natural path of a freely falling thing (or of light) through spacetime.' },
+      { term: 'Proper acceleration', meaning: 'how much a thing is pushed away from free fall, as an accelerometer riding with it would read. About 9.81 m/s² on a shelf, 0 in free fall.' },
+      { term: 'Field equations', meaning: 'Einstein’s equations that tie the curving of spacetime to the energy, momentum and pressure of matter and light.' },
+      { term: 'Lorentz transformation', meaning: 'the rule that turns one observer’s place and time for an event into another’s, when they move steadily relative to each other.' },
+      { term: 'γ (gamma)', meaning: '1 ÷ √(1 − v²/c²): a number that is 1 at rest and grows without limit as the speed v gets close to the speed of light c. At 0.6c it is 1.25.' },
+      { term: 'Rest energy', meaning: 'the energy tied up in an object’s mass when it is not moving: E = mc².' }
     )
   }
   return entries
 }
 
 const START_NOTE =
-  'One plain page is listed here: NASA Space Place, “What Is an Orbit?”. More pages, including the original scientific review, are listed after the tutor, because they say how the two effects add up, which is what you are about to guess.'
+  'Four plain pages are listed here: one about orbits and three about how GPS works. The pages that say how a satellite’s clock changes, and the original scientific sources, are listed after the tutor, because they would give away what you are about to guess.'
 
 const LINKS: Array<{ href: string; label: string; what: string }> = [
   {
@@ -177,11 +248,61 @@ const LINKS: Array<{ href: string; label: string; what: string }> = [
     what: 'low, medium and geostationary orbits, with real speeds (about 7.8 km/s in low orbit, about 3 km/s at 35,786 km). It does not name GPS. (European Space Agency; archive content, 30 March 2020.)',
   },
   {
+    href: 'https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test',
+    label: 'NIST: "Putting Einstein to the Test"',
+    what: 'the plainest page found that gives the page’s own three numbers: about 7 microseconds a day behind from speed, about 45 ahead from lower gravity, and 38 ahead together. It calls GPS "the longest-running test we have of Einstein’s theories". (National Institute of Standards and Technology; published 3 April 2025.)',
+  },
+  {
+    href: 'https://www.esa.int/Applications/Satellite_navigation/Galileo_satellites_prove_Einstein_s_Relativity_Theory_to_highest_accuracy_yet',
+    label: 'ESA: "Galileo satellites prove Einstein\'s Relativity Theory to highest accuracy yet"',
+    what: 'the wrong-orbit test of tutor point 9 in plain words. It is archive content (4 December 2018). Its "few tenths of a microsecond" is not used here, because it does not fit its own 10 km figure; only "around 10 km daily" is quoted.',
+  },
+  {
+    href: 'https://arxiv.org/abs/1812.03711',
+    label: 'Delva et al. (2018), "A gravitational redshift test using eccentric Galileo satellites"',
+    what: 'a technical paper (Physical Review Letters 121, 231101). The abstract and the conclusion give the result used in tutor point 9: 0.19 ± 2.48 × 10⁻⁵ from 1,008 days of data.',
+  },
+  {
+    href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5253894/',
+    label: 'Ashby (2003), the copy on PubMed Central',
+    what: 'the same review as the next link, in a copy that could be read. The NTS-2 story of tutor point 8 is in Section 5. A harder page.',
+  },
+  {
     href: 'https://www.maths.tcd.ie/EMIS/journals/LRG/Articles/lrr-2003-1/',
     label: 'Neil Ashby, "Relativity in the Global Positioning System", Living Reviews in Relativity 6 (2003), 1',
     what: 'the original scientific review: the net rate offset of a GPS clock, the balance orbit, and how the satellite clocks are set to correct for it. It is a long review for physicists, not a short plain page. (doi 10.12942/lrr-2003-1; revised 2007. The link opens the copy on the EMIS mirror, the page that was read.)',
   },
 ]
+
+// Links inside the "Go deeper" box (docs/audit/gravity-and-curved-spacetime/09-synthesis-go-deeper-draft-wording.md, decision 4). Each page was
+// fetched and read through a helper on 2026-11-28 (near-verbatim quotations; check against the live page). No official page was found that
+// says energy, and not only mass, curves spacetime, and none names Einstein's field equations, so the box's own wording stands without a link there.
+const DEEPER_LINKS = (
+  <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
+    <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
+    <p style={{ ...smallNote, marginTop: 0 }}>
+      Each link opens in a new tab. They were read through summaries on 28 November 2026, so a quotation should be checked against the live page. No official page was found that says energy, and not only mass, curves spacetime, or that names Einstein&rsquo;s field equations, so section B5 stands on the wording of the owner&rsquo;s file alone.
+    </p>
+    <ul style={listStyle}>
+      <li style={{ marginBottom: '0.5rem' }}>
+        <ExternalLink href="https://www.energy.gov/science/doe-explainsrelativity">U.S. Department of Energy: &ldquo;DOE Explains&hellip;Relativity&rdquo;</ExternalLink>: plain language: space and time together make spacetime, the speed of light is the same for any observer, gravity is how mass
+        warps space and time, and E = mc². (Last updated 6 November 2026.)
+      </li>
+      <li style={{ marginBottom: '0.5rem' }}>
+        <ExternalLink href="https://sci.esa.int/web/lisa-pathfinder/-/56434-spacetime-curvature">ESA: &ldquo;Spacetime curvature&rdquo;</ExternalLink>: gravity is no longer a force acting on bodies, spacetime is a four-dimensional whole and is curved by the presence of massive bodies. A little technical but
+        readable. (Published 30 August 2015; updated 1 September 2019. It speaks of mass only.)
+      </li>
+      <li style={{ marginBottom: '0.5rem' }}>
+        <ExternalLink href="https://science.nasa.gov/universe/10-things-einstein-got-right/">NASA Science: &ldquo;10 Things Einstein Got Right&rdquo;</ExternalLink>: plain language: the Sun bends spacetime, light obeys a speed limit, and satellites&rsquo; clocks run slightly faster up there. (Published 29 May
+        2019; updated 19 March 2025.)
+      </li>
+      <li style={{ marginBottom: 0 }}>
+        <ExternalLink href="https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/">NASA: &ldquo;What Is Microgravity?&rdquo;</ExternalLink>: why things in free fall float: the crew and the spacecraft fall together. It does not name the equivalence principle. (Updated 18
+        November 2026.)
+      </li>
+    </ul>
+  </div>
+)
 
 // ---- the "run all three" notice: bold, above the Run button, so a learner does not forget the later orbits ----
 export function OrbitRunNotice({ done, selected, isRunning }: { done: OrbitKey[]; selected: OrbitKey; isRunning: boolean }) {
@@ -430,6 +551,18 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
               <ExternalLink href="https://spaceplace.nasa.gov/orbits/en/">NASA Space Place: &ldquo;What Is an Orbit?&rdquo;</ExternalLink>: a plain explanation of what an orbit is and why a satellite does not fall. It gives no speeds and says nothing about clocks. (NASA Space Place;
               article last updated 29 September 2023.)
             </li>
+            <li>
+              <ExternalLink href="https://spaceplace.nasa.gov/gps/en/">NASA Space Place: &ldquo;How Does GPS Work?&rdquo;</ExternalLink>: a plain explanation that GPS is a system of 30+ satellites, and that a receiver that has its distance from four or
+              more of them knows where you are. It gives no figures for the clocks. (NASA Space Place; article dated 27 June 2019.)
+            </li>
+            <li>
+              <ExternalLink href="https://www.nasa.gov/directorates/somd/space-communications-navigation-program/gps/">NASA: &ldquo;GPS&rdquo; (Space Communications and Navigation)</ExternalLink>: a receiver finds its position by working out how long
+              the signals took to reach it; the satellites orbit at about 20,200 km every 12 hours and carry atomic clocks. (NASA; last updated 25 September 2023.)
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/atomic-clocks/knowing-where-we-are">NIST: &ldquo;Knowing Where We Are&rdquo;</ExternalLink>: why GPS needs atomic clocks, and how the satellites&rsquo; clocks are checked against better clocks on the
+              ground. It does not say which way the satellite clocks change. (National Institute of Standards and Technology; updated 2 July 2025.)
+            </li>
           </ul>
         </div>
 
@@ -654,9 +787,7 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
                 <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
                 <p style={{ ...smallNote, marginTop: 0 }}>
-                  Each link opens in a new tab. They are listed here, after the tutor, because they say how the two effects add up. They were read through summaries on 2026-11-13 (the Ashby review in part), so a quotation on this page should be checked against the live page. No
-                  plain page from GPS.gov or NASA that gives the microseconds per day was found, and the split of the net into a speed part and a height part is not given in the sources read, so this page shows its own split as calculated here.
-                </p>
+                  Each link opens in a new tab. They are listed here, after the tutor, because they say how the two effects add up. NIST gives about 7, 45 and 38 microseconds a day; this page&rsquo;s split is calculated here and agrees to within 1. They were read through summaries on 28 November 2026 (the Ashby review in part), so a quotation on this page should be checked against the live page.</p>
                 <ul style={listStyle}>
                   {LINKS.map((l) => (
                     <li key={l.href} style={{ marginBottom: '0.5rem' }}>
@@ -719,8 +850,7 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
 
           <h3>General Relativity</h3>
           <p>
-            General relativity rests on two core ideas: one is a foundational assumption, the other is the
-            theory's central claim.
+            General relativity has no single agreed list of starting assumptions like special relativity&rsquo;s two. It is usually taught through a few guiding ideas. Here are the two you tested, and the box below this page adds the rest.
           </p>
           <p>
             <strong>1. The Equivalence Principle.</strong> Being in a gravitational field and being in an
@@ -763,6 +893,7 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
             abstract statements before you had any reason to believe them would not have taught much. Instead, every one of the twenty experiments you ran was one small, concrete piece of evidence — and only now, with all of it in hand, do the two
             abstract-sounding theories turn into: "oh, that's just describing what I already watched happen."
           </p>
+          <GoDeeperBox links={DEEPER_LINKS} />
         </div>
       )}
     </div>

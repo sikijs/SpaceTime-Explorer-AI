@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { MoreLessSameChoice, YesNoChoice } from '../physics/gpsTimeDilationExperiment'
+import { GoDeeperBox } from './GpsTimeDilationDeeper'
 import { GpsTimeDilationExperiment, OrbitRunNotice } from './GpsTimeDilationExperiment'
 import {
   EffectGraph,
@@ -385,5 +386,232 @@ describe('Gravity 9 tutor (Part 4)', () => {
     expect(html).toContain('a bigger slowing')
     expect(html).toContain('no, there is not')
     expect(html).toContain('the clock runs faster')
+  })
+})
+
+describe('Gravity 9 added detail (2026-11-28)', () => {
+  const page = () => clean(renderToStaticMarkup(createElement(GpsTimeDilationExperiment, {})))
+  const explanation = () => clean(renderToStaticMarkup(createElement(GpsTimeDilationExplanation, { speedGuess: 'less', balanceGuess: 'yes', gpsGuess: 'more' })))
+
+  it('the introduction has the recap, the signal-time worked example, the set-up drawing and the layout paragraph', () => {
+    const html = page()
+    expect(html).toContain('What the earlier experiments showed')
+    expect(html).toContain('Why does a GPS satellite need a clock at all?')
+    expect(html).toContain('0.067 seconds')
+    expect(html).toContain('How big is the system?')
+    expect(html).toContain('How the page is laid out')
+    expect(html).toContain('The set-up, seen from above Earth')
+    expect(html).toContain('a GPS satellite')
+    expect(html).toContain('radio signal: carries the')
+    expect(html).toContain('Where the real picture comes from')
+  })
+
+  it('the introduction and the set-up drawing give nothing away and have no white mark', () => {
+    const html = page()
+    expect(html).not.toContain('stroke="#ffffff"')
+    expect(html).not.toContain('NTS-2')
+    expect(html).not.toContain('Galileo satellites')
+    expect(html).not.toContain('442.5')
+    expect(html).not.toContain('NIST: &quot;Putting Einstein')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('four new words appear in the introduction and the words box', () => {
+    const html = page()
+    for (const w of ['Nanosecond', 'Atomic clock', 'Receiver', 'Constellation']) expect(html).toContain(w)
+  })
+
+  it('four plain links above Part 1, and none of the answer-giving ones', () => {
+    const html = page()
+    expect(html).toContain('spaceplace.nasa.gov/gps/en/')
+    expect(html).toContain('space-communications-navigation-program/gps/')
+    expect(html).toContain('nist.gov/atomic-clocks/knowing-where-we-are')
+    expect(html).not.toContain('putting-einstein-test')
+    expect(html).not.toContain('arxiv.org/abs/1812.03711')
+  })
+
+  it('tutor point 5 gives NIST\'s second source and says it is within 1 microsecond a day', () => {
+    const html = explanation()
+    expect(html).toContain('A second source gives the same numbers')
+    expect(html).toContain('7 microseconds a day')
+    expect(html).toContain('45.72 rounds to 46')
+  })
+
+  it('tutor point 8 gives the NTS-2 numbers worked through', () => {
+    const html = explanation()
+    expect(html).toContain('8. The first real test, in 1977.')
+    expect(html).toContain('442.5 parts in a trillion')
+    expect(html).toContain('446.5')
+    expect(html).toContain('about 38.6 microseconds a day')
+    expect(html).toContain('4.465 × 10⁻¹⁰')
+    expect(html).toContain('about a 1% verification')
+    expect(html).toContain('4.17')
+  })
+
+  it('tutor point 9 gives both Galileo results, the scale example, the old best and the comparison drawing', () => {
+    const html = explanation()
+    expect(html).toContain('9. A modern test, 2018')
+    expect(html).toContain('8,500 km twice a day')
+    expect(html).toContain('0.19 × 10⁻⁵ ± 2.48 × 10⁻⁵')
+    expect(html).toContain('4.5 × 10⁻⁵ ± 3.1 × 10⁻⁵')
+    expect(html).toContain('1.7 grams')
+    expect(html).toContain('140 parts per million')
+    expect(html).toContain('How closely three tests matched the prediction')
+    expect(html).toContain('Two Galileo satellites, 2018')
+    expect(html).not.toContain('13,713')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the comparison drawing has three bars in order, a caption with look-at items and no white', () => {
+    const html = explanation()
+    expect(html).not.toContain('stroke="#ffffff"')
+    expect(html).toContain('360 times closer')
+    expect(html).toContain('compare them as a rough guide only')
+    expect(html).toContain('Where the real picture comes from')
+  })
+
+  it('the links after the tutor include the four added and the reworded note', () => {
+    const src = readFileSync('src/components/GpsTimeDilationExperiment.tsx', 'utf8')
+    expect(src).toContain('putting-einstein-test')
+    expect(src).toContain('arxiv.org/abs/1812.03711')
+    expect(src).toContain('PMC5253894')
+    expect(src).toContain('Galileo_satellites_prove_Einstein_s_Relativity_Theory_to_highest_accuracy_yet')
+    expect(src).toContain('agrees to within 1')
+    expect(src).not.toContain('No plain page from GPS.gov')
+  })
+})
+
+describe('Gravity 9 synthesis: the collapsed "Go deeper" box, version 2 (2026-11-28)', () => {
+  const box = () => clean(renderToStaticMarkup(createElement(GoDeeperBox, {})))
+  const FILES = [
+    '01-worldlines', '02-speed-of-light', '03-light-clock', '04-simultaneity', '05-length-contraction', '06-twin-journeys', '07-energy-and-speed',
+    '08-equivalence-principle', '09-supported-and-falling', '10-tidal-effects', '11-height-and-time', '12-bending-light', '13-gravitational-waves',
+  ]
+
+  it('is a closed details box with the approved heading, Part A, Part B and Part C', () => {
+    const html = box()
+    expect(html).toMatch(/<details[^>]*>/)
+    expect(html).not.toMatch(/<details[^>]*open/)
+    expect(html).toContain('Go deeper: the ideas under the two theories')
+    for (const h of ['Part A and Part B: the starting ideas', 'A. Special relativity: two postulates', 'B. General relativity: the foundations and the extra law', 'Part C: more']) expect(html).toContain(h)
+    for (const h of ['Postulate A1', 'Postulate A2', 'A3. Why keeping both postulates', 'A4. A clock story', 'A5. Why different observers', 'A6. The mathematical bridge', 'A7. What is not relative', 'A8. The chain from principles']) expect(html).toContain(h)
+    for (const h of ['Foundation B1', 'Foundation B2', 'Foundation B3', 'Foundation B4', 'The central extra law', 'B6. The central connection', 'B7. Why curvature', 'B8. How special relativity survives', 'B9. A final understanding check']) expect(html).toContain(h)
+    for (const h of ['C1. Mass and energy', 'C2. Special and general relativity, side by side', 'C3. Questions that cause confusion', 'C4. Try it yourself']) expect(html).toContain(h)
+  })
+
+  it('carries the owner\'s text word for word (a sample of sentences from A and B)', () => {
+    const html = box()
+    for (const t of [
+      'what did Einstein assume, and how do the predictions grow from those assumptions?',
+      'Think of a spacecraft drifting far from significant gravity with its engine off.',
+      'The postulate also does not mean that any two experiments have identical outcomes regardless of their setup.',
+      'Einstein retained the first two and replaced the third.',
+      'The important point is not that a clock somehow notices motion and chooses to slow down.',
+      'The two frames disagree about which distant events are simultaneous.',
+      'The theory does not say “nothing is absolute.” It identifies which quantities depend on the frame and which are invariant.',
+      'Einstein asked what this universality was telling us.',
+      'In a sufficiently small, freely falling, nonrotating laboratory, nongravitational experiments follow the laws of special relativity',
+      'A coordinate system is a description, not a force acting on an object.',
+      'Einstein’s field equations provide the missing gravitational law.',
+      'The theory does not first calculate an ordinary pulling force and then add a separate mechanism that slows clocks.',
+      'General relativity in one connected statement:',
+    ]) expect(html).toContain(t)
+  })
+
+  it('applies exactly the approved wording fixes and leaves no LaTeX or file cross-reference behind', () => {
+    const html = box()
+    expect(html).toContain('Experiment 4 of “Relativity of Time and Motion” works it out.')
+    expect(html).toContain('The picture below and exercise B show how it connects to the simpler near-Earth calculation.')
+    for (const t of ['Section 4 derives', 'Section 15', '25 sections', 'rest of the guide', '\\frac', '\\Delta', '\\[', '\\text', '$$']) expect(html).not.toContain(t)
+    expect(html).not.toContain('??')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('writes the equations in plain Unicode, and keeps the text diagrams as preformatted blocks (the chain diagram is replaced by the drawing)', () => {
+    const html = box()
+    for (const t of ['Δτ = Δt × √(1 − v²/c²).', 'c = 299,792,458 metres per second.', 'x′ = γ(x − vt)', 'γ = 1 ÷ √(1 − v²/c²).', 'Δs² = (5 light-seconds)² − (3 light-seconds)² = 16 (light-seconds)².', 'dτ = dt × √(1 − 2GM ÷ (rc²)).', 'A records 10 × 0.80 = 8 seconds,']) expect(html).toContain(t)
+    expect(html).toContain('G<sub>μν</sub> + Λ g<sub>μν</sub> = (8πG ÷ c⁴) × T<sub>μν</sub>')
+    expect((html.match(/<pre/g) ?? []).length).toBe(7) // 8 text diagrams in the file, one replaced by the chain drawing
+    expect(html).toContain('hand → → → → → hand')
+    expect(html).not.toContain('Proper time along')
+  })
+
+  it('shows all thirteen pictures, each with alt text, a "How to read" caption, look-at items and a where-from line', () => {
+    const html = box()
+    for (const f of FILES) {
+      expect(html).toContain(`images/relativity-diagrams/${f}.png`)
+      expect(existsSync(`public/images/relativity-diagrams/${f}.png`)).toBe(true)
+    }
+    expect((html.match(/<figure/g) ?? []).length).toBe(13)
+    expect((html.match(/<img[^>]*alt="[^"]{40,}/g) ?? []).length).toBe(13)
+    expect((html.match(/How to read this picture/g) ?? []).length).toBe(13)
+    expect((html.match(/Where the real picture comes from/g) ?? []).length).toBe(14) // 13 pictures and the chain drawing
+    expect((html.match(/Why it matters:<\/strong>/g) ?? []).length).toBeGreaterThanOrEqual(14)
+  })
+
+  it('puts each picture where its text is: 02 and 03 in A, 04 and 05 after A6, 01 and 06 under A7, 08 to 13 in B', () => {
+    const html = box()
+    const at = (f: string) => html.indexOf(`images/relativity-diagrams/${f}.png`)
+    const h = (t: string) => html.indexOf(t)
+    expect(at('02-speed-of-light')).toBeGreaterThan(h('Postulate A2'))
+    expect(at('02-speed-of-light')).toBeLessThan(h('A3. Why keeping both postulates'))
+    expect(at('03-light-clock')).toBeGreaterThan(h('A4. A clock story'))
+    expect(at('03-light-clock')).toBeLessThan(h('A5. Why different observers'))
+    expect(at('04-simultaneity')).toBeGreaterThan(h('A6. The mathematical bridge'))
+    expect(at('05-length-contraction')).toBeLessThan(h('A7. What is not relative'))
+    expect(at('01-worldlines')).toBeGreaterThan(h('A7. What is not relative'))
+    expect(at('06-twin-journeys')).toBeLessThan(h('A8. The chain from principles'))
+    expect(at('08-equivalence-principle')).toBeGreaterThan(h('B1.3'))
+    expect(at('10-tidal-effects')).toBeLessThan(h('B1.6'))
+    expect(at('11-height-and-time')).toBeGreaterThan(h('B2.4'))
+    expect(at('11-height-and-time')).toBeLessThan(h('B2.5'))
+    expect(at('09-supported-and-falling')).toBeGreaterThan(h('B3.3'))
+    expect(at('13-gravitational-waves')).toBeGreaterThan(h('B5.4'))
+    expect(at('13-gravitational-waves')).toBeLessThan(h('B5.5'))
+    expect(at('12-bending-light')).toBeGreaterThan(h('B6. The central connection'))
+    expect(at('12-bending-light')).toBeLessThan(h('B7. Why curvature'))
+  })
+
+  it('has the chain drawing in B6 with its boxes and no white', () => {
+    const html = box()
+    expect(html).toContain('One chain of ideas: from matter to clocks, falling things and light')
+    expect(html.indexOf('One chain of ideas')).toBeGreaterThan(html.indexOf('B6. The central connection'))
+    expect(html.indexOf('One chain of ideas')).toBeLessThan(html.indexOf('B7. Why curvature'))
+    for (const t of ['matter, energy and light', 'Einstein’s field equations', 'the shape of spacetime', 'clocks', 'free fall', 'light']) expect(html).toContain(t)
+    expect(html).not.toContain('fill="#ffffff"')
+    expect(html).not.toContain('stroke="#ffffff"')
+  })
+
+  it('gives the worked numbers from the module in the retained items', () => {
+    const html = box()
+    for (const t of ['+1.5 s', '−1.5 s', '3 seconds before A', '9 × 10¹³ joules', '0.94', '1.9 ns a day', '1.89 with more decimals', '16 seconds', '0.8c', '0.976c']) expect(html).toContain(t)
+  })
+
+  it('keeps the exercise answers behind a closed fold', () => {
+    const html = box()
+    expect((html.match(/Show the answer/g) ?? []).length).toBe(3)
+    expect(html).not.toMatch(/<details[^>]*open/)
+  })
+
+  it('has the special-versus-general table and the confusion questions, with cross-references that point inside the box', () => {
+    const html = box()
+    expect(html).toContain('General relativity does not throw special relativity away. It contains it.')
+    expect(html).toContain('What happens in a small falling cabin?')
+    expect(html).toContain('No: see A7.')
+    expect(html).toContain('count too (B5).')
+    expect(html).not.toContain('see section')
+  })
+
+  it('is placed after the synthesis text, with the changed "core ideas" sentence and the links; the extra words wait for the tutor', () => {
+    const src = readFileSync('src/components/GpsTimeDilationExperiment.tsx', 'utf8')
+    expect(src).toContain('General relativity has no single agreed list of starting assumptions')
+    expect(src).not.toContain('General relativity rests on two core ideas')
+    expect(src).toContain('<GoDeeperBox links={DEEPER_LINKS} />')
+    for (const h of ['doe-explainsrelativity', '56434-spacetime-curvature', '10-things-einstein-got-right', 'what-is-microgravity-grades-5-8']) expect(src).toContain(h)
+    expect(src).not.toContain('section 7')
+    const before = clean(renderToStaticMarkup(createElement(GpsTimeDilationExperiment, {})))
+    expect(before).not.toContain('Go deeper')
+    expect(before).not.toContain('Proper acceleration')
+    expect(before).not.toContain('Lorentz transformation')
   })
 })

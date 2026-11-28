@@ -37,10 +37,10 @@ export const signed = (v: number, digits = 2) => `${v >= 0 ? '+' : '−'}${Math.
 const VIEW = 400
 const CX = VIEW / 2
 const CY = 196
-const EARTH_R = 46
+export const EARTH_R = 46
 // Square-root scale, so the ISS ring is not on top of Earth and the geostationary ring still fits (the caption says it is not to scale).
 const SCALE = (150 - EARTH_R) / Math.sqrt(ALTITUDE_MAX_KM)
-const ringRadius = (altitudeKm: number) => EARTH_R + SCALE * Math.sqrt(altitudeKm)
+export const ringRadius = (altitudeKm: number) => EARTH_R + SCALE * Math.sqrt(altitudeKm)
 
 function GuessBox({ x, y, width, second }: { x: number; y: number; width: number; second: string }) {
   return (

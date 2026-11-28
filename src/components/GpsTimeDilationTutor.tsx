@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TestsComparisonCaption, TestsComparisonDrawing } from './GpsTimeDilationIntroPictures'
 import {
   ASHBY_PUBLISHED,
   ashbyDistanceKm,
@@ -7,6 +8,7 @@ import {
   netFractionCheck,
   orbitSummary,
   ORBIT_PRESETS_KM,
+  realTestNumbers,
   tutorMarking,
 } from '../physics/gpsTimeDilationExperiment'
 import type { MoreLessSameChoice, YesNoChoice } from '../physics/gpsTimeDilationExperiment'
@@ -130,6 +132,8 @@ export function GpsTimeDilationExplanation({ speedGuess, balanceGuess, gpsGuess 
   const balanceKm = m.balance.altitudeKm
   const balanceSummary = orbitSummary(balanceKm)
   const net = netFractionCheck()
+  const tests = realTestNumbers()
+  const e5 = (v: number, digits = 2) => `${(v / 1e-5).toFixed(digits)} × 10⁻⁵`
   const bal = balanceRadiusCheck()
   const marked = (ok: boolean) => (ok ? 'That was right.' : 'That was not right.')
   const fmt = (km: number) => `${Math.round(km).toLocaleString('en-US')} km`
@@ -166,12 +170,73 @@ export function GpsTimeDilationExplanation({ speedGuess, balanceGuess, gpsGuess 
         not try to make them agree, but all three say the same thing in different units: the correction is needed.
       </p>
       <p style={pointStyle}>
+        <strong>A second source gives the same numbers.</strong> NIST (&ldquo;Putting Einstein to the Test&rdquo;) says GPS satellites hurtle so fast that special relativity should make them fall behind ground clocks by{' '}
+        {tests.nist.speedMicroseconds} microseconds a day, that the lower gravity there should speed them up by {tests.nist.heightMicroseconds}, and that together they run {tests.nist.netMicroseconds} microseconds a day faster. This page found{' '}
+        {signed(gps.speedEffectMicrosecondsPerDay)}, {signed(gps.gravityEffectMicrosecondsPerDay)} and {signed(gps.netMicrosecondsPerDay)} (calculated here). They agree to within 1 microsecond a day; they are not the page&rsquo;s numbers
+        rounded, because 45.72 rounds to 46.
+      </p>
+      <p style={pointStyle}>
         <strong>6. A real, working system.</strong> This is the first experiment in this journey that uses real numbers for Earth and the speed of light, not made-up amounts, because the effect is large enough, in something people use every day, to matter. Later experiments also use real
         figures where the sources are given.
       </p>
-      <p style={{ ...pointStyle, marginBottom: 0 }}>
+      <p style={pointStyle}>
         <strong>7. What this page leaves out.</strong> A few real corrections are not in this page: Earth&rsquo;s spin, the orbit&rsquo;s slight oval shape and others. They are the reason for the small differences in the check-up table.
       </p>
+      <p style={pointStyle}>
+        <strong>8. The first real test, in 1977.</strong> Before the GPS system was finished, a test satellite called NTS-2 (launched 23 June 1977) carried the first caesium atomic clock ever put in orbit. Nobody was sure of the size, or even the
+        sign, of the change, and Ashby (2003) says some people doubted that relativity needed to be included at all. So the satellite was built with a switch: a circuit that could shift the clock&rsquo;s rate if relativity turned out to be
+        right. The clock ran for about 20 days with the switch off, so that its real rate could be measured.
+      </p>
+      <ul style={{ ...pointStyle, paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>The result.</strong> Compared with clocks on the ground, the orbiting clock ran fast by <strong>{tests.nts2.measuredPartsIn1e12} parts in a trillion</strong>. General relativity predicted{' '}
+          <strong>{tests.nts2.predictedPartsIn1e12}</strong>.
+        </li>
+        <li>
+          <strong>What &ldquo;parts in a trillion&rdquo; means.</strong> {tests.nts2.predictedPartsIn1e12} parts in 10¹² is {exp10(tests.nts2.predictedFraction, 3)}, a clock that gains 4.465 seconds in every 10 billion. In one day
+          (86,400 seconds) that is 4.465 × 10⁻¹⁰ × 86,400 &asymp; 0.0000386 seconds, <strong>about {tests.nts2.predictedMicrosecondsPerDay.toFixed(1)} microseconds a day</strong>. This page found {gps.netMicrosecondsPerDay.toFixed(2)} at GPS height.
+        </li>
+        <li>
+          <strong>How close it was.</strong> The two numbers differ by {tests.nts2.gapPartsIn1e12.toFixed(1)} parts in a trillion, which is {tests.nts2.gapPartsIn1e12.toFixed(1)} &divide; {tests.nts2.predictedPartsIn1e12} &asymp;{' '}
+          {tests.nts2.gapPercent.toFixed(1)} percent. Ashby calls it &ldquo;about a 1% verification&rdquo; of the speed and height effects together.
+        </li>
+        <li>
+          <strong>The orbit.</strong> Ashby gives the NTS-2 clock&rsquo;s height as {tests.nts2.earthRadiiFromCentre} Earth radii from Earth&rsquo;s centre. The GPS orbit on this page is 26,571 km &divide; 6,371 km &asymp;{' '}
+          {tests.nts2.gpsEarthRadiiFromCentre.toFixed(2)}, so it was almost the same height.
+        </li>
+      </ul>
+      <p style={pointStyle}>
+        <strong>Two limits.</strong> It is one clock in one orbit, and the test says the two effects together match the prediction to about 1 percent, not that each one does. And &ldquo;a clock that gains 4.465 seconds in every 10 billion&rdquo; is
+        this page&rsquo;s plain way of writing 4.465 × 10⁻¹⁰.
+      </p>
+      <p style={pointStyle}>
+        <strong>9. A modern test, 2018: two satellites in the wrong orbit.</strong> In August 2014 two European Galileo navigation satellites (Galileo 5 and 6) were put into the wrong orbit by a rocket fault. They could not be used for
+        navigation, but their orbits are stretched into an oval, so each one climbs and falls about <strong>{tests.galileo.swingKm.toLocaleString('en-US')} km twice a day</strong> (ESA). Their clocks therefore sit at changing heights, and the
+        height effect changes with them. Two teams measured that change, one in France (SYRTE, Observatoire de Paris) and one in Germany (ZARM, Bremen), with the satellites&rsquo; very steady hydrogen maser clocks and laser tracking.
+      </p>
+      <ul style={{ ...pointStyle, paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>The result.</strong> Delva and colleagues used {tests.galileo.days.toLocaleString('en-US')} days of data. They measured how far the real change is from Einstein&rsquo;s prediction:{' '}
+          <strong>{e5(tests.galileo.deviation)} ± {e5(tests.galileo.uncertainty)}</strong>. Zero would mean no difference at all, and the {(tests.galileo.deviation / 1e-5).toFixed(2)} is far smaller than the give-or-take of{' '}
+          {(tests.galileo.uncertainty / 1e-5).toFixed(2)}, so no difference was found. A second team&rsquo;s analysis (Herrmann and colleagues) gave {e5(tests.galileo.herrmannValue, 1)} ± {e5(tests.galileo.herrmannUncertainty, 1)} for the same effect.
+        </li>
+        <li>
+          <strong>What {e5(tests.galileo.uncertainty)} means.</strong> It is {tests.galileo.uncertaintyPercent.toFixed(5)} percent. Weigh a {tests.galileo.scaleKg} kg person and be wrong by that fraction, and the scale is off by{' '}
+          {tests.galileo.scaleKg} kg × {e5(tests.galileo.uncertainty)} &asymp; {tests.galileo.scaleErrorGrams.toFixed(1)} grams.
+        </li>
+        <li>
+          <strong>Compared with the old best.</strong> The earlier best test was Gravity Probe A in 1976, a rocket that carried a clock 10,000 km up. It confirmed the prediction to within about 140 parts per million (
+          {tests.gravityProbeA.uncertaintyPercent.toFixed(3)} percent). ESA says the new tests improved on it about fivefold; Delva&rsquo;s paper says {tests.galileo.improvementFactor} times.
+        </li>
+      </ul>
+      <p style={pointStyle}>
+        <strong>Two limits.</strong> This tests the height effect only (the one called gravitational redshift in the papers), not the speed effect, and it is a different orbit from a GPS one. And the two teams&rsquo; numbers differ because they are
+        separate analyses with different data and clocks, so the page shows both.
+      </p>
+      <div style={{ ...pointStyle, marginBottom: 0 }}>
+        <TestsComparisonDrawing />
+        <TestsComparisonCaption />
+      </div>
     </div>
   )
 }
