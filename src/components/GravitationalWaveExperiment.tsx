@@ -20,6 +20,8 @@ import {
 } from '../physics/gravitationalWaveExperiment'
 import type { AfterChoice, ArrowDirection, DirectionChoice } from '../physics/gravitationalWaveExperiment'
 import { GravitationalWaveTutor } from './GravitationalWaveTutor'
+import { GravitationalWaveFieldGuide } from './GravitationalWaveFieldGuide'
+import { HanfordFigure, SetupCaption, SetupDrawing } from './GravitationalWaveIntroPictures'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 
@@ -105,7 +107,8 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 const PLAIN_LINKS = [
   { href: 'https://www.ligo.caltech.edu/page/what-are-gw', label: 'LIGO Lab: "What are Gravitational Waves?"', what: 'ripples in spacetime from violent events, Einstein\'s prediction and LIGO\'s first detection. It also gives the 1.3 billion light-years and the comparison to the atomic nucleus used in "A real detection".' },
   { href: 'https://spaceplace.nasa.gov/gravitational-waves/en/', label: 'NASA Space Place: "What Is a Gravitational Wave?"', what: 'a short, plain explainer: waves that squeeze and stretch things, what causes them and how LIGO detects them.' },
-  { href: 'https://www.ligo.caltech.edu/page/ligo-detectors', label: 'LIGO Lab: "LIGO\'s Dual Detectors"', what: 'why LIGO uses two detectors about 3,000 kilometres apart.' },
+  { href: 'https://www.ligo.caltech.edu/page/ligo-detectors', label: 'LIGO Lab: "LIGO\'s Dual Detectors"', what: 'why LIGO uses two detectors about 3,000 kilometres apart.' },  { href: 'https://www.ligo.caltech.edu/page/what-is-ligo', label: 'LIGO Lab: "What is LIGO?"', what: 'two enormous laser detectors about 3,000 kilometres apart, each with two 4 km steel vacuum tubes in an L. (No date on the page; read 28 November 2026.)' },
+  { href: 'https://www.ligo.caltech.edu/page/facts', label: 'LIGO Lab: "LIGO Key Facts"', what: 'the vacuum (about one-trillionth of an atmosphere), the steel tubes and the size of the detector. (No date on the page; read 28 November 2026.)' },
 ]
 const PAPER_LINKS = [
   { href: 'https://arxiv.org/abs/1602.03837', label: '"Observation of Gravitational Waves from a Binary Black Hole Merger"', what: 'the original report of GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, Physical Review Letters 116, 061102, 2016). Its abstract gives the peak strain of 1.0 × 10⁻²¹ and the distance.' },
@@ -527,6 +530,7 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
   const [submittedDirection, setSubmittedDirection] = useState<DirectionChoice | null>(null)
   const [submittedAfter, setSubmittedAfter] = useState<AfterChoice | null>(null)
   const [runCount, setRunCount] = useState(0)
+  const [explained, setExplained] = useState(false)
 
   // Part 2's own settings (the learner's trial values)
   const [amplitude, setAmplitude] = useState<number>(TYPICAL_EVENT.amplitude)
@@ -598,6 +602,25 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
             that curved space can make two straight-as-possible paths drift together. But can spacetime's curvature itself
             move — can it travel somewhere, like a ripple on a pond? And if it did, could we ever actually detect it?
           </p>
+          <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
+            <strong>What the earlier experiments showed.</strong> This page uses three things you have met.
+          </p>
+          <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+            <li>
+              <strong>&ldquo;Relativity of Time and Motion&rdquo;, Experiment 5:</strong> nothing can travel faster than light, and a change in the shape of spacetime is no exception.
+            </li>
+            <li>
+              <strong>&ldquo;Gravity and Curved Spacetime&rdquo;, Experiments 3 and 4:</strong> over a wide enough region, free-falling things do not all move the same way, and two paths that are each &ldquo;as straight as possible&rdquo; can drift together when space is curved.
+            </li>
+            <li>
+              <strong>&ldquo;Gravity and Curved Spacetime&rdquo;, Experiment 5:</strong> how much spacetime curves depends on the mass and on how far away you are.
+            </li>
+          </ul>
+          <p style={paragraph}>Those experiments were about a curve that stays in one place. This one asks what happens when the curve moves.</p>
+          <p style={paragraph}>
+            <strong>Why even ask this?</strong> Albert Einstein worked out in 1916 that a changing curve of spacetime should spread outward as waves. In the same paper he worked out that any wave from a realistic source would be so small that, he wrote, it would never play a role in physics
+            (MIT science page, by Rainer Weiss). So for almost a hundred years the question was whether such a wave could ever be told from nothing at all.
+          </p>
           <p style={paragraph}>
             <strong>What "a ripple in spacetime" actually means.</strong> Every experiment in the "Gravity and Curved
             Spacetime" chapter showed spacetime curving around a mass that just sits there — the curvature was always fixed in
@@ -623,19 +646,32 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
             what the two arms do while the wave passes, and what state they are in once it has gone.
           </p>
           <p style={paragraph}>
+            <strong>A real detector, for scale.</strong> The detectors in the United States have two arms at right angles, each <strong>4 kilometres (2.5 miles)</strong> long: a <strong>laser</strong> at the corner sends light down both, a mirror at the end of each arm sends it back, and the two returning
+            beams are compared. The arms are steel tubes about 1.2 metres wide with almost all the air taken out (about one-trillionth of normal air pressure). Each mirror weighs about 40 kg. The page&rsquo;s arms use the same L shape, drawn from a rest length of 1.000.
+          </p>
+          <div style={{ marginBottom: '0.75rem' }}>
+            <SetupDrawing />
+            <SetupCaption />
+          </div>
+          <HanfordFigure />
+          <p style={paragraph}>
             <strong>Your job.</strong> In Part 1, make your two predictions, then run a wave modelled on a real detected event
             and watch the arms. In Part 2, choose your own wave strength and speed and run it again.
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The "Words and formulas" box below has each one, with a short plain meaning:
             gravitational wave, free-floating mass, rest length, strain, amplitude, speed, swing, polarization, LIGO,
-            GW150914 and light-year.
+            GW150914, light-year, laser, interferometer, vacuum and proton.
           </p>
           <p style={paragraph}>
             <strong>Your predictions and the real pictures.</strong> Your predictions never change the real pictures, the table
             or the numbers: the arms and the graph come from a calculation that knows nothing about what you guessed. Your two
             guesses are drawn on the graph in white, in boxes labelled YOUR GUESS, and listed again beside the results. In
             Part 2, the sliders do change the drawings; those marks are pink.
+          </p>
+          <p style={paragraph}>
+            <strong>How the page is laid out.</strong> Part 1 (amber) is where you make two predictions and then watch a wave pass through the two arms. Part 2 (pink) lets you choose a wave of your own. Part 3 (teal) holds the results and Part 4 (blue) is the tutor, which opens after your first Run. More
+            reading is listed after the tutor.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -685,6 +721,16 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
             { term: 'LIGO', meaning: 'the Laser Interferometer Gravitational-Wave Observatory: two detectors in the United States, each with two arms 4 kilometres long.' },
             { term: 'GW150914', meaning: 'the name of the first gravitational wave ever detected. "GW" stands for gravitational wave and the numbers are the date, 14 September 2015.' },
             { term: 'Light-year', meaning: 'the distance light travels in one year.' },
+            { term: 'Laser', meaning: 'a very pure, narrow beam of light of one colour.' },
+            { term: 'Interferometer', meaning: 'a device that splits a beam of light, sends the halves along different paths and brings them back together to compare the paths. LIGO\'s name has one in it: "Laser Interferometer Gravitational-Wave Observatory".' },
+            { term: 'Vacuum', meaning: 'a space with almost all the air taken out.' },
+            { term: 'Proton', meaning: 'one of the particles in the middle of an atom, about 10⁻¹⁵ metres wide.' },
+            ...(explained
+              ? [
+                  { term: 'Solar mass', meaning: 'the mass of the Sun, used to weigh stars and black holes. 36 solar masses is 36 times the mass of the Sun.' },
+                  { term: 'Beam splitter', meaning: 'a mirror that lets half the light through and sends the other half the other way.' },
+                ]
+              : []),
             { term: 'Formula: strain at a moment', meaning: `amplitude × sin(2π × speed × time). The sine makes the strain swing back and forth between plus and minus the amplitude. Example: amplitude ${TYPICAL_EVENT.amplitude.toFixed(2)}, speed ${TYPICAL_EVENT.frequency.toFixed(2)}, time ${firstPeakTime(TYPICAL_EVENT.frequency).toFixed(2)} gives ${TYPICAL_EVENT.amplitude.toFixed(2)} × sin(2π × ${firstPeakTime(TYPICAL_EVENT.frequency).toFixed(2)}) = ${TYPICAL_EVENT.amplitude.toFixed(2)} × 1 = ${fixed3(typicalPeak.strain)}.` },
             { term: 'Formula: one swing', meaning: `lasts 1 ÷ speed. Example: at speed ${strongPreset.frequency.toFixed(2)}, 1 ÷ ${strongPreset.frequency.toFixed(2)} = ${periodOf(strongPreset.frequency).toFixed(3)} time units, so five swings last ${runDuration(strongPreset.frequency).toFixed(3)} time units.` },
             ...(part1Done
@@ -1346,8 +1392,12 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
             afterPrediction={guesses.after}
             amplitude={TYPICAL_EVENT.amplitude}
             frequency={TYPICAL_EVENT.frequency}
-            onExplained={onTutorComplete}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
+          {explained && <GravitationalWaveFieldGuide />}
         </>
       )}
     </div>
