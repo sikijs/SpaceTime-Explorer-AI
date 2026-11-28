@@ -18,8 +18,22 @@ import {
   directionGuessMatches,
   directionOutcome,
   firstPeakState,
+  FULL_SKY_SQUARE_DEGREES,
+  LIGO_SITES_APART_KM,
+  LIGO_SMALLEST_DETECTABLE_METRES,
+  PROTON_WIDTH_METRES,
+  detectionCounts,
+  detectorTable,
+  firstDetectionNumbers,
   firstPeakTime,
+  frequencyBands,
+  lightTravelMilliseconds,
+  ligoHistory,
+  sizeLadder,
+  skyPatches,
+  tenMillisecondRule,
   gravitationalWaveStateAt,
+  ligoDetectorFacts,
   periodOf,
   runDuration,
 } from './gravitationalWaveExperiment'
@@ -257,5 +271,157 @@ describe('audit additions: numbers for the marks, the table and Part 2', () => {
     expect(powersOfTenAboveReal(0.2)).toBe(20)
     expect(powersOfTenAboveReal(0.35)).toBe(20)
     expect(() => powersOfTenAboveReal(0)).toThrow(RangeError)
+  })
+})
+
+describe('added detail (2026-11-28): how LIGO measures, and the first detection', () => {
+  const f = ligoDetectorFacts()
+  const d = firstDetectionNumbers()
+
+  it('the detector figures: 4 km arms, 1064 nm, 40 kg, about 300 bounces, so about 1,200 km', () => {
+    expect(f.armKm).toBe(4)
+    expect(f.wavelengthNanometres).toBe(1064)
+    expect(f.mirrorMassKg).toBe(40)
+    expect(f.bounces).toBe(300)
+    expect(f.effectivePathKm).toBe(1200)
+  })
+
+  it('the real change is 4e-18 m, the same as Part 3, 40 times LIGO\'s stated limit and about 4 trillionths of a wavelength', () => {
+    expect(f.realChangeMetres).toBeCloseTo(4e-18, 28)
+    expect(f.realChangeMetres * 1e18).toBeCloseTo(realChangeIn1e18Metres(), 9)
+    expect(f.changeOverSmallestDetectable).toBeCloseTo(40, 6)
+    expect(f.changeOverWavelength).toBeCloseTo(3.76e-12, 14)
+  })
+
+  it('the two arms differ by exactly the strain at the wave\'s first peak (Arm X = 1 + h/2, Arm Y = 1 - h/2)', () => {
+    for (const h of [0.05, 0.2, 0.35]) {
+      const peak = firstPeakState(h, 1)
+      expect(peak.armXLength - peak.armYLength).toBeCloseTo(h, 12)
+    }
+  })
+
+  it('the tutor drawing\'s lengths: equal arms with no wave, 1.1 and 0.9 with one, and the drawing is exaggerated far beyond the real change', () => {
+    expect(f.drawingArms.noWave).toEqual([1, 1])
+    expect(f.drawingArms.waveX + f.drawingArms.waveY).toBeCloseTo(2, 12)
+    expect(f.drawingArms.waveX - f.drawingArms.waveY).toBeGreaterThan(1e20 * REAL_STRAIN)
+  })
+
+  it('the first detection: 36 + 29 - 62 = 3 solar masses, matching the paper\'s 3.0', () => {
+    expect(d.initialMassesSolar).toEqual([36, 29])
+    expect(d.finalMassSolar).toBe(62)
+    expect(d.radiatedSolarMasses).toBe(3)
+    expect(Math.abs(d.radiatedSolarMasses - d.radiatedSolarMassesPaper)).toBeLessThan(0.5)
+  })
+
+  it('410 Mpc is about 1.3 billion light-years (within 5 percent), and the time, duration, odds and significance are the paper\'s', () => {
+    expect(Math.abs(d.distanceBillionLightYears - 1.3) / 1.3).toBeLessThan(0.05)
+    expect(d.utcTime).toBe('09:50:45')
+    expect(d.durationSeconds).toBe(0.2)
+    expect(d.falseAlarmYears).toBe(203_000)
+    expect(d.sigma).toBe(5.1)
+  })
+
+  it('Einstein predicted in 1916 and it was seen in 2015: 99 years', () => {
+    expect(d.yearsWaited).toBe(99)
+  })
+
+  it('is deterministic', () => {
+    expect(ligoDetectorFacts()).toEqual(ligoDetectorFacts())
+    expect(firstDetectionNumbers()).toEqual(firstDetectionNumbers())
+  })
+})
+
+describe('the field guide (2026-11-28)', () => {
+  it('light takes 10.01 ms between the LIGO sites, 3,002 km apart', () => {
+    expect(LIGO_SITES_APART_KM).toBe(3002)
+    expect(lightTravelMilliseconds(LIGO_SITES_APART_KM)).toBeCloseTo(10.014, 3)
+  })
+
+  it('the 10 millisecond rule keeps a gap of 10.0 ms and throws out 10.1 ms, either way round', () => {
+    expect(tenMillisecondRule(0).kept).toBe(true)
+    expect(tenMillisecondRule(10.0).kept).toBe(true)
+    expect(tenMillisecondRule(-10.0).kept).toBe(true)
+    expect(tenMillisecondRule(10.1).kept).toBe(false)
+    expect(tenMillisecondRule(20).kept).toBe(false)
+    expect(tenMillisecondRule(5).limitMilliseconds).toBeCloseTo(10.014, 3)
+  })
+
+  it('the size ladder: strain 1e-21 on LIGO\'s arm is 4e-18 m, on LISA\'s arm 2.5e-12 m, on Earth\'s width about 1.3e-14 m, on the nearest star about 4e-5 m', () => {
+    const ladder = sizeLadder()
+    const by = Object.fromEntries(ladder.map((e) => [e.key, e]))
+    expect(by.ligo.changeMetres).toBeCloseTo(4e-18, 28)
+    expect(by.ligo.changeMetres).toBeCloseTo(REAL_STRAIN * LIGO_ARM_KM * 1000, 28)
+    expect(by.lisa.changeMetres).toBeCloseTo(2.5e-12, 22)
+    expect(by.earth.changeMetres).toBeCloseTo(1.2742e-14, 18)
+    expect(by.star.changeMetres).toBeCloseTo(3.78e-5, 7)
+    expect(ladder.map((e) => e.key)).toEqual(['ligo', 'earth', 'lisa', 'star'])
+    expect(by.ligo.sourced && by.lisa.sourced).toBe(true)
+    expect(by.earth.sourced || by.star.sourced).toBe(false)
+  })
+
+  it('the ladder\'s changes grow with the length, and LIGO\'s is 40 times its stated limit and well below a proton', () => {
+    const [a, b, c, d] = sizeLadder().map((e) => e.changeMetres)
+    expect(a).toBeLessThan(b)
+    expect(b).toBeLessThan(c)
+    expect(c).toBeLessThan(d)
+    expect(a / LIGO_SMALLEST_DETECTABLE_METRES).toBeCloseTo(40, 6)
+    expect(a).toBeLessThan(PROTON_WIDTH_METRES / 100)
+  })
+
+  it('the whole sky is 41,253 square degrees, and the patches shrink from there', () => {
+    expect(FULL_SKY_SQUARE_DEGREES).toBeCloseTo(41252.96, 1)
+    const p = skyPatches()
+    expect(p.map((r) => r.squareDegrees)).toEqual([FULL_SKY_SQUARE_DEGREES, 1000, 100, 10, 6])
+    expect(p[0].percentOfSky).toBeCloseTo(100, 9)
+    expect(p[1].percentOfSky).toBeCloseTo(2.42, 2)
+    expect(p[2].percentOfSky).toBeCloseTo(0.242, 3)
+    expect(p[3].percentOfSky).toBeCloseTo(0.0242, 4)
+    expect(p[4].percentOfSky).toBeCloseTo(0.01454, 5)
+    for (let i = 1; i < p.length; i++) expect(p[i].squareDegrees).toBeLessThan(p[i - 1].squareDegrees)
+  })
+
+  it('the counts are the catalogue figures', () => {
+    const c = detectionCounts()
+    expect(c.confirmedGwtc5).toBe(390)
+    expect(c.newInGwtc5).toBe(161)
+    expect(c.newInGwtc4).toBe(128)
+    expect(c.fourthRunApprox).toBe(300)
+    expect(c.newInGwtc5).toBeLessThan(c.confirmedGwtc5)
+  })
+
+  it('the three frequency bands are in order and do not overlap: pulsar timing, then LISA, then the ground', () => {
+    const [ground, lisa, pta] = frequencyBands()
+    expect(ground.minHz).toBe(10)
+    expect(ground.maxHz).toBe(2000)
+    expect(lisa.minHz).toBeCloseTo(9.26e-5, 7)
+    expect(lisa.maxHz).toBe(1)
+    expect(pta.minHz).toBeCloseTo(1.06e-9, 11)
+    expect(pta.maxHz).toBeCloseTo(3.8e-7, 9)
+    expect(pta.maxHz).toBeLessThan(lisa.minHz)
+    expect(lisa.maxHz).toBeLessThan(ground.minHz)
+    expect(ground.derived).toBe(false)
+    expect(lisa.derived && pta.derived).toBe(true)
+  })
+
+  it('the history: 99 years from prediction to detection, 31 from the joint plan, and the steps are in order', () => {
+    const h = ligoHistory()
+    expect(h.yearsFromPredictionToDetection).toBe(99)
+    expect(h.yearsFromJointPlanToDetection).toBe(31)
+    const starts = h.steps.map((s) => s.start)
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+    expect(h.steps[0].start).toBe(1916)
+    expect(h.steps[h.steps.length - 1].start).toBe(2015)
+  })
+
+  it('the detector table: six detectors with arms 4, 4, 3, 3, 0.6 and 4 km, only LIGO-India planned', () => {
+    const t = detectorTable()
+    expect(t.map((r) => r.armKm)).toEqual([4, 4, 3, 3, 0.6, 4])
+    expect(t.filter((r) => r.planned).map((r) => r.name)).toEqual(['LIGO-India'])
+  })
+
+  it('is deterministic', () => {
+    expect(sizeLadder()).toEqual(sizeLadder())
+    expect(skyPatches()).toEqual(skyPatches())
+    expect(frequencyBands()).toEqual(frequencyBands())
   })
 })
