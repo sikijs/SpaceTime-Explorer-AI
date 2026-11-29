@@ -12,6 +12,8 @@ import {
   louderGuessMatches,
   louderOutcome,
 } from './gravitationalWaveRealEventsExperiment'
+import { catalogueFacts, realSignalFacts } from './gravitationalWaveRealEventsExperiment'
+import { realInspiralFacts } from './gravitationalWaveChirpExperiment'
 import type { LouderChoice } from './gravitationalWaveRealEventsExperiment'
 
 function presetFor(id: 'gw150914' | 'gw170817') {
@@ -227,5 +229,42 @@ describe('the facts about the real events (Table 2)', () => {
     expect(ns).toContain('2.7')
     expect(ns).toContain('1.7 seconds')
     expect(ns).not.toContain('1.4')
+  })
+})
+
+describe('realSignalFacts (the real signals beside the toy ones)', () => {
+  const f = realSignalFacts()
+
+  it('the real ratios are 500 for duration, 375 for cycles and about 25 for chirp mass', () => {
+    expect(f.durationRatio).toBe(500)
+    expect(f.cycleRatio).toBe(375)
+    expect(f.chirpMassRatio).toBeCloseTo(25.05, 1)
+  })
+
+  it('the toy ratios are 5.5 ÷ 0.3 for both mass and run time', () => {
+    expect(f.toyMassRatio).toBeCloseTo(5.5 / 0.3, 6)
+    expect(f.toyRunTimeRatio).toBeCloseTo(5.5 / 0.3, 6)
+  })
+
+  it('the toy and every real ratio go the same way (above 1), and the toy one is the smaller of the two duration ratios', () => {
+    for (const r of [f.durationRatio, f.cycleRatio, f.chirpMassRatio, f.toyRunTimeRatio]) expect(r).toBeGreaterThan(1)
+    expect(f.toyRunTimeRatio).toBeLessThan(f.durationRatio)
+  })
+
+  it('the GW150914 numbers are Experiment 2\'s', () => {
+    const inspiral = realInspiralFacts()
+    expect(f.gw150914.seconds).toBe(inspiral.seconds)
+    expect(f.gw150914.cycles).toBe(inspiral.cycles)
+    expect(f.gw150914.chirpMassSuns).toBe(inspiral.chirpMassSuns)
+  })
+
+  it('GW170817\'s numbers are the paper\'s, with the energy a lower limit of 0.025', () => {
+    expect(f.gw170817).toEqual({ seconds: 100, startHz: 24, cycles: 3000, chirpMassSuns: 1.1977, radiatedEnergyAtLeastSuns: 0.025 })
+  })
+})
+
+describe('catalogueFacts', () => {
+  it('is GWTC-5.0 of 26 May 2026 with 390 events', () => {
+    expect(catalogueFacts()).toEqual({ catalogue: 'GWTC-5.0', date: '2026-05-26', totalEvents: 390 })
   })
 })

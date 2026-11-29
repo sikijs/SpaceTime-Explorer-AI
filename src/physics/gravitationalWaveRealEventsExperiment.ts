@@ -8,7 +8,7 @@
 // functions below the presets table compute every number the comparison picture, Table 1, the
 // guess mark and the tutor show, from the existing chirp and energy modules. They add no physics.
 
-import { chirpRunSummary } from './gravitationalWaveChirpExperiment'
+import { chirpRunSummary, realInspiralFacts } from './gravitationalWaveChirpExperiment'
 import { energyRunSummary } from './gravitationalWaveEnergyExperiment'
 
 export interface RealEventPreset {
@@ -189,3 +189,41 @@ export const FERMI_GW150914_REPORT = {
   falseAlarmProbability: 0.0022,
   confirmed: false,
 } as const
+
+// ---------------------------------------------------------------------------------------------
+// The added-detail pass (docs/audit/gravitational-waves/04-enrichment-draft-wording.md, approved 2026-11-29).
+// GW170817, from the discovery paper (arXiv 1710.05832, body read 2026-11-29 through a decoded copy): "100 s (calculated starting from
+// 24 Hz) in the detectors' sensitive band"; "≈3000 cycles in the frequency range considered"; a detector-frame chirp mass of
+// 1.1977 solar masses; "E_rad > 0.025 M⊙c²" (a lower limit only). GW150914's 0.2 s, 8 cycles and chirp mass of about 30 Suns (detector
+// frame) are Experiment 2's realInspiralFacts() and the paper's own "M ≈ 30 M⊙". The two durations are counted from different pitches
+// (24 and 35 Hz), so the ratios are rough. The catalogue figures are from LIGO Lab's news release of 26 May 2026.
+// ---------------------------------------------------------------------------------------------
+export interface RealSignalFacts {
+  gw150914: { seconds: number; cycles: number; chirpMassSuns: number }
+  gw170817: { seconds: number; startHz: number; cycles: number; chirpMassSuns: number; radiatedEnergyAtLeastSuns: number }
+  durationRatio: number
+  cycleRatio: number
+  chirpMassRatio: number
+  toyRunTimeRatio: number
+  toyMassRatio: number
+}
+
+export function realSignalFacts(): RealSignalFacts {
+  const inspiral = realInspiralFacts()
+  const gw150914 = { seconds: inspiral.seconds, cycles: inspiral.cycles, chirpMassSuns: inspiral.chirpMassSuns }
+  const gw170817 = { seconds: 100, startHz: 24, cycles: 3000, chirpMassSuns: 1.1977, radiatedEnergyAtLeastSuns: 0.025 }
+  const toy = eventComparison().ratios
+  return {
+    gw150914,
+    gw170817,
+    durationRatio: gw170817.seconds / gw150914.seconds,
+    cycleRatio: gw170817.cycles / gw150914.cycles,
+    chirpMassRatio: gw150914.chirpMassSuns / gw170817.chirpMassSuns,
+    toyRunTimeRatio: toy.runTime,
+    toyMassRatio: toy.mass,
+  }
+}
+
+export function catalogueFacts(): { catalogue: string; date: string; totalEvents: number } {
+  return { catalogue: 'GWTC-5.0', date: '2026-05-26', totalEvents: 390 }
+}
