@@ -10,6 +10,7 @@ import {
   energyOutcome,
   energyRunSummary,
   orbitalEnergyStateAt,
+  radiatedEnergyFacts,
 } from './gravitationalWaveEnergyExperiment'
 import type { EnergyChoice } from './gravitationalWaveEnergyExperiment'
 
@@ -187,5 +188,40 @@ describe('REAL_GW150914_ENERGY', () => {
   it('the masses add up: 36 + 29 − 62 = 3 solar masses radiated', () => {
     const [a, b] = REAL_GW150914_ENERGY.initialSolarMasses
     expect(a + b - REAL_GW150914_ENERGY.finalSolarMasses).toBe(REAL_GW150914_ENERGY.radiatedSolarMasses)
+  })
+})
+
+describe('radiatedEnergyFacts (the added-detail numbers)', () => {
+  const f = radiatedEnergyFacts()
+
+  it('the radiated Suns are the same 3.0 as the existing GW150914 constant', () => {
+    expect(f.radiatedSolarMasses).toBe(REAL_GW150914_ENERGY.radiatedSolarMasses)
+    expect(f.radiatedSolarMasses).toBe(3.0)
+  })
+
+  it('E = mc² gives about 5.4e47 joules for the radiated mass', () => {
+    expect(f.energyJoules).toBeCloseTo(5.37e47, -45)
+    expect(f.energyJoules / 1e47).toBeGreaterThan(5.3)
+    expect(f.energyJoules / 1e47).toBeLessThan(5.5)
+  })
+
+  it('3.6e56 erg/s is 3.6e49 watts, and agrees with 200 Suns per second × c² within 2 percent', () => {
+    expect(f.peakWatts).toBeCloseTo(3.6e49, -47)
+    expect(Math.abs(f.peakWattsFromSuns - f.peakWatts) / f.peakWatts).toBeLessThan(0.02)
+  })
+
+  it('at the peak rate the whole 3 Suns would go in 0.015 seconds', () => {
+    expect(f.secondsAtPeakRate).toBeCloseTo(0.015, 6)
+  })
+
+  it('the Sun\'s mass taken from the page is about 1.99e30 kg', () => {
+    expect(f.sunMassKg / 1e30).toBeGreaterThan(1.98)
+    expect(f.sunMassKg / 1e30).toBeLessThan(2.0)
+  })
+
+  it('the detection came 41 years after the binary pulsar\'s discovery', () => {
+    expect(f.hulseTaylorYear).toBe(1974)
+    expect(f.detectionYear).toBe(2015)
+    expect(f.yearsBetween).toBe(41)
   })
 })

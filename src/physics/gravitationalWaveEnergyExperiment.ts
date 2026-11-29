@@ -111,3 +111,56 @@ export const REAL_GW150914_ENERGY = {
   finalSolarMasses: 62,
   radiatedSolarMasses: 3.0,
 } as const
+
+// ---------------------------------------------------------------------------------------------
+// The added-detail pass (docs/audit/gravitational-waves/03-enrichment-draft-wording.md, approved 2026-11-29).
+// From the discovery paper (arXiv 1602.03837, body read 2026-11-29 through a decoded copy): "The estimated total energy radiated in
+// gravitational waves is 3.0 M⊙c²" and "a peak gravitational-wave luminosity of 3.6 × 10⁵⁶ erg/s, equivalent to 200 M⊙c²/s". LIGO's
+// science summary: three Suns is "nearly six million trillion trillion kilograms". The discovery of the binary pulsar by Hulse and
+// Taylor in 1974 is from LIGO Lab's "What are Gravitational Waves?"; the detection year is 2015. The joule figure and the time at the
+// peak rate are this page's own arithmetic, not stated in the paper.
+// ---------------------------------------------------------------------------------------------
+export const SPEED_OF_LIGHT = 299_792_458
+const ERG_IN_JOULES = 1e-7
+
+export interface RadiatedEnergyFacts {
+  radiatedSolarMasses: number
+  radiatedMassKg: number
+  sunMassKg: number
+  speedOfLight: number
+  energyJoules: number
+  peakErgPerSecond: number
+  peakWatts: number
+  peakSolarMassesPerSecond: number
+  // The peak rate in watts, recomputed from 200 Suns' worth of mass per second, as a check on the paper's two ways of giving it.
+  peakWattsFromSuns: number
+  secondsAtPeakRate: number
+  hulseTaylorYear: number
+  detectionYear: number
+  yearsBetween: number
+}
+
+export function radiatedEnergyFacts(): RadiatedEnergyFacts {
+  const radiatedSolarMasses = REAL_GW150914_ENERGY.radiatedSolarMasses
+  const radiatedMassKg = 5.97e30
+  const sunMassKg = radiatedMassKg / radiatedSolarMasses
+  const peakErgPerSecond = 3.6e56
+  const peakSolarMassesPerSecond = 200
+  const hulseTaylorYear = 1974
+  const detectionYear = 2015
+  return {
+    radiatedSolarMasses,
+    radiatedMassKg,
+    sunMassKg,
+    speedOfLight: SPEED_OF_LIGHT,
+    energyJoules: radiatedMassKg * SPEED_OF_LIGHT ** 2,
+    peakErgPerSecond,
+    peakWatts: peakErgPerSecond * ERG_IN_JOULES,
+    peakSolarMassesPerSecond,
+    peakWattsFromSuns: peakSolarMassesPerSecond * sunMassKg * SPEED_OF_LIGHT ** 2,
+    secondsAtPeakRate: radiatedSolarMasses / peakSolarMassesPerSecond,
+    hulseTaylorYear,
+    detectionYear,
+    yearsBetween: detectionYear - hulseTaylorYear,
+  }
+}
