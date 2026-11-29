@@ -12,6 +12,8 @@ import {
   REFERENCE_PAIRS,
   armMoveForStrain,
   chirpRunSummary,
+  heavyOverLightRiseSpeed,
+  realInspiralFacts,
   firstAndLastSwing,
   graphHalfRange,
   loudnessGuessMatches,
@@ -382,5 +384,59 @@ describe('timingGuessTargetsBetween (Drawing C)', () => {
       const times = [chirpRunSummary(0.3).cutoffTime, chirpRunSummary(mass).cutoffTime]
       expect(times[heavierIndex]).toBeLessThan(times[1 - heavierIndex])
     }
+  })
+})
+
+describe('realInspiralFacts (the paper\'s inspiral numbers)', () => {
+  it('equals the numbers the paper gives', () => {
+    expect(realInspiralFacts()).toEqual({
+      cycles: 8,
+      seconds: 0.2,
+      startHz: 35,
+      endHz: 150,
+      orbitalHz: 75,
+      separationKm: 350,
+      chirpMassSuns: 30,
+      totalMassSunsDetectorFrame: 70,
+    })
+  })
+
+  it('the orbital frequency is half the wave\'s end frequency', () => {
+    const f = realInspiralFacts()
+    expect(f.orbitalHz * 2).toBe(f.endHz)
+  })
+
+  it('the inspiral ends below the whole signal\'s 250 Hz and above where it starts', () => {
+    const f = realInspiralFacts()
+    expect(f.endHz).toBeGreaterThan(f.startHz)
+    expect(f.endHz).toBeLessThan(REAL_CHIRP.endHz)
+    expect(f.startHz).toBe(REAL_CHIRP.startHz)
+    expect(f.seconds).toBe(REAL_CHIRP.signalSeconds)
+  })
+
+  it('the chirp mass is below the total mass', () => {
+    const f = realInspiralFacts()
+    expect(f.chirpMassSuns).toBeLessThan(f.totalMassSunsDetectorFrame)
+  })
+})
+
+describe('heavyOverLightRiseSpeed', () => {
+  it('the heavy pair reaches its final moment 10 times sooner: 3.000 against 0.300', () => {
+    const h = heavyOverLightRiseSpeed()
+    expect(h.lightTime).toBeCloseTo(3, 3)
+    expect(h.heavyTime).toBeCloseTo(0.3, 3)
+    expect(h.speedUp).toBeCloseTo(10, 6)
+  })
+
+  it('agrees with the reference pairs\' own cutoff times', () => {
+    const h = heavyOverLightRiseSpeed()
+    expect(h.lightTime).toBe(chirpRunSummary(REFERENCE_PAIRS[0]).cutoffTime)
+    expect(h.heavyTime).toBe(chirpRunSummary(REFERENCE_PAIRS[1]).cutoffTime)
+  })
+
+  it('both pairs make the same rise, so the difference is in time only', () => {
+    const h = heavyOverLightRiseSpeed()
+    expect(h.heavyRise).toBeCloseTo(h.lightRise, 6)
+    expect(h.lightRise).toBeCloseTo(3.16, 2)
   })
 })

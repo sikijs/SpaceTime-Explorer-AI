@@ -371,6 +371,60 @@ export function chirpCheckUp(): ChirpCheckUp {
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// The added-detail pass (docs/audit/gravitational-waves/02-enrichment-draft-wording.md, approved 2026-11-29).
+// The paper's own inspiral numbers (arXiv 1602.03837, body read 2026-11-29): "Over 0.2 s, the signal increases in frequency and
+// amplitude in about 8 cycles from 35 to 150 Hz, where the amplitude reaches a maximum"; a chirp mass of about 30 Suns and a total
+// of about 70 Suns in the detector frame; an orbital frequency of 75 Hz is "half the gravitational-wave frequency", at which equal
+// Newtonian point masses "would be only about 350 km apart". The abstract's 35 to 250 Hz is for the whole signal (see REAL_CHIRP).
+// ---------------------------------------------------------------------------------------------
+export interface RealInspiralFacts {
+  cycles: number
+  seconds: number
+  startHz: number
+  endHz: number
+  orbitalHz: number
+  separationKm: number
+  chirpMassSuns: number
+  totalMassSunsDetectorFrame: number
+}
+
+export function realInspiralFacts(): RealInspiralFacts {
+  const endHz = 150
+  return {
+    cycles: 8,
+    seconds: 0.2,
+    startHz: 35,
+    endHz,
+    // The wave's frequency is twice the orbital frequency (the paper: 75 Hz is "half the gravitational-wave frequency").
+    orbitalHz: endHz / 2,
+    separationKm: 350,
+    chirpMassSuns: 30,
+    totalMassSunsDetectorFrame: 70,
+  }
+}
+
+// How many times faster the heavy reference pair's chirp runs than the light one's: the same rise in a shorter time.
+export interface HeavyOverLight {
+  lightTime: number
+  heavyTime: number
+  speedUp: number
+  lightRise: number
+  heavyRise: number
+}
+
+export function heavyOverLightRiseSpeed(): HeavyOverLight {
+  const light = chirpRunSummary(REFERENCE_PAIRS[0])
+  const heavy = chirpRunSummary(REFERENCE_PAIRS[1])
+  return {
+    lightTime: light.cutoffTime,
+    heavyTime: heavy.cutoffTime,
+    speedUp: light.cutoffTime / heavy.cutoffTime,
+    lightRise: light.rise,
+    heavyRise: heavy.rise,
+  }
+}
+
 // Part 2's Drawing C compares two pairs: [Part 1's pair, the learner's pair]. Which of the two the
 // learner's guess 3 names depends on which is lighter. Returns indices into [massA, massB]; when the
 // two masses are equal there is no lighter or heavier pair, so the guess sits on both bars.
