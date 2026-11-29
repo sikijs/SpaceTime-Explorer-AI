@@ -66,7 +66,7 @@ const PLAIN_LINKS = [
   { href: 'https://ligo.org/science-summaries/GW150914/', label: 'LIGO Scientific Collaboration: "Observation of Gravitational Waves from a Binary Black Hole Merger" (science summary)', what: 'for the first detection, GW150914: the masses of the two black holes and the one they made, the energy that left as gravitational waves (about three Suns\' worth of mass) and the peak power. Written for the public, but not beginner-simple.' },
   { href: 'https://education.nationalgeographic.org/resource/energy-transfers-and-transformations/', label: 'National Geographic Education: "Energy Transfers and Transformations"', what: 'a plain page, with a choice of reading level, on how energy is never created or destroyed but can move from one thing to another or change form, with everyday examples such as a golf swing and a ball on a hill.' },
   { href: 'https://spaceplace.nasa.gov/gravitational-waves/en/', label: 'NASA Space Place: "What Is a Gravitational Wave?"', what: 'a short, plain explainer on what gravitational waves are and how LIGO detects them (it does not talk about their energy).' },
-  { href: 'https://arxiv.org/abs/1602.03837', label: 'The original paper: "Observation of Gravitational Waves from a Binary Black Hole Merger"', what: 'the first report of GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, Physical Review Letters 116, 061102, 2016). Its abstract gives the masses and says about 3 Suns\' worth of energy was radiated.' },
+  { href: 'https://arxiv.org/abs/1602.03837', label: 'The original paper: "Observation of Gravitational Waves from a Binary Black Hole Merger"', what: 'the first report of GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, Physical Review Letters 116, 061102, 2016). Its abstract gives the masses and says about 3 Suns\' worth of energy was radiated. Its body gives the peak rate of energy leaving in the waves as 3.6 × 10⁵⁶ ergs per second, equivalent to 200 Suns\' worth of mass per second.' },
 ]
 
 // The "Words and formulas" box. Worked examples use the made-up mass 0.3 (the pair of the previous experiment) and take every
@@ -744,6 +744,12 @@ export function GravitationalWaveEnergyExperiment({ onComplete, onTutorComplete 
             mass produces a faster-rising, louder chirp, and that the pair orbits faster as it spirals
             closer together. But why does the orbit shrink at all? What makes the two objects get closer
             together in the first place?
+          </p>
+          <p style={paragraph}>
+            <strong>What this page builds on.</strong> Three earlier pages matter here. In &ldquo;Ripples in Spacetime: Gravitational Waves&rdquo; you saw how a passing wave
+            stretches and squeezes the distance between two arms. In &ldquo;The Chirp: A Wave That Builds&rdquo; you watched a wave from two heavy objects that circle each
+            other. In &ldquo;Why Do Planets Orbit Instead of Falling In?&rdquo; you saw what an orbit is. This page asks a new question about the pair in &ldquo;The
+            Chirp&rdquo;: something about the pair itself, not about the wave.
           </p>
           <p style={paragraph}>
             <strong>Reading a line that shows an amount over time.</strong> Think of the charge on a

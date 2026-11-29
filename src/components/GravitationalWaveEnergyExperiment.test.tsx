@@ -11,7 +11,13 @@ import {
   EnergyGraph,
   GravitationalWaveEnergyExperiment,
 } from './GravitationalWaveEnergyExperiment'
-import { GravitationalWaveEnergyTutor } from './GravitationalWaveEnergyTutor'
+import {
+  GravitationalWaveEnergyBinaryPulsar,
+  GravitationalWaveEnergyLinks,
+  GravitationalWaveEnergyMassToEnergy,
+  GravitationalWaveEnergyPeakRate,
+  GravitationalWaveEnergyTutor,
+} from './GravitationalWaveEnergyTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when
 // the run has begun. They do not check how the page looks.
@@ -103,5 +109,38 @@ describe('the energy page renders', () => {
       expect(html).toContain('Picture 3')
       expect(html).not.toContain('it always decreases')
     }
+  })
+})
+
+const plain = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<!-- -->/g, '')
+
+describe('Gravitational Waves 3: the added introduction and tutor points', () => {
+  it('the introduction has the recap, and says nothing about energy leaving, the pulsar or Hulse and Taylor before the run (§12)', () => {
+    const page = plain(createElement(GravitationalWaveEnergyExperiment, {}))
+    expect(page).toContain('What this page builds on.')
+    const recap = page.slice(page.indexOf('What this page builds on.'), page.indexOf('Reading a line that shows an amount over time.'))
+    expect(recap).not.toMatch(/Hulse|Taylor|pulsar|loses? (orbital )?energy|carr(y|ies) (away )?energy|shrink/i)
+  })
+
+  it('point 6 gives 1974, 21,000 light-years, one half of one percent, 1993 and 41 years, and credits LIGO Lab', () => {
+    const p = plain(createElement(GravitationalWaveEnergyBinaryPulsar))
+    for (const text of ['1974', '21,000 light-years', 'PSR B1913+16', 'one half of one percent', '1993', '41 years', 'LIGO Lab', 'indirect']) expect(p).toContain(text)
+  })
+
+  it('point 7 takes its numbers from the module: 5.97 × 10³⁰ kg and about 5.4 × 10⁴⁷ joules, and flags the arithmetic as the page\'s own', () => {
+    const p = plain(createElement(GravitationalWaveEnergyMassToEnergy))
+    for (const text of ['5.97 × 10³⁰', '5.4 × 10⁴⁷', '299,792,458', 'this page’s own']) expect(p).toContain(text)
+  })
+
+  it('point 8 gives the paper\'s peak rate, 0.015 seconds and both LIGO comparisons', () => {
+    const p = plain(createElement(GravitationalWaveEnergyPeakRate))
+    for (const text of ['3.6 × 10⁵⁶', '200 Suns', '0.015 seconds', 'more than ten times', 'about 50 times']) expect(p).toContain(text)
+  })
+
+  it('lists two links that open in a new tab, and says why no Nobel page is linked', () => {
+    const l = plain(createElement(GravitationalWaveEnergyLinks))
+    expect(l.match(/<a /g)?.length).toBe(2)
+    expect(l.match(/target="_blank"/g)?.length).toBe(2)
+    expect(l).toContain('Nobel Prize’s own page could not be read')
   })
 })
