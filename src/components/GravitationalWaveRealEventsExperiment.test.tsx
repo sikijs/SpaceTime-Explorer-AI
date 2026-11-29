@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { eventComparison, eventRunSummary } from '../physics/gravitationalWaveRealEventsExperiment'
 import type { LouderChoice } from '../physics/gravitationalWaveRealEventsExperiment'
 import { ComparisonPicture, EventArms, GravitationalWaveRealEventsExperiment } from './GravitationalWaveRealEventsExperiment'
-import { GravitationalWaveRealEventsTutor } from './GravitationalWaveRealEventsTutor'
+import {
+  GravitationalWaveRealEventsDurations,
+  GravitationalWaveRealEventsKilonova,
+  GravitationalWaveRealEventsLinks,
+  GravitationalWaveRealEventsSinceThen,
+  GravitationalWaveRealEventsTutor,
+} from './GravitationalWaveRealEventsTutor'
+import { DurationCaption, DurationDrawing, NeutronStarFigure } from './GravitationalWaveRealEventsPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when both events
 // have run. They do not check how the page looks.
@@ -186,5 +193,51 @@ describe('the tutor waits for both events', () => {
     const { blackHoles, neutronStars } = eventComparison()
     expect(blackHoles.finalLoudness.toFixed(3)).toBe('0.522')
     expect(neutronStars.finalLoudness.toFixed(3)).toBe('0.028')
+  })
+})
+
+const plain = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<!-- -->/g, '')
+
+describe('Gravitational Waves 4: the added introduction, pictures and tutor points', () => {
+  it('the introduction has the recap and the ESO picture, and says nothing about durations, cycles or which signal is longer (§12)', () => {
+    const page = plain(createElement(GravitationalWaveRealEventsExperiment, {}))
+    expect(page).toContain('What this page builds on.')
+    expect(page).toContain('ESO/L. Calçada/M. Kornmesser')
+    const intro = page.slice(page.indexOf('What this page builds on.'), page.indexOf('Part 1: Predict, then watch'))
+    expect(intro).not.toMatch(/3,000|100 seconds|hundreds of times|longer chirp|louder chirp came/i)
+  })
+
+  it('the ESO picture carries its credit, its licence and its "our reading" flag, and no guess mark', () => {
+    const f = plain(createElement(NeutronStarFigure))
+    for (const text of ['Credit: ESO/L. Calçada/M. Kornmesser', 'CC BY 4.0', 'this is our reading, not ESO’s', 'Imagined for explanation:', 'eso1733a.jpg']) expect(f).toContain(text)
+    expect(f).not.toMatch(/YOUR GUESS/)
+  })
+
+  it('the duration drawing labels all three bars with the module\'s numbers and draws nothing white', () => {
+    const d = plain(createElement(DurationDrawing)).replace(/&#x27;/g, "'")
+    for (const text of ['18.3 times', '375 times', '500 times', "This page's toy model", 'The real signals: cycles', 'The real signals: length']) expect(d).toContain(text)
+    expect(d).not.toMatch(/#fff\b|#ffffff|white/i)
+    const c = plain(createElement(DurationCaption))
+    for (const text of ['How to read this drawing.', 'What it means:', 'Why it matters:', 'Measured:', 'Calculated here:', 'Imagined for the question:', '5.5 ÷ 0.3', '3,000 ÷ 8 = 375', '100 ÷ 0.2 = 500']) expect(c).toContain(text)
+    expect(c.match(/Look at:/g)?.length).toBe(1)
+  })
+
+  it('point 9 gives the toy and real numbers and says the counts are rough', () => {
+    const p = plain(createElement(GravitationalWaveRealEventsDurations))
+    for (const text of ['9. The real signals beside the toy ones.', '18.3 times as long', '3,000 cycles', '375 times as many cycles', '1.1977', '25 times', 'so the ratios are rough']) expect(p).toContain(text)
+  })
+
+  it('points 10 and 11 give the kilonova and the catalogue facts', () => {
+    const k = plain(createElement(GravitationalWaveRealEventsKilonova))
+    for (const text of ['gold and platinum', 'caesium and tellurium', 'one-fifth the speed of light']) expect(k).toContain(text)
+    const s = plain(createElement(GravitationalWaveRealEventsSinceThen))
+    for (const text of ['390', 'GWTC-5.0', 'GW230529', '26 May 2026']) expect(s).toContain(text)
+  })
+
+  it('lists three links that open in a new tab, and does not claim anything about a second neutron-star merger', () => {
+    const l = plain(createElement(GravitationalWaveRealEventsLinks))
+    expect(l.match(/<a /g)?.length).toBe(3)
+    expect(l.match(/target="_blank"/g)?.length).toBe(3)
+    expect(l).toContain('does not say')
   })
 })

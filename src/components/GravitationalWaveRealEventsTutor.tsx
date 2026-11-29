@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { eventComparison, louderOutcome } from '../physics/gravitationalWaveRealEventsExperiment'
+import { REAL_EVENT_PRESETS, catalogueFacts, eventComparison, louderOutcome, realSignalFacts } from '../physics/gravitationalWaveRealEventsExperiment'
+import { DurationCaption, DurationDrawing } from './GravitationalWaveRealEventsPictures'
+import { ExternalLink } from './TidalEffectExperiment'
 import type { LouderChoice } from '../physics/gravitationalWaveRealEventsExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -134,7 +136,7 @@ export function GravitationalWaveRealEventsTutor({ louderPrediction, matched, bo
             {louderPrediction === 'same' &&
               'You guessed that the two would come out the same. In one way they did: both end at the same pitch (see point 3). But the loudness and the time they take are very different, so on the question you were asked they did not come out the same.'}
             {louderPrediction === 'neutron-stars' &&
-              'You guessed the neutron stars. It is a natural thought that the lighter, smaller objects might make the sharper chirp, but on this page the bigger mass is what makes the chirp louder and quicker.'}
+              'You guessed the neutron stars. On this page the bigger mass is what makes the chirp louder and quicker (point 2), so it was the black holes, the heavier pair, that made the louder, quicker chirp.'}
             {louderPrediction === 'black-holes' &&
               'You guessed the black holes. The reason is the mass: the black holes in this page are far heavier than the neutron stars, and mass is the only thing that differs between the two runs.'}{' '}
             You can see the same comparison on Picture 2 and Table 1, rows &ldquo;Final loudness&rdquo; and &ldquo;Time to reach the final pitch&rdquo;.
@@ -174,8 +176,83 @@ export function GravitationalWaveRealEventsTutor({ louderPrediction, matched, bo
             out the same share of their energy, so mass changes the size and the timing, not the kind of chirp. (c) Light and gravitational waves together tell us more about an event than either alone, and only
             some kinds of event give both.
           </p>
+          <GravitationalWaveRealEventsDurations />
+          <GravitationalWaveRealEventsKilonova />
+          <GravitationalWaveRealEventsSinceThen />
+          <GravitationalWaveRealEventsLinks />
         </div>
       )}
+    </div>
+  )
+}
+
+// The added-detail pass (docs/audit/gravitational-waves/04-enrichment-draft-wording.md, approved 2026-11-29). Exported so the render tests can read them.
+const pointStyle = { marginTop: '1rem', marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+export function GravitationalWaveRealEventsDurations() {
+  const f = realSignalFacts()
+  return (
+    <>
+      <p style={pointStyle}>
+        <strong>9. The real signals beside the toy ones.</strong> In this page&rsquo;s model the neutron-star run lasts <strong>{f.toyRunTimeRatio.toFixed(1)} times as long</strong> as the black-hole run ({REAL_EVENT_PRESETS[0].toyMass} &divide; {REAL_EVENT_PRESETS[1].toyMass}). The real signals went the same way, by far more. GW150914&rsquo;s chirp lasted about <strong>{f.gw150914.seconds} seconds</strong> and held about <strong>{f.gw150914.cycles} cycles</strong>. GW170817&rsquo;s stayed in LIGO&rsquo;s sensitive band for about <strong>{f.gw170817.seconds} seconds</strong> (counted from {f.gw170817.startHz} hertz) and held about <strong>{f.gw170817.cycles.toLocaleString('en-US')} cycles</strong>: <strong>hundreds of times</strong> as long and as many ({f.gw170817.cycles.toLocaleString('en-US')} &divide; {f.gw150914.cycles} = {f.cycleRatio.toFixed(0)} times as many cycles). <em>(The two counts start at different pitches, {f.gw170817.startHz} and 35 hertz, so the ratios are rough.)</em> The real chirp masses went the same way too: about <strong>{f.gw150914.chirpMassSuns} Suns</strong> for GW150914 (detector frame) against <strong>{f.gw170817.chirpMassSuns}</strong> for GW170817, about <strong>{f.chirpMassRatio.toFixed(0)} times</strong> apart. So the direction in this page&rsquo;s rule, a lighter pair gives a longer chirp, is the real one; the size is not, because the page&rsquo;s masses are made up.
+      </p>
+      <div style={{ marginBottom: '1rem' }}>
+        <DurationDrawing />
+        <DurationCaption />
+      </div>
+    </>
+  )
+}
+
+export function GravitationalWaveRealEventsKilonova() {
+  return (
+    <p style={pointStyle}>
+      <strong>10. What the light showed.</strong> The light did more than point to a galaxy. Telescopes saw a glow called a <strong>kilonova</strong> that was <strong>blue at first and turned red over the next few days</strong> (ESO), from material thrown out at up to <strong>one-fifth the speed of light</strong> (ESO). NASA says the visible and infrared light &ldquo;primarily arises through heating from the decay of radioactive elements formed in the neutron-rich debris&rdquo;. LIGO says the light showed signs of <strong>gold and platinum</strong>, helping to explain where about half of the elements heavier than iron are made; ESO says its spectra &ldquo;suggest the presence of caesium and tellurium&rdquo;. <em>(A plain comparison, this page&rsquo;s own: just as the colours of a firework tell you which metals are burning, the colours in a kilonova&rsquo;s light tell astronomers which elements are in it.)</em> LIGO&rsquo;s page and ESO&rsquo;s call it the first time a cosmic event was seen in both gravitational waves and light.
+    </p>
+  )
+}
+
+export function GravitationalWaveRealEventsSinceThen() {
+  const c = catalogueFacts()
+  return (
+    <p style={pointStyle}>
+      <strong>11. Since then.</strong> LIGO, Virgo and KAGRA have kept observing. By the catalogue of <strong>26 May 2026</strong> ({c.catalogue}) the total stood at <strong>{c.totalEvents}</strong> gravitational-wave events, and the fourth observing run alone made up about three-quarters of them (LIGO Lab). One of them, <strong>GW230529</strong> (2024), was most likely a neutron star with an object 2.5 to 4.5 times the Sun&rsquo;s mass; LIGO says its direction &ldquo;could not be determined because only one gravitational-wave detector was observing&rdquo;. LIGO adds that future events &ldquo;accompanied by bursts of electromagnetic radiation&rdquo; could be key. <em>(The catalogue&rsquo;s last part is still to be released; counts change.)</em>
+    </p>
+  )
+}
+
+const AFTER_LINKS: Array<{ href: string; label: string; what: string }> = [
+  {
+    href: 'https://www.eso.org/public/news/eso1733/',
+    label: 'ESO press release: "ESO Telescopes Observe First Light from Gravitational Wave Source"',
+    what: 'the optical and infrared light of GW170817: its blue-to-red colour change and the heavy elements. (16 October 2017; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.caltech.edu/news/ligo20260526',
+    label: 'LIGO Lab news: "GWTC-5.0: Updated LIGO–Virgo–KAGRA Catalog sets new records…"',
+    what: 'the newest catalogue: 390 events and what the fourth observing run added. (26 May 2026; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.caltech.edu/news/ligo20240405',
+    label: 'LIGO Lab news: "LIGO-Virgo-KAGRA (LVK) Collaboration Detected a Remarkable Gravitational-Wave Signal"',
+    what: 'GW230529, a neutron star with a heavier object, and why its sky position could not be found. (5 April 2024; read 29 November 2026.)',
+  },
+]
+
+export function GravitationalWaveRealEventsLinks() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: '#333' }}>
+      <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
+      <p style={{ marginTop: 0, fontSize: '0.75rem' }}>
+        Each link opens in a new tab. They are listed here, after the tutor, because they say what the light showed and what has been found since. The page summaries were read through helpers on 29 November 2026, so a quotation should be checked against the live page. No official page read says whether a second neutron-star merger has been seen with light, so this page does not say.
+      </p>
+      <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+        {AFTER_LINKS.map((l) => (
+          <li key={l.href} style={{ marginBottom: '0.5rem' }}>
+            <ExternalLink href={l.href}>{l.label}</ExternalLink>: {l.what}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

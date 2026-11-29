@@ -14,6 +14,7 @@ import {
 } from '../physics/gravitationalWaveRealEventsExperiment'
 import type { EventRunSummary, LouderChoice } from '../physics/gravitationalWaveRealEventsExperiment'
 import { GravitationalWaveRealEventsTutor } from './GravitationalWaveRealEventsTutor'
+import { NeutronStarFigure } from './GravitationalWaveRealEventsPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle, useRunner } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -750,6 +751,12 @@ export function GravitationalWaveRealEventsExperiment({ onComplete, onTutorCompl
             the slider alone did not?
           </p>
           <p style={paragraph}>
+            <strong>What this page builds on.</strong> Four earlier pages matter here. In &ldquo;Ripples in Spacetime: Gravitational Waves&rdquo; you saw how a passing wave
+            stretches and squeezes two arms. In &ldquo;The Chirp: A Wave That Builds&rdquo; and &ldquo;Where the Energy Comes From&rdquo; you built a toy model of two objects
+            that circle each other. In &ldquo;What Is a Black Hole?&rdquo; you met an object so dense that not even light escapes. This page puts that model beside two real,
+            named events.
+          </p>
+          <p style={paragraph}>
             <strong>What are black holes and neutron stars?</strong> A big star, many times heavier than our Sun, shines because it burns fuel. When the
             fuel runs out the star collapses under its own weight and blows apart in a <strong>supernova</strong>. What is left behind can be one of two
             things. If the core that is left can be squeezed only so far, the collapse stops at a <strong>neutron star</strong>: a ball of crushed matter
@@ -759,6 +766,7 @@ export function GravitationalWaveRealEventsExperiment({ onComplete, onTutorCompl
             stop the collapse and it ends as a <strong>black hole</strong>: a region so small and so dense that not even light can escape it. A black hole
             with the mass of our Sun would be only about 6 kilometres across (NASA gives its radius as about 3 kilometres).
           </p>
+          <NeutronStarFigure />
           <p style={paragraph}>
             <strong>What happens.</strong> You will see the same chirp as in the last two experiments, but set up for two real, named events:{' '}
             <strong>GW150914</strong> (2015, the first gravitational wave ever detected, from two merging black holes) and <strong>GW170817</strong> (2017, from
@@ -1175,7 +1183,7 @@ export function GravitationalWaveRealEventsExperiment({ onComplete, onTutorCompl
                 [
                   'Energy sent out as gravitational waves',
                   lockedFact('gw150914', `about ${bhFacts.radiatedSolarMasses.toFixed(0)} Suns\u2019 worth of mass`),
-                  lockedFact('gw170817', 'not given in the sources read for this page'),
+                  lockedFact('gw170817', 'at least about 0.025 Suns\u2019 worth of mass (a lower limit: the paper could only say how much was sent out before the stars\u2019 tides took over)'),
                 ],
                 [
                   'Light seen',
