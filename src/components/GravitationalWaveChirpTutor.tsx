@@ -6,10 +6,13 @@ import {
   chirpCheckUp,
   chirpRunSummary,
   firstAndLastSwing,
+  heavyOverLightRiseSpeed,
   loudnessGuessMatches,
   pitchGuessMatches,
+  realInspiralFacts,
   timingGuessMatches,
 } from '../physics/gravitationalWaveChirpExperiment'
+import { ExternalLink } from './TidalEffectExperiment'
 import type { LoudnessChoice, PitchChoice, TimingChoice } from '../physics/gravitationalWaveChirpExperiment'
 
 // Gravitational Waves, Experiment 2's tutor (Part 4), audited to the newer rules
@@ -178,15 +181,100 @@ export function GravitationalWaveChirpTutor({
             just saw is a simplified, explicitly-labeled stand-in for the real physics, not the
             actual equations that govern a real inspiral.
           </p>
-          <p style={{ marginBottom: '0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+          <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             <strong>5. A real chirp's rising shape is exactly how LIGO works out how massive and
             how far away a real source was</strong> — GW150914's real signal rose in frequency
             from {REAL_CHIRP.startHz} hertz to {REAL_CHIRP.endHz} hertz, about {checkUp.realRise.toFixed(0)} times higher, over about two-tenths of a
             second before merging, the same kind of rising "whoop" this experiment models in miniature,
             where the rise is {checkUp.toyRise.toFixed(2)} times.
           </p>
+          <GravitationalWaveChirpHowRead />
+          <GravitationalWaveChirpRealInspiral />
+          <GravitationalWaveChirpHearIt />
+          <GravitationalWaveChirpLinks />
         </div>
       )}
+    </div>
+  )
+}
+
+// The added-detail pass (docs/audit/gravitational-waves/02-enrichment-draft-wording.md, approved 2026-11-29). Exported so the render tests can read them.
+const pointStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+export function GravitationalWaveChirpHowRead() {
+  const h = heavyOverLightRiseSpeed()
+  const real = realInspiralFacts()
+  return (
+    <p style={pointStyle}>
+      <strong>6. How scientists read a chirp.</strong> In their report on the first detection the LIGO and Virgo scientists measured two things about the rising signal: the pitch at a moment, and how fast the pitch was rising at that moment. Together these give a number called the <strong>chirp mass</strong>, which is set by the two masses. For GW150914 they found about <strong>{real.chirpMassSuns} Suns</strong> (in the detector&rsquo;s frame), which means the two black holes together weigh about {real.totalMassSunsDetectorFrame} Suns in that frame. The same idea is in this page: you saw that the heavy pair (mass {REFERENCE_PAIRS[1].toFixed(1)}) reached its final moment at {h.heavyTime.toFixed(3)} against {h.lightTime.toFixed(3)} for the light pair (mass {REFERENCE_PAIRS[0].toFixed(1)}), so its pitch rose {h.speedUp.toFixed(0)} times faster. In the real system a faster rise, at the same pitch, also means a heavier pair. This page&rsquo;s mass-to-chirp rule is a made-up stand-in, so the <em>direction</em> matches the real one but the numbers do not.
+    </p>
+  )
+}
+
+export function GravitationalWaveChirpRealInspiral() {
+  const real = realInspiralFacts()
+  return (
+    <p style={pointStyle}>
+      <strong>7. What the real inspiral looked like.</strong> The paper says that over <strong>{real.seconds} seconds</strong> the signal rose in pitch and strength through about <strong>{real.cycles} cycles</strong>, from <strong>{real.startHz} to {real.endHz} hertz</strong>, where its strength was largest. After that the two black holes merged and the single black hole they made rang down. (The paper&rsquo;s abstract gives 250 hertz for the whole signal.) At {real.orbitalHz} orbits each second (half the wave&rsquo;s {real.endHz}) the paper says two equal point masses would be only about <strong>{real.separationKm} kilometres apart</strong>. (A {real.separationKm} km gap is about the distance from London to Paris; that comparison is this page&rsquo;s own, not the paper&rsquo;s.) So a pair of about 65 Suns in total was circling in a space the size of a country.
+    </p>
+  )
+}
+
+export function GravitationalWaveChirpHearIt() {
+  return (
+    <p style={pointStyle}>
+      <strong>8. Hear it.</strong> LIGO turns the signal into sound, and calls the result a &ldquo;chirp&rdquo; because it can sound like a bird&rsquo;s chirp (LIGO Lab). In the Lab&rsquo;s video the first two runs use the real frequencies and the next two raise them so they are easier to hear. The page below links to it, so you can compare it with the rise you watched.
+    </p>
+  )
+}
+
+const AFTER_LINKS: Array<{ href: string; label: string; what: string }> = [
+  {
+    href: 'https://spaceplace.nasa.gov/orbits/en/',
+    label: 'NASA Space Place: "What Is an Orbit?"',
+    what: 'what an orbit is and why a satellite does not fall in. (Updated 29 September 2023; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.caltech.edu/video/ligo20160211v2',
+    label: 'LIGO Lab video: "The Sound of Two Black Holes Colliding"',
+    what: 'the first detection turned into sound, with the frequencies raised in the last two runs so they are easier to hear. (11 February 2016; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.caltech.edu/news/ligo20160211',
+    label: 'LIGO Lab news release: "Gravitational Waves Detected 100 Years After Einstein\'s Prediction"',
+    what: 'the announcement: about 29 and 36 Suns, and about 3 Suns turned into waves. (11 February 2016; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.org/science-summaries/GW150914/',
+    label: 'LIGO Scientific Collaboration: science summary of GW150914',
+    what: 'a plain summary of the paper, with the signal\'s frequency against time. (No date on the page; read 29 November 2026.)',
+  },
+  {
+    href: 'https://www.ligo.org/gravitational-wave-science/',
+    label: 'LIGO Scientific Collaboration: "Gravitational-Wave Science"',
+    what: 'what the waves are and how the chirp is heard when they are turned into sound. (No date on the page; read 29 November 2026.)',
+  },
+  {
+    href: 'https://gwosc.org/path/',
+    label: 'Gravitational Wave Open Science Center: learning path',
+    what: 'short steps and tutorials for working with the real data. (The data are released under a CC BY 4.0 licence; read 29 November 2026.)',
+  },
+]
+
+export function GravitationalWaveChirpLinks() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: '#333' }}>
+      <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
+      <p style={{ marginTop: 0, fontSize: '0.75rem' }}>
+        Each link opens in a new tab. They are listed here, after the tutor, because they say how a real chirp is read and heard. The page summaries were read through helpers on 29 November 2026, so a quotation should be checked against the live page.
+      </p>
+      <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+        {AFTER_LINKS.map((l) => (
+          <li key={l.href} style={{ marginBottom: '0.5rem' }}>
+            <ExternalLink href={l.href}>{l.label}</ExternalLink>: {l.what}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

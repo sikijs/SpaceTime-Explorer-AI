@@ -33,6 +33,7 @@ import {
   useRunner,
 } from './GravitationalWaveExperiment'
 import { GravitationalWaveChirpTutor } from './GravitationalWaveChirpTutor'
+import { SpiralCaption, SpiralDrawing } from './GravitationalWaveChirpPictures'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 
@@ -64,13 +65,14 @@ const PLAIN_LINKS = [
   { href: 'https://www.ligo.caltech.edu/page/gw-sources', label: 'LIGO Lab: "Sources and Types of Gravitational Waves"', what: 'how pairs of black holes and neutron stars spiral together and give off waves that LIGO can turn into a sound called a chirp.' },
   { href: 'https://www.ligo.caltech.edu/page/what-are-gw', label: 'LIGO Lab: "What are Gravitational Waves?"', what: 'ripples in spacetime from violent events, Einstein\'s prediction and LIGO\'s first detection.' },
   { href: 'https://spaceplace.nasa.gov/gravitational-waves/en/', label: 'NASA Space Place: "What Is a Gravitational Wave?"', what: 'a short, plain explainer: waves that squeeze and stretch things, what causes them and how LIGO detects them.' },
+  { href: 'https://spaceplace.nasa.gov/orbits/en/', label: 'NASA Space Place: "What Is an Orbit?"', what: 'what an orbit is and why a satellite keeps falling toward Earth without hitting it. (Read 29 November 2026; page updated 29 September 2023.)' },
   { href: 'https://spaceplace.nasa.gov/black-holes/en/', label: 'NASA Space Place: "What Is a Black Hole?"', what: 'a short, plain page for beginners on what a black hole is and why not even light escapes.' },
   { href: 'https://www.esa.int/Science_Exploration/Space_Science/Black_holes', label: 'ESA: "Black holes"', what: 'what a black hole is, and how pairs of black holes coming together and merging make gravitational waves that LIGO first detected in 2015. A little more technical than the NASA page.' },
 ]
 const PAPER_LINK = {
   href: 'https://arxiv.org/abs/1602.03837',
   label: '"Observation of Gravitational Waves from a Binary Black Hole Merger"',
-  what: 'the original report of GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, Physical Review Letters 116, 061102, 2016). Its abstract says the signal sweeps upwards in frequency from 35 to 250 hertz.',
+  what: 'the original report of GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, Physical Review Letters 116, 061102, 2016). Its abstract says the signal sweeps upwards in frequency from 35 to 250 hertz. The body gives the inspiral as 35 to 150 hertz in about 8 cycles over 0.2 seconds.',
 }
 
 // The "Words and formulas" box. Worked examples use the made-up mass 0.3 and take every number
@@ -1150,6 +1152,20 @@ export function GravitationalWaveChirpExperiment({ onComplete, onTutorComplete }
             sound. What the wave is like as the pair draws closer, and how it changes if it does, is
             what you will predict and then watch in the arms.
           </p>
+          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+            <strong>What this page builds on.</strong> Two earlier pages matter here. In &ldquo;Ripples in Spacetime: Gravitational Waves&rdquo; you saw how a passing wave
+            stretches and squeezes the distance between the ends of two arms. In &ldquo;Why Do Planets Orbit Instead of Falling In?&rdquo; you saw what an orbit is. An
+            orbit is a regular, repeating path that one object in space takes around another (NASA Space Place). Here the two objects are very heavy and they circle each other.
+          </p>
+          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+            <strong>A real signal is only the very end of a long story.</strong> Two black holes can circle each other for a very long time. LIGO can catch only the last
+            stretch, which lasts &ldquo;from a fraction of a second to tens of seconds&rdquo; (LIGO Lab). The first black-hole signal it caught lasted two-tenths of a second.
+            That is why this page lets you watch a short run that ends at a &ldquo;final moment&rdquo;.
+          </p>
+          <div style={{ marginBottom: '0.75rem' }}>
+            <SpiralDrawing />
+            <SpiralCaption />
+          </div>
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>What pitch and loudness mean here.</strong> A gravitational wave is not a sound, but we can talk about it the way we talk about
             sound. Pluck a guitar string. How fast the string shakes decides the note: a slow shake
