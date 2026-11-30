@@ -159,4 +159,34 @@ describe('the tutor', () => {
       }
     }
   })
+
+  it('the explanation adds points 8 to 10 with the published range, the since-then range and the new links', () => {
+    const html = renderToStaticMarkup(
+      createElement(GravitationalWaveStandardSirenTutor, { predictedNearFar: 'nearby-louder', predictedDistanceKnow: 'no', nearFarMatched: true, distanceKnowMatched: true, startAt: 'explained' }),
+    )
+    expect(html).toContain('8. Why the real number is uncertain')
+    expect(html).toContain('62 to')
+    expect(html).toContain('about 11%')
+    expect(html).toContain('about 17%')
+    expect(html).toContain('about 29%')
+    expect(html).toContain('9. The wave gave the distance; the light gave the speed.')
+    expect(html).toContain('10. Why it matters, and since then.')
+    expect(html).toContain('76.6')
+    expect(html).toContain('67 to')
+    expect(html).toContain('not one more GW170817')
+    expect(html).toContain('this page’s own comparison')
+    for (const url of ['https://ligo.org/?p=4234', 'http://ligo.org/science-summaries/O2Catalog/', 'https://esahubble.org/images/heic1717c/']) expect(html).toContain(url)
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the introduction has the recap and the credited photograph, and holds the new material back until after the run', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalWaveStandardSirenExperiment, {}))
+    expect(html).toContain('What this page builds on')
+    expect(html).toContain('images/gw-sirens/ngc4993-heic1717c.jpg')
+    expect(html).toContain('Credit: NASA and ESA')
+    expect(html).toContain('Creative Commons Attribution 4.0')
+    expect(html).not.toContain('76.6')
+    expect(html).not.toContain('GWTC-4.0')
+    expect(html).not.toContain('ligo.org/?p=4234')
+  })
 })

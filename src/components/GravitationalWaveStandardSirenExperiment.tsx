@@ -23,6 +23,7 @@ import {
 } from '../physics/standardSirenExperiment'
 import type { DistanceKnowChoice, EventId, NearFarChoice, SirenRunSummary } from '../physics/standardSirenExperiment'
 import { GravitationalWaveStandardSirenTutor } from './GravitationalWaveStandardSirenTutor'
+import { HostGalaxyFigure } from './GravitationalWaveStandardSirenPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -900,11 +901,17 @@ export function GravitationalWaveStandardSirenExperiment({ onComplete, onTutorCo
             &ldquo;Comparing Two Real Events&rdquo;): solving it is what let them use a gravitational wave to measure how fast the universe itself is expanding.
           </p>
           <p style={paragraph}>
+            <strong>What this page builds on.</strong> Four earlier ideas come back here. In &ldquo;Ripples in Spacetime&rdquo;, a passing wave stretched and squeezed two arms. In &ldquo;The Chirp&rdquo;, you saw the
+            wave&rsquo;s pitch rise as two objects spiralled in. In &ldquo;Comparing Two Real Events&rdquo;, you met GW170817, two neutron stars that collided. And in &ldquo;Triangulation&rdquo;, you saw how arrival times give
+            a direction. This page asks a different question about the same wave: what can it tell us about distance?
+          </p>
+          <p style={paragraph}>
             <strong>What happens.</strong> You will watch a chirp from one of the real events, the same chirp as in the earlier experiments. The picture shows two things side by side: the <strong>source</strong>,
             pulsing at the strength the wave had when it left, and the detector&rsquo;s two <strong>arms</strong>, moving by the strength of the wave when it arrives. Under the picture are the numbers behind it: the{' '}
             <strong>true amplitude</strong> (how strong the wave is at the source) and the <strong>detected amplitude</strong> (how strong it is at the detector). The thing the experiment is about is a third number you
             are not given: how far away the source is.
           </p>
+          <HostGalaxyFigure />
           <p style={paragraph}>
             <strong>A note on units.</strong> Distances are given in <strong>Mpc</strong> (megaparsecs), the unit astronomers use for distances between galaxies. One Mpc is about 3.3 million light-years; GW170817, for
             comparison, was about 40 Mpc away.
@@ -968,9 +975,9 @@ export function GravitationalWaveStandardSirenExperiment({ onComplete, onTutorCo
             </div>
           ))}
           <p style={{ ...smallNote, marginTop: '0.5rem' }}>
-            No plain page from an official source was found that explains a standard siren for a beginner (the LIGO summary above is technical), nor one that states that a wave&rsquo;s strain falls in proportion to 1 ÷ the
-            distance, so this page explains both in its own words and calls the falloff a toy relationship.
-          </p>
+            No plain page from NASA, ESA or ESO was found for a standard siren or the Hubble tension (searched 30 November 2026), and none gives a worked &ldquo;twice as far, half as strong&rdquo; example, so this page
+            does that in its own words and calls the rule a toy. The LIGO Scientific Collaboration&rsquo;s pages are plainer than the papers but still technical in places; after you finish with the tutor, more of its pages are
+            listed there.</p>
         </div>
 
         {/* ===== Part 1 ===== */}

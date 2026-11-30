@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   FAR_DISTANCE_MPC,
   NEARBY_DISTANCE_MPC,
@@ -6,6 +7,9 @@ import {
   SIREN_PART1_DISTANCE_MPC,
   SIREN_PART1_EVENT,
   publishedBestHubble,
+  publishedHubbleSpread,
+  sinceThenFacts,
+  GWTC4_COMBINED_HUBBLE,
   sameDetectedStories,
   sirenRunSummary,
 } from '../physics/standardSirenExperiment'
@@ -20,6 +24,8 @@ interface GravitationalWaveStandardSirenTutorProps {
   nearFarMatched: boolean
   distanceKnowMatched: boolean
   onExplained?: () => void
+  // For render tests only: start at a later step (the page never passes it).
+  startAt?: TutorStep
 }
 
 const nearFarLabels: Record<NearFarChoice, string> = {
@@ -31,6 +37,14 @@ const nearFarLabels: Record<NearFarChoice, string> = {
 const distanceKnowLabels: Record<DistanceKnowChoice, string> = {
   yes: 'the distance could be found from the detected amplitude alone',
   no: 'the distance could not be found from the detected amplitude alone',
+}
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
 }
 
 const amp = (value: number) => (value >= 0.01 ? value.toFixed(4) : value.toExponential(3))
@@ -45,12 +59,16 @@ export function GravitationalWaveStandardSirenTutor({
   nearFarMatched,
   distanceKnowMatched,
   onExplained,
+  startAt = 'observe',
 }: GravitationalWaveStandardSirenTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+  const [tutorStep, setTutorStep] = useState<TutorStep>(startAt)
   const [responseInput, setResponseInput] = useState('')
   const run = sirenRunSummary(SIREN_PART1_EVENT, SIREN_PART1_DISTANCE_MPC)
   const stories = sameDetectedStories(run.detectedAmplitude)
   const f1 = (value: number) => value.toFixed(1)
+  const spread = publishedHubbleSpread()
+  const sinceThen = sinceThenFacts()
+  const pct = (share: number) => Math.round(share * 100)
 
   const handleContinue = () => {
     if (responseInput.trim() === '') return
@@ -138,7 +156,7 @@ export function GravitationalWaveStandardSirenTutor({
             {amp(stories[1].trueAmplitude)} and {amp(stories[2].trueAmplitude)}. Your first guess {nearFarMatched ? 'matched' : 'did not match'} and your second {distanceKnowMatched ? 'matched' : 'did not match'}.
           </p>
           <p style={paragraphStyle}>
-            <strong>1. Amplitude weakens with distance</strong>, the same way a sound or a light grows fainter the farther away it is: in this page&rsquo;s model, double the distance and the detected amplitude halves.
+            <strong>1. Amplitude weakens with distance</strong>, the same way a sound or a light grows fainter the farther away it is: in this page&rsquo;s model, double the distance and the detected amplitude halves. (That exact rule is this page&rsquo;s own toy. The Collaboration&rsquo;s catalogue summary states the idea in one line: the amplitude is &ldquo;inversely proportional to the distance of the GW source&rdquo;.)
           </p>
           <p style={paragraphStyle}>
             <strong>2. The chirp&rsquo;s own shape reveals the true amplitude</strong>, because how quickly its frequency rises depends only on the masses involved, not on how far away it travelled. So a detector can know how
@@ -147,7 +165,7 @@ export function GravitationalWaveStandardSirenTutor({
           <p style={paragraphStyle}>
             <strong>3. Comparing the true amplitude with the weaker detected one gives the distance directly:</strong> {amp(run.trueAmplitude)} ÷ {amp(run.detectedAmplitude)} = {f1(run.recoveredDistanceMpc)} Mpc. This is a{' '}
             <strong>standard siren</strong>, the gravitational-wave version of a <strong>standard candle</strong>: an object whose true brightness is known, so that how dim it looks tells you how far away it is. A daily-life
-            comparison: a 100-watt bulb always gives the same light, so a bulb that looks very dim must be a long way off.
+            comparison: a 100-watt bulb always gives the same light, so a bulb that looks very dim must be a long way off. (The bulb is this page&rsquo;s own comparison; the LIGO Scientific Collaboration&rsquo;s pages make the same point with &ldquo;standard candles&rdquo;.)
           </p>
           <p style={paragraphStyle}>
             <strong>4. The distance this page recovered, {f1(run.recoveredDistanceMpc)} Mpc, is the one it started from.</strong> In a real detection nature chooses the distance and the detector hands you only the detected
@@ -162,8 +180,35 @@ export function GravitationalWaveStandardSirenTutor({
           <p style={paragraphStyle}>
             <strong>6. GW150914 could not be used this way:</strong> it had no light counterpart, so no host galaxy and no recession velocity.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+          <p style={paragraphStyle}>
             <strong>7. This toy model is a simplified stand-in:</strong> an exact inverse-distance falloff, a true amplitude read straight from the chirp, and arms drawn as a compressed picture.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>8. Why the real number is uncertain.</strong> The Collaboration says the real distance to GW170817 carried &ldquo;an uncertainty of about 15%&rdquo;, because of noise in the detectors and because the tilt of
+            the orbit was not known exactly: a far pair seen face-on can look like a closer pair seen edge-on. This page ignores the tilt. The published Hubble constant had a range of {PUBLISHED_HUBBLE.low} to{' '}
+            {PUBLISHED_HUBBLE.high} around a best value of {f1(PUBLISHED_HUBBLE.value)}: {PUBLISHED_HUBBLE.minus} below (about {pct(spread.lowerShare)}%) and {PUBLISHED_HUBBLE.plus} above (about {pct(spread.upperShare)}%), a range of{' '}
+            {spread.width} in all (about {pct(spread.widthShare)}% of {f1(PUBLISHED_HUBBLE.value)}). A comparison that is <strong>this page&rsquo;s own</strong>: a torch pointing straight at you looks brighter than the same
+            torch held sideways, so a dim torch could be a far one or a turned one.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. The wave gave the distance; the light gave the speed.</strong> The wave alone cannot say which galaxy it came from. GW170817 was also seen in light, which &ldquo;allowed for the identification of the
+            host galaxy&rdquo;, NGC 4993 (the photograph in the introduction). Astronomers then took the galaxy&rsquo;s own speed of moving away, &ldquo;just over 3000 km/s&rdquo; (this page uses the paper&rsquo;s{' '}
+            {PUBLISHED_HUBBLE.velocityKmPerS.toLocaleString('en-US')} km/s), after correcting for the motion of the group of galaxies it belongs to. Distance from the wave, speed from the light: dividing one by the other
+            gave the Hubble constant. (How the wave&rsquo;s direction led telescopes to the galaxy is in &ldquo;Triangulation&rdquo;; the collision itself is in &ldquo;Comparing Two Real Events&rdquo;.)
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. Why it matters, and since then.</strong> The Collaboration calls a standard siren &ldquo;a nod to the &lsquo;standard candles&rsquo;&rdquo; that astronomers have long used, and says a siren gives distance
+            &ldquo;without relying on the complex &lsquo;cosmic distance ladder&rsquo;&rdquo;. That makes it a method independent of the others. Other methods give different answers for the Hubble constant, which the
+            Collaboration calls the &ldquo;Hubble tension&rdquo;; the chapter &ldquo;Cosmic Horizons 1&rdquo; is about it, so this page says no more. In 2025 the Collaboration&rsquo;s GWTC-4.0 summary combined many events
+            that had no light counterpart with GW170817 and gave a best estimate of {f1(GWTC4_COMBINED_HUBBLE.value)} (+{f1(GWTC4_COMBINED_HUBBLE.plus)}, &minus;{f1(GWTC4_COMBINED_HUBBLE.minus)}) km/s/Mpc, a range of about{' '}
+            {Math.round(sinceThen.low)} to {Math.round(sinceThen.high)}. <strong>This is a combined estimate, not one more GW170817.</strong> It is not a verdict on the tension, and this page draws none.
+          </p>
+          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+            <strong>To read more.</strong>{' '}
+            <ExternalLink href="https://ligo.org/?p=4234">LSC, &ldquo;New Constraints on Cosmic Expansion and General Relativity with Gravitational Waves&rdquo;</ExternalLink> (standard sirens beside standard candles, the
+            Hubble tension and the 2025 combined estimate; fairly plain); <ExternalLink href="http://ligo.org/science-summaries/O2Catalog/">LSC, &ldquo;O2Catalog&rdquo; summary</ExternalLink> (one plain sentence that
+            amplitude is inversely proportional to distance, inside a catalogue summary); <ExternalLink href="https://esahubble.org/images/heic1717c/">ESA/Hubble, &ldquo;NGC 4993 seen with Hubble&rdquo;</ExternalLink> (the
+            photograph, with its credit and licence). Checked on 30 November 2026.
           </p>
         </div>
       )}
