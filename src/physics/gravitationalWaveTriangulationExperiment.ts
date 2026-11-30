@@ -216,3 +216,77 @@ export function yourDirectionComparison(directionIndex: number): YourDirectionCo
     everyGapWithinLimit: yours.pairGaps.every((pair) => pair.gapMs <= pair.limitMs + LIMIT_TOLERANCE_MS),
   }
 }
+
+// ---- Added detail (2026-11-29, docs/audit/gravitational-waves/06-enrichment-draft-wording.md, section 5) ----
+// A real event beside the toy one, and the toy's version of "one gap fits two places".
+// The real figures are the LIGO Scientific Collaboration's science summary of GW170814: "GW170814 arrived first in LIGO-Livingston, then
+// 8 ms later in LIGO-Hanford and 6 ms after that in Virgo", rounded to the millisecond on the page, with no uncertainties given. Light
+// travel gives "a delay of up to 10 ms for the two LIGO detectors", which is 3,002 km (LIGO Lab) divided by c. Virgo's delay after Livingston
+// is this page's own sum of the two figures (8 + 6), not a figure on the page.
+export const GW170814_DELAYS_MS = { hanfordAfterLivingston: 8, virgoAfterHanford: 6 } as const
+export const LIGO_SITE_SEPARATION_KM = 3002
+
+export interface RealTriangulationFacts {
+  order: DetectorName[]
+  hanfordAfterLivingstonMs: number
+  virgoAfterHanfordMs: number
+  // 8 + 6: this page's own sum, not on the source page
+  virgoAfterLivingstonMs: number
+  // the real most two LIGO sites can differ: 3,002 km divided by c
+  realLimitMs: number
+  // the map's most for the same pair, and the plain reading of the real gap against the real limit
+  mapLimitMs: number
+  gapWord: LimitWord
+}
+
+export function realTriangulationFacts(): RealTriangulationFacts {
+  const { hanfordAfterLivingston, virgoAfterHanford } = GW170814_DELAYS_MS
+  const realLimitMs = (LIGO_SITE_SEPARATION_KM / REAL_SPEED_OF_LIGHT_KM_PER_S) * 1000
+  return {
+    order: ['Livingston', 'Hanford', 'Virgo'],
+    hanfordAfterLivingstonMs: hanfordAfterLivingston,
+    virgoAfterHanfordMs: virgoAfterHanford,
+    virgoAfterLivingstonMs: hanfordAfterLivingston + virgoAfterHanford,
+    realLimitMs,
+    mapLimitMs: pairLimitMs('Hanford', 'Livingston'),
+    gapWord: gapVersusLimitWord(hanfordAfterLivingston, realLimitMs),
+  }
+}
+
+// Hanford and Livingston lie on the map's x axis, so reflecting a direction across the line between them is 2 * 0 - angle: the
+// pair's time gap is the same, and only the third detector's time changes.
+export function mirrorDirection(directionDegrees: number): number {
+  return -directionDegrees
+}
+
+export interface MirrorExample {
+  direction: ArrivalSummary
+  mirror: ArrivalSummary
+  directionDegrees: number
+  mirrorDegrees: number
+  // the Hanford to Livingston gap in each (equal)
+  directionPairGapMs: number
+  mirrorPairGapMs: number
+}
+
+const hanfordLivingstonGap = (summary: ArrivalSummary): number => {
+  const pair = summary.pairGaps.find((p) => p.a === 'Hanford' && p.b === 'Livingston')
+  if (!pair) throw new Error('No Hanford-Livingston pair')
+  return pair.gapMs
+}
+
+// Direction B and its mirror image: one pair of detectors cannot tell them apart; Virgo can.
+export function mirrorExample(): MirrorExample {
+  const directionDegrees = DIRECTION_PRESETS[1].directionDegrees
+  const mirrorDegrees = ((mirrorDirection(directionDegrees) % 360) + 360) % 360
+  const direction = arrivalSummary(directionDegrees)
+  const mirror = arrivalSummary(mirrorDegrees)
+  return {
+    direction,
+    mirror,
+    directionDegrees,
+    mirrorDegrees,
+    directionPairGapMs: hanfordLivingstonGap(direction),
+    mirrorPairGapMs: hanfordLivingstonGap(mirror),
+  }
+}

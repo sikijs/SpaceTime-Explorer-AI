@@ -9,7 +9,11 @@ import {
   firstDetectorGuessMatches,
   firstDetectorOutcome,
   gapVersusLimitWord,
+  GW170814_DELAYS_MS,
+  mirrorDirection,
+  mirrorExample,
   pairLimitMs,
+  realTriangulationFacts,
   REAL_SPEED_OF_LIGHT_KM_PER_S,
   timingGuessMarker,
   timingGuessMatches,
@@ -206,5 +210,57 @@ describe('the audit additions (draft wording, section 10)', () => {
     expect(compareWord(5, 5)).toBe('the same')
     expect(compareWord(5.01, 5)).toBe('more')
     expect(compareWord(4.99, 5)).toBe('less')
+  })
+})
+
+describe('a real event beside the toy one (added detail, 2026-11-29)', () => {
+  it("GW170814's order and delays are the Collaboration's figures, with Virgo's sum marked as a sum", () => {
+    const f = realTriangulationFacts()
+    expect(f.order).toEqual(['Livingston', 'Hanford', 'Virgo'])
+    expect(GW170814_DELAYS_MS).toEqual({ hanfordAfterLivingston: 8, virgoAfterHanford: 6 })
+    expect(f.virgoAfterLivingstonMs).toBe(14)
+  })
+
+  it('the real limit for the two LIGO sites is 3,002 km divided by c, about 10 ms, and 8 ms is below it', () => {
+    const f = realTriangulationFacts()
+    expect(f.realLimitMs).toBeCloseTo(10.0136, 3)
+    expect(f.hanfordAfterLivingstonMs).toBeLessThan(f.realLimitMs)
+    expect(f.gapWord).toBe('less than the limit')
+    // the map's limit for the same pair is its 3,000 km separation divided by c
+    expect(f.mapLimitMs).toBeCloseTo(10.0069, 3)
+  })
+
+  it("GW170814's order is the same as Direction C's on the map, with different gaps", () => {
+    const c = arrivalSummary(DIRECTION_PRESETS[2].directionDegrees)
+    expect(c.order.map((o) => o.name)).toEqual(realTriangulationFacts().order)
+    expect(c.order[1].afterFirstMs).not.toBeCloseTo(8, 0)
+  })
+})
+
+describe('the mirror example (one pair cannot tell two directions apart; the third detector can)', () => {
+  it('the mirror of 250 degrees is 110 and the mirror of the mirror is the original', () => {
+    expect(mirrorExample().mirrorDegrees).toBe(110)
+    expect(mirrorDirection(mirrorDirection(250))).toBe(250)
+  })
+
+  it('the Hanford to Livingston gap is the same (3.42 ms) in both', () => {
+    const m = mirrorExample()
+    expect(m.directionPairGapMs).toBeCloseTo(3.42, 2)
+    expect(m.mirrorPairGapMs).toBeCloseTo(m.directionPairGapMs, 9)
+  })
+
+  it('Virgo tells them apart: last (28.27 ms after Hanford) in one, first in the other', () => {
+    const m = mirrorExample()
+    expect(m.direction.firstDetector).toBe('Hanford')
+    expect(m.direction.lastDetector).toBe('Virgo')
+    expect(m.direction.order[2].afterFirstMs).toBeCloseTo(28.27, 2)
+    expect(m.mirror.firstDetector).toBe('Virgo')
+    expect(m.mirror.order.find((o) => o.name === 'Hanford')!.afterFirstMs).toBeCloseTo(17.46, 2)
+    expect(m.mirror.order.find((o) => o.name === 'Livingston')!.afterFirstMs).toBeCloseTo(20.88, 2)
+  })
+
+  it('no gap in either direction exceeds its limit', () => {
+    const m = mirrorExample()
+    for (const s of [m.direction, m.mirror]) for (const p of s.pairGaps) expect(p.gapMs).toBeLessThanOrEqual(p.limitMs + 1e-9)
   })
 })
