@@ -280,9 +280,10 @@ export function checkUp(): CheckUpRow[] {
 // ---------------------------------------------------------------------------------------------
 
 export const SPEED_OF_LIGHT_KM_PER_S = 299792.458
-// The laboratory wavelength of the red glow of hydrogen (a well-known value; no source was read for it).
+// The laboratory wavelength of the red glow of hydrogen. NIST's table lists the line near 656.27 to 656.29 nm (read 2026-11-30; whether
+// that column is air or vacuum was not confirmed, and the page's 0.48 nm shift is the same to two figures either way).
 export const HYDROGEN_RED_LINE_NM = 656.3
-// The speed of sound in air, about 340 m/s (general knowledge, not sourced), used only for the siren comparison.
+// The speed of sound in air, about 340 m/s: NASA Glenn gives "about 761 mph, or 1100 feet/second" (read 2026-11-30). Used only for the siren comparison.
 export const SPEED_OF_SOUND_M_PER_S = 340
 
 // A speed as a fraction of the speed of light.
@@ -308,4 +309,41 @@ export function enclosedMassFromSpeed(speedKmPerS: number, radiusKpc: number): n
 // If the mass inside becomes `massRatio` times as large, the speed needed becomes this many times as large.
 export function speedRatioForMassRatio(massRatio: number): number {
   return Math.sqrt(massRatio)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Added detail (owner-approved wording, 2026-11-30): the tutor's points on how sure the 220 km/s is and on the 30 kpc ring.
+// Published numbers read on 2026-11-30; nothing here changes the mass model or the 220 km/s reference.
+// ---------------------------------------------------------------------------------------------
+
+// Eilers and others 2018 (arXiv:1810.09466): stars from 5 to 25 kpc; "gently but significantly declining", slope in km/s per kpc beyond 5 kpc.
+export const EILERS_RANGE_KPC: readonly [number, number] = [5, 25]
+export const EILERS_SLOPE_KM_PER_S_PER_KPC = -1.7
+// Reid and others 2014 (arXiv:1401.5377): "nearly flat", slope -0.2 +/- 0.4 km/s per kpc between 5 and 16 kpc.
+export const REID_RANGE_KPC: readonly [number, number] = [5, 16]
+export const REID_SLOPE_KM_PER_S_PER_KPC = -0.2
+// NASA Imagine the Universe: the Milky Way is "about 30 kpc across" (so about 15 kpc from the centre to the edge of its disk).
+export const MILKY_WAY_ACROSS_KPC = 30
+// NASA Starchild (written 2000): the Sun moves at "an average velocity of 828,000 km/hr".
+export const STARCHILD_SUN_SPEED_KM_PER_H = 828000
+// NASA Glenn: the speed of sound is "about 761 mph".
+export const SPEED_OF_SOUND_MPH = 761
+const METRES_PER_MILE = 1609.344
+
+export function kmPerHourToKmPerS(kmPerHour: number): number {
+  return kmPerHour / 3600
+}
+
+export function speedOfSoundMPerS(mph = SPEED_OF_SOUND_MPH): number {
+  return (mph * METRES_PER_MILE) / 3600
+}
+
+// The change in speed along a straight slope: slope (km/s per kpc) x distance travelled outward (kpc).
+export function speedChangeFromSlope(slopeKmPerSPerKpc: number, fromKpc: number, toKpc: number): number {
+  return slopeKmPerSPerKpc * (toKpc - fromKpc)
+}
+
+// The visible-matter-only speed at the Sun's distance as a percent of a reference speed (the tutor's 77, 74 and 70 percent).
+export function visibleOnlyPercentOfReference(referenceKmPerS: number): number {
+  return (visibleOnlySpeedAt(MARKER_STAR_RADII_KPC[0]) / referenceKmPerS) * 100
 }

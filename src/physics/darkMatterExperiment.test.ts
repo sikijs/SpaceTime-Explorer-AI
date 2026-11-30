@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  EILERS_RANGE_KPC,
+  EILERS_SLOPE_KM_PER_S_PER_KPC,
+  MILKY_WAY_ACROSS_KPC,
+  REID_RANGE_KPC,
+  REID_SLOPE_KM_PER_S_PER_KPC,
+  STARCHILD_SUN_SPEED_KM_PER_H,
+  kmPerHourToKmPerS,
+  speedChangeFromSlope,
+  speedOfSoundMPerS,
+  visibleOnlyPercentOfReference,
   GRAVITATIONAL_CONSTANT_KPC_KMS2_PER_SOLAR_MASS,
   MAX_DARK_MATTER_AMOUNT,
   MAX_RADIUS_KPC,
@@ -315,5 +325,35 @@ describe('introduction numbers', () => {
   it('gives twice the speed for four times the mass, with the same distance', () => {
     expect(speedRatioForMassRatio(4)).toBe(2)
     expect(circularSpeedKmPerS(8, 4e10) / circularSpeedKmPerS(8, 1e10)).toBeCloseTo(2, 10)
+  })
+})
+
+describe('added detail (2026-11-30): how sure the 220 km/s is, and the 30 kpc ring', () => {
+  it('turns NASA Starchild\'s 828,000 km/h into 230 km/s', () => {
+    expect(kmPerHourToKmPerS(STARCHILD_SUN_SPEED_KM_PER_H)).toBeCloseTo(230, 8)
+  })
+
+  it('turns NASA Glenn\'s 761 mph into about 340 m/s, the page\'s siren figure', () => {
+    expect(speedOfSoundMPerS()).toBeCloseTo(340.2, 1)
+    expect(Math.round(speedOfSoundMPerS())).toBe(340)
+  })
+
+  it('gives about 29 km/s less at 25 kpc than at 8 kpc for Eilers\' slope of -1.7 km/s per kpc, and about 3 for Reid\'s -0.2', () => {
+    expect(speedChangeFromSlope(EILERS_SLOPE_KM_PER_S_PER_KPC, 8, EILERS_RANGE_KPC[1])).toBeCloseTo(-28.9, 8)
+    expect(speedChangeFromSlope(REID_SLOPE_KM_PER_S_PER_KPC, 8, REID_RANGE_KPC[1])).toBeCloseTo(-1.6, 8)
+    expect(speedChangeFromSlope(1.5, 10, 10)).toBe(0)
+  })
+
+  it('puts the visible-only speed at 8 kpc at 77, 74 and 71 percent of 220, 229 and 240 km/s', () => {
+    expect(Math.round(visibleOnlyPercentOfReference(OBSERVED_SPEED_KM_PER_S))).toBe(77)
+    expect(Math.round(visibleOnlyPercentOfReference(PUBLISHED_SUN_SPEED_EILERS_KM_PER_S))).toBe(74)
+    expect(Math.round(visibleOnlyPercentOfReference(PUBLISHED_SUN_SPEED_REID_KM_PER_S))).toBe(71)
+  })
+
+  it('keeps the model\'s farthest ring beyond every measured range read and beyond NASA\'s 30 kpc across', () => {
+    expect(MAX_RADIUS_KPC).toBeGreaterThan(EILERS_RANGE_KPC[1])
+    expect(MAX_RADIUS_KPC).toBeGreaterThan(REID_RANGE_KPC[1])
+    expect(MAX_RADIUS_KPC).toBeGreaterThanOrEqual(MILKY_WAY_ACROSS_KPC)
+    expect(MILKY_WAY_ACROSS_KPC / 2).toBe(15)
   })
 })
