@@ -11,7 +11,17 @@ import {
   PLANCK_AGE_YEARS,
   PLANCK_BASED_CMB_SOURCE_DISTANCE_LIGHT_YEARS,
   PLANCK_BASED_EDGE_LIGHT_YEARS,
+  PLANCK_ACOUSTIC_SCALE,
+  PUBLISHED_DAVIS_LINEWEAVER_2004,
+  PUBLISHED_GOTT_2005,
+  PUBLISHED_JADES_GS_Z14_0,
   PUBLISHED_LIGHT_LEFT_YEARS_AFTER_BIG_BANG,
+  PUBLISHED_MOMZ14,
+  PUBLISHED_NASA_SIZE,
+  gottRadiusLightYears,
+  planckDistanceToOldestLightLightYears,
+  planckDistanceUncertaintyLightYears,
+  realGalaxyThreeDistances,
   REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS,
   REAL_OBSERVABLE_UNIVERSE_RADIUS_LIGHT_YEARS,
   SOURCE_PRESETS,
@@ -512,5 +522,83 @@ describe('module independence', () => {
     }
     // Experiment 5's distance function is imported, not rewritten here.
     expect(source).not.toMatch(/function\s+comovingDistanceMpc/)
+  })
+})
+
+describe('added detail (2026-11-30): where the real figures come from, and a real galaxy\'s three distances', () => {
+  it('works out the Planck distance to the oldest light as r* / theta*: about 45.29 billion light-years, 0.07 uncertain', () => {
+    const thetaStar = PLANCK_ACOUSTIC_SCALE.hundredThetaStar / 100
+    expect(PLANCK_ACOUSTIC_SCALE.soundHorizonMpc / thetaStar).toBeCloseTo(13885.1, 0)
+    const d = planckDistanceToOldestLightLightYears()
+    expect(d / BILLION).toBeGreaterThan(45.2)
+    expect(d / BILLION).toBeLessThan(45.4)
+    expect(d / BILLION).toBeCloseTo(45.29, 2)
+    expect(planckDistanceUncertaintyLightYears() / BILLION).toBeCloseTo(0.07, 2)
+    // independent check: the two relative uncertainties (0.22 / 144.57 and 0.00029 / 1.04119) added in quadrature
+    const expected = d * Math.sqrt((0.22 / 144.57) ** 2 + (0.00029 / 1.04119) ** 2)
+    expect(planckDistanceUncertaintyLightYears()).toBeCloseTo(expected, -3)
+    expect(planckDistanceUncertaintyLightYears() / BILLION).toBeCloseTo(0.0701, 3)
+    // it sits inside the helper's earlier 45.2 to 45.3 calculation, which it supports
+    expect(d).toBeGreaterThanOrEqual(PLANCK_BASED_CMB_SOURCE_DISTANCE_LIGHT_YEARS.low)
+    expect(d).toBeLessThanOrEqual(PLANCK_BASED_CMB_SOURCE_DISTANCE_LIGHT_YEARS.high)
+  })
+
+  it('has Gott and others\' 14,000 Mpc equal to the page\'s 45.7 billion light-years to 0.1 percent', () => {
+    expect(PUBLISHED_GOTT_2005.comovingRadiusCmbMpc).toBe(14000)
+    expect(relativeError(gottRadiusLightYears(), REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS)).toBeLessThan(0.001)
+    expect(gottRadiusLightYears() / BILLION).toBeCloseTo(45.66, 2)
+  })
+
+  it('puts the Planck distance about 0.8 percent below Gott\'s 14,000 Mpc (0.9 percent below the page\'s rounded 45.7) and the page\'s own model about 1.5 percent below Planck\'s', () => {
+    const planck = planckDistanceToOldestLightLightYears()
+    expect(((gottRadiusLightYears() - planck) / planck) * 100).toBeCloseTo(0.83, 1)
+    expect(((REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS - planck) / planck) * 100).toBeCloseTo(0.9, 1)
+    const model = runObservableUniverseExperiment(CMB_REDSHIFT).distanceTodayLightYears
+    expect(model).toBeLessThan(planck)
+    expect(((planck - model) / planck) * 100).toBeCloseTo(1.5, 1)
+  })
+
+  it('gives MoM-z14\'s three distances in the page\'s model: 13.2 billion years of light, 33.2 billion light-years today, 2.1 when it left', () => {
+    const r = realGalaxyThreeDistances(PUBLISHED_MOMZ14.redshift)
+    expect(r.lightTravelYears / BILLION).toBeCloseTo(13.2, 1)
+    expect(r.distanceTodayLightYears / BILLION).toBeCloseTo(33.2, 1)
+    expect(r.distanceWhenLightLeftLightYears / BILLION).toBeCloseTo(2.1, 1)
+    expect(r.todayOverTravelled).toBeCloseTo(2.5, 1)
+    // distance when the light left = distance today / (1 + z)
+    expect(r.distanceWhenLightLeftLightYears).toBeCloseTo(r.distanceTodayLightYears / (1 + PUBLISHED_MOMZ14.redshift), 3)
+  })
+
+  it('has NASA\'s 13.5 billion years above the model\'s 13.2 because NASA uses a 13.8-billion-year universe and the page 13.47', () => {
+    const r = realGalaxyThreeDistances(PUBLISHED_MOMZ14.redshift)
+    expect(PUBLISHED_MOMZ14.lightTravelYears).toBeGreaterThan(r.lightTravelYears)
+    // both leave the same 0.3 billion years after the Big Bang: age minus light travel
+    expect((universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION) - r.lightTravelYears) / 1e6).toBeCloseTo(280, -1)
+    expect((PUBLISHED_MOMZ14.ageYears - PUBLISHED_MOMZ14.lightTravelYears) / 1e6).toBeCloseTo(300, -1)
+  })
+
+  it('gives JADES-GS-z14-0 nearly the same numbers as MoM-z14 (redshift 14.32 against 14.44)', () => {
+    const j = realGalaxyThreeDistances(PUBLISHED_JADES_GS_Z14_0.redshift)
+    const m = realGalaxyThreeDistances(PUBLISHED_MOMZ14.redshift)
+    expect(j.distanceTodayLightYears / BILLION).toBeCloseTo(33.1, 1)
+    expect(j.lightTravelYears / BILLION).toBeCloseTo(13.2, 1)
+    expect(j.distanceTodayLightYears).toBeLessThan(m.distanceTodayLightYears)
+    expect(relativeError(j.distanceTodayLightYears, m.distanceTodayLightYears)).toBeLessThan(0.01)
+  })
+
+  it('agrees with Davis and Lineweaver\'s 3.2c for the oldest light\'s recession today, and with their 46 billion within 3 percent', () => {
+    const cmb = runObservableUniverseExperiment(CMB_REDSHIFT)
+    expect(cmb.recessionSpeedTodayOverC).toBeCloseTo(PUBLISHED_DAVIS_LINEWEAVER_2004.cmbRecessionSpeedTodayOverC, 0)
+    expect(Math.abs(cmb.recessionSpeedTodayOverC - PUBLISHED_DAVIS_LINEWEAVER_2004.cmbRecessionSpeedTodayOverC)).toBeLessThan(0.1)
+    expect(relativeError(cmb.distanceTodayLightYears, PUBLISHED_DAVIS_LINEWEAVER_2004.particleHorizonLightYears)).toBeLessThan(0.04)
+  })
+
+  it('carries the published values read on 2026-11-30', () => {
+    expect(PLANCK_ACOUSTIC_SCALE).toEqual({ soundHorizonMpc: 144.57, soundHorizonUncertaintyMpc: 0.22, hundredThetaStar: 1.04119, hundredThetaStarUncertainty: 0.00029 })
+    expect(PUBLISHED_DAVIS_LINEWEAVER_2004).toEqual({ particleHorizonLightYears: 46e9, cmbRecessionSpeedTodayOverC: 3.2, cmbRecessionSpeedAtEmissionOverC: 58.1, eventHorizonRedshift: 1.8 })
+    expect(PUBLISHED_NASA_SIZE).toEqual({ diameter2025LightYears: 92e9, radius2006LightYears: 47e9 })
+    expect(PUBLISHED_MOMZ14).toEqual({ redshift: 14.44, yearsAfterBigBang: 280e6, lightTravelYears: 13.5e9, ageYears: 13.8e9 })
+    expect(PUBLISHED_JADES_GS_Z14_0).toEqual({ redshift: 14.32, yearsAfterBigBang: 290e6 })
+    // NASA's diameter is twice a 46 billion radius
+    expect(PUBLISHED_NASA_SIZE.diameter2025LightYears / 2).toBeCloseTo(46e9, -8)
   })
 })

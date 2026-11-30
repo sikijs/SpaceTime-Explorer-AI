@@ -475,3 +475,64 @@ export function zoomAxisFor(distanceWhenLightLeftLightYears: number): number | n
   if (distanceWhenLightLeftLightYears >= ZOOM_AXES_LIGHT_YEARS[ZOOM_AXES_LIGHT_YEARS.length - 1]) return null
   return ZOOM_AXES_LIGHT_YEARS.find((axis) => distanceWhenLightLeftLightYears <= axis) ?? null
 }
+
+// ---------------------------------------------------------------------------------------------
+// Added detail (2026-11-30): where the real figures come from, and a real galaxy's three distances
+// (docs/audit/cosmology/08-enrichment-draft-wording.md, section 0; each source checked against raw page text on 2026-11-30).
+
+// Planck 2018 VI (arXiv:1807.06209), Table 2, column "TT,TE,EE+lowE+lensing+BAO": the comoving sound horizon at recombination
+// r* = 144.57 +/- 0.22 Mpc and 100 theta* = 1.04119 +/- 0.00029. The paper defines "theta* = r*/D_M, where r* is the comoving sound
+// horizon at recombination ... and D_M is the comoving angular diameter distance". Its table prints no D_M row.
+export const PLANCK_ACOUSTIC_SCALE = {
+  soundHorizonMpc: 144.57,
+  soundHorizonUncertaintyMpc: 0.22,
+  hundredThetaStar: 1.04119,
+  hundredThetaStarUncertainty: 0.00029,
+}
+
+// The comoving distance to the oldest light's source today, D_M = r* / theta*, in light-years (about 45.29 billion): our calculation from the
+// two published numbers above, not a figure the paper prints.
+export function planckDistanceToOldestLightLightYears(): number {
+  const thetaStar = PLANCK_ACOUSTIC_SCALE.hundredThetaStar / 100
+  return (PLANCK_ACOUSTIC_SCALE.soundHorizonMpc / thetaStar) * LIGHT_YEARS_PER_MPC
+}
+// Its uncertainty from the two published uncertainties added in quadrature (about 0.07 billion light-years).
+export function planckDistanceUncertaintyLightYears(): number {
+  const relative = Math.hypot(
+    PLANCK_ACOUSTIC_SCALE.soundHorizonUncertaintyMpc / PLANCK_ACOUSTIC_SCALE.soundHorizonMpc,
+    PLANCK_ACOUSTIC_SCALE.hundredThetaStarUncertainty / PLANCK_ACOUSTIC_SCALE.hundredThetaStar,
+  )
+  return planckDistanceToOldestLightLightYears() * relative
+}
+
+// Gott and others 2005 (astro-ph/0310571), equation 13: "the co-moving radius of the cosmic microwave background is ... 14,000 Mpc" (with
+// WMAP-era values: Omega_m about 0.27, Omega_Lambda 0.73). 14,000 Mpc is the page's 45.7 billion light-years.
+export const PUBLISHED_GOTT_2005 = { comovingRadiusCmbMpc: 14000 }
+export function gottRadiusLightYears(): number {
+  return PUBLISHED_GOTT_2005.comovingRadiusCmbMpc * LIGHT_YEARS_PER_MPC
+}
+
+// Davis and Lineweaver 2004 (astro-ph/0310808), for (Omega_M, Omega_Lambda) = (0.3, 0.7): "about 46 Glyr, the current distance to the particle
+// horizon"; the oldest light's source recedes at 3.2c today and did at 58.1c when the light left; "galaxies with redshift z ~ 1.8 are
+// currently crossing our event horizon".
+export const PUBLISHED_DAVIS_LINEWEAVER_2004 = {
+  particleHorizonLightYears: 46e9,
+  cmbRecessionSpeedTodayOverC: 3.2,
+  cmbRecessionSpeedAtEmissionOverC: 58.1,
+  eventHorizonRedshift: 1.8,
+}
+
+// NASA, "How Big is Space? We Asked a NASA Expert: Episode 61" (21 May 2025): "the observable universe is about 92 billion light-years across";
+// NASA Cosmic Times (2006): "47 billion light years away ... 94 billion light years across" (read through a fetch tool only).
+export const PUBLISHED_NASA_SIZE = { diameter2025LightYears: 92e9, radius2006LightYears: 47e9 }
+
+// NASA, MoM-z14 (28 January 2026): redshift 14.44, "only 280 million years after the universe began", light travelling "for about 13.5 of the
+// universe's estimated 13.8 billion years". NASA and ESA, JADES-GS-z14-0 (30 May 2024): redshift 14.32, 290 million years after the Big Bang.
+export const PUBLISHED_MOMZ14 = { redshift: 14.44, yearsAfterBigBang: 280e6, lightTravelYears: 13.5e9, ageYears: 13.8e9 }
+export const PUBLISHED_JADES_GS_Z14_0 = { redshift: 14.32, yearsAfterBigBang: 290e6 }
+
+// A real galaxy's three distances in this page's model (H0 = 70, 70 percent dark energy), and how today's distance compares with the distance
+// its light travelled. NASA prints the light-travel time only, so the other numbers are calculated here.
+export function realGalaxyThreeDistances(redshift: number): ObservableUniverseResult {
+  return runObservableUniverseExperiment(redshift)
+}
