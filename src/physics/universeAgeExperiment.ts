@@ -385,3 +385,95 @@ export function valuesTable(): ValuesRow[] {
 export function percentDifference(value: number, reference: number): number {
   return ((value - reference) / reference) * 100
 }
+
+// ---- Added detail (2026-11-30): why 13.47 is not 13.797, and how the Hubble constant moves the age ----
+
+// Published values read on 2026-11-30 (raw page text unless noted; docs/audit/cosmology/06-enrichment-draft-wording.md, section 0).
+// Cimatti and Moresco 2023 (arXiv:2302.07899), abstract: "We selected the oldest objects (>13.3 Gyr)" (a selection cut, not a stated lower
+// limit on the universe's age), "assuming Omega_M = 0.3 +/- 0.02", "H0 < 70.6 km/s/Mpc when selecting the most accurate estimates" and
+// "H0 < 73.0 with a probability of 90.3%" for averaged ages.
+export const PUBLISHED_CIMATTI_MORESCO = {
+  selectionCutYears: 13.3e9,
+  hubbleConstantLimitIndividual: 70.6,
+  hubbleConstantLimitAveraged: 73.0,
+  limitAveragedProbabilityPercent: 90.3,
+  matterShare: 0.3,
+}
+// Valcin and others, arXiv:2503.19481 (2025): oldest globular clusters 13.39 +/- 0.10 (stat) +/- 0.23 (sys) Gyr, universe 13.57 (+0.16 -0.14 stat,
+// +/- 0.23 sys). arXiv:2603.04872 (2026): metal-poor clusters 13.61 +/- 0.25 +/- 0.23, universe 13.81 +/- 0.25 +/- 0.23 after a conservative delay.
+export const PUBLISHED_VALCIN = {
+  y2025: { clusterYears: 13.39e9, universeYears: 13.57e9, statYears: 0.1e9, sysYears: 0.23e9 },
+  y2026: { clusterYears: 13.61e9, universeYears: 13.81e9, statYears: 0.25e9, sysYears: 0.23e9 },
+}
+// NASA, "Hubble Constant and Tension" (4 Aug 2025): before Hubble's launch the age was estimated "anywhere from 9.7 billion years to 19.5 billion years".
+export const PUBLISHED_PRE_HUBBLE_AGE_RANGE = { lowYears: 9.7e9, highYears: 19.5e9 }
+// NASA/Hubble, "Hubble Uncovers Oldest 'Clocks' in Space" (24 Apr 2002): white dwarfs in M4 "12 to 13 billion years old".
+export const PUBLISHED_HST_WHITE_DWARFS_2002 = { lowYears: 12e9, highYears: 13e9 }
+
+// The Hubble constants of the table in the tutor: Planck-like, this page's own, and the two highest space-telescope values (NASA: "around 70-76").
+export const HUBBLE_CONSTANT_TABLE_VALUES = [PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC, HUBBLE_CONSTANT_KM_PER_S_PER_MPC, 73, 76]
+
+// The Hubble time in billions of years for a Hubble constant: 1 / H0, about 977.8 / H0.
+export function hubbleTimeBillionYearsFor(hubbleConstant: number): number {
+  return hubbleTimeForYears(hubbleConstant) / 1e9
+}
+
+// The age divided by the Hubble time: depends only on the dark energy share (0.667 for none, 0.951 at 0.685, 1 would be the Hubble time).
+export function ageFactor(darkEnergyFraction: number): number {
+  return universeAgeYears(darkEnergyFraction) / hubbleTimeForYears(HUBBLE_CONSTANT_KM_PER_S_PER_MPC)
+}
+
+export interface HubbleConstantAgeRow {
+  hubbleConstant: number
+  ageYears: number
+  olderThanMarker: boolean
+}
+// The age at each Hubble constant of the table, with the Planck-like share, and whether it is above the 13.3 marker.
+export function hubbleConstantAgeRows(darkEnergyFraction: number = PLANCK_LIKE_DARK_ENERGY_FRACTION): HubbleConstantAgeRow[] {
+  return HUBBLE_CONSTANT_TABLE_VALUES.map((h0) => {
+    const ageYears = universeAgeYears(darkEnergyFraction, h0)
+    return { hubbleConstant: h0, ageYears, olderThanMarker: ageYears > OLDEST_STARS_AGE_YEARS }
+  })
+}
+
+// The Hubble constant (to 1e-6) at which the age equals `ageYears` for a share, by bisection; the age falls as the constant rises.
+export function hubbleConstantForAge(ageYears: number, darkEnergyFraction: number = PLANCK_LIKE_DARK_ENERGY_FRACTION): number {
+  let low = 30
+  let high = 150
+  for (let i = 0; i < 60; i++) {
+    const middle = (low + high) / 2
+    if (universeAgeYears(darkEnergyFraction, middle) > ageYears) low = middle
+    else high = middle
+  }
+  return (low + high) / 2
+}
+
+export interface InputSwapAges {
+  thisPage: number // 70 km/s per Mpc, 70 percent
+  onlyHubbleConstant: number // 67.4, 70 percent
+  onlyShare: number // 70, 68.5 percent
+  both: number // 67.4, 68.5 percent (the Planck-like pair)
+  hubbleConstantEffectYears: number
+  shareEffectYears: number
+  bothEffectYears: number
+}
+// The 2 x 2 of the tutor's point 7: which of the page's two inputs accounts for the gap to Planck's age.
+export function inputSwapAges(): InputSwapAges {
+  const h0 = HUBBLE_CONSTANT_KM_PER_S_PER_MPC
+  const pairH0 = PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC
+  const best = BEST_FIT_DARK_ENERGY_FRACTION
+  const pairShare = PLANCK_LIKE_DARK_ENERGY_FRACTION
+  const thisPage = universeAgeYears(best, h0)
+  const onlyHubbleConstant = universeAgeYears(best, pairH0)
+  const onlyShare = universeAgeYears(pairShare, h0)
+  const both = universeAgeYears(pairShare, pairH0)
+  return {
+    thisPage,
+    onlyHubbleConstant,
+    onlyShare,
+    both,
+    hubbleConstantEffectYears: onlyHubbleConstant - thisPage,
+    shareEffectYears: onlyShare - thisPage,
+    bothEffectYears: both - thisPage,
+  }
+}

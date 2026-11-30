@@ -5,7 +5,16 @@ import {
   EARLY_EXAMPLE_YEARS,
   GUESS_ARROW_LENGTH_YEARS,
   OLDEST_STARS_AGE_YEARS,
+  PUBLISHED_CIMATTI_MORESCO,
+  PUBLISHED_HST_WHITE_DWARFS_2002,
   PUBLISHED_PLANCK,
+  PUBLISHED_PRE_HUBBLE_AGE_RANGE,
+  PUBLISHED_VALCIN,
+  ageFactor,
+  hubbleConstantAgeRows,
+  hubbleConstantForAge,
+  hubbleTimeBillionYearsFor,
+  inputSwapAges,
   actualDarkEnergyAge,
   actualMatterOnlyAge,
   checkUp,
@@ -371,5 +380,70 @@ describe('percentDifference', () => {
     expect(percentDifference(110, 100)).toBeCloseTo(10, 9)
     expect(percentDifference(90, 100)).toBeCloseTo(-10, 9)
     expect(percentDifference(hubbleTimeYears(), PUBLISHED_PLANCK.ageYears)).toBeCloseTo(1.24, 1)
+  })
+})
+
+describe('added detail (2026-11-30): the Hubble constant and the age', () => {
+  const planckShare = PLANCK_LIKE_DARK_ENERGY_FRACTION
+  const planckH0 = PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC
+
+  it('makes age times Hubble constant the same at a fixed share: the age is proportional to 1 / H0', () => {
+    const product = (h0: number) => universeAgeYears(planckShare, h0) * h0
+    for (const h0 of [60, 67.4, 70, 73, 76, 90]) expect(product(h0)).toBeCloseTo(product(70), 3)
+    expect(universeAgeYears(0.7, 140)).toBeCloseTo(universeAgeYears(0.7, 70) / 2, 3)
+    expect(universeAgeYears(0, 105)).toBeCloseTo((universeAgeYears(0, 70) * 70) / 105, 3)
+  })
+
+  it('gives the Planck age with the Planck-like pair (13.80) and falls as the Hubble constant rises', () => {
+    const rows = hubbleConstantAgeRows()
+    expect(rows.map((r) => r.hubbleConstant)).toEqual([67.4, 70, 73, 76])
+    expect(rows[0].ageYears / 1e9).toBeCloseTo(13.8, 2)
+    expect(Math.abs(rows[0].ageYears - PUBLISHED_PLANCK.ageYears)).toBeLessThan(PUBLISHED_PLANCK.ageUncertaintyYears)
+    for (let i = 1; i < rows.length; i++) expect(rows[i].ageYears).toBeLessThan(rows[i - 1].ageYears)
+    expect(rows.map((r) => (r.ageYears / 1e9).toFixed(2))).toEqual(['13.80', '13.28', '12.74', '12.24'])
+  })
+
+  it('marks which ages are above the 13.3 marker: only the first two', () => {
+    expect(hubbleConstantAgeRows().map((r) => r.olderThanMarker)).toEqual([true, false, false, false])
+    expect(hubbleConstantAgeRows(0.7).map((r) => r.olderThanMarker)).toEqual([true, true, false, false])
+    expect(OLDEST_STARS_AGE_YEARS).toBe(PUBLISHED_CIMATTI_MORESCO.selectionCutYears)
+  })
+
+  it('finds the Hubble constant that gives a requested age, and it is about 69.9 for 13.3 at the Planck-like share', () => {
+    const h0 = hubbleConstantForAge(OLDEST_STARS_AGE_YEARS)
+    expect(h0).toBeCloseTo(69.9, 1)
+    expect(universeAgeYears(planckShare, h0)).toBeCloseTo(OLDEST_STARS_AGE_YEARS, 0)
+    expect(hubbleConstantForAge(universeAgeYears(0.7, 73), 0.7)).toBeCloseTo(73, 5)
+    expect(hubbleConstantForAge(PUBLISHED_PLANCK.ageYears)).toBeCloseTo(planckH0, 1)
+  })
+
+  it('gives the 2 x 2 of the tutor: 13.47, 13.99, 13.28 and 13.80, with the effects +0.52, -0.18 and +0.33', () => {
+    const swap = inputSwapAges()
+    expect((swap.thisPage / 1e9).toFixed(2)).toBe('13.47')
+    expect((swap.onlyHubbleConstant / 1e9).toFixed(2)).toBe('13.99')
+    expect((swap.onlyShare / 1e9).toFixed(2)).toBe('13.28')
+    expect((swap.both / 1e9).toFixed(2)).toBe('13.80')
+    expect(swap.hubbleConstantEffectYears / 1e9).toBeCloseTo(0.52, 2)
+    expect(swap.shareEffectYears / 1e9).toBeCloseTo(-0.18, 2)
+    expect(swap.bothEffectYears / 1e9).toBeCloseTo(0.33, 2)
+    // the effects do not simply add: 0.52 - 0.18 is 0.34, not 0.33
+    expect(swap.hubbleConstantEffectYears + swap.shareEffectYears).not.toBeCloseTo(swap.bothEffectYears, 3)
+  })
+
+  it('has the age factor 2/3 with no dark energy and 0.951 at the Planck-like share, and the Hubble time 977.8 / H0', () => {
+    expect(ageFactor(0)).toBeCloseTo(2 / 3, 12)
+    expect(ageFactor(planckShare)).toBeCloseTo(0.951, 3)
+    expect(hubbleTimeBillionYearsFor(1)).toBeCloseTo(977.8, 1)
+    expect(hubbleTimeBillionYearsFor(planckH0) * ageFactor(planckShare)).toBeCloseTo(13.8, 2)
+  })
+
+  it('carries the published values read on 2026-11-30', () => {
+    expect(PUBLISHED_CIMATTI_MORESCO).toEqual({ selectionCutYears: 13.3e9, hubbleConstantLimitIndividual: 70.6, hubbleConstantLimitAveraged: 73.0, limitAveragedProbabilityPercent: 90.3, matterShare: 0.3 })
+    expect(PUBLISHED_VALCIN.y2025.clusterYears).toBe(13.39e9)
+    expect(PUBLISHED_VALCIN.y2025.universeYears).toBe(13.57e9)
+    expect(PUBLISHED_VALCIN.y2026.clusterYears).toBe(13.61e9)
+    expect(PUBLISHED_VALCIN.y2026.universeYears).toBe(13.81e9)
+    expect(PUBLISHED_PRE_HUBBLE_AGE_RANGE).toEqual({ lowYears: 9.7e9, highYears: 19.5e9 })
+    expect(PUBLISHED_HST_WHITE_DWARFS_2002).toEqual({ lowYears: 12e9, highYears: 13e9 })
   })
 })
