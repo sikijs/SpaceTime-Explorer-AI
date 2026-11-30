@@ -230,3 +230,42 @@ Brought to the newer rules of CLAUDE.md §14 and §28 (`docs/AUDIT-PLAN.md`, Rul
   12. **Browser check (agent, 2026-11-07).** Covered the guesses "Lower" and "Less", the picture mid-run and finished, Part 2 at 0.9c, Table 2 and the tutor's questions and explanation. Commits `18d5f0a`, `9567a46`, `cdc52ab`.
   13. **Not done, and open.** The owner has not reviewed the finished page, and the two choices beyond the approved draft (guess 1 on Drawing A; "cycles behind" counted against the Emitted wave) are not confirmed. A small label nudge, a wider Panel B margin and a tutor phrasing fix were made after the browser check and not viewed again. Not viewed: Drawing A by eye, the other guess answers, speeds 0 and 0.3c, "Run again", Start over, narrow widths, other browsers, keyboard use, a real learner. The speeds up to 0.9c are a toy range with no source (stated on the page).
 
+## Added detail: GW150914's real stretch beside the toy ones, and what a redshift does to a measured mass (2026-11-29)
+
+Built to `docs/audit/gravitational-waves/05-enrichment-draft-wording.md` at the owner's request (the same added-detail pass as Gravitational Waves 1 to 4, to the standard of 2026-11-28: "use exp 7 of Gravity as the standard for all audits and changes going forward"). The owner answered "all defaults" to the seven decisions of `05-enrichment-gap-report.md`, approved the draft wording and its four decisions ("wording approved. defaults accepted"), and then, after viewing the finished page, said it "looks right". The prediction, Parts 1 and 2, the two Doppler functions, the pictures and captions, the check-up, Tables 1 and 2 and every existing physics number are unchanged.
+
+**What was added**
+* **Introduction:** a neutral "What this page builds on" paragraph (after "The question"; it recalls the toy chirp, time dilation and the word redshift, and gives no answer, which a render test checks).
+* **Part 3:** NASA's illustration of expanding space stretching light, under "What about a real source?". It is the top section (the first 436 of 1,280 rows) of the infographic "What Is Cosmological Redshift?", credit "Illustration: NASA, ESA, Leah Hustak (STScI)", image ID STScI-01EVSWPE65RQJ3W9KKGJ0WQC2A, cropped with no other change (copy in `public/images/gw-redshift/`). The caption was written after the picture was viewed: the "Big Bang" star, three growing circles of space with galaxies of the same size, three arrows each marked "1 Wavelength" (short blue, longer yellow, long red) and a downward arrow marked "Increasing wavelength"; two look-for items in the Look at / What it means / Why it matters form; "Where the real picture comes from" (imagined for explanation, no guess mark). It says the picture draws light, not a gravitational wave.
+* **Tutor:** point 4 reworded (the earlier "needs a velocity correction" was the agent's own and no source supports it; it now says a real detection has to untangle the whole redshift and that for a very distant source the larger part is the expansion of space). New point 8: GW150914's redshift of about 0.09 (paper's range 0.05 to 0.12) is a stretch of about 1.09 (1.05 to 1.12), beside the toy's 1.50 and 1.73 at 0.5c: 0.73 beyond 1 for the toy against 0.09 for GW150914, about 8.1 times as much. New point 9: the paper gives masses in the source frame and says "to convert to the detector frame multiply by (1 + z)", so 36 and 29 Suns become about 39 and 32; the LSC says measured masses "appear to be larger than they really are"; a slower-reel comparison flagged in the draft as the agent's own. The two points are the exported component `GravitationalWaveRedshiftRealPoints`.
+* **Links and notes:** the infographic link's description now says its first part is the picture in Part 3; the paper link's says it is also used for the note under Table I; the note under the list now says the tutor's detector-frame masses are calculated here from the paper's source-frame masses and conversion.
+* **Physics module:** `GW150914_REDSHIFT`, `GW150914_SOURCE_FRAME_MASSES`, `stretchForRedshift`, `detectorFrameMass` and `realRedshiftFacts`; 6 new tests (29 in the file). 5 new render tests (14 in the file). The full suite, the type check and the build pass (4,901 tests).
+
+**Differences from the draft, as built**
+* **No new link.** The draft's section 5 said one new link, the Webb infographic. It was already in the list (checked 7 November). Its description was extended instead.
+* **The crop** is 436 rows (the first attempts at 410 and 425 cut off the third arrow and its caption line).
+* **Point 8 gives "about 8.1 times"** (the module's 0.732 ÷ 0.09), where the draft said "about eight".
+
+**Corrections and findings**
+* **No page read states that a redshift z means a stretch of 1 + z.** The paper gives (1 + z) only for converting masses; NASA's pages say "stretched to longer wavelengths" with no formula. Point 8 says so on the page ("the usual meaning of z, and it is not stated on the pages this one links to"). The owner accepted this as flagged.
+* **The gap report's claim that the sources separate motion from expansion was wrong.** None of the three pages read does; the LSC page calls the redshift a clue to "the source's velocity away from us". The distinction is this specification's own (Learning Objective 4). The existing sentence "stretches gravitational waves and light alike" and the Hubble link's description ("different from redshift caused by an object moving away through space") go beyond the pages read; both were left as they are (the owner's default), and are open.
+* **The LSC page's figures** carry "© LIGO 2024. All rights reserved" and no open licence, so none is used.
+
+**Source status (read 2026-11-29)**
+
+| Claim | Source | Status |
+|---|---|---|
+| z = 0.09 (+0.03, -0.04); 410 Mpc (+160, -180); source-frame masses 36 and 29 Suns; all 90% credible intervals | Abbott et al., PRL 116, 061102 (2016), arXiv:1602.03837 | Abstract (a helper); body through a locally decoded PDF |
+| "Masses are given in the source frame; to convert to the detector frame multiply by (1 + z)"; the chirp mass is written with the observed frequency | the same paper, Table I's note and the chirp-mass paragraph | Body through a locally decoded PDF (the agent) |
+| Measured masses "appear to be larger than they really are", redshifted by the cosmic expansion "just like the light from a receding galaxy" | LSC science summary, "Improving measurements of the cosmic expansion with gravitational waves" | Read through a helper |
+| Expanding space stretches light to longer wavelengths; "Stars and galaxies maintain their size, but the space between them grows"; credit "NASA, ESA, Leah Hustak (STScI)" | NASA Science, "What Is Cosmological Redshift?" and "Cosmological Redshift" | Read through helpers; the picture itself was viewed by the agent |
+| NASA content "generally not subject to copyright"; educational web use allowed; "NASA should be acknowledged as the source" | NASA, "Images and Media" (updated 27 Oct 2026) | Read through a helper |
+| A redshift z is a stretch of 1 + z | | **No page read states it**; flagged on the page |
+| A slower-reel comparison | | **No source**; the agent's own, in the draft |
+| Whether and how redshifts are given for the catalogue's events ("since then") | | **Not read**: a helper's fetch of the GWOSC and LIGO catalogue pages was refused by the system; no other route was tried; no point added |
+
+**Open**
+* **Rereading:** the LSC, NASA and arXiv-abstract quotations came through helpers and must be checked against the live pages. The paper's licence version is unconfirmed (arXiv lists CC BY 4.0; the PDF's footer links CC BY 3.0).
+* **Unsourced or over-reaching wording left in place** (the owner's default): "1 + z" as the definition of the stretch; the Hubble link's description; the real-source sentence; the lamp derivation and film-reel comparison from the first audit.
+* **No "since then" point** and no field guide (Gravitational Waves 1's covers the field).
+* **Not checked by the agent:** the page in a browser (the owner viewed it and said it looks right); the cropped picture's display at narrow widths; dark mode; other browsers; keyboard use; a real learner.

@@ -1,0 +1,59 @@
+# Draft wording: Gravitational Waves Experiment 5, added detail
+Date: 2026-11-29 | Status: **BUILT on 2026-11-29; the owner approved the wording and the defaults, then viewed the page and said it "looks right". Differences from this draft are listed under "Differences from the draft, as built" in the specification: section 5 was wrong (the infographic link was already in the list), the crop is 436 rows, and point 8 says "about 8.1 times".** Was: draft for approval. The owner answered "all defaults" to the seven decisions of `05-enrichment-gap-report.md`. Where a default could not be followed as written, this draft says so (findings 4 and 5, and the picture's place).
+
+## Sources read on 2026-11-29 (what was and was not read)
+| Source | What was read | Used for |
+|---|---|---|
+| Abbott et al., PRL 116, 061102 (2016), arXiv:1602.03837 (arXiv lists it CC BY 4.0; the PDF's footer link points at CC BY 3.0, so the version is unconfirmed, but it is a Creative Commons Attribution paper) | abstract (a helper); **the body through a locally decoded PDF (agent)**: Table I's note, the chirp-mass paragraph | z = 0.09 (+0.03, -0.04), distance 410 Mpc (+160, -180), both 90% credible intervals; source-frame masses 36 (+5, -4) and 29 (+4, -4) Suns; "Masses are given in the source frame; to convert to the detector frame multiply by (1 + z)"; the chirp mass is written with "the observed frequency and its time derivative" |
+| LSC science summary "Improving measurements of the cosmic expansion with gravitational waves" (read by a helper) | the whole page | "the BBH masses that we measure, in the reference frame of our LIGO and Virgo detectors, are redshifted by the cosmic expansion", "the BBH masses appear to be larger than they really are", "just like the light from a receding galaxy is similarly stretched to longer (redder) wavelengths". Its figures carry "© LIGO 2024. All rights reserved" and no open licence, so **none is used** |
+| NASA Science "Cosmological Redshift" (Hubble) and the Webb infographic "What Is Cosmological Redshift?" (helper) | both pages | "stretched to longer wavelengths" by expanding space; "Stars and galaxies maintain their size, but the space between them grows". Credit on both: "NASA, ESA, Leah Hustak (STScI)"; image ID STScI-01EVSWPE65RQJ3W9KKGJ0WQC2A |
+| NASA "Images and Media" guidelines (updated 27 Oct 2026, helper) | the usage page | "generally are not subject to copyright", educational web use allowed, "NASA should be acknowledged as the source" |
+| **Not read / not usable:** GWOSC and LIGO catalogue pages (a helper's fetch was refused by the system, so there is no "since then" source); the PRL page (403); LIGO's "Legal & Acknowledgment" page; the infographic file itself (it must be **viewed** before it is used) | | not used |
+
+## Findings (please read first)
+1. **No page read states that a redshift z means a stretch of 1 + z.** The paper gives (1 + z) only as the factor for converting masses. The NASA pages say "stretched to longer wavelengths" with no formula. The draft below uses "1 + z" for the wave's stretch as the standard definition of redshift, **marked as the agent's own statement, not from a page read.** Please say whether to keep it, or to give only the mass conversion the paper states.
+2. **The GW150914 paper does give the conversion**, so the worked case is sourced: source-frame 36 and 29 Suns times (1 + 0.09) is about 39 and 32 Suns in the detector's frame. The paper's **uncertainty is large** (z from 0.05 to 0.12 at 90%), so the draft says "about" and gives the range of the stretch.
+3. **Correction to the gap report:** it said the sources separate motion through space from the expansion of space. **None of the three pages read does.** The LSC page even calls the redshift a clue to "the source's velocity away from us". The page's existing sentence ("the larger part … is the expansion of space … which stretches gravitational waves and light alike") goes a little beyond them: they say light is stretched by expansion, and that the *measured masses* of black holes are redshifted by it. The distinction itself is the specification's own physics (Learning Objective 4, approved), not a page's. The draft keeps it and adds the source for what is sourced (see 5 below).
+4. **Default 1 (picture in the introduction) is not followed.** The only official, freely reusable picture found is about *expansion* of space, and the introduction is about *motion*. Put before the prediction it would pull the learner toward the wrong effect. It goes beside "What about a real source?" in Part 3, after the run. If you prefer the introduction, say so.
+5. **Default 5 ("since then"):** no source could be read, so **no point is added** and the gap is recorded under "Open".
+6. **The picture has not been viewed.** Its caption below is written from NASA's own description and must be checked against the picture before it is built.
+
+## 1. Introduction (added after "The question"; neutral, §12)
+> **What this page builds on.** Three ideas from earlier pages come back here. From "The Chirp" and the pages after it, you already have a toy gravitational wave whose pitch and loudness build as two objects spiral together. From the Relativity of Time and Motion chapter, you know that a clock on something moving ticks more slowly. From Gravity and Curved Spacetime, you know the word *redshift*: a wave that arrives with a lower pitch than it was sent with. This page puts those three together, and asks what happens when the thing sending the wave is moving.
+
+## 2. Part 3, beside "What about a real source?" (a new credited picture, to be viewed first)
+**"Space stretching light as it travels", NASA's illustration.** Credit line, unaltered: *Illustration: NASA, ESA, Leah Hustak (STScI)*. Acknowledged as NASA's, as its guidelines ask. It is an illustration, not a measurement.
+> **How to read this picture.** NASA's artist drew a wave of light crossing space while the space it crosses grows. *(To be rewritten after the picture is viewed: what is drawn, which way to read it, what each colour and length means.)* The wave is drawn short and tight at the start and long and loose at the end.
+> **Look at:** the wave at the start of its journey and the same wave at the end. **What it means:** the wave itself is the same wave; the space it crossed grew, so it arrived longer. **Why it matters:** this is a different cause of stretching from the motion in this experiment, and for a distant gravitational-wave source it is the larger one.
+> **Where the real picture comes from.** *Imagined for explanation:* an artist's illustration by NASA, ESA and STScI. *Not measured, and not from this page's calculation.* It carries no guess mark.
+
+## 3. Tutor, after point 7 (new points)
+> **8. The real stretch, beside the toy ones.** The first real gravitational wave ever detected, GW150914, had a redshift of about 0.09 (the paper's range is 0.05 to 0.12). A redshift of z means each wave arrives (1 + z) times as long as it was sent, *which is the usual meaning of z and is not stated on the pages this one links to*. So its stretch was about **1.09**, with a range of 1.05 to 1.12: waves about 9 percent longer. In this experiment's run at 0.5c, the everyday stretch was **{f2(run.classicalStretch)}** and the real stretch **{f2(run.realStretch)}**. That is about eight times as much stretch beyond 1 (the toy's 0.73 against the real 0.09). The toy is exaggerated on purpose, so that the effect can be seen; the real one is small. For GW150914 most of this small stretch comes from the expansion of space, the effect in the picture above.
+> **9. What a real redshift does to a measurement.** When scientists measure a gravitational wave, they read off its pitch and how fast it rises, and work out the masses from these. The paper's formula for the masses is written with the *observed* frequency. If the wave has been stretched, those observed numbers are the stretched ones. The paper therefore gives the black holes' masses in the **source frame** (what they were at the source) and says that "to convert to the detector frame multiply by (1 + z)". For GW150914 the source-frame masses were about 36 and 29 Suns, so in the detector's frame they look like about 36 × 1.09 ≈ 39 and 29 × 1.09 ≈ 32 Suns. The LIGO Scientific Collaboration says it the same way: the measured masses "appear to be larger than they really are", just as light from a receding galaxy is stretched to redder wavelengths. A daily-life comparison: a recording played from a slower reel sounds lower, and if you worked out the singer's voice from that alone you would get it wrong, unless you knew how much the reel had slowed. *(That comparison is the agent's own.)*
+
+## 4. Tutor point 4 (reworded; it was the agent's own and said "velocity correction")
+> **4. A real detection has to untangle the whole redshift.** The source's own motion changes the frequency an instrument measures, beyond what the chirp alone would give. For a very distant source the larger part of the redshift is the expansion of space (see Part 3), so scientists have to account for all of it, not only the motion, before they can say what the source was like.
+
+## 5. Links after the tutor (one new; read before approval)
+- **NASA Science, "What Is Cosmological Redshift?" (Webb infographic)** (`https://science.nasa.gov/asset/webb/what-is-cosmological-redshift/`; read 2026-11-29 by a helper): *the illustration above, with a short caption saying that expanding space stretches light to longer wavelengths, and that stars and galaxies keep their size while the space between them grows.* Opens in a new tab. The paper and the LSC summary are already in the list (not repeated).
+- **Gap (§29 rule 3(c)):** no plain official page was found that says a gravitational wave's measured masses are redshifted, apart from the LSC summary already linked.
+
+## 6. Physics module (new tested functions, `gravitationalWaveRedshiftExperiment.ts`)
+- `stretchForRedshift(z)` = 1 + z; `detectorFrameMass(sourceFrameMass, z)` = mass × (1 + z).
+- `GW150914_REDSHIFT = { z: 0.09, zLow: 0.05, zHigh: 0.12 }` and source-frame masses `36`, `29` (constants from the paper, with the 90 percent ranges).
+- `realRedshiftFacts()` returns the stretch (1.09, range 1.05 to 1.12), the detector-frame masses (about 39.2 and 31.6) and the ratio of the toy's excess stretch (`realStretch - 1` at 0.5c) to GW150914's (about 8).
+- Tests: z = 0 gives a stretch of 1 and unchanged masses; the stretch and the detector-frame mass both grow with z; the numbers above; the toy at 0.5c exceeds the real stretch; the range ends are in order.
+
+## 7. Not changed
+No field guide (it is Gravitational Waves 1's). No "since then" point. Nothing before the run changes except the recap paragraph. The two Doppler functions and every existing table, picture and guess mark stay as they are.
+
+## Open
+- Finding 1 (the "1 + z" definition has no read page); finding 3 (the page's existing "stretches gravitational waves and light alike" goes beyond the pages read, and the sources do not separate motion from expansion); the picture must be viewed; no "since then" source; the PDF's licence version (CC BY 4.0 on arXiv, 3.0 in the PDF footer).
+
+## Decisions needed from the owner
+1. **Approve the wording above**, line by line, or say what to change.
+2. **Finding 1:** keep "1 + z" as the standard definition, marked as not from a page read (*recommended*), or give only the paper's mass conversion.
+3. **Finding 4:** the picture in Part 3 (*recommended*), or in the introduction.
+4. **Finding 3:** leave the existing real-source sentence alone and record the gap (*recommended*), or reword it to the LSC's own wording ("the measured masses are redshifted by the cosmic expansion").
+
+**Not checked:** no browser view; the picture and its file have not been viewed; no tests run; the page has not been rebuilt.
