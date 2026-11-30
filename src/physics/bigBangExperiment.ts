@@ -1,7 +1,7 @@
 // This experiment deliberately reuses hubblesLawExperiment.ts's HUBBLE_CONSTANT_KM_PER_S_PER_MPC
 // unchanged rather than redefining it, so this calculation can never silently drift from
 // Experiment 1's own value. See the specification's "Physics Model" and "Required Physics Tests".
-import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from './hubblesLawExperiment'
+import { HUBBLE_1929, HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from './hubblesLawExperiment'
 // Used only by the audit-update functions at the end of this file.
 import {
   GALAXY_PRESETS,
@@ -258,4 +258,20 @@ export function bigBangWorkedExample(distanceMpc: number = GALAXY_PRESETS[0].dis
   const speedKmPerS = recessionSpeedKmPerS(distanceMpc)
   const seconds = distanceKm / speedKmPerS
   return { distanceMpc, distanceKm, speedKmPerS, seconds, years: seconds / SECONDS_PER_YEAR }
+}
+
+// ---- Added detail (2026-11-30, docs/audit/cosmology/02-enrichment-draft-wording.md, section 5) ----
+// ESA's Planck pages, read through a helper's summary on 2026-11-30: the glow was set free after about 380,000 years, when the universe
+// had cooled to around 3000 K; it is about 2.7 K now; its patches differ by about 1 part in 100,000.
+export const GLOW_FACTS = { releaseAgeYears: 380_000, releaseTemperatureK: 3000, todayTemperatureK: 2.7, fluctuationOneIn: 100_000 }
+
+// This page's own division of ESA's two temperatures (about 1,111).
+export function glowCooling(): number {
+  return GLOW_FACTS.releaseTemperatureK / GLOW_FACTS.todayTemperatureK
+}
+
+// What this page's rule gives with Hubble's 1929 constant (500 km/s per Mpc, Cosmology 1), beside NASA's "only 2 billion years old".
+export function hubble1929AgeFacts() {
+  const years = hubbleTimeYearsForH0(HUBBLE_1929.kRecommended)
+  return { years, billions: years / 1e9, shareOfPageAnswer: years / hubbleTimeYears() }
 }

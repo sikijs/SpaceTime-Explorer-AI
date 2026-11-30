@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from './hubblesLawExperiment'
 import {
+  GLOW_FACTS,
+  glowCooling,
+  hubble1929AgeFacts,
   actualAgeAnswer,
   actualTimeAnswer,
   ageGuessMarkerYears,
@@ -259,5 +262,18 @@ describe('the worked example (audit update)', () => {
     const example = bigBangWorkedExample(100)
     expect(example.speedKmPerS).toBeCloseTo(7000, 6)
     expect(example.years / 1e9).toBeCloseTo(13.968, 3)
+  })
+
+  it('the glow: 3000 K then and 2.7 K now divide to about 1,111', () => {
+    expect(glowCooling()).toBeCloseTo(1111.1, 1)
+    expect(GLOW_FACTS.releaseAgeYears).toBe(380_000)
+    expect(GLOW_FACTS.fluctuationOneIn).toBe(100_000)
+  })
+
+  it('Hubble 1929 constant of 500 gives about 2 billion years, a seventh of this page answer', () => {
+    const facts = hubble1929AgeFacts()
+    expect(facts.billions).toBeCloseTo(1.956, 3)
+    expect(Math.abs(facts.billions - 2) / 2).toBeLessThan(0.05)
+    expect(facts.shareOfPageAnswer).toBeCloseTo(70 / 500, 10)
   })
 })
