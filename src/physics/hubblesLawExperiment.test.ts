@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  HUBBLE_1929,
+  hubble1929Facts,
+  realClusterFacts,
+  REAL_CLUSTER_VELOCITIES,
   actualRedshiftAnswer,
   actualSpeedAnswer,
   cosmologicalRedshift,
@@ -263,5 +267,30 @@ describe('the worked example (audit update)', () => {
 
   it('stretches a wavelength by exactly 1 + z', () => {
     expect(stretchedWavelengthNm(500, 100)).toBeCloseTo(500 * (1 + cosmologicalRedshift(100)), 10)
+  })
+
+  it('Hubble 1929 numbers sit beside the page: 500 / 70 and 16.5 / 2', () => {
+    const facts = hubble1929Facts()
+    expect(facts.kRatio).toBeCloseTo(7.143, 3)
+    expect(facts.virgoRatio).toBeCloseTo(8.25, 10)
+    expect(facts.virgoSpeedAtHubblesDistanceKmPerS).toBe(140)
+    expect(HUBBLE_1929.velocityObjects).toBe(46)
+    expect(HUBBLE_1929.distanceObjects).toBe(24)
+    expect(HUBBLE_1929.minDistanceMpc).toBe(0.032)
+    expect(HUBBLE_1929.maxDistanceMpc).toBe(2.0)
+    expect(HUBBLE_1929.minVelocityKmPerS).toBe(-220)
+    expect(HUBBLE_1929.maxVelocityKmPerS).toBe(1090)
+    expect(Math.abs(HUBBLE_1929.kRecommended - HUBBLE_1929.kObjects.value)).toBeLessThanOrEqual(HUBBLE_1929.kObjects.uncertainty)
+    expect(Math.abs(HUBBLE_1929.kRecommended - HUBBLE_1929.kGroups.value)).toBeLessThanOrEqual(HUBBLE_1929.kGroups.uncertainty)
+  })
+
+  it('real clusters: the calculated speeds come from the page rule', () => {
+    const facts = realClusterFacts()
+    expect(facts.comaCalculatedKmPerS).toBe(recessionSpeedKmPerS(100))
+    expect(facts.comaCalculatedKmPerS).toBe(7000)
+    expect(facts.comaDifferenceShare).toBeCloseTo(194 / 7000, 10)
+    expect(facts.virgoCalculatedKmPerS).toBeCloseTo(1155, 10)
+    expect(facts.virgoCalculatedAtEssayDistanceKmPerS).toBe(1400)
+    expect(REAL_CLUSTER_VELOCITIES.virgo.essayDistanceRangeMpc).toEqual([15, 22])
   })
 })

@@ -236,3 +236,47 @@ export function workedExample(distanceMpc: number = PART1_NEAR_DISTANCE_MPC): Wo
     arrivalWavelengthNm: stretchedWavelengthNm(WORKED_EXAMPLE_WAVELENGTH_NM, distanceMpc),
   }
 }
+
+// ---- Added detail (2026-11-30, docs/audit/cosmology/01-enrichment-draft-wording.md, section 5) ----
+// Hubble's 1929 paper (PNAS 15(3), 168-173), read by the agent from the page scans on 2026-11-30 (pages 168 to 170): 46 speeds but
+// distances for only 24 (Table 1, in units of 10^6 parsecs, i.e. Mpc); the two fits and the round figure he recommended, in km/s per
+// 10^6 parsecs; the four farthest were in the Virgo Cluster, put at 2 x 10^6 parsecs.
+export const HUBBLE_1929 = {
+  velocityObjects: 46,
+  distanceObjects: 24,
+  minDistanceMpc: 0.032,
+  maxDistanceMpc: 2.0,
+  minVelocityKmPerS: -220,
+  maxVelocityKmPerS: 1090,
+  kObjects: { value: 465, uncertainty: 50 },
+  kGroups: { value: 513, uncertainty: 60 },
+  kRecommended: 500,
+  virgoDistanceMpc: 2.0,
+}
+
+// How Hubble's numbers sit beside this page's. Arithmetic only: the paper does not say why its distances were small.
+export function hubble1929Facts() {
+  return {
+    kRatio: HUBBLE_1929.kRecommended / HUBBLE_CONSTANT_KM_PER_S_PER_MPC,
+    virgoRatio: PART1_NEAR_DISTANCE_MPC / HUBBLE_1929.virgoDistanceMpc,
+    virgoSpeedAtHubblesDistanceKmPerS: recessionSpeedKmPerS(HUBBLE_1929.virgoDistanceMpc),
+  }
+}
+
+// Database and essay values, read through helpers' summaries on 2026-11-30 (NASA/IPAC NED object pages; Binggeli's NED essay on the
+// Virgo Cluster). Single figures, not a test of the rule.
+export const REAL_CLUSTER_VELOCITIES = {
+  coma: { distanceMpc: PUBLISHED_COMA.distanceMpc, nedKmPerS: 7194, nedRedshift: 0.023997 },
+  virgo: { nedKmPerS: 1307, essayKmPerS: 1100, essayDistanceMpc: 20, essayDistanceRangeMpc: [15, 22] as [number, number] },
+}
+
+export function realClusterFacts() {
+  const { coma, virgo } = REAL_CLUSTER_VELOCITIES
+  const comaCalculated = recessionSpeedKmPerS(coma.distanceMpc)
+  return {
+    comaCalculatedKmPerS: comaCalculated,
+    comaDifferenceShare: (coma.nedKmPerS - comaCalculated) / comaCalculated,
+    virgoCalculatedKmPerS: recessionSpeedKmPerS(PART1_NEAR_DISTANCE_MPC),
+    virgoCalculatedAtEssayDistanceKmPerS: recessionSpeedKmPerS(virgo.essayDistanceMpc),
+  }
+}
