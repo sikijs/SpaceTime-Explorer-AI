@@ -1,13 +1,24 @@
 import { useState } from 'react'
 import {
   OBSERVED_RING_ARCSECONDS,
+  OBSERVED_TOTAL_MASS_SOLAR_MASSES,
+  PUBLISHED_ANDERSSON_MADEJSKI_2004,
+  PUBLISHED_BROADHURST_TEXT,
+  PUBLISHED_COE_2010,
+  PUBLISHED_LIMOUSIN_2007,
+  PUBLISHED_UMETSU_2015,
   VISIBLE_MASS_FRACTION,
+  limousinComparison,
   markFourTimesGuess,
   markRingSizeGuess,
   ringComparisonExample,
+  ringMassShareOfVirialMass,
+  visibleShareRows,
   workedOutVisibleShare,
 } from '../physics/gravitationalLensingExperiment'
 import type { FourTimesGuess, RingSizeGuess } from '../physics/gravitationalLensingExperiment'
+import { BulletClusterFigure } from './GravitationalLensingFigures'
+import { massLabel } from './GravitationalLensingPictures'
 
 // Cosmology, Experiment 7, Part 4: the tutor (docs/audit/cosmology/07-draft-wording.md, section 6).
 // The observe and compare steps state no outcome and no verdict (CLAUDE.md §12, §13); the explanation marks each guess, and nowhere
@@ -43,6 +54,7 @@ const fourTimesMarks: Record<FourTimesGuess, string> = {
 }
 
 const paragraph = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+const indented = { margin: '0 0 1rem 1.25rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 const a = (v: number) => v.toFixed(1)
 
 // The question for each step before the explanation. None of them states an outcome or a verdict (§12, §13).
@@ -118,6 +130,9 @@ export function GravitationalLensingExplanation({ predictedRingSize, predictedFo
   const e = ringComparisonExample()
   const share = workedOutVisibleShare()
   const visiblePercent = Math.round(VISIBLE_MASS_FRACTION * 100)
+  const limousin = limousinComparison()
+  const rows = visibleShareRows()
+  const coe = PUBLISHED_COE_2010
   return (
     <div>
       <p style={paragraph}>
@@ -143,8 +158,28 @@ export function GravitationalLensingExplanation({ predictedRingSize, predictedFo
       <p style={paragraph}>
         <strong>7. Lensing says how much mass there is, and where, but not what it is made of.</strong> No source read for this page says what dark matter is made of, and nothing in this experiment tells us.
       </p>
+      <p style={paragraph}>
+        <strong>8. How astronomers really weigh a cluster.</strong> The ring weighs only the middle. In this page the mass inside the ring is {massLabel(OBSERVED_TOTAL_MASS_SOLAR_MASSES)} solar masses, and the ring&rsquo;s radius, {OBSERVED_RING_ARCSECONDS} arcseconds, is about {coe.einsteinRadiusKpc} kiloparsecs (kpc) from the cluster&rsquo;s centre (Coe and others 2010; 1 kpc is 3,260 light-years). Their model puts about {massLabel(coe.virialMassSolarMasses)} solar masses inside the cluster&rsquo;s whole virial radius of {coe.virialRadiusMpc.toFixed(1)} Mpc, <strong>about {Math.round(1 / ringMassShareOfVirialMass())} times as much</strong> (a different region, from a model that also uses weak lensing). ESA/Hubble puts it this way: &ldquo;Strong lensing gives a much more precise indication of the mass at the cluster&rsquo;s core whilst weak lensing provides valuable information about the mass surrounding the cluster core.&rdquo; Strong lensing is the rings, arcs and multiple images of this page. Weak lensing is the tiny stretching of the shapes of many faraway galaxies; it reaches farther out and is the method behind the large mass maps.
+        <em> A map picture:</em> strong lensing is like measuring a mountain&rsquo;s peak from a helicopter close to the top, weak lensing like estimating the whole mountain&rsquo;s size from how far away its shadow falls.
+      </p>
+      <p style={paragraph}>
+        <strong>9. How sure are the numbers?</strong> The {OBSERVED_RING_ARCSECONDS} arcseconds is not a guess: Coe and others (2010) and Umetsu and others (2015) both give <strong>{coe.einsteinRadiusArcseconds.toFixed(1)} &plusmn; {coe.uncertaintyArcseconds.toFixed(1)} arcseconds</strong> for a lensed galaxy at redshift {coe.sourceRedshift}, and Broadhurst and others (2005) give approximately {PUBLISHED_BROADHURST_TEXT.einsteinRadiusArcseconds} ({PUBLISHED_BROADHURST_TEXT.lowArcseconds} to {PUBLISHED_BROADHURST_TEXT.highArcseconds}) in their text. The Einstein radius depends on how far away the lensed galaxy is. The mass: Limousin and others (2007) give <strong>{(PUBLISHED_LIMOUSIN_2007.massSolarMasses / 1e14).toFixed(2)} &plusmn; {(PUBLISHED_LIMOUSIN_2007.uncertaintySolarMasses / 1e14).toFixed(2)} &times; 10¹⁴</strong> solar masses inside {PUBLISHED_LIMOUSIN_2007.radiusArcseconds} arcseconds, against this page&rsquo;s {massLabel(limousin.pageMassSolarMasses)} inside {OBSERVED_RING_ARCSECONDS}. Because the mass inside a ring grows as the ring&rsquo;s radius squared, the {(PUBLISHED_LIMOUSIN_2007.massSolarMasses / 1e14).toFixed(2)} at {PUBLISHED_LIMOUSIN_2007.radiusArcseconds} would be about {(limousin.scaledMassSolarMasses / 1e14).toFixed(2)} &times; 10¹⁴ at {OBSERVED_RING_ARCSECONDS} (calculated here). Close, with different assumptions behind each. The visible share is the least certain: this page uses {visiblePercent} percent; for Abell 1689 the X-ray gas alone is <strong>{(PUBLISHED_ANDERSSON_MADEJSKI_2004.gasFraction * 100).toFixed(1)} &plusmn; {(PUBLISHED_ANDERSSON_MADEJSKI_2004.uncertainty * 100).toFixed(1)} percent</strong> (Andersson and Madejski 2004) or about <strong>{Math.round(PUBLISHED_UMETSU_2015.gasFraction * 100)} percent</strong> inside {PUBLISHED_UMETSU_2015.radiusMpc} Mpc (Umetsu and others 2015), and stars add some more (no number was read for this cluster).
+      </p>
+      <p style={indented}>
+        <em>What it would change</em> (calculated here, with the ring formula): a visible share of {rows.map((r) => `${(r.share * 100).toFixed(r.share === 0.072 ? 1 : 0)}`).join(', ')} percent gives a visible-only ring of {rows.map((r) => r.visibleOnlyRingArcseconds.toFixed(1)).join(', ')} arcseconds, so the real ring ({OBSERVED_RING_ARCSECONDS}) is {rows.map((r) => r.ringRatio.toFixed(1)).join(', ')} times as wide and the cluster needs {rows.map((r) => Math.round(r.massRatio * 10) / 10).map((m) => (Number.isInteger(m) ? String(m) : m.toFixed(1))).join(', ')} times the visible mass. <strong>The conclusion that most of the mass is unseen does not depend on which share is right.</strong>
+      </p>
+      <p style={paragraph}>
+        <strong>10. The Bullet Cluster.</strong> Clowe and others (2006) used lensing maps of two clusters that collided: the hot gas, &ldquo;the dominant baryonic mass component&rdquo;, was slowed by the collision, but the lensing mass was not: it &ldquo;approximately traces the distribution of galaxies&rdquo;. An &ldquo;8-sigma significance spatial offset&rdquo; between the centre of the total mass and the centre of the ordinary matter &ldquo;cannot be explained with an alteration of the gravitational force law, and thus proves that the majority of the matter in the system is unseen&rdquo; (the abstract). Whether gravity might change instead is the question of Cosmic Horizons 7.
+      </p>
+      <BulletClusterFigure />
+      <p style={paragraph}>
+        <strong>11. How lensing was found.</strong> Einstein worked out the idea in 1936 and at first declined to publish it, because the effect &ldquo;was unobservable&rdquo;. Fritz Zwicky then asked whether other galaxies could act as lenses. The first real gravitational lens was found in 1979, when Walsh, Carswell and Weymann showed that the double quasar Q0957+561 is two images of one quasar (Albert Einstein Institute).
+      </p>
+      <p style={paragraph}>
+        <strong>12. Where to go next.</strong> Cosmology 4 weighed a galaxy from the speeds of its stars; this page weighed a cluster from its light, with no star speeds. Cosmic Horizons 6 asks what a search that finds nothing teaches about what dark matter is made of. Cosmic Horizons 7 asks whether gravity itself might change instead. Cosmic Horizons 3 uses the weak lensing of point 8 to ask how lumpy the universe is. Cosmology 9 asks how galaxies and clusters grew.
+      </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>8. Not covered here:</strong> real lensing also makes arcs and multiple images of the same galaxy, weak lensing, lensing by a single star, and the time delays between images. Lumpy clusters such as the Bullet Cluster show the unseen mass in a different place from the hot gas (Chandra, 2006; Clowe and others, 2006). Remember too that this experiment used a perfectly round cluster with a perfect line-up, fixed rounded distances, and given reference values for the observed ring and the visible share.
+        <strong>13. Not covered here:</strong> what dark matter is made of, arcs and multiple images beyond the one ring, lensing by single stars, the time delays between images, and how the mass maps are built. Remember too that this experiment used a perfectly round cluster with a perfect line-up, fixed rounded distances, and given reference values for the observed ring and the visible share.
       </p>
     </div>
   )

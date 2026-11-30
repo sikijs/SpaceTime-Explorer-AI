@@ -3,13 +3,16 @@ import type { ReactNode } from 'react'
 import {
   MAX_LENS_MASS_SOLAR_MASSES,
   MIN_LENS_MASS_SOLAR_MASSES,
+  OBSERVED_RING_ARCSECONDS,
   OBSERVED_TOTAL_MASS_SOLAR_MASSES,
   PUBLISHED_NASA_HUBBLE_RANGES,
+  VISIBLE_MASS_FRACTION,
   coinDistanceKm,
   observedBendArcseconds,
   ringFormulaExample,
   runGravitationalLensingExperiment,
   visibleOnlyMassSolarMasses,
+  visibleOnlyRingForShare,
   yourComparison,
 } from '../physics/gravitationalLensingExperiment'
 import type { FourTimesGuess, RingSizeGuess } from '../physics/gravitationalLensingExperiment'
@@ -18,6 +21,7 @@ import { GravitationalLensingTutor } from './GravitationalLensingTutor'
 import { LineUpSchematic, MassGraph, Part1GraphCaption, Part1SideCaption, Part1SkyCaption, Part2Caption, SideView, SkyView, massLabel } from './GravitationalLensingPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
+import { EuclidRingFigure } from './GravitationalLensingFigures'
 import { Block, ExternalLink, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
 
 // Cosmology, Experiment 7, audited to the newer rules (docs/audit/cosmology/07-draft-wording.md, approved by the owner on 2026-11-15).
@@ -33,8 +37,9 @@ type MassMode = 'visible' | 'observed' | 'custom'
 
 // Real pictures for the introduction, copied into public/images/lensing (docs/audit/cosmology/07-draft-wording.md, addendum of 2026-11-15).
 // ESA/Hubble images are Creative Commons Attribution 4.0 (https://esahubble.org/copyright/): the credit is shown in full with a link, and the
-// one change (a crop) is said. NASA images are generally not subject to copyright (https://www.nasa.gov/nasa-brand-center/images-and-media/);
-// NASA is acknowledged and no third-party mark was found on either.
+// one change (a crop) is said. NASA's pages for the diagram and for Abell 1689 show no usage statement; NASA's general images page says its images are
+// generally not subject to copyright (https://www.nasa.gov/nasa-brand-center/images-and-media/), and ESA is co-credited; the credit lines say exactly that
+// (corrected 2026-11-30). NASA is acknowledged and no third-party mark was found on either. The Euclid ring (CC BY-SA 3.0 IGO) is in GravitationalLensingFigures.tsx.
 const BASE = import.meta.env.BASE_URL
 const LENSING_DIAGRAM_IMAGE = `${BASE}images/lensing/lensing-diagram-nasa-stsci.png`
 const HORSESHOE_IMAGE = `${BASE}images/lensing/cosmic-horseshoe-esa-hubble-potw1151a-crop.jpg`
@@ -128,7 +133,7 @@ function Intro() {
         }
         credit={
           <>
-            Credit: NASA, ESA, Ann Feild (STScI), Frank Summers (STScI). Source: <ExternalLink href="https://science.nasa.gov/asset/webb/gravitational-lensing-diagram/">NASA, &ldquo;Gravitational Lensing Diagram&rdquo;</ExternalLink>. NASA images are generally not subject to copyright; shown at a smaller size, with no other change.
+            Credit: NASA, ESA, Ann Feild (STScI), Frank Summers (STScI). Source: <ExternalLink href="https://science.nasa.gov/asset/webb/gravitational-lensing-diagram/">NASA, &ldquo;Gravitational Lensing Diagram&rdquo;</ExternalLink>. NASA&rsquo;s page for this picture gives no usage statement. NASA&rsquo;s general images page says its images are generally not subject to copyright, and ESA is co-credited. Shown at a smaller size, with no other change.
           </>
         }
       >
@@ -211,7 +216,7 @@ function Intro() {
         }
         credit={
           <>
-            Credit: NASA, N. Benitez (JHU), T. Broadhurst (Racah Institute of Physics/The Hebrew University), H. Ford (JHU), M. Clampin (STScI), G. Hartig (STScI), G. Illingworth (UCO/Lick Observatory), the ACS Science Team and ESA. Source: <ExternalLink href="https://science.nasa.gov/asset/hubble/galaxy-abell-1689s-gravitational-lens-magnifies-light-of-distant-galaxies/">NASA, Abell 1689</ExternalLink>. NASA images are generally not subject to copyright; shown at a smaller size, with no other change.
+            Credit: NASA, N. Benitez (JHU), T. Broadhurst (Racah Institute of Physics/The Hebrew University), H. Ford (JHU), M. Clampin (STScI), G. Hartig (STScI), G. Illingworth (UCO/Lick Observatory), the ACS Science Team and ESA. Source: <ExternalLink href="https://science.nasa.gov/asset/hubble/galaxy-abell-1689s-gravitational-lens-magnifies-light-of-distant-galaxies/">NASA, Abell 1689</ExternalLink>. NASA&rsquo;s page for this picture gives no usage statement. NASA&rsquo;s general images page says its images are generally not subject to copyright, and ESA is co-credited. Shown at a smaller size, with no other change.
           </>
         }
       >
@@ -244,8 +249,9 @@ function Intro() {
         <li>In March 2025 Euclid&rsquo;s first catalogue listed about <strong>500</strong> strong-lens candidates, almost all new. ESA expects about 100,000 by the end of the mission, around 100 times more than are known now.</li>
         <li>The <strong>Webb</strong> telescope (NASA, ESA and CSA) uses cluster lenses as natural magnifiers. In 2024 it resolved a galaxy seen when the universe was about 460 million years old down to parsec scales. In February 2026 the COSMOS collaboration published a Webb map of dark matter made from the shapes of about 250,000 distant galaxies.</li>
       </ul>
+      <EuclidRingFigure />
       <p style={p}>
-        This experiment looks at the simplest case, one ring. Arcs, multiple images, the weak lensing used for the big maps, lensing by single stars and the time delays between images are not covered.
+        This experiment looks at the simplest case, one ring. Arcs, multiple images, the weak lensing used for the big maps (the tutor says a little about it at the end), lensing by single stars and the time delays between images are not covered.
       </p>
       <p style={p}>
         <strong>Your job.</strong> First, make two predictions about how the ring depends on the cluster&rsquo;s mass. Then press Run. Afterwards, in Part 2, pick a mass of your own.
@@ -304,8 +310,10 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     { term: 'Source', meaning: 'the distant object whose light is being bent: here a far-away galaxy.' },
     { term: 'Einstein ring', meaning: 'a ring of light seen when the source, the lens and Earth line up almost perfectly.' },
     { term: 'Arc and multiple images', meaning: 'what a slightly-off line-up makes: bright curved pieces of a ring, or several separate pictures of the same galaxy.' },
-    { term: 'Strong lensing', meaning: 'lensing strong enough to make rings, arcs or several images. This experiment is about the simplest case.' },
-    { term: 'Weak lensing', meaning: 'tiny stretches in the shapes of many galaxies, used to map mass over large areas. Not covered here.' },
+    { term: 'Strong lensing', meaning: 'lensing strong enough to make rings, arcs or several images. It weighs a cluster’s core. This experiment is about the simplest case.' },
+    { term: 'Weak lensing', meaning: 'tiny stretches in the shapes of many faraway galaxies. It reaches farther out from a cluster than strong lensing and is the method behind the large mass maps. The tutor says a little about it at the end.' },
+    { term: 'Virial radius', meaning: 'roughly the radius out to which a cluster holds together as one object. Coe and others (2010) give 3.0 Mpc for Abell 1689.' },
+    { term: 'Gas mass fraction', meaning: 'the share of a cluster’s total mass that is hot gas.' },
     { term: 'Microlensing', meaning: 'lensing by a single star. Not covered here.' },
     { term: 'Degree, arcminute, arcsecond', meaning: 'a degree is 1/360 of a circle; an arcminute is 1/60 of a degree; an arcsecond is 1/60 of an arcminute, which is 1/3600 of a degree.' },
     { term: 'Arcsecond, with a worked example', meaning: `a 1 cm coin looks one arcsecond wide from ${coinDistanceKm(1).toFixed(2)} km away: 1 cm ÷ (1 arcsecond in radians, 0.0000048) ≈ ${(coinDistanceKm(1) * 1000).toFixed(0)} m.` },
@@ -320,6 +328,10 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     entries.push({
       term: 'Formula: the ring radius, with a worked example',
       meaning: `θ = √[(4GM ÷ c²) × D_ls ÷ (D_l × D_s)]. For the observed mass of ${massLabel(f.massSolarMasses)} solar masses: GM ÷ c² = ${f.gravitationalLengthKm.toExponential(3)} km, so 4GM ÷ c² = ${f.fourGmOverC2Mpc.toExponential(3)} Mpc; D_ls ÷ (D_l × D_s) = ${f.distanceFactor.toExponential(3)} per Mpc; the square root of their product is ${f.radians.toExponential(3)} radians, which is ${f.arcseconds.toFixed(1)} arcseconds. Because the mass sits under a square root, four times the mass gives a ring twice as wide.`,
+    })
+    entries.push({
+      term: 'Formula: the visible-only ring for another visible share, with a worked example',
+      meaning: `visible-only ring = the observed ring × √share, because the ring grows as the square root of the mass. At ${VISIBLE_MASS_FRACTION * 100} percent: ${OBSERVED_RING_ARCSECONDS} × √${VISIBLE_MASS_FRACTION} = ${OBSERVED_RING_ARCSECONDS} × ${Math.sqrt(VISIBLE_MASS_FRACTION).toFixed(3)} = ${visibleOnlyRingForShare(VISIBLE_MASS_FRACTION).toFixed(1)} arcseconds.`,
     })
   } else {
     entries.push({ term: 'More words', meaning: 'the ring formula and its worked example appear here after your first run, because it shows how the ring depends on the mass, which is what you are about to guess.' })
@@ -361,6 +373,11 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
     what: 'ESA’s account of the ring round the galaxy NGC 6505. (Read.)',
   },
   {
+    href: 'https://www.esa.int/ESA_Multimedia/Images/2025/02/Close-up_of_the_Einstein_ring_around_galaxy_NGC_6505',
+    label: 'ESA: close-up of the Einstein ring around galaxy NGC 6505',
+    what: 'the page of the Euclid picture in the introduction, with its credit line and licence (CC BY-SA 3.0 IGO). (Read.)',
+  },
+  {
     href: 'https://www.esa.int/ESA_Multimedia/Images/2025/03/Strong_gravitational_lenses_captured_by_Euclid',
     label: 'ESA: strong gravitational lenses captured by Euclid (March 2025)',
     what: 'ESA’s first catalogue of about 500 strong-lens candidates. (Read.)',
@@ -381,17 +398,17 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
     what: 'how the shapes of about 250,000 distant galaxies were used to map dark matter. (Read.)',
   },
   {
-    href: 'https://arxiv.org/abs/astro-ph/0409132',
-    label: 'Broadhurst and others (2005): Abell 1689',
-    what: 'the paper that studies the cluster’s arcs and images (106 images of 30 galaxies) and gives an Einstein radius of about 50 arcseconds. A technical paper; the abstract is the readable part. (Abstract read; the text read only in part.)',
-  },
-  {
     href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
     label: 'NASA: the Hubble constant and the tension',
     what: 'NASA’s plain page behind the two ranges quoted in the assumptions. (Read for Cosmology 6; to be re-read.)',
   },
 ]
 const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
+  {
+    href: 'https://arxiv.org/abs/astro-ph/0409132',
+    label: 'Broadhurst and others (2005): Abell 1689',
+    what: 'the paper that studies the cluster’s arcs and images (106 images of 30 galaxies) and, in its text (not its abstract), gives an Einstein radius of “approximately 50″” and “40 to 55″” for its most stretched arcs. A technical paper. (Abstract and text read on 30 November 2026.)',
+  },
   {
     href: 'https://chandra.harvard.edu/photo/2006/1e0657/',
     label: 'Chandra: the Bullet Cluster (2006)',
@@ -400,17 +417,47 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://arxiv.org/abs/astro-ph/0608407',
     label: 'Clowe and others (2006): the Bullet Cluster',
-    what: 'the paper that argues the Bullet Cluster is a direct empirical proof of dark matter. A technical paper; the abstract is the readable part. (Abstract read.)',
+    what: 'the paper whose title is “A direct empirical proof of the existence of dark matter”. Its abstract says an 8-sigma offset “cannot be explained with an alteration of the gravitational force law”. A technical paper; the abstract is the readable part. (Abstract read.)',
   },
   {
     href: 'https://arxiv.org/abs/1309.3565',
     label: 'Gonzalez and others (2013): galaxy cluster baryon fractions',
-    what: 'a technical paper on how much of a cluster’s mass is ordinary (stars plus hot gas). The abstract is the readable part. (Abstract read.)',
+    what: 'a technical paper on how much of a cluster’s mass is ordinary (stars plus hot gas): for clusters above 2 × 10¹⁴ solar masses, 7 percent below the universal value for Planck. The abstract is the readable part. (Abstract read.)',
   },
   {
     href: 'https://arxiv.org/abs/1807.06209',
     label: 'Planck Collaboration (2018): cosmological parameters',
     what: 'the paper behind the universe’s total amount of ordinary matter. A technical paper. (Abstract read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/1005.0398',
+    label: 'Coe and others (2010): Abell 1689 with LensPerfect',
+    what: 'a mass model of Abell 1689 with an Einstein radius of 47.0 ± 1.2 arcseconds for a lensed source at redshift 2 (143 kpc) and a virial mass of 2.0 × 10¹⁵ solar masses. A technical paper; the abstract is the readable part. (Abstract read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/1503.01482',
+    label: 'Umetsu and others (2015): a three-dimensional analysis of Abell 1689',
+    what: 'gives the same 47.0 ± 1.2 arcseconds and a gas mass fraction of about 10 percent within 0.9 Mpc. A technical paper. (Text read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/astro-ph/0612165',
+    label: 'Limousin and others (2007): strong and weak lensing in Abell 1689',
+    what: 'combines strong and weak lensing; its text gives a mass of 1.91 ± 0.27 × 10¹⁴ solar masses inside 45 arcseconds. The abstract page gives no mass figure. A technical paper. (Body text read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/astro-ph/0401604',
+    label: 'Andersson and Madejski (2004): Abell 1689 in X-rays',
+    what: 'measures the cluster’s hot gas with the XMM-Newton X-ray telescope: a gas mass fraction of 0.072 ± 0.008. A technical paper; the abstract is the readable part. (Abstract read.)',
+  },
+  {
+    href: 'https://esahubble.org/images/heic1416c/',
+    label: 'ESA/Hubble: strong and weak lensing mass map of MCS J0416',
+    what: 'a short ESA/Hubble page: strong lensing “gives a much more precise indication of the mass at the cluster’s core” and weak lensing gives “valuable information about the mass surrounding the cluster core”. (Read.)',
+  },
+  {
+    href: 'https://www.einstein-online.info/spotlights/grav_lensing_history',
+    label: 'Albert Einstein Institute: a brief history of gravitational lensing',
+    what: 'Einstein’s 1936 note, Zwicky’s proposal for galaxies and the first lens found in 1979. A research-institute page, not NASA or ESA. (Read.)',
   },
 ]
 
@@ -565,7 +612,7 @@ export function GravitationalLensingExperiment({ onComplete, onTutorComplete }: 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 15 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No official page was found that gives the visible share of a cluster as a figure (this page works it out from two papers) or that says what lensing cannot tell us about dark matter, and the first lens, found in 1979, was not read, so this page does not state its details.
+            Each link opens in a new tab. They were read on 15 and 30 November 2026, some through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain official page was found that says what lensing cannot tell us about dark matter, and none that gives the visible share of Abell 1689 as one figure. The papers that give the ring&rsquo;s published size and the pages that say most of a cluster&rsquo;s mass is dark appear after your first run, because they would give away what the run shows.
           </p>
           <ul style={listStyle}>
             {LINKS_BEFORE.map((l) => (

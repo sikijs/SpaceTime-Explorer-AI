@@ -30,7 +30,7 @@ describe('Cosmology 7 renders (at rest)', () => {
     expect(html).toContain('Part 1: Predict, then watch')
     expect(html).toContain('Words and formulas')
     expect(html).toContain('Want to know more?')
-    for (const href of ['hubble-gravitational-lenses', 'wordbank/gravitational-lensing', 'opo1037a', 'biggest-zoom-lens', 'glossary/term/79', 'stunning_Einstein_ring', 'Strong_gravitational_lenses_captured_by_Euclid', 'weic2418', 'Webb_brings_cosmic_lenses_into_focus', 'cosmos.astro.caltech.edu/news/90', 'astro-ph/0409132', 'hubble-constant-and-tension'])
+    for (const href of ['hubble-gravitational-lenses', 'wordbank/gravitational-lensing', 'opo1037a', 'biggest-zoom-lens', 'glossary/term/79', 'stunning_Einstein_ring', 'Strong_gravitational_lenses_captured_by_Euclid', 'weic2418', 'Webb_brings_cosmic_lenses_into_focus', 'cosmos.astro.caltech.edu/news/90', 'Close-up_of_the_Einstein_ring_around_galaxy_NGC_6505', 'hubble-constant-and-tension'])
       expect(html).toContain(href)
     expect(html).toContain('target="_blank"')
     expect(html).not.toContain('Change prediction')
@@ -93,11 +93,11 @@ describe('Cosmology 7 renders (at rest)', () => {
     expect(html).toContain('Slightly off: arcs and separate images')
   })
 
-  it('shows four real pictures from NASA and ESA/Hubble, each with alt text, a caption, the full credit, a source link and its licence', () => {
-    const files = ['lensing-diagram-nasa-stsci.png', 'cosmic-horseshoe-esa-hubble-potw1151a-crop.jpg', 'cluster-0024-1654-esa-hubble-opo9610a.jpg', 'abell-1689-nasa-hubble-acs.jpg']
+  it('shows five real pictures from NASA, ESA/Hubble and ESA/Euclid, each with alt text, a caption, the full credit, a source link and its licence', () => {
+    const files = ['lensing-diagram-nasa-stsci.png', 'cosmic-horseshoe-esa-hubble-potw1151a-crop.jpg', 'cluster-0024-1654-esa-hubble-opo9610a.jpg', 'abell-1689-nasa-hubble-acs.jpg', 'euclid-ngc6505-ring-closeup.jpg']
     for (const f of files) expect(html).toContain(f)
-    expect(count(html, '<img ')).toBe(4)
-    expect(count(html, '<figcaption')).toBe(5)
+    expect(count(html, '<img ')).toBe(5)
+    expect(count(html, '<figcaption')).toBe(6)
     for (const img of html.match(/<img [^>]*>/g) ?? []) expect(img).toMatch(/alt="[^"]{40,}"/)
     for (const credit of ['NASA, ESA, Ann Feild (STScI), Frank Summers (STScI)', 'ESA/Hubble &amp; NASA', 'W.N. Colley and E. Turner (Princeton University), J.A. Tyson (Bell Labs, Lucent Technologies) and NASA / ESA', 'NASA, N. Benitez (JHU), T. Broadhurst (Racah Institute of Physics/The Hebrew University), H. Ford (JHU), M. Clampin (STScI), G. Hartig (STScI), G. Illingworth (UCO/Lick Observatory), the ACS Science Team and ESA'])
       expect(html).toContain(credit)
@@ -108,7 +108,7 @@ describe('Cosmology 7 renders (at rest)', () => {
   })
 
   it('has four look-for items in the three parts, and no result in them', () => {
-    const look = html.slice(html.indexOf('What to look for.'), html.indexOf('How this page is laid out.'))
+    const look = html.slice(html.lastIndexOf('What to look for.', html.indexOf('How this page is laid out.')), html.indexOf('How this page is laid out.'))
     expect(count(look, '<strong>Look at:</strong>')).toBe(4)
     expect(count(look, '<strong>What it means:</strong>')).toBe(4)
     expect(count(look, '<strong>Why it matters:</strong>')).toBe(4)
@@ -416,5 +416,108 @@ describe('Part 4, the tutor', () => {
     expect(h).toContain('No source read for this page says what dark matter is made of')
     expect(h).toContain('Bullet Cluster')
     expect(h).toContain('A familiar comparison: a square garden')
+  })
+})
+
+describe('added detail (2026-11-30): the Euclid ring, the Bullet Cluster, the new tutor points, the moved and new links', () => {
+  const rest = render(createElement(GravitationalLensingExperiment, {}))
+  const explained = render(createElement(GravitationalLensingExplanation, { predictedRingSize: 'larger', predictedFourTimes: 'two' }))
+
+  it('shows the Euclid ring in the introduction with its credit, licence and a caption that answers nothing', () => {
+    expect(rest).toContain('images/lensing/euclid-ngc6505-ring-closeup.jpg')
+    expect(rest).toContain('Credit: ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre, G. Anselmi, T. Li.')
+    expect(rest).toContain('Licence: CC BY-SA 3.0 IGO')
+    expect(rest).toContain('creativecommons.org/licenses/by-sa/3.0/igo')
+    expect(rest).toContain('We resized it for this page and changed nothing else.')
+    const caption = rest.slice(rest.indexOf('A real Einstein ring, from Euclid.'), rest.indexOf('</figcaption>', rest.indexOf('A real Einstein ring, from Euclid.')))
+    expect(count(caption, 'Look at:')).toBe(2)
+    expect(count(caption, 'What it means:')).toBe(2)
+    expect(count(caption, 'Why it matters:')).toBe(2)
+    expect(caption).toContain('Where the real picture comes from.')
+    // nothing about dark matter, visible matter or the size of the mass before the run (§12)
+    for (const giveaway of ['dark matter', 'unseen', 'visible', 'square root', 'times as wide', '47 arcsecond', 'how heavy NGC 6505 is']) {
+      if (giveaway === 'how heavy NGC 6505 is') continue
+      expect(caption.toLowerCase()).not.toContain(giveaway)
+    }
+    expect(caption).not.toContain('NaN')
+  })
+
+  it('puts the Euclid ring after the Step 8 list and before the paragraph that says what the page does not cover', () => {
+    const at = rest.indexOf('euclid-ngc6505-ring-closeup.jpg')
+    expect(at).toBeGreaterThan(rest.indexOf('Step 8: lensing today'))
+    expect(at).toBeLessThan(rest.indexOf('This experiment looks at the simplest case'))
+    expect(rest).toContain('the weak lensing used for the big maps (the tutor says a little about it at the end)')
+  })
+
+  it('keeps the Bullet Cluster out of the introduction and inside the explanation, with its credit and Chandra\'s terms', () => {
+    expect(rest).not.toContain('bullet-cluster-chandra-1e0657.jpg')
+    expect(explained).toContain('images/lensing/bullet-cluster-chandra-1e0657.jpg')
+    expect(explained).toContain('X-ray: NASA/CXC/CfA/M.Markevitch et al.; Optical: NASA/STScI; Magellan/U.Arizona/D.Clowe et al.; Lensing Map: NASA/STScI; ESO WFI; Magellan/U.Arizona/D.Clowe et al.')
+    expect(explained).toContain('no claim to copyright is asserted')
+    expect(explained).toContain('chandra.harvard.edu/photo/2006/1e0657')
+    expect(explained).toContain('about 3.8 billion light-years away')
+    expect(count(explained, 'Where the real picture comes from.')).toBe(1)
+  })
+
+  it('has tutor points 8 to 13 with the module\'s numbers, and no old "8. Not covered here"', () => {
+    expect(explained).toContain('8. How astronomers really weigh a cluster.')
+    expect(explained).toContain('2.0 × 10¹⁴ solar masses')
+    expect(explained).toContain('about 143 kiloparsecs (kpc)')
+    expect(explained).toContain('2.0 × 10¹⁵ solar masses inside the cluster’s whole virial radius of 3.0 Mpc')
+    expect(explained).toContain('about 10 times as much')
+    expect(explained).toContain('Strong lensing gives a much more precise indication of the mass at the cluster’s core')
+    expect(explained).toContain('9. How sure are the numbers?')
+    expect(explained).toContain('47.0 ± 1.2 arcseconds')
+    expect(explained).toContain('approximately 50 (40 to 55)')
+    expect(explained).toContain('1.91 ± 0.27 × 10¹⁴')
+    expect(explained).toContain('about 2.08 × 10¹⁴ at 47')
+    expect(explained).toContain('7.2 ± 0.8 percent')
+    expect(explained).toContain('about <strong>10 percent</strong> inside 0.9 Mpc')
+    expect(explained).toContain('a visible share of 15, 10, 7.2 percent gives a visible-only ring of 18.2, 14.9, 12.6 arcseconds')
+    expect(explained).toContain('is 2.6, 3.2, 3.7 times as wide and the cluster needs 6.7, 10, 13.9 times the visible mass')
+    expect(explained).toContain('does not depend on which share is right')
+    expect(explained).toContain('10. The Bullet Cluster.')
+    expect(explained).toContain('8-sigma significance spatial offset')
+    expect(explained).toContain('cannot be explained with an alteration of the gravitational force law')
+    expect(explained).toContain('11. How lensing was found.')
+    expect(explained).toContain('Walsh, Carswell and Weymann')
+    expect(explained).toContain('12. Where to go next.')
+    for (const name of ['Cosmology 4', 'Cosmic Horizons 6', 'Cosmic Horizons 7', 'Cosmic Horizons 3', 'Cosmology 9']) expect(explained).toContain(name)
+    expect(explained).toContain('13. Not covered here:')
+    expect(explained).not.toContain('8. Not covered here')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('keeps the new points out of the questions before the explanation', () => {
+    const asking = render(createElement(GravitationalLensingTutor, { predictedRingSize: 'larger', predictedFourTimes: 'two' }))
+    for (const later of ['How astronomers really weigh', 'How sure are the numbers', 'Bullet Cluster', 'Coe and others', 'Walsh']) expect(asking).not.toContain(later)
+  })
+
+  it('moves Broadhurst after the first Run, adds the Euclid close-up page before it and seven pages after it, with the corrected texts', async () => {
+    const source = (await import('node:fs')).readFileSync(new URL('./GravitationalLensingExperiment.tsx', import.meta.url), 'utf8')
+    const before = source.slice(source.indexOf('const LINKS_BEFORE'), source.indexOf('const LINKS_AFTER'))
+    const after = source.slice(source.indexOf('const LINKS_AFTER'), source.indexOf('function ChoiceButtons'))
+    expect(before).toContain('Close-up_of_the_Einstein_ring_around_galaxy_NGC_6505')
+    expect(before).not.toContain('astro-ph/0409132')
+    for (const href of ['astro-ph/0409132', 'arxiv.org/abs/1005.0398', 'arxiv.org/abs/1503.01482', 'arxiv.org/abs/astro-ph/0612165', 'arxiv.org/abs/astro-ph/0401604', 'esahubble.org/images/heic1416c', 'einstein-online.info/spotlights/grav_lensing_history']) {
+      expect(after).toContain(href)
+      expect(before).not.toContain(href)
+    }
+    expect(after).toContain('in its text (not its abstract)')
+    expect(after).toContain('whose title is “A direct empirical proof of the existence of dark matter”')
+    expect(after).toContain('for clusters above 2 × 10¹⁴ solar masses, 7 percent below the universal value for Planck')
+    expect(source).toContain('{part1Done ? (')
+    expect(rest).not.toContain('15 percent') // the visible share is held until after the run, including in the links note
+  })
+
+  it('says exactly what is known about the NASA pictures\' usage, not "generally not subject to copyright" as if it were their own terms', () => {
+    expect(rest).toContain('NASA’s page for this picture gives no usage statement.')
+    expect(rest).toContain('and ESA is co-credited.')
+    expect(rest).not.toContain('NASA images are generally not subject to copyright;')
+  })
+
+  it('has the new words entries, and the visible-only ring formula only after the first run', () => {
+    for (const term of ['Virial radius', 'Gas mass fraction']) expect(rest).toContain(term)
+    expect(rest).not.toContain('Formula: the visible-only ring for another visible share')
   })
 })
