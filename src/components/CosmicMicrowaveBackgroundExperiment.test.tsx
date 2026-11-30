@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { journeyRedshiftAt } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import type { SkyGuess, TemperatureGuess } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import { CosmicMicrowaveBackgroundExperiment } from './CosmicMicrowaveBackgroundExperiment'
 import { CmbPicture, Part1Caption, Part2Caption } from './CosmicMicrowaveBackgroundPictures'
@@ -238,6 +239,23 @@ describe('Cosmology 3 renders (the captions)', () => {
     expect(html).toContain('no white marks')
     expect(html).toContain('trial values')
   })
+
+  it('Part 2\'s caption tells the learner to press Run my moment, before and after a run', () => {
+    const before = clean(renderToStaticMarkup(createElement(Part2Caption, { chosen: false })))
+    expect(before).toContain('Choose a moment and press Run my moment to see the pink marker.')
+    const after = clean(renderToStaticMarkup(createElement(Part2Caption, { chosen: true })))
+    expect(after).toContain('press Run my moment and watch the pink marker travel along the tenfold scale from today to your moment')
+    expect(after).not.toContain('Slide the moment')
+  })
+
+  it('Part 2 draws no pink marker until a moment has been run, and the marker then follows the run', () => {
+    const none = picture({ mode: 'part2', redshift: Z, yourRedshift: undefined })
+    expect(none).not.toContain('your moment: z =')
+    const halfway = picture({ mode: 'part2', redshift: Z, yourRedshift: journeyRedshiftAt(500, 0.5) })
+    expect(halfway).toContain('your moment: z = 250')
+    const end = picture({ mode: 'part2', redshift: Z, yourRedshift: journeyRedshiftAt(500, 1) })
+    expect(end).toContain('your moment: z = 500')
+  })
 })
 
 describe('Cosmology 3 renders (the results and the tutor)', () => {
@@ -283,5 +301,46 @@ describe('Cosmology 3 renders (the results and the tutor)', () => {
     expect(html).not.toContain('matches')
     expect(html).not.toContain('slower')
     expect(html).not.toContain('2,972')
+  })
+
+  it('the explanation adds points 6 and 7, the satellite picture and the links after the tutor', () => {
+    const html = clean(
+      renderToStaticMarkup(createElement(CosmicMicrowaveBackgroundTutor, { predictedTemperature: 'higher', predictedSky: 'uniform', startAt: 'explained' })),
+    )
+    expect(html).toContain('6. Three satellites, each sharper than the last.')
+    expect(html).toContain('18 November 1989')
+    expect(html).toContain('30 June 2001')
+    expect(html).toContain('14 May 2009')
+    expect(html).toContain('a nearly perfect blackbody with a temperature of 2.725 ± 0.002 K')
+    expect(html).toContain('370,000, 375,000 or 380,000 years')
+    expect(html).toContain('images/cosmology-cmb/cobe-wmap-planck-pia16874.jpg')
+    expect(html).toContain('Credit: NASA/JPL-Caltech/ESA')
+    expect(html).toContain('7. Where the numbers come from, and a rounded redshift.')
+    expect(html).toContain('1089.92 ± 0.25')
+    expect(html).toContain('0.12 higher')
+    expect(html).toContain('0.48 times it')
+    for (const url of [
+      'https://lambda.gsfc.nasa.gov/product/cobe/',
+      'asd.gsfc.nasa.gov/archive/mather/cobe/science.html',
+      'planck-mission-brings-universe-into-sharp-focus',
+      'mather_spotlight.html',
+      'graphic_history/microwaves.html',
+      'the-universe-comes-into-sharper-focus',
+      'arxiv.org/abs/1807.06209',
+      'File:Horn_Antenna-in_Holmdel',
+    ])
+      expect(html).toContain(url)
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the introduction has the credited antenna photograph and NASA\u2019s TV-static wording, and no sky map before the run', () => {
+    const page = clean(renderToStaticMarkup(createElement(CosmicMicrowaveBackgroundExperiment, {})))
+    expect(page).toContain('images/cosmology-cmb/holmdel-horn-1962.jpg')
+    expect(page).toContain('Credit: NASA (photograph GPN-2003-00013, June 1962)')
+    expect(page).toContain('responsible for a sizable amount of static seen on your television set')
+    expect(page).not.toContain('a small part of the static')
+    expect(page).not.toContain('cobe-wmap-planck')
+    expect(page).not.toContain('Three satellites')
+    expect(page).not.toContain('1089.92')
   })
 })

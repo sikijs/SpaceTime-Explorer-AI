@@ -430,10 +430,10 @@ export function Part2Caption({ chosen }: { chosen: boolean }) {
       </p>
       {chosen ? (
         <p style={{ marginTop: 0, marginBottom: 0 }}>
-          <strong>What to look for.</strong> Slide the moment and watch the pink marker move along the tenfold scale. These are trial values: your own numbers, not a claim about a real moment beyond the rule itself. The numbers are in Part 3.
+          <strong>What to look for.</strong> Choose a moment, press Run my moment and watch the pink marker travel along the tenfold scale from today to your moment, then choose another and run it again. These are trial values: your own numbers, not a claim about a real moment beyond the rule itself. The numbers are in Part 3.
         </p>
       ) : (
-        <p style={{ marginTop: 0, marginBottom: 0 }}>Choose a moment to see the pink marker.</p>
+        <p style={{ marginTop: 0, marginBottom: 0 }}>Choose a moment and press Run my moment to see the pink marker.</p>
       )}
     </CaptionBox>
   )

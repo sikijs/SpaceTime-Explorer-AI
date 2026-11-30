@@ -8,9 +8,11 @@ import {
   cmbWorkedExample,
   releaseAsOnePartIn,
   releaseHourInALife,
+  journeyRedshiftAt,
 } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import type { SkyGuess, TemperatureGuess } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import { CmbPicture, Part1Caption, Part2Caption, fmtKelvin } from './CosmicMicrowaveBackgroundPictures'
+import { HornAntennaFigure } from './CosmicMicrowaveBackgroundFigures'
 import { CosmicMicrowaveBackgroundResults } from './CosmicMicrowaveBackgroundResults'
 import { CosmicMicrowaveBackgroundTutor } from './CosmicMicrowaveBackgroundTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
@@ -100,8 +102,9 @@ function Intro() {
       <p style={para}>
         <strong>Where this shows up in everyday life.</strong> The CMB is not something you can see or feel. Our eyes only see visible light, and microwaves are invisible to us. Still, it is all around you right now, coming from all directions. It is also very weak. Although the word
         &ldquo;microwave&rdquo; may remind you of a kitchen microwave oven, the CMB is far too faint to warm anything. In 1964 to 1965, two radio engineers, Arno Penzias and Robert Wilson, found it by accident as a faint hiss in a large antenna that they could not get rid of, however
-        carefully they cleaned it. Before cable and digital TV, a small part of the static &ldquo;snow&rdquo; on an old TV tuned between channels was also this ancient light.
+        carefully they cleaned it. NASA says the interference Penzias and Wilson found was &ldquo;responsible for a sizable amount of static seen on your television set&rdquo;.
       </p>
+      <HornAntennaFigure />
       <p style={para}>
         <strong>Why it matters.</strong> The CMB does not change your day, but it changes what we know. It is the oldest light we can ever observe, so studying it is like finding a photo of the universe as a newborn. It is real, measurable evidence about how the universe began, not only an
         idea on paper.
@@ -263,6 +266,10 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
 
   const [mode, setMode] = useState<MomentMode>('custom')
   const [customRedshift, setCustomRedshift] = useState(500)
+  // Part 2's own run: the pink marker travels from today to the chosen moment over the same fixed real duration (CLAUDE.md §11).
+  const [part2Running, setPart2Running] = useState(false)
+  const [part2Progress, setPart2Progress] = useState(0)
+  const [part2Target, setPart2Target] = useState<number | null>(null)
 
   const onCompleteRef = useRef(onComplete)
   onCompleteRef.current = onComplete
@@ -292,11 +299,35 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
     return () => cancelAnimationFrame(frameId)
   }, [isRunning])
 
+  useEffect(() => {
+    if (!part2Running) return
+    const startTime = performance.now()
+    let frameId = 0
+    const animate = (now: number) => {
+      const p = Math.min(Math.max((now - startTime) / ANIMATION_DURATION_MS, 0), 1)
+      setPart2Progress(p)
+      if (p >= 1) {
+        setPart2Running(false)
+        return
+      }
+      frameId = requestAnimationFrame(animate)
+    }
+    frameId = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(frameId)
+  }, [part2Running])
+
   const handleRun = () => {
     if (!hasAllGuesses || isRunning || part1Done) return
     if (!submitted) setSubmitted({ temperature: temperatureGuess!, sky: skyGuess! })
     setProgress(0)
     setIsRunning(true)
+  }
+
+  const handleRunMoment = () => {
+    if (part2Running) return
+    setPart2Target(yourRedshift)
+    setPart2Progress(0)
+    setPart2Running(true)
   }
 
   // Start over: clears the guesses, the run, the results and the tutor, and returns the page to its first state.
@@ -310,10 +341,13 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
     setExplained(false)
     setMode('custom')
     setCustomRedshift(500)
+    setPart2Running(false)
+    setPart2Progress(0)
+    setPart2Target(null)
   }
 
   const hasAnythingToClear = temperatureGuess !== null || skyGuess !== null || locked || part1Done
-  const startOverDisabled = !hasAnythingToClear || isRunning
+  const startOverDisabled = !hasAnythingToClear || isRunning || part2Running
 
   // Part 1's picture: the light's redshift is 0 at the start of the run and the recombination redshift at its end.
   const part1Redshift = isRunning ? progress * RECOMBINATION_REDSHIFT : part1Done ? RECOMBINATION_REDSHIFT : 0
@@ -322,7 +356,11 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
 
   // Part 2's own moment.
   const yourRedshift = mode === 'today' ? 0 : mode === 'recombination' ? RECOMBINATION_REDSHIFT : customRedshift
-  const yourExample = cmbWorkedExample(yourRedshift)
+  // What Part 2 shows: nothing pink until the learner has pressed "Run my moment"; then the marker where the run has reached, or at rest at the moment that was run.
+  const part2Ran = part2Target !== null
+  const shownRedshift = part2Target === null ? undefined : part2Running ? journeyRedshiftAt(part2Target, part2Progress) : part2Target
+  const shownExample = shownRedshift === undefined ? null : cmbWorkedExample(shownRedshift)
+  const momentChangedSinceRun = part2Ran && !part2Running && part2Target !== yourRedshift
 
   return (
     <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto' }}>
@@ -429,23 +467,24 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
           <>
             {/* ===== Part 2 ===== */}
             <PartHeader color="#be185d" title="Part 2: Now try it yourself">
-              You will pick any moment in the light&rsquo;s journey, from today back to recombination, and see what the temperature of the background was then. A pink marker shows your moment on the same bar and the same temperature scale. Your guesses do not change the drawings or tables. These settings do.
+              You will pick any moment in the light&rsquo;s journey, from today back to recombination, press Run my moment, and watch a pink marker travel to it and show what the temperature of the background was then. The marker sits on the same bar and the same temperature scale as in Part 1. Your guesses do not change the drawings or tables. These settings do.
             </PartHeader>
 
             <div style={{ marginBottom: '1rem' }}>
               <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>Moment in cosmic history:</p>
-              <button type="button" onClick={() => setMode('today')} className={`toggle-button${mode === 'today' ? ' is-selected' : ''}`} style={{ marginRight: '0.5rem', marginBottom: '0.5rem' }}>
+              <button type="button" onClick={() => setMode('today')} disabled={part2Running} className={`toggle-button${mode === 'today' ? ' is-selected' : ''}`} style={{ marginRight: '0.5rem', marginBottom: '0.5rem' }}>
                 Today (z = 0)
               </button>
               <button
                 type="button"
                 onClick={() => setMode('recombination')}
+                disabled={part2Running}
                 className={`toggle-button${mode === 'recombination' ? ' is-selected' : ''}`}
                 style={{ marginRight: '0.5rem', marginBottom: '0.5rem' }}
               >
                 Recombination (about {RECOMBINATION_YEARS_AFTER_BIG_BANG.toLocaleString('en-US')} years after the Big Bang)
               </button>
-              <button type="button" onClick={() => setMode('custom')} className={`toggle-button${mode === 'custom' ? ' is-selected' : ''}`} style={{ marginRight: '0.5rem', marginBottom: '0.5rem' }}>
+              <button type="button" onClick={() => setMode('custom')} disabled={part2Running} className={`toggle-button${mode === 'custom' ? ' is-selected' : ''}`} style={{ marginRight: '0.5rem', marginBottom: '0.5rem' }}>
                 Custom
               </button>
               {mode === 'custom' && (
@@ -461,22 +500,36 @@ export function CosmicMicrowaveBackgroundExperiment({ onComplete, onTutorComplet
                     step={0.1}
                     value={customRedshift}
                     onChange={(event) => setCustomRedshift(Number(event.target.value))}
+                    disabled={part2Running}
                     style={{ width: '100%' }}
                   />
                 </div>
               )}
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem', marginBottom: 0 }}>
-                Redshift (z): {yourRedshift.toFixed(1)} &nbsp;|&nbsp; Temperature: {fmtKelvin(yourExample.temperatureKelvin)} K &nbsp;|&nbsp; {yourExample.timesToday < 10 ? yourExample.timesToday.toFixed(2) : Math.round(yourExample.timesToday).toLocaleString('en-US')} times today&rsquo;s
-              </p>
+              <button type="button" className="action-button" onClick={handleRunMoment} disabled={part2Running} style={{ padding: '0.6rem 1.5rem', marginTop: '0.5rem' }}>
+                {part2Running ? 'Running...' : 'Run my moment'}
+              </button>
+              {shownExample !== null && shownRedshift !== undefined ? (
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem', marginBottom: 0 }}>
+                  Redshift (z): {shownRedshift.toFixed(1)} &nbsp;|&nbsp; Temperature: {fmtKelvin(shownExample.temperatureKelvin)} K &nbsp;|&nbsp;{' '}
+                  {shownExample.timesToday < 10 ? shownExample.timesToday.toFixed(2) : Math.round(shownExample.timesToday).toLocaleString('en-US')} times today&rsquo;s
+                </p>
+              ) : (
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem', marginBottom: 0 }}>
+                  Choose a moment, then press <strong>Run my moment</strong>. The pink marker and its readout appear when you do.
+                </p>
+              )}
+              {momentChangedSinceRun && (
+                <p style={smallNote}>You have chosen a different moment. Press Run my moment to see it; the pink marker stays where the last run ended until you do.</p>
+              )}
               <p style={smallNote}>
-                Your guesses do not change the drawings or tables, but these settings do: they move the pink marker and its readout. The tables in Part 3 do not change with them. Press Start over to change a guess.
+                Your guesses do not change the drawings or tables, but these settings do: when you press Run my moment, they decide where the pink marker goes and what its readout says. The tables in Part 3 do not change with them. Press Start over to change a guess.
               </p>
             </div>
 
             <Block>
-              <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>Your moment: z = {yourRedshift.toFixed(1)}</p>
-              <CmbPicture mode="part2" redshift={RECOMBINATION_REDSHIFT} arrived guesses={null} yourRedshift={yourRedshift} />
-              <Part2Caption chosen />
+              <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>{shownRedshift === undefined ? 'Your moment: press Run my moment' : `Your moment: z = ${shownRedshift.toFixed(1)}`}</p>
+              <CmbPicture mode="part2" redshift={RECOMBINATION_REDSHIFT} arrived guesses={null} yourRedshift={shownRedshift} />
+              <Part2Caption chosen={part2Ran} />
             </Block>
             <Block>
               <WhereFrom>

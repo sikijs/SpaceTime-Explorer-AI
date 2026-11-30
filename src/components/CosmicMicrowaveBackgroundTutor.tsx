@@ -1,6 +1,10 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   CMB_TEMPERATURE_TODAY_KELVIN,
+  PLANCK_2018_Z_STAR,
+  SATELLITE_FACTS,
+  recombinationRedshiftVersusPublished,
   RECOMBINATION_REDSHIFT,
   RECOMBINATION_YEARS_AFTER_BIG_BANG,
   dipoleOneInParts,
@@ -8,6 +12,7 @@ import {
   temperatureMarking,
 } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import type { SkyGuess, TemperatureGuess } from '../physics/cosmicMicrowaveBackgroundExperiment'
+import { SatelliteMapsFigure } from './CosmicMicrowaveBackgroundFigures'
 import { fmtKelvin } from './CosmicMicrowaveBackgroundPictures'
 
 // Cosmology, Experiment 3, Part 4: the tutor (docs/audit/cosmology/03-draft-wording.md, section 8).
@@ -20,6 +25,8 @@ interface CosmicMicrowaveBackgroundTutorProps {
   predictedTemperature: TemperatureGuess
   predictedSky: SkyGuess
   onExplained?: () => void
+  // For render tests only: start at a later step (the page never passes it).
+  startAt?: TutorStep
 }
 
 const temperatureLabels: Record<TemperatureGuess, string> = { higher: 'hotter', lower: 'cooler', same: 'the same' }
@@ -34,10 +41,18 @@ const skyMarks: Record<SkyGuess, string> = {
   varies: 'white box at the big-difference end of the strip',
 }
 
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
+}
+
 const paragraph = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 
-export function CosmicMicrowaveBackgroundTutor({ predictedTemperature, predictedSky, onExplained }: CosmicMicrowaveBackgroundTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+export function CosmicMicrowaveBackgroundTutor({ predictedTemperature, predictedSky, onExplained, startAt = 'observe' }: CosmicMicrowaveBackgroundTutorProps) {
+  const [tutorStep, setTutorStep] = useState<TutorStep>(startAt)
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
@@ -55,6 +70,7 @@ export function CosmicMicrowaveBackgroundTutor({ predictedTemperature, predicted
   }
 
   const isResponseEmpty = responseInput.trim() === ''
+  const zv = recombinationRedshiftVersusPublished()
   const t = temperatureMarking(predictedTemperature)
   const s = skyMarking(predictedSky)
 
@@ -149,9 +165,37 @@ export function CosmicMicrowaveBackgroundTutor({ predictedTemperature, predicted
           <p style={paragraph}>
             <strong>4. This is real, measured evidence.</strong> Two radio engineers, Arno Penzias and Robert Wilson, found it by accident in 1964 to 1965, while trying to track down unexplained noise in a radio antenna. Later satellites, COBE, WMAP and Planck, measured it with great care.
           </p>
-          <p style={{ ...paragraph, marginBottom: 0 }}>
+          <p style={paragraph}>
             <strong>5. Not covered here:</strong> the physics of recombination itself, what the tiny differences between directions mean for how galaxies formed, and the polarization of the light. Also not covered: our own motion makes one side of the sky a little warmer and the opposite side a
             little cooler, by about 1 part in {Math.round(dipoleOneInParts())}, which is why &ldquo;about the same&rdquo; is not &ldquo;exactly the same&rdquo;. That is taught in the chapter &ldquo;Is the microwave sky equally warm in every direction?&rdquo;, in the Evidence and Imagination group.
+          </p>
+          <p style={paragraph}>
+            <strong>6. Three satellites, each sharper than the last.</strong> <em>COBE</em>, launched on {SATELLITE_FACTS.cobe.launch}, did two jobs. Its DMR instrument found the CMB&rsquo;s differences between directions &ldquo;for the first time&rdquo;, at a
+            level of a part in {SATELLITE_FACTS.cobe.dmrOneInParts.toLocaleString('en-US')}, the figure in point 3. Its FIRAS instrument found that the spectrum was &ldquo;a nearly perfect blackbody with a temperature of {SATELLITE_FACTS.cobe.firasTemperatureKelvin} &plusmn;{' '}
+            {SATELLITE_FACTS.cobe.firasUncertaintyKelvin} K&rdquo; (another NASA page says &plusmn; 0.001). A blackbody is a glow whose colours depend only on its temperature, the kind of glow this page&rsquo;s &ldquo;More about the CMB&rdquo; box describes.{' '}
+            <em>WMAP</em>, launched on {SATELLITE_FACTS.wmap.launch}, made &ldquo;the first fine-resolution ({SATELLITE_FACTS.wmap.resolutionDegrees} degree) full-sky map of the microwave sky&rdquo;; NASA says the light was released &ldquo;approximately{' '}
+            {SATELLITE_FACTS.wmap.releaseYears.toLocaleString('en-US')} years after the birth of the universe&rdquo;. <em>Planck</em>, launched on {SATELLITE_FACTS.planck.launch}, showed patterns &ldquo;as small as one-twelfth of a degree on the sky&rdquo;, and ESA says it can
+            tell apart temperature differences of &ldquo;a few millionths of a degree&rdquo;. The sources round the release time to 370,000, 375,000 or 380,000 years; this page keeps {RECOMBINATION_YEARS_AFTER_BIG_BANG.toLocaleString('en-US')}, and WMAP&rsquo;s final paper
+            gives about 379.5 thousand years. The picture below is NASA&rsquo;s graphic of the three satellites&rsquo; maps.
+          </p>
+          <SatelliteMapsFigure />
+          <p style={paragraph}>
+            <strong>7. Where the numbers come from, and a rounded redshift.</strong> The redshift of {RECOMBINATION_REDSHIFT.toLocaleString('en-US')} that this page uses is a rounded value, &ldquo;given, not derived&rdquo;. The Planck 2018 paper&rsquo;s table gives{' '}
+            {PLANCK_2018_Z_STAR.value} &plusmn; {PLANCK_2018_Z_STAR.uncertainty}, {zv.difference.toFixed(2)} higher, within half of its stated uncertainty ({zv.differenceInUncertainties.toFixed(2)} times it). With that value the temperature at release would be{' '}
+            {fmtKelvin(zv.publishedTemperatureKelvin)} K instead of this page&rsquo;s {fmtKelvin(zv.pageTemperatureKelvin)} K. The 2018 paper is a technical read; the table is its Table 2.
+          </p>
+          <p style={{ ...paragraph, marginBottom: 0 }}>
+            <strong>To read more.</strong>{' '}
+            <ExternalLink href="https://lambda.gsfc.nasa.gov/product/cobe/">NASA LAMBDA: &ldquo;COBE&rdquo;</ExternalLink> (the launch, the three instruments, the blackbody result; plain to semi-technical);{' '}
+            <ExternalLink href="https://asd.gsfc.nasa.gov/archive/mather/cobe/science.html">NASA GSFC: &ldquo;COBE science&rdquo; by John Mather</ExternalLink> (the nearly perfect blackbody spectrum; plain);{' '}
+            <ExternalLink href="https://www.jpl.nasa.gov/news/planck-mission-brings-universe-into-sharp-focus/">NASA/JPL: &ldquo;Planck mission brings universe into sharp focus&rdquo;</ExternalLink> (the 2013 release, patterns as small as one-twelfth of a degree; plain);{' '}
+            <ExternalLink href="https://www3.nasa.gov/vision/universe/starsgalaxies/mather_spotlight.html">NASA: &ldquo;Mather spotlight&rdquo;</ExternalLink> (the discovery at Bell Laboratories and the TV static; plain, undated);{' '}
+            <ExternalLink href="https://lambda.gsfc.nasa.gov/education/graphic_history/microwaves.html">NASA LAMBDA: the CMB in microwaves</ExternalLink> (the three generations of satellites; plain);{' '}
+            <ExternalLink href="https://science.nasa.gov/photojournal/the-universe-comes-into-sharper-focus">NASA/JPL: &ldquo;The Universe Comes into Sharper Focus&rdquo;</ExternalLink> (the picture above, with its credit and terms);{' '}
+            <ExternalLink href="https://arxiv.org/abs/1807.06209">Planck 2018 results VI</ExternalLink> (the table behind the redshift of about 1,090, Table 2; technical);{' '}
+            <ExternalLink href="https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey.jpeg">the Horn Antenna photograph</ExternalLink> (the introduction&rsquo;s picture, with its credit). Checked on 30 November 2026. No plain official page was
+            found that explains recombination and last scattering separately, why the release time is quoted as 370,000 to 380,000 years, the pigeons or the Princeton connection, or the 1965 paper (searched 30 November 2026). &ldquo;About 1% of TV static&rdquo; is not used: no
+            official page gives a percentage.
           </p>
         </div>
       )}
