@@ -172,3 +172,61 @@ export function yourSpeedComparison(speed: number): YourSpeedComparison {
     atPart1Speed: Math.abs(speed - REDSHIFT_PART1_SPEED) <= SAME_TOLERANCE,
   }
 }
+
+// ---- Added detail (2026-11-29, docs/audit/gravitational-waves/05-enrichment-draft-wording.md, section 6) ----
+// The first real gravitational wave, GW150914, beside the toy run. The figures are the discovery paper's (Abbott et al., PRL 116,
+// 061102, arXiv:1602.03837): z = 0.09 (+0.03, -0.04), source-frame masses 36 and 29 Suns, all 90 percent credible intervals. The paper's
+// Table I note gives the conversion used below: "Masses are given in the source frame; to convert to the detector frame multiply by (1 + z)".
+// That a redshift z means a stretch of 1 + z is the usual definition of z, not a statement on the pages this experiment links to (owner
+// accepted this as flagged, 2026-11-29).
+export const GW150914_REDSHIFT = { z: 0.09, zLow: 0.05, zHigh: 0.12 } as const
+export const GW150914_SOURCE_FRAME_MASSES = { primary: 36, secondary: 29 } as const
+
+// How many times longer each wave arrives than it was sent, for a redshift z.
+export function stretchForRedshift(z: number): number {
+  if (!(z >= 0)) throw new RangeError('A redshift must be zero or more')
+  return 1 + z
+}
+
+// A black hole's mass as the detector's frame reads it: the source-frame mass times (1 + z).
+export function detectorFrameMass(sourceFrameMass: number, z: number): number {
+  if (!(sourceFrameMass > 0)) throw new RangeError('A mass must be positive')
+  return sourceFrameMass * stretchForRedshift(z)
+}
+
+export interface RealRedshiftFacts {
+  z: number
+  stretch: number
+  stretchLow: number
+  stretchHigh: number
+  sourceFrameMasses: { primary: number; secondary: number }
+  detectorFrameMasses: { primary: number; secondary: number }
+  // the toy run's real stretch at the Part 1 speed, and how much of it lies above a stretch of 1, beside GW150914's
+  toyRealStretch: number
+  toyExcess: number
+  realExcess: number
+  // toy excess stretch divided by GW150914's excess stretch (about 8)
+  excessRatio: number
+}
+
+export function realRedshiftFacts(): RealRedshiftFacts {
+  const { z, zLow, zHigh } = GW150914_REDSHIFT
+  const toyRealStretch = realStretchFor(REDSHIFT_PART1_SPEED)
+  const toyExcess = toyRealStretch - 1
+  const realExcess = stretchForRedshift(z) - 1
+  return {
+    z,
+    stretch: stretchForRedshift(z),
+    stretchLow: stretchForRedshift(zLow),
+    stretchHigh: stretchForRedshift(zHigh),
+    sourceFrameMasses: { ...GW150914_SOURCE_FRAME_MASSES },
+    detectorFrameMasses: {
+      primary: detectorFrameMass(GW150914_SOURCE_FRAME_MASSES.primary, z),
+      secondary: detectorFrameMass(GW150914_SOURCE_FRAME_MASSES.secondary, z),
+    },
+    toyRealStretch,
+    toyExcess,
+    realExcess,
+    excessRatio: toyExcess / realExcess,
+  }
+}

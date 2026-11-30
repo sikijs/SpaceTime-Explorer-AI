@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chirpRunFor, chirpStateAt } from './gravitationalWaveChirpExperiment'
 import { timeDilationFactorFor } from './movingClockExperiment'
 import {
+  GW150914_REDSHIFT,
   REDSHIFT_BASE_AMPLITUDE,
   REDSHIFT_BASE_FREQUENCY,
   REDSHIFT_MASS,
@@ -11,6 +12,7 @@ import {
   classicalDopplerFactorFor,
   classicalStretchFor,
   compareWord,
+  detectorFrameMass,
   directionGuessMarker,
   directionGuessMatches,
   directionOutcome,
@@ -18,9 +20,11 @@ import {
   magnitudeGuessMarker,
   magnitudeGuessMatches,
   magnitudeOutcome,
+  realRedshiftFacts,
   realStretchFor,
   redshiftRunSummary,
   stretchFor,
+  stretchForRedshift,
   yourSpeedComparison,
 } from './gravitationalWaveRedshiftExperiment'
 import type { DirectionChoice, MagnitudeChoice } from './gravitationalWaveRedshiftExperiment'
@@ -225,5 +229,51 @@ describe('Table 2 (your speed beside the Part 1 speed)', () => {
     expect(compareWord(1, 1)).toBe('the same')
     expect(compareWord(1.0001, 1)).toBe('more')
     expect(compareWord(0.9999, 1)).toBe('less')
+  })
+})
+
+describe('GW150914 beside the toy run (added detail, 2026-11-29)', () => {
+  it('a redshift of zero is a stretch of 1 and leaves a mass unchanged', () => {
+    expect(stretchForRedshift(0)).toBe(1)
+    expect(detectorFrameMass(36, 0)).toBe(36)
+  })
+
+  it('the stretch and the detector-frame mass both grow with the redshift', () => {
+    expect(stretchForRedshift(0.2)).toBeGreaterThan(stretchForRedshift(0.1))
+    expect(detectorFrameMass(30, 0.2)).toBeGreaterThan(detectorFrameMass(30, 0.1))
+  })
+
+  it('rejects a negative redshift and a non-positive mass', () => {
+    expect(() => stretchForRedshift(-0.1)).toThrow(RangeError)
+    expect(() => detectorFrameMass(0, 0.09)).toThrow(RangeError)
+  })
+
+  it("gives GW150914's stretch of about 1.09 (range 1.05 to 1.12), in order", () => {
+    const f = realRedshiftFacts()
+    expect(f.z).toBe(0.09)
+    expect(f.stretch).toBeCloseTo(1.09, 10)
+    expect(f.stretchLow).toBeCloseTo(1.05, 10)
+    expect(f.stretchHigh).toBeCloseTo(1.12, 10)
+    expect(GW150914_REDSHIFT.zLow).toBeLessThan(GW150914_REDSHIFT.z)
+    expect(f.stretchLow).toBeLessThan(f.stretch)
+    expect(f.stretch).toBeLessThan(f.stretchHigh)
+  })
+
+  it('turns the paper\'s source-frame masses of 36 and 29 Suns into about 39 and 32 in the detector frame', () => {
+    const f = realRedshiftFacts()
+    expect(f.sourceFrameMasses).toEqual({ primary: 36, secondary: 29 })
+    expect(f.detectorFrameMasses.primary).toBeCloseTo(39.24, 6)
+    expect(f.detectorFrameMasses.secondary).toBeCloseTo(31.61, 6)
+    expect(f.detectorFrameMasses.primary).toBeGreaterThan(f.sourceFrameMasses.primary)
+  })
+
+  it("the toy's real stretch at the Part 1 speed is far above GW150914's, about eight times as much beyond 1", () => {
+    const f = realRedshiftFacts()
+    expect(f.toyRealStretch).toBeCloseTo(realStretchFor(REDSHIFT_PART1_SPEED), 12)
+    expect(f.toyRealStretch).toBeGreaterThan(f.stretchHigh)
+    expect(f.toyExcess).toBeCloseTo(0.732, 3)
+    expect(f.excessRatio).toBeCloseTo(f.toyExcess / 0.09, 10)
+    expect(f.excessRatio).toBeGreaterThan(8)
+    expect(f.excessRatio).toBeLessThan(8.2)
   })
 })
