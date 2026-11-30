@@ -18,6 +18,7 @@ import type {
   TimingChoice,
 } from '../physics/gravitationalWaveTriangulationExperiment'
 import { GravitationalWaveTriangulationTutor } from './GravitationalWaveTriangulationTutor'
+import { DetectorPhotoFigure } from './GravitationalWaveTriangulationPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -78,7 +79,7 @@ const LINK_GROUPS: Array<{ heading: string; links: Array<{ href: string; label: 
       {
         href: 'https://www.ligo.caltech.edu/video/ligo20171016v5',
         label: 'LIGO Lab, Caltech: "Hearing the Wave"',
-        what: 'a video that compares finding a source to turning your head towards a sound, with the two LIGO detectors as your two ears; the Hanford and Livingston data are analysed together to get the direction.',
+        what: 'a video that compares finding a source to listening to it and turning to face it, with the two LIGO detectors as your two ears; the Hanford and Livingston data are analysed together to get the direction.',
       },
       {
         href: 'https://www.ligo.caltech.edu/page/ligo-detectors',
@@ -88,7 +89,7 @@ const LINK_GROUPS: Array<{ heading: string; links: Array<{ href: string; label: 
       {
         href: 'https://www.ligo.caltech.edu/news/ligo20260526',
         label: 'LIGO Lab, Caltech: "GWTC-5.0: Updated LIGO-Virgo-KAGRA Catalog sets new records in precision gravitational wave astronomy" (26 May 2026)',
-        what: 'two detectors place a source on a ring on the sky, and a third detector such as Virgo sharpens that by triangulation; the record, GW240615, was placed within about 6 square degrees. News style, readable.',
+        what: 'Virgo lets scientists "triangulate sources across the sky" to a few square degrees; the record, GW240615, was placed within about 6 square degrees. News style, readable.',
       },
     ],
   },
@@ -98,7 +99,7 @@ const LINK_GROUPS: Array<{ heading: string; links: Array<{ href: string; label: 
       {
         href: 'http://ligo.org/science-summaries/GW170814/',
         label: 'LIGO Scientific Collaboration: "GW170814: A three-detector observation of gravitational waves from a binary black hole coalescence"',
-        what: 'the first wave seen by all three detectors, with the order in which they registered it; adding Virgo cut the possible area of sky from 1,160 square degrees (two detectors) to 100, and to 60 after the final analysis. Virgo is at Cascina, near Pisa, Italy. Semi-technical, readable.',
+        what: 'the first wave seen by all three detectors, with the order in which they registered it; adding Virgo cut the possible area of sky from 1,160 square degrees (two detectors) to 100, and to 60 after the final analysis. Virgo is at Cascina, near Pisa, Italy. It also explains that each time difference gives a circle on the sky. Semi-technical, readable.',
       },
       {
         href: 'https://ligo.org/detections/gw170817/',
@@ -853,6 +854,11 @@ export function GravitationalWaveTriangulationExperiment({ onComplete, onTutorCo
             point in the right direction and catch the matching light.
           </p>
           <p style={paragraph}>
+            <strong>What this page builds on.</strong> Three earlier ideas come back here. In &ldquo;Ripples in Spacetime: Gravitational Waves&rdquo;, a passing wave stretched and squeezed two arms. From the
+            Relativity of Time and Motion chapter, you know that light, and so a gravitational wave, travels at one fixed speed, c. In &ldquo;Comparing Two Real Events&rdquo;, you met GW170817, whose direction was
+            the clue that let telescopes find its light. This page asks how a detector network can work out a direction at all.
+          </p>
+          <p style={paragraph}>
             <strong>The everyday version of this idea.</strong> Imagine three friends standing far apart from each other in a field. Someone far away shouts, and each friend hears it. None of them can tell,
             from hearing it alone, which way the shout came from. But the three friends can compare notes: not what each heard, but <strong>when</strong> each heard it. The answer to which direction the shout
             came from is hidden in that comparison. Finding a direction this way, from the moments a signal reaches several places, is called <strong>triangulation</strong>.
@@ -862,6 +868,7 @@ export function GravitationalWaveTriangulationExperiment({ onComplete, onTutorCo
             the role of the three friends. They sit far apart on Earth (Hanford and Livingston, for example, are about 3,000 kilometres apart). A gravitational wave travels at a fixed speed, the speed of light,
             about 300,000 kilometres every second (written <strong>c</strong>). You will pick a wave that comes from one direction and watch it reach the three detectors.
           </p>
+          <DetectorPhotoFigure />
           <p style={paragraph}>
             <strong>Your job.</strong> In Part 1, make two predictions about a wave that comes from one fixed direction (Direction A): which detector will it reach first, and will the three detectors register it at
             essentially the same instant or at measurably different times? Then press Run once and watch. In Part 2, choose a different direction and see how the order and the gaps change. Then the tutor will ask

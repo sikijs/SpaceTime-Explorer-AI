@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { DIRECTION_PRESETS, arrivalSummary } from '../physics/gravitationalWaveTriangulationExperiment'
 import type { FirstDetectorChoice, TimingChoice } from '../physics/gravitationalWaveTriangulationExperiment'
 import { GravitationalWaveTriangulationExperiment, TriangulationPicture } from './GravitationalWaveTriangulationExperiment'
-import { GravitationalWaveTriangulationTutor } from './GravitationalWaveTriangulationTutor'
+import { GravitationalWaveTriangulationRealPoints, GravitationalWaveTriangulationTutor } from './GravitationalWaveTriangulationTutor'
+import { DetectorPhotoFigure } from './GravitationalWaveTriangulationPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and each white guess mark appears at its stage. They do not
 // check how the page looks.
@@ -169,5 +170,48 @@ describe('the tutor', () => {
         expect(html).not.toContain('In fact')
       }
     }
+  })
+})
+
+describe('added detail (2026-11-29)', () => {
+  const plain = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
+
+  it('the introduction has the recap and the photograph and gives no timing or answer before the prediction (CLAUDE.md §12)', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalWaveTriangulationExperiment, {}))
+    const page = plain(createElement(GravitationalWaveTriangulationExperiment, {}))
+    expect(page).toContain('What this page builds on.')
+    expect(html).toContain('images/gw-triangulation/lho-aerial-2023.jpg')
+    const intro = page.slice(page.indexOf('What this page builds on.'), page.indexOf('Your job.'))
+    expect(intro).not.toMatch(/GW170814|8 ms|14 ms|15\.81|5\.80|Virgo (is|was) (reached )?first|measurably different/i)
+    expect(page).not.toContain('NaN')
+  })
+
+  it('the photograph carries its credit, its policy, its source and its three-part look-for item, and no guess mark', () => {
+    const html = renderToStaticMarkup(createElement(DetectorPhotoFigure))
+    const f = plain(createElement(DetectorPhotoFigure))
+    for (const text of ['Credit: Caltech/MIT/LIGO Lab', 'image-use policy', 'no other change', 'How to read this picture.', 'Corner Station', '4km (2.5mi)', 'Measured:', 'do not endorse this page']) expect(f).toContain(text)
+    expect(f.match(/Look at:/g)?.length).toBe(1)
+    expect(f.match(/What it means:/g)?.length).toBe(1)
+    expect(f.match(/Why it matters:/g)?.length).toBe(1)
+    expect(f).not.toMatch(/YOUR GUESS/)
+    expect(html).toContain('www.ligo.caltech.edu/page/image-use-policy')
+  })
+
+  it("points 7 to 9 give GW170814's delays beside the toy's, the circle and the mirror example, and GW240615, with the module's numbers", () => {
+    const p = plain(createElement(GravitationalWaveTriangulationRealPoints))
+    for (const text of ['7. A real event, beside the toy one.', '8 ms later at Hanford', '6 ms after that at Virgo', 'about 14 ms after Livingston', '(That sum is this page\u2019s own.)', '10.01 ms', 'up to 10 ms', 'same order as Direction C', '1.74 and 22.96 ms',
+      '8. Why two detectors leave a ring.', 'will be associated with a circle in the sky', '250°', '110°', '3.42 ms', '28.27 ms', '17.46 and 20.88 ms', 'a flat toy map, not the real sky',
+      '9. Since then.', '6 square degrees', 'the most precise sky localization among all gravitational wave events observed to date', '26 and 30 Suns', 'Virgo had rejoined in April 2024']) expect(p).toContain(text)
+    expect(p).not.toContain('NaN')
+    expect(p).not.toMatch(/YOUR GUESS/)
+  })
+
+  it("the tutor's point 2 credits the ear comparison to LIGO's video, and the link descriptions say only what their pages say", () => {
+    const page = plain(createElement(GravitationalWaveTriangulationExperiment, {}))
+    expect(page).toContain('listening to it and turning to face it')
+    expect(page).toContain('triangulate sources across the sky')
+    expect(page).not.toContain('two detectors place a source on a ring on the sky')
+    expect(page).not.toContain('turning your head towards a sound')
+    expect(page).toContain('each time difference gives a circle on the sky')
   })
 })
