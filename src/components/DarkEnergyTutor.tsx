@@ -3,6 +3,9 @@ import {
   BEST_FIT_DARK_ENERGY_FRACTION,
   GUESS_REDSHIFT,
   PUBLISHED_DESI_SIGMA_RANGE,
+  PUBLISHED_MATTER_SHARE_PLANCK,
+  PUBLISHED_RIESS_FARTHER_PERCENT,
+  PUBLISHED_DARK_ENERGY_RANGE_PERCENT,
   PUBLISHED_UNIVERSE_SHARES_PERCENT,
   actualGravityEffect,
   actualLooks,
@@ -11,6 +14,12 @@ import {
   gravityGuessMatches,
   looksGuessMatches,
   nearbyAgreementPercent,
+  matchingShareBand,
+  percentDimmerAtDistanceRatio,
+  inverseSquareBrightness,
+  planckDarkEnergyShare,
+  speedUpStartedBillionYearsAgo,
+  switchRedshift,
 } from '../physics/darkEnergyExperiment'
 import type { GravityGuess, LooksGuess } from '../physics/darkEnergyExperiment'
 
@@ -125,7 +134,7 @@ export function DarkEnergyExplanation({ predictedGravity, predictedLooks }: { pr
         stretching of space has carried it farther away: {example.distanceMpc.toFixed(0)} Mpc instead of {example.matterOnlyDistanceMpc.toFixed(0)}. <strong>{looksOk ? 'That is what you guessed.' : 'That is not what you guessed.'}</strong>
       </p>
       <p style={paragraph}>
-        <strong>4. Real distant supernovae look dimmer than a slowing universe predicts.</strong> So they are farther away than a slowing universe says, and the expansion must have sped up while their light was on its way. Two teams found this in 1998. The 2011 Nobel Prize in Physics went to three of the astronomers involved,
+        <strong>4. Real distant supernovae look dimmer than a slowing universe predicts.</strong> So they are farther away than a slowing universe says, and the expansion must have sped up while their light was on its way. Two teams found this in 1998. The 2011 Nobel Prize in Physics went to three of the astronomers involved (Saul Perlmutter, Brian Schmidt and Adam Riess),
         &ldquo;for the discovery of the accelerating expansion of the Universe through observations of distant supernovae&rdquo; (the Royal Swedish Academy of Sciences).
       </p>
       <p style={paragraph}>
@@ -140,8 +149,32 @@ export function DarkEnergyExplanation({ predictedGravity, predictedLooks }: { pr
       <p style={paragraph}>
         <strong>7. Nearby objects agree in every universe.</strong> For close-by supernovae all the models give almost the same distance (at redshift 0.01, within {nearbyAgreementPercent().toFixed(1)} percent), which is why the simple formula in Cosmology 1 worked for nearby galaxies.
       </p>
+      <p style={paragraph}>
+        <strong>8. The two teams of 1998.</strong> Two groups of astronomers, working separately, were each measuring distant Type Ia supernovae in the 1990s: the <strong>Supernova Cosmology Project</strong>, led by Saul Perlmutter, and the <strong>High-Z Supernova Search Team</strong>, led by Brian Schmidt and
+        Adam Riess. Both found the supernovae <strong>dimmer</strong> than a slowing universe predicts: NASA says the explosions &ldquo;were dimmer than expected&rdquo;, and Berkeley Lab&rsquo;s 1998 report says they were &ldquo;significantly farther away than would be expected from their redshifts&rdquo;. How much farther? The High-Z team&rsquo;s paper (16 faraway supernovae, with 34 nearby ones to compare) found their distances were on average{' '}
+        <strong>{PUBLISHED_RIESS_FARTHER_PERCENT.low} to {PUBLISHED_RIESS_FARTHER_PERCENT.high} percent farther than expected in a low-density universe with no cosmological constant</strong>.
+      </p>
+      <p style={paragraph}>
+        <em>A headlight example, with numbers.</em> Suppose you expect a car to be 100 metres away, but its headlights look as dim as a car 115 metres away. By the inverse-square rule the brightness is (100 &divide; 115)&sup2; = {inverseSquareBrightness(1.15).toFixed(2)} of what you expected, so about{' '}
+        <strong>{percentDimmerAtDistanceRatio(1.15).toFixed(0)} percent dimmer</strong>. At 110 metres it is (100 &divide; 110)&sup2; = {inverseSquareBrightness(1.1).toFixed(2)}, about <strong>{percentDimmerAtDistanceRatio(1.1).toFixed(0)} percent dimmer</strong>. A distance only 10 to 15 percent too far makes a supernova look clearly dimmer.
+        Remember that this page compares with a universe of matter only, which is a different yardstick from the paper&rsquo;s, so the two sets of percentages are not meant to match. The Supernova Cosmology Project&rsquo;s paper (1999) used 42 supernovae and found a matter share of 0.28 for a flat universe.
+      </p>
+      <p style={paragraph}>
+        <strong>9. When did the speed-up start?</strong> NASA says: &ldquo;Nine billion years after the universe began, its expansion started to speed up&rdquo;. The universe is about 13.8 billion years old, so that was about {speedUpStartedBillionYearsAgo().toFixed(1)} billion years ago (our subtraction, not NASA&rsquo;s). An older NASA page, on Hubble&rsquo;s 2006
+        supernovae, says &ldquo;about five to six billion years ago&rdquo;, so the sources give a <strong>range, not a single date</strong>. In this page&rsquo;s model, with a {Math.round(BEST_FIT_DARK_ENERGY_FRACTION * 100)} percent share, the switch comes at redshift <strong>{(switchRedshift(BEST_FIT_DARK_ENERGY_FRACTION) ?? 0).toFixed(2)}</strong> (calculated here from the model&rsquo;s own formula: slowing and speeding up balance when (1 + z)&sup3; = 2 &times; {BEST_FIT_DARK_ENERGY_FRACTION.toFixed(2)} &divide; {(1 - BEST_FIT_DARK_ENERGY_FRACTION).toFixed(2)} = {((2 * BEST_FIT_DARK_ENERGY_FRACTION) / (1 - BEST_FIT_DARK_ENERGY_FRACTION)).toFixed(2)}, and that number raised to one third is {(1 + (switchRedshift(BEST_FIT_DARK_ENERGY_FRACTION) ?? 0)).toFixed(2)}).
+        So the faraway supernova in Picture 1 (redshift 0.8) sent its light <strong>before</strong> the switch, and the nearer two (0.5 and 0.2) <strong>after</strong> it. This is a calculation inside a simplified model; no plain official page gives a published redshift for the switch to set it beside.
+        <em> Everyday picture:</em> a driver brakes, then presses the accelerator. The speedometer falls to a lowest reading and then rises. The switch is the moment it stops falling, not the moment the car is fastest.
+      </p>
+      <p style={paragraph}>
+        <strong>10. How sure is the {Math.round(BEST_FIT_DARK_ENERGY_FRACTION * 100)} percent?</strong> It is a rounded number. NASA gives &ldquo;approximately {PUBLISHED_DARK_ENERGY_RANGE_PERCENT.low} to {PUBLISHED_DARK_ENERGY_RANGE_PERCENT.high}%&rdquo;, and its &ldquo;Building Blocks&rdquo; page says {shares.darkEnergy}. The Planck satellite&rsquo;s 2018 analysis gives a matter share of {PUBLISHED_MATTER_SHARE_PLANCK.value} &plusmn; {PUBLISHED_MATTER_SHARE_PLANCK.uncertainty}, which for a flat universe leaves 1 &minus; {PUBLISHED_MATTER_SHARE_PLANCK.value} = <strong>{planckDarkEnergyShare().toFixed(3)}, about {(planckDarkEnergyShare() * 100).toFixed(1)} percent, for dark energy</strong> (our subtraction; the Planck abstract does not state it).
+        The page&rsquo;s {Math.round(BEST_FIT_DARK_ENERGY_FRACTION * 100)} percent sits at the top of NASA&rsquo;s range, {(BEST_FIT_DARK_ENERGY_FRACTION * 100 - planckDarkEnergyShare() * 100).toFixed(1)} percentage points above that. This page counts a share as matching the best fit when its brightness at redshift 0.5 is within 5 percent of the best fit&rsquo;s, which is about {Math.round(matchingShareBand().low * 100)} to {Math.round(matchingShareBand().high * 100)} percent (this page&rsquo;s own rule), and {(planckDarkEnergyShare() * 100).toFixed(1)} is inside that band.
+        Whether the share is the same at all times is a separate question, which DESI&rsquo;s 2025 result (point 5) is testing.
+      </p>
+      <p style={paragraph}>
+        <strong>11. Where to go next.</strong> Cosmic Horizons 1 asks why two ways of measuring the expansion rate today disagree. Cosmic Horizons 2 asks whether dark energy changes with time. Cosmology 6 puts the whole expansion history together to ask how old the universe is, and Cosmology 10 asks how it might end. This page used none of their results.
+      </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>8. Not covered here:</strong> what dark energy is, whether it changes over time, radiation in the early universe, curved universes and how real supernova data are calibrated. Remember that this experiment used a flat universe, a constant dark energy and perfectly equal supernovae, and that the best fit is a model, not raw data.
+        <strong>12. Not covered here:</strong> what dark energy is (an open question), radiation in the early universe, curved universes, and how real supernova data are corrected for dust and for small differences between supernovae. Remember that this experiment used a flat universe, a constant dark energy and perfectly equal supernovae, and that the best fit is a model, not raw data.
       </p>
     </div>
   )

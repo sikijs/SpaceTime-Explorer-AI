@@ -365,3 +365,98 @@ describe('the page\'s wiring', () => {
     expect(source).toContain('the tutor does not restart')
   })
 })
+
+describe('added detail (2026-11-30): the credited photograph, the new tutor points, the new links', () => {
+  const rest = render(createElement(DarkEnergyExperiment, {}))
+  const explained = render(createElement(DarkEnergyExplanation, { predictedGravity: 'slow', predictedLooks: 'dimmer' }))
+
+  it('shows the ESA/Hubble photograph in the introduction with its credit, licence and a caption that answers nothing', () => {
+    expect(rest).toContain('images/cosmology-darkenergy/sn1994d-opo9919i.jpg')
+    expect(rest).toContain('Credit: NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team.')
+    expect(rest).toContain('Creative Commons Attribution 4.0 (CC BY 4.0)')
+    expect(rest).toContain('esahubble.org/images/opo9919i')
+    expect(rest).toContain('about 50 million light-years')
+    expect(rest).toContain('We resized it for this page and changed nothing else.')
+    expect(rest).toContain('Where the real picture comes from.')
+    const caption = rest.slice(rest.indexOf('<figcaption'), rest.indexOf('</figcaption>'))
+    expect(count(caption, 'Look at:')).toBe(2)
+    expect(count(caption, 'What it means:')).toBe(2)
+    expect(count(caption, 'Why it matters:')).toBe(2)
+    // Decision A: no unsourced comparison with "billions of stars"; and nothing that answers a guess (§12).
+    for (const giveaway of ['billions', 'dimmer than', 'accelerat', 'speeding up', 'slowing', 'farther than']) expect(caption.toLowerCase()).not.toContain(giveaway)
+    expect(caption).not.toContain('NaN')
+  })
+
+  it('puts the photograph after "The standard candle used here" and before "The two ideas put together"', () => {
+    const at = rest.indexOf('sn1994d-opo9919i.jpg')
+    expect(at).toBeGreaterThan(rest.indexOf('The standard candle used here.'))
+    expect(at).toBeLessThan(rest.indexOf('The two ideas put together.'))
+  })
+
+  it('has the small introduction fixes from the source re-read (merger, "some brighter ones")', () => {
+    expect(rest).toContain('a merger with another white dwarf can also push it over')
+    expect(rest).toContain('some brighter ones fade more slowly')
+    expect(rest).not.toContain('a slightly brighter one fades')
+  })
+
+  it('has tutor points 8 to 12 with the module\'s numbers, and keeps old point 8\'s list as point 12', () => {
+    expect(explained).toContain('8. The two teams of 1998.')
+    expect(explained).toContain('Supernova Cosmology Project')
+    expect(explained).toContain('High-Z Supernova Search Team')
+    expect(explained).toContain('10 to 15 percent farther than expected in a low-density universe with no cosmological constant')
+    expect(explained).toContain('(100 ÷ 115)² = 0.76')
+    expect(explained).toContain('24 percent dimmer')
+    expect(explained).toContain('(100 ÷ 110)² = 0.83')
+    expect(explained).toContain('17 percent dimmer')
+    expect(explained).toContain('9. When did the speed-up start?')
+    expect(explained).toContain('Nine billion years after the universe began, its expansion started to speed up')
+    expect(explained).toContain('about 4.8 billion years ago')
+    expect(explained).toContain('about five to six billion years ago')
+    expect(explained).toContain('redshift <strong>0.67</strong>')
+    expect(explained).toContain('= 4.67, and that number raised to one third is 1.67')
+    expect(explained).toContain('(redshift 0.8) sent its light <strong>before</strong> the switch')
+    expect(explained).toContain('10. How sure is the 70 percent?')
+    expect(explained).toContain('1 − 0.315 = <strong>0.685, about 68.5 percent')
+    expect(explained).toContain('1.5 percentage points above that')
+    expect(explained).toContain('11. Where to go next.')
+    for (const name of ['Cosmic Horizons 1', 'Cosmic Horizons 2', 'Cosmology 6', 'Cosmology 10']) expect(explained).toContain(name)
+    expect(explained).toContain('12. Not covered here:')
+    expect(explained).toContain('Saul Perlmutter, Brian Schmidt and Adam Riess')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('keeps the new points out of the questions before the explanation', () => {
+    const asking = render(createElement(DarkEnergyTutor, { predictedGravity: 'slow', predictedLooks: 'dimmer' }))
+    for (const later of ['The two teams of 1998', 'How sure is the', 'When did the speed-up start', 'Berkeley Lab']) expect(asking).not.toContain(later)
+  })
+
+  it('lists the two new links before the run and three after, with the corrected link texts', () => {
+    const afterRun = rest.slice(rest.indexOf('Want to know more?'))
+    expect(afterRun).toContain('esahubble.org/images/opo9919i')
+    expect(afterRun).toContain('henrietta-swan-leavitt')
+    // the three new after-run links must not be shown at rest (they appear after the first Run, with the other result-revealing links)
+    for (const later of ['www2.lbl.gov/supernova/', 'darkenergy1.html', 'hubble-finds-evidence-for-dark-energy-in-the-young-universe']) expect(rest).not.toContain(later)
+    expect(rest).toContain('a 1999 article, so the figures are not new')
+    // the source split: the new before-run links sit in LINKS_BEFORE, the three result-revealing ones in LINKS_AFTER
+  })
+
+  it('puts each new link in the right list in the source, and corrects the Euclid and Academy texts', async () => {
+    const source = (await import('node:fs')).readFileSync(new URL('./DarkEnergyExperiment.tsx', import.meta.url), 'utf8')
+    const before = source.slice(source.indexOf('const LINKS_BEFORE'), source.indexOf('const LINKS_AFTER'))
+    const after = source.slice(source.indexOf('const LINKS_AFTER'), source.indexOf('function ChoiceButtons'))
+    for (const href of ['esahubble.org/images/opo9919i', 'henrietta-swan-leavitt']) expect(before).toContain(href)
+    for (const href of ['www2.lbl.gov/supernova/', 'sabl/2007/Nov/darkenergy1.html', 'hubble-finds-evidence-for-dark-energy-in-the-young-universe']) {
+      expect(after).toContain(href)
+      expect(before).not.toContain(href)
+    }
+    expect(after).toContain('an intrinsic property of the vacuum')
+    expect(after).toContain('about three quarters of the Universe')
+    expect(after).not.toContain('roughly 75 percent')
+    expect(after).not.toContain('a constant property of empty space')
+  })
+
+  it('has the new words entry at rest and the switch formula only after the run', () => {
+    expect(rest).toContain('Supernova Cosmology Project and High-Z Supernova Search Team')
+    expect(rest).not.toContain('Formula 4')
+  })
+})

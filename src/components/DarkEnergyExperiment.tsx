@@ -16,11 +16,13 @@ import {
   inverseSquareBrightness,
   matchingShareBand,
   shareVerdict,
+  switchRedshift,
   zeroCrossingShare,
 } from '../physics/darkEnergyExperiment'
 import type { GravityGuess, LooksGuess } from '../physics/darkEnergyExperiment'
 import { DarkEnergyResults } from './DarkEnergyResults'
 import { DarkEnergyTutor } from './DarkEnergyTutor'
+import { SupernovaFigure } from './DarkEnergyFigures'
 import { BrightnessGraph, ExpansionPanel, Part1GraphCaption, Part1PanelCaption, Part1SupernovaCaption, Part2Caption, SupernovaPicture } from './DarkEnergyPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
@@ -103,10 +105,11 @@ function Intro() {
       </p>
       <p style={p}>
         <strong>The standard candle used here.</strong> A <strong>Type Ia supernova</strong> is a special kind of exploding star. It begins as a <strong>white dwarf</strong>: the small, dense, glowing core left behind when a star like our Sun runs out of fuel. If a white dwarf has a companion star close by, it can pull gas off it.
-        As the gas piles on, the white dwarf gets heavier, until it passes a limit of about 1.4 times the mass of our Sun and can no longer hold itself together. It then explodes. (&ldquo;Type Ia&rdquo; is just astronomers&rsquo; label for this kind, based on what its light looks like.) Because every one of these explosions starts from nearly
-        the same situation, they give out <strong>about the same amount of light</strong> each time. That is what makes them useful as standard candles. They are not perfectly identical, but the differences can be allowed for: a slightly brighter one fades more slowly over its first two weeks or so, so watching how fast a supernova
+        As the gas piles on, the white dwarf gets heavier, until it passes a limit of about 1.4 times the mass of our Sun (a merger with another white dwarf can also push it over) and can no longer hold itself together. It then explodes. (&ldquo;Type Ia&rdquo; is just astronomers&rsquo; label for this kind, based on what its light looks like.) Because every one of these explosions starts from nearly
+        the same situation, they give out <strong>about the same amount of light</strong> each time. That is what makes them useful as standard candles. They are not perfectly identical, but the differences can be allowed for: some brighter ones fade more slowly over their first two weeks or so (Mark Phillips found this in the early 1990s, NASA&rsquo;s Cosmic Times), so watching how fast a supernova
         fades lets astronomers correct for small differences. In this experiment we simplify and treat every Type Ia supernova as exactly the same.
       </p>
+      <SupernovaFigure />
       <p style={p}>
         <strong>The two ideas put together.</strong> If a supernova&rsquo;s true brightness is known, how bright it looks tells us how far away it is (the inverse-square rule). And how far away it is depends on how space stretched while its light was travelling to us. So the brightness of faraway supernovae can be used to read the history of the
         stretching. This experiment compares what we would see in two different kinds of universe. You will make guesses about both before you see them.
@@ -238,6 +241,7 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     { term: 'Hubble constant', meaning: 'how fast space stretches per megaparsec today: 70 km/s per Mpc here.' },
     { term: 'Deceleration number', meaning: 'one number for “slowing down or speeding up today”: above zero means slowing down, below zero means speeding up, zero means steady.' },
     { term: 'Sigma', meaning: 'a measure of how unlikely a pattern is to be chance. Bigger means less likely.' },
+    { term: 'Supernova Cosmology Project and High-Z Supernova Search Team', meaning: 'the two teams that, in 1998, each found that distant Type Ia supernovae looked dimmer than a slowing universe predicts.' },
     { term: 'Four ideas for dark energy (NASA)', meaning: 'a built-in energy of empty space (a cosmological constant); a new, changing energy called quintessence; odd “defects” in space; or a flaw in the theory of gravity (general relativity).' },
   ]
   if (afterRun) {
@@ -252,6 +256,10 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     entries.push({
       term: 'Formula 3: the expansion rate, with a worked example',
       meaning: `E(z) = √[(1 − share) × (1 + z)³ + share]. At redshift 0.5 and ${BEST_PERCENT} percent: √[0.3 × 3.375 + 0.7] = √1.7125 = ${expansionRateRatio(0.5, BEST_FIT_DARK_ENERGY_FRACTION).toFixed(3)}. The distance itself needs a sum over many small steps; the page does it by computer (Simpson’s rule).`,
+    })
+    entries.push({
+      term: 'Formula 4: when the speed-up began in this model, with a worked example',
+      meaning: `switch redshift = (2 × share ÷ (1 − share))^(1/3) − 1. At ${BEST_PERCENT} percent: (2 × ${BEST_FIT_DARK_ENERGY_FRACTION.toFixed(2)} ÷ ${(1 - BEST_FIT_DARK_ENERGY_FRACTION).toFixed(2)})^(1/3) − 1 = ${((2 * BEST_FIT_DARK_ENERGY_FRACTION) / (1 - BEST_FIT_DARK_ENERGY_FRACTION)).toFixed(2)}^(1/3) − 1 = ${(switchRedshift(BEST_FIT_DARK_ENERGY_FRACTION) ?? 0).toFixed(2)}. Light that left at a larger redshift set off before the switch.`,
     })
   } else {
     entries.push({ term: 'More words', meaning: 'the formulas and their worked examples appear here after your first run, because the numbers in them would give away what you are about to guess.' })
@@ -290,7 +298,7 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/missions/hubble/hubble-completes-eight-year-effort-to-measure-expanding-universe/',
     label: 'NASA: Hubble completes eight-year effort to measure the expanding universe',
-    what: 'NASA’s page on the Hubble Key Project, which measured almost 800 Cepheid variables in 18 galaxies. The source of the Cepheid figures on this page. (Read.)',
+    what: 'NASA’s page on the Hubble Key Project, which measured almost 800 Cepheid variables in 18 galaxies. The source of the Cepheid figures on this page. (Read; a 1999 article, so the figures are not new.)',
   },
   {
     href: 'https://svs.gsfc.nasa.gov/vis/a010000/a013800/a013852/13852_Roman_Standard_Candle_Supernovae_transP.html',
@@ -301,6 +309,16 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
     href: 'https://imagine.gsfc.nasa.gov/educators/programs/cosmictimes/online_edition/1993/foolproof.html',
     label: 'NASA Cosmic Times: Fool-proofing galactic candles (1993)',
     what: 'a short NASA article, written as 1993 news, on how astronomers learned that brighter Type Ia supernovae fade more slowly and used that to correct their distances. (Read; written in 1993.)',
+  },
+  {
+    href: 'https://esahubble.org/images/opo9919i',
+    label: 'ESA/Hubble: Supernova 1994D',
+    what: 'the picture’s own page, with its credit line and licence. A short page: one sentence, plus the galaxy’s distance (50 million light-years). (Read.)',
+  },
+  {
+    href: 'https://www.cfa.harvard.edu/news/remembering-astronomer-henrietta-swan-leavitt',
+    label: 'Harvard-Smithsonian Center for Astrophysics: Henrietta Swan Leavitt',
+    what: 'how Leavitt found that a Cepheid’s pulse is tied to its true brightness, the discovery behind the Cepheid rung of the ladder. (Read; an official observatory page, not NASA or ESA.)',
   },
   {
     href: 'https://arxiv.org/abs/1807.06209',
@@ -327,7 +345,7 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://sci.esa.int/web/euclid/-/what-is-dark-energy-',
     label: 'ESA Euclid: What is dark energy?',
-    what: 'the European Space Agency’s plain explainer on dark energy, including the idea that it is a constant property of empty space and how the Euclid telescope will test that. (Read.)',
+    what: 'the European Space Agency’s plain explainer on dark energy, including the idea that dark energy is “an intrinsic property of the vacuum” (empty space) and how the Euclid telescope will test it. (Read.)',
   },
   {
     href: 'https://www.esa.int/Science_Exploration/Space_Science/Euclid/The_dark_Universe',
@@ -337,7 +355,22 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://www.kva.se/en/news/nobelpriset-i-fysik-2011-2/',
     label: 'Royal Swedish Academy of Sciences: the 2011 Nobel Prize in Physics',
-    what: 'the announcement from the academy that awards the prize: who won, and why, for finding that the expansion of the universe is speeding up. (Read; nobelprize.org itself could not be opened. The page quotes a 2011 figure of “roughly 75 percent” for dark energy, which is older than NASA’s 68 percent; this page does not use it.)',
+    what: 'the announcement from the academy that awards the prize: who won, and why, for finding that the expansion of the universe is speeding up. (Read; nobelprize.org itself could not be opened. The page gives a 2011 figure of “about three quarters of the Universe” for dark energy, which is older than NASA’s 68 percent; this page does not use it.)',
+  },
+  {
+    href: 'https://www2.lbl.gov/supernova/',
+    label: 'Berkeley Lab: Supernova Cosmology Project, Breakthrough of the Year (1998)',
+    what: 'the first team’s own press release from December 1998, the month Science magazine named the result the year’s top advance. It says the team had analysed “the first 42 out of the more than 80 supernovae it has discovered”. (Read; a 1998 press release.)',
+  },
+  {
+    href: 'https://www2.lbl.gov/Science-Articles/Archive/sabl/2007/Nov/darkenergy1.html',
+    label: 'Berkeley Lab: Dark energy’s 10th anniversary',
+    what: 'how the January 1998 announcement came about. (Read; it says “a total of 40” supernovae, which differs from the 1998 release’s 42, so this page uses no count from it.)',
+  },
+  {
+    href: 'https://science.nasa.gov/missions/hubble/hubble-finds-evidence-for-dark-energy-in-the-young-universe/',
+    label: 'NASA: Hubble finds evidence for dark energy in the young universe (2006)',
+    what: 'the NASA page that says the expansion “began speeding up about five to six billion years ago”. (Read; written in 2006, and NASA’s newer page gives a different way of stating the time.)',
   },
   {
     href: 'https://arxiv.org/abs/astro-ph/9805201',
