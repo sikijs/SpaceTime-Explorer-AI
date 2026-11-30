@@ -18,6 +18,7 @@ import {
 } from '../physics/gravitationalWaveRedshiftExperiment'
 import type { DirectionChoice, MagnitudeChoice, RedshiftRunSummary } from '../physics/gravitationalWaveRedshiftExperiment'
 import { GravitationalWaveRedshiftTutor } from './GravitationalWaveRedshiftTutor'
+import { ExpansionStretchFigure } from './GravitationalWaveRedshiftPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle, useRunner } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -105,7 +106,7 @@ const LINK_GROUPS: Array<{ heading: string; links: Array<{ href: string; label: 
       {
         href: 'https://science.nasa.gov/asset/webb/what-is-cosmological-redshift/',
         label: 'NASA Science: "What Is Cosmological Redshift?"',
-        what: 'a short Webb infographic: stars and galaxies keep their size while the space between them grows.',
+        what: 'a short Webb infographic: stars and galaxies keep their size while the space between them grows. The first part of it is the picture shown in Part 3.',
       },
     ],
   },
@@ -125,7 +126,7 @@ const LINK_GROUPS: Array<{ heading: string; links: Array<{ href: string; label: 
       {
         href: 'https://arxiv.org/abs/1602.03837',
         label: '"Observation of Gravitational Waves from a Binary Black Hole Merger"',
-        what: 'GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, 2016). Its abstract gives the distance, about 410 megaparsecs, "corresponding to a redshift z = 0.09". Technical; linked only for that figure.',
+        what: 'GW150914 (LIGO Scientific Collaboration and Virgo Collaboration, 2016). Its abstract gives the distance, about 410 megaparsecs, "corresponding to a redshift z = 0.09". Technical; linked for that figure and for the note under its Table I, which says to convert masses to the detector frame by multiplying by (1 + z), used in the tutor.',
       },
     ],
   },
@@ -775,6 +776,11 @@ export function GravitationalWaveRedshiftExperiment({ onComplete, onTutorComplet
             source of a gravitational wave is racing away from us as it sends the wave out, does that change what we detect?
           </p>
           <p style={paragraph}>
+            <strong>What this page builds on.</strong> Three ideas from earlier pages come back here. From &ldquo;The Chirp&rdquo; and the pages after it, you already have a toy gravitational wave whose pitch
+            and loudness build as two objects spiral together. From the Relativity of Time and Motion chapter, you know that a clock on something moving ticks more slowly. From Gravity and Curved Spacetime,
+            you know the word <em>redshift</em>: a wave that arrives with a lower pitch than it was sent with. This page puts those three together, and asks what happens when the thing sending the wave is moving.
+          </p>
+          <p style={paragraph}>
             <strong>The Doppler effect.</strong> You already know this effect from everyday life, even if you have never named it: an ambulance&rsquo;s siren sounds higher-pitched as it comes towards
             you, then suddenly drops to a lower pitch once it has passed and is driving away. Nothing about the siren changed. What changed is that each new sound wave starts from slightly farther away
             than the last one, so the waves reach your ear a little more spread out. This is called the <strong>Doppler effect</strong>, and it applies to any kind of wave, such as sound, light or a
@@ -849,7 +855,7 @@ export function GravitationalWaveRedshiftExperiment({ onComplete, onTutorComplet
             </div>
           ))}
           <p style={{ ...smallNote, marginTop: '0.5rem' }}>
-            No plain page from an official source was found that gives GW150914&rsquo;s masses as the detector measured them, as opposed to at the source, so this page does not use those figures.
+            No plain page from an official source was found that gives GW150914&rsquo;s masses as the detector measured them, as opposed to at the source. The tutor&rsquo;s figures for them are calculated on this page from the paper&rsquo;s source-frame masses and the conversion in its Table I.
           </p>
         </div>
 
@@ -1237,6 +1243,7 @@ export function GravitationalWaveRedshiftExperiment({ onComplete, onTutorComplet
                 <ExternalLink href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-cosmological-redshift/">Hubble page</ExternalLink>. Tables 1 and 2 and the check-up are
                 calculated on this page from the formulas in the &ldquo;Words and formulas&rdquo; box.
               </p>
+              <ExpansionStretchFigure />
             </div>
           </>
         )}

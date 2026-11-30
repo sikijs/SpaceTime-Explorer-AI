@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { REDSHIFT_PART1_SPEED, redshiftRunSummary } from '../physics/gravitationalWaveRedshiftExperiment'
+import { REDSHIFT_PART1_SPEED, realRedshiftFacts, redshiftRunSummary } from '../physics/gravitationalWaveRedshiftExperiment'
 import type { DirectionChoice, MagnitudeChoice } from '../physics/gravitationalWaveRedshiftExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -144,8 +144,8 @@ export function GravitationalWaveRedshiftTutor({
             against {f2(fast.classicalStretch)}, more than twice the everyday amount.
           </p>
           <p style={paragraphStyle}>
-            <strong>4. This is why a real detected gravitational wave needs a velocity correction</strong>: the source&rsquo;s own motion changes the frequency an instrument measures, beyond what the source&rsquo;s chirp
-            alone would produce.
+            <strong>4. A real detection has to untangle the whole redshift.</strong> The source&rsquo;s own motion changes the frequency an instrument measures, beyond what the chirp alone would give. For a
+            very distant source the larger part of the redshift is the expansion of space (see Part 3), so scientists have to account for all of it, not only the motion, before they can say what the source was like.
           </p>
           <p style={paragraphStyle}>
             <strong>5. Why the pitch sent and the pitch received both end lower than in a run with no motion.</strong> The last part of the wave to arrive was sent while the source had only got part-way through its
@@ -154,11 +154,43 @@ export function GravitationalWaveRedshiftTutor({
           <p style={paragraphStyle}>
             <strong>6. This experiment isolates only the motion-based part of redshift.</strong> For a very distant source the larger part is the expansion of space while the wave travels, which is not modelled here.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+          <p style={paragraphStyle}>
             <strong>7. This toy model is a simplified stand-in</strong>, not a faithful reconstruction of a real signal, and the speeds up to 0.9c are a toy range.
           </p>
+          <GravitationalWaveRedshiftRealPoints />
         </div>
       )}
     </div>
+  )
+}
+
+// Points 8 and 9 of the explanation (added detail, 2026-11-29, docs/audit/gravitational-waves/05-enrichment-draft-wording.md, section 3): GW150914's
+// real stretch beside the toy ones, and what a real redshift does to a measured mass. Every number comes from the physics module (CLAUDE.md §9).
+export function GravitationalWaveRedshiftRealPoints() {
+  const run = redshiftRunSummary(REDSHIFT_PART1_SPEED)
+  const real = realRedshiftFacts()
+  const f1 = (value: number) => value.toFixed(1)
+  const f2 = (value: number) => value.toFixed(2)
+  const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+  return (
+    <>
+      <p style={paragraphStyle}>
+        <strong>8. The real stretch, beside the toy ones.</strong> The first real gravitational wave ever detected, GW150914, had a redshift of about {f2(real.z)} (the paper&rsquo;s range is 0.05 to 0.12). A
+        redshift of z means each wave arrives (1 + z) times as long as it was sent; that is the usual meaning of z, and it is not stated on the pages this one links to. So GW150914&rsquo;s stretch was about{' '}
+        {f2(real.stretch)}, with a range of {f2(real.stretchLow)} to {f2(real.stretchHigh)}: waves about 9 percent longer. In this experiment&rsquo;s run at {f2(run.speed)}c, the everyday stretch was {f2(run.classicalStretch)}{' '}
+        and the real stretch {f2(run.realStretch)}. Measured above a stretch of 1, that is {f2(real.toyExcess)} for the toy against {f2(real.realExcess)} for GW150914, about {f1(real.excessRatio)} times as much. The toy is
+        exaggerated on purpose, so that the effect can be seen; the real one is small. For GW150914 most of this small stretch comes from the expansion of space, the effect in the picture in Part 3.
+      </p>
+      <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+        <strong>9. What a real redshift does to a measurement.</strong> When scientists measure a gravitational wave, they read off its pitch and how fast it rises, and work out the masses from these. The paper&rsquo;s
+        formula for the masses is written with the <em>observed</em> frequency, so if the wave has been stretched, the numbers it uses are the stretched ones. The paper therefore gives the black holes&rsquo; masses in
+        the <strong>source frame</strong> (what they were at the source) and says that, &ldquo;to convert to the detector frame multiply by (1 + z)&rdquo;. For GW150914 the source-frame masses were about{' '}
+        {real.sourceFrameMasses.primary} and {real.sourceFrameMasses.secondary} Suns, so in the detector&rsquo;s frame they look like about {real.sourceFrameMasses.primary} × {f2(real.stretch)} ≈{' '}
+        {Math.round(real.detectorFrameMasses.primary)} and {real.sourceFrameMasses.secondary} × {f2(real.stretch)} ≈ {Math.round(real.detectorFrameMasses.secondary)} Suns. (These are calculated here from the paper&rsquo;s
+        figures, and the paper&rsquo;s own range for z is wide, so treat them as rough.) The LIGO Scientific Collaboration says it the same way: the measured masses &ldquo;appear to be larger than they really
+        are&rdquo;, just as light from a receding galaxy is stretched to redder wavelengths. A daily-life comparison: a recording played from a slower reel sounds lower, and if you worked out the singer&rsquo;s
+        voice from that alone you would get it wrong, unless you knew how much the reel had slowed.
+      </p>
+    </>
   )
 }
