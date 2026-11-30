@@ -15,6 +15,7 @@ import { PartHeader } from './GravitationalWaveExperiment'
 import { HubblesLawResults } from './HubblesLawResults'
 import { HubblesLawTutor } from './HubblesLawTutor'
 import { PairPicture, Part1Caption, Part2Caption, fmtNumber } from './HubblesLawPictures'
+import { HubblesLawComaFigure } from './HubblesLawFigure'
 import { Block, ExternalLink, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
 
 // Cosmology, Experiment 1, audited to the newer rules (docs/audit/cosmology/01-draft-wording.md, approved by the owner on 2026-11-14).
@@ -50,6 +51,9 @@ function Intro() {
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>The question.</strong> When astronomers look at galaxies far beyond our own, they find something odd about their light. Does it depend on how far away the galaxy is? And does a galaxy&rsquo;s distance tell us how fast it is moving away from us?
       </p>
+      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+        <strong>What this page builds on.</strong> Two earlier pages come back here. In &ldquo;Stretched by Motion&rdquo;, the light from a source moving away through space arrived stretched. In &ldquo;Standard Sirens&rdquo;, a wave&rsquo;s strength gave the distance to its source, and a distance paired with a speed gave a number called the Hubble constant. This page asks what the distances and speeds of galaxies look like when many are put side by side.
+      </p>
       <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
         <strong>What happens.</strong> In four short steps.
       </p>
@@ -78,6 +82,7 @@ function Intro() {
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         Studying what this pattern says about the whole universe is called <strong>cosmology</strong>.
       </p>
+      <HubblesLawComaFigure />
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>A daily-life picture.</strong> Think of a stretchy rubber band with two ants standing on it, and someone slowly pulling the band longer. The ants do not walk, yet the gap between them grows. Keep that picture in mind. In this experiment we ask how the gap, and the
         light that crosses it, depends on how big the gap already is.
@@ -97,7 +102,7 @@ function Intro() {
           <strong>Light-year</strong>: the distance light travels in one year, about 9.5 million million kilometres.
         </li>
         <li>
-          <strong>Megaparsec (Mpc)</strong>: a distance astronomers use for galaxies. One Mpc is about 3.3 million light-years. A galaxy 16.5 Mpc away is about 54 million light-years away.
+          <strong>Megaparsec (Mpc)</strong>: a distance astronomers use for galaxies. One Mpc is about 3.3 million light-years. A galaxy 16.5 Mpc away is about 54 million light-years away. NASA says one parsec is 3.26 light-years and a megaparsec is a million parsecs.
         </li>
         <li>
           <strong>Recession speed</strong>: how fast a galaxy is moving away from us, in kilometres per second (km/s). For comparison, a fast jet flies at about 0.3 km/s.
@@ -165,16 +170,6 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
 // ---- links (pages read 2026-11-14; see the draft's source table) ----
 const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
-    href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-cosmological-redshift/',
-    label: 'NASA: Hubble Cosmological Redshift',
-    what: 'a plain NASA page on how expanding space stretches the light of distant galaxies into redder colours, and how Edwin Hubble used it. (Read in full; page last updated 17 September 2024.)',
-  },
-  {
-    href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
-    label: 'NASA: The Hubble Constant and the Hubble Tension',
-    what: 'a plain NASA page on what the Hubble constant is, how it was measured with the Hubble Space Telescope and why two ways of measuring it disagree. (Read in full; page last updated 4 August 2025.)',
-  },
-  {
     href: 'https://arxiv.org/abs/2112.04510',
     label: 'The Hubble constant measured from nearby stars and supernovae (Riess and others, 2022)',
     what: 'the paper behind the value near 73 km/s per Mpc. A technical paper; the abstract (summary) is the readable part. (Abstract read only.)',
@@ -197,7 +192,7 @@ const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC522427/',
     label: 'Hubble’s original 1929 paper (PNAS)',
-    what: '“A relation between distance and radial velocity among extra-galactic nebulae”, PNAS 15(3), 168–173, 15 March 1929, where Edwin Hubble first showed that galaxies’ speeds and distances are related. It is a scan of the printed pages, written for scientists in the language of 1929, so it is a page to look at more than to read. (The page record, title, author and date were read; the paper’s text was not, because it is page images.)',
+    what: '“A relation between distance and radial velocity among extra-galactic nebulae”, PNAS 15(3), 168–173, 15 March 1929, where Edwin Hubble first showed that galaxies’ speeds and distances are related. It is a scan of the printed pages, written for scientists in the language of 1929, so it is a page to look at more than to read. (The agent read pages 168 to 170 from the scans on 30 November 2026: the table of 24 distances, the 46 speeds and the constant of 500 km/s per million parsecs. Pages 171 to 173 were not read.)',
   },
 ]
 
@@ -356,9 +351,7 @@ export function HubblesLawExperiment({ onComplete, onTutorComplete }: HubblesLaw
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 14 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain page from NASA or ESA was found that defines the megaparsec or says that space
-            stretches rather than galaxies moving through it, so this page defines the megaparsec in its own words.
-          </p>
+            Each link opens in a new tab. They were read on 14 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. Two NASA pages and some further reading are listed after the tutor, once you have made your guesses.</p>
           <ul style={listStyle}>
             {LINKS.map((l) => (
               <li key={l.href} style={{ marginBottom: '0.5rem' }}>

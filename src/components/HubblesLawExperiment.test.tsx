@@ -19,14 +19,12 @@ const guess = (speed: SpeedGuess, redshift: RedshiftGuess) => ({ speed, redshift
 describe('Cosmology 1 renders (Part 1)', () => {
   const html = clean(renderToStaticMarkup(createElement(HubblesLawExperiment, {})))
 
-  it('the page renders at rest: Part 1, words box, seven links and Start over, no later Part and no white mark', () => {
+  it('the page renders at rest: Part 1, words box, the paper and abstract links and Start over, no later Part and no white mark', () => {
     expect(html).toContain('Cosmology 1: Hubble')
     expect(html).toContain('Part 1: Predict, then watch')
     expect(html).toContain('Words and formulas')
     expect(html).toContain('Want to know more?')
     for (const href of [
-      'hubble-cosmological-redshift',
-      'hubble-constant-and-tension',
       'arxiv.org/abs/2112.04510',
       'arxiv.org/abs/1807.06209',
       'arxiv.org/abs/astro-ph/0702510',
@@ -91,7 +89,8 @@ describe('Cosmology 1 renders (Part 1)', () => {
     expect(html).not.toContain('1,155')
     expect(html).not.toContain('2,310')
     expect(html).not.toContain('0.004 to 0.008')
-    expect(html).not.toContain('Calculated here:')
+    // Only the introduction's photograph carries a source line before the run ("Calculated here: nothing"); the Part 1 picture's appears after it.
+    expect(html.split('Calculated here:').length - 1).toBe(1)
   })
 
   it('the Run button waits for both guesses, and Part 1 names the pair', () => {
@@ -285,5 +284,48 @@ describe('Cosmology 1 renders (the results and the tutor)', () => {
     expect(html).not.toContain('matches')
     expect(html).not.toContain('Hubble&#x27;s Law:')
     expect(html).not.toContain('raisins')
+  })
+
+  it('the explanation adds points 6 and 7 (Hubble 1929, real clusters), credits point 2 and lists the links after the tutor', () => {
+    const html = clean(
+      renderToStaticMarkup(createElement(HubblesLawTutor, { speedGuess: 'twice', redshiftGuess: 'farther', pair, startAt: 'explained' })),
+    )
+    expect(html).toContain('6. Hubble’s own data.')
+    expect(html).toContain('46')
+    expect(html).toContain('only 24')
+    expect(html).toContain('0.032 to 2.0 million parsecs')
+    expect(html).toContain('465')
+    expect(html).toContain('513')
+    expect(html).toContain('7.1 times')
+    expect(html).toContain('8 times too small')
+    expect(html).toContain('7. Real clusters, beside the page')
+    expect(html).toContain('7,194')
+    expect(html).toContain('2.8% more')
+    expect(html).toContain('1,155')
+    expect(html).toContain('1,400')
+    expect(html).toContain('Cosmic Horizons 1')
+    expect(html).toContain('As space expands, galaxies move farther away')
+    for (const url of [
+      'hubble-cosmological-redshift/',
+      'hubble-constant-and-tension/',
+      'https://science.nasa.gov/solar-system/cosmic-distances/',
+      'https://esahubble.org/images/opo1812a/',
+      'https://esahubble.org/images/heic0813a/',
+    ])
+      expect(html).toContain(url)
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the introduction has the recap, the credited Coma photograph and the megaparsec clause, and holds the two NASA links back until after the tutor', () => {
+    const page = clean(renderToStaticMarkup(createElement(HubblesLawExperiment, {})))
+    expect(page).toContain('What this page builds on')
+    expect(page).toContain('images/cosmology-hubble/coma-heic0813a.jpg')
+    expect(page).toContain('Credit: NASA, ESA, and the Hubble Heritage Team')
+    expect(page).toContain('Creative Commons Attribution 4.0')
+    expect(page).toContain('a megaparsec is a million parsecs')
+    expect(page).not.toContain('hubble-cosmological-redshift/')
+    expect(page).not.toContain('hubble-constant-and-tension/')
+    expect(page).not.toContain('7,194')
+    expect(page).not.toContain('scanty material')
   })
 })
