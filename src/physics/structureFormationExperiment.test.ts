@@ -6,6 +6,11 @@ import {
   HEAD_START_ARROW_DECADES,
   HEAD_START_EXAMPLE_DELTA,
   PLANCK_Z_DRAG,
+  PLANCK_Z_EQ_ALL_COLUMNS_RANGE,
+  PLANCK_Z_EQ_COMBINED,
+  PLANCK_Z_STAR_UNCERTAINTY,
+  approximationAgreementPercent,
+  redshiftPrecisionPercent,
   PLANCK_Z_EQ_RANGE,
   PLANCK_Z_STAR_RANGE,
   TEXTBOOK_LINEAR_COLLAPSE_THRESHOLD,
@@ -432,5 +437,28 @@ describe('constants and imports', () => {
     expect(imports.some((i) => i.module.includes('cosmicMicrowaveBackgroundExperiment'))).toBe(false)
     expect(source).not.toMatch(/function\s+expansionRateRatio/)
     expect(source).not.toMatch(/function\s+timeAfterBigBangYears/)
+  })
+})
+
+describe('how sure the numbers are (tutor point 10)', () => {
+  it('the three combined z_eq values from Planck Table 2 lie inside the page\'s range and inside the all-column range', () => {
+    expect([...PLANCK_Z_EQ_COMBINED].sort()).toEqual([3387, 3402, 3407])
+    expect(Math.min(...PLANCK_Z_EQ_COMBINED)).toBe(PLANCK_Z_EQ_RANGE.low)
+    expect(Math.max(...PLANCK_Z_EQ_COMBINED)).toBe(PLANCK_Z_EQ_RANGE.high)
+    expect(PLANCK_Z_EQ_ALL_COLUMNS_RANGE).toEqual({ low: 3340, high: 3411 })
+  })
+
+  it('the model\'s growth agrees with the published approximation to about 0.13 percent', () => {
+    const o = startFacts('ordinary')
+    const approx = growthApproximationSinceStart(o.startRedshift)
+    expect(approximationAgreementPercent()).toBeCloseTo((Math.abs(o.growthSinceStart - approx) / approx) * 100, 10)
+    expect(approximationAgreementPercent()).toBeGreaterThan(0.1)
+    expect(approximationAgreementPercent()).toBeLessThan(0.16)
+  })
+
+  it('Planck\'s uncertainty on the oldest light\'s redshift is 0.21 in 1089.80, about 0.019 percent', () => {
+    expect(PLANCK_Z_STAR_UNCERTAINTY).toBe(0.21)
+    expect(redshiftPrecisionPercent()).toBeCloseTo((0.21 / 1089.8) * 100, 10)
+    expect(redshiftPrecisionPercent()).toBeCloseTo(0.0193, 3)
   })
 })

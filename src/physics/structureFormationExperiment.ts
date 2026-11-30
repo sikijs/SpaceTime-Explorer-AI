@@ -198,6 +198,12 @@ export function runStructureFormationExperiment(
 export const PLANCK_Z_STAR_RANGE = { low: 1089.8, high: 1089.95 }
 export const PLANCK_Z_EQ_RANGE = { low: 3387, high: 3407 }
 export const PLANCK_Z_DRAG = 1060
+// Planck 2018 VI, Table 2, read again on 2026-11-30 from the raw page: z_eq in the three combined columns (TT,TE,EE+lowE;
+// +lensing; +lensing+BAO) is 3407 +/- 31, 3402 +/- 26 and 3387 +/- 21; across all six columns it runs from 3340 to 3411.
+// z_star with lensing and BAO is 1089.80 +/- 0.21.
+export const PLANCK_Z_EQ_COMBINED = [3407, 3402, 3387]
+export const PLANCK_Z_EQ_ALL_COLUMNS_RANGE = { low: 3340, high: 3411 }
+export const PLANCK_Z_STAR_UNCERTAINTY = 0.21
 // Ordinary matter is released from the light at the baryon drag epoch, a little later than the oldest
 // light's release. The model keeps the oldest light's redshift (the owner's choice, 2026-11-15); the
 // effect of starting at the drag redshift is worked out in dragRedshiftNote().
@@ -586,4 +592,18 @@ export function workedExamples(): WorkedExamples {
     ordinaryWithoutDarkEnergy: o.growthWithoutDarkEnergy,
     darkWithoutDarkEnergy: d.growthWithoutDarkEnergy,
   }
+}
+
+// ---- How sure the numbers are (tutor point 10, added 2026-11-30) ---------------------------------------------
+
+// How far the model's growth since the oldest light is from the Carroll, Press and Turner approximation, as a percentage of the
+// approximation (the page prints 849.7 against 848.6).
+export function approximationAgreementPercent(): number {
+  const model = startFacts(ORDINARY).growthSinceStart
+  const approx = growthApproximationSinceStart(startFacts(ORDINARY).startRedshift)
+  return (Math.abs(model - approx) / approx) * 100
+}
+// Planck's uncertainty on the oldest light's redshift, as a percentage of the redshift itself.
+export function redshiftPrecisionPercent(): number {
+  return (PLANCK_Z_STAR_UNCERTAINTY / RECOMBINATION_REDSHIFT) * 100
 }
