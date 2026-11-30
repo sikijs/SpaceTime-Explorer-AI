@@ -305,3 +305,103 @@ describe('Part 4: the tutor', () => {
     for (const text of ['rubber band', 'is not in contradiction with the limit for zero mass particles', '3.2 times the speed of light', '957,000', '41 million', '13.47', '44.6', 'Cosmology 1', 'Cosmology 6', '472,000']) expect(h).toContain(text)
   })
 })
+
+describe('added detail (2026-11-30): the distant-galaxy picture, the new tutor points, the new links', () => {
+  const rest = render(createElement(ObservableUniverseExperiment, {}))
+  const explained = render(createElement(ObservableUniverseExplanation, { predictedToday: 'more', predictedLeft: 'closer' }))
+
+  it('shows the Webb deep field in the introduction with its credit, licence and a caption that gives no distance or age', () => {
+    expect(rest).toContain('images/cosmology-observable/jades-gs-z14-0-jades4.jpg')
+    expect(rest).toContain('Credit: NASA, ESA, CSA, STScI, B. Robertson (UC Santa Cruz), B. Johnson (CfA), S. Tacchella (Cambridge), P. Cargile (CfA).')
+    expect(rest).toContain('Creative Commons Attribution 4.0 (CC BY 4.0)')
+    expect(rest).toContain('esawebb.org/images/jades4')
+    expect(rest).toContain('We resized it for this page and changed nothing else.')
+    const caption = rest.slice(rest.indexOf('A very distant galaxy, found by Webb.'), rest.indexOf('</figcaption>', rest.indexOf('A very distant galaxy, found by Webb.')))
+    expect(count(caption, 'Look at:')).toBe(2)
+    expect(count(caption, 'What it means:')).toBe(2)
+    expect(count(caption, 'Why it matters:')).toBe(2)
+    expect(caption).toContain('Where the real picture comes from.')
+    // no distance, no age of the Big Bang, no redshift number, no radius before the run (§12)
+    for (const giveaway of ['billion', 'million years', 'light-years', '14.3', '290', '46', '92', 'radius']) expect(caption).not.toContain(giveaway)
+    expect(caption).not.toContain('NaN')
+  })
+
+  it('puts the picture after Step 6 and before "Your job"', () => {
+    const at = rest.indexOf('jades-gs-z14-0-jades4.jpg')
+    expect(at).toBeGreaterThan(rest.indexOf('Step 6: why ask this at all.'))
+    expect(at).toBeLessThan(rest.indexOf('Your job.'))
+  })
+
+  it('has no map picture and no picture in the explanation', () => {
+    expect(count(explained, '<img ')).toBe(0)
+    expect(count(rest, '<img ')).toBe(1)
+  })
+
+  it('has tutor points 8 to 12 with the module\'s numbers, and no old "8. Not covered here"', () => {
+    expect(explained).toContain('8. A real galaxy, with the three distances.')
+    expect(explained).toContain('MoM-z14')
+    expect(explained).toContain('redshift of <strong>14.44</strong>')
+    expect(explained).toContain('only 280 million years after the universe began')
+    expect(explained).toContain('for about 13.5 of the universe’s estimated 13.8 billion years')
+    expect(explained).toContain('becomes tricky when looking this far')
+    expect(explained).toContain('about <strong>13.2 billion years</strong>')
+    expect(explained).toContain('<strong>33.2 billion light-years away today</strong>')
+    expect(explained).toContain('<strong>2.1 billion light-years away when the light left</strong>')
+    expect(explained).toContain('about <strong>2.5 times</strong>')
+    expect(explained).toContain('16.9 billion light-years away today')
+    expect(explained).toContain('JADES-GS-z14-0 (redshift 14.32, 290 million years after the Big Bang, NASA and ESA), gives almost the same numbers (33.1 and 13.2)')
+    expect(explained).toContain('9. How sure is the 46 billion?')
+    expect(explained).toContain('Gott and others’ 14,000 Mpc')
+    expect(explained).toContain('about 46 for the particle horizon')
+    expect(explained).toContain('13,885 Mpc')
+    expect(explained).toContain('about 45.29 ± 0.07 billion light-years')
+    expect(explained).toContain('about 92 billion light-years across')
+    expect(explained).toContain('about 46 billion each way')
+    expect(explained).toContain('it was not found in Gott and others’ text')
+    expect(explained).toContain('gives 44.6 for the oldest light’s source')
+    expect(explained).toContain('10. Beyond the edge, and what we will never see.')
+    expect(explained).toContain('galaxies at redshift about 1.8')
+    expect(explained).toContain('are currently crossing our event horizon')
+    expect(explained).toContain('11. Where to go next.')
+    for (const name of ['Cosmology 3', 'Cosmology 5', 'Cosmic Horizons 5']) expect(explained).toContain(name)
+    expect(explained).toContain('12. Not covered here:')
+    expect(explained).not.toContain('8. Not covered here')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('keeps the new points out of the questions before the explanation', () => {
+    const asking = render(createElement(ObservableUniverseTutor, { predictedToday: 'more', predictedLeft: 'closer' }))
+    for (const later of ['MoM-z14', 'How sure is the 46 billion', 'event horizon', 'Gott and others', 'Planck’s own numbers']) expect(asking).not.toContain(later)
+  })
+
+  it('shows one new link before the run and keeps every page that prints a size or a distance until after it', async () => {
+    const source = (await import('node:fs')).readFileSync(new URL('./ObservableUniverseExperiment.tsx', import.meta.url), 'utf8')
+    const before = source.slice(source.indexOf('const LINKS_BEFORE'), source.indexOf('const LINKS_AFTER'))
+    const after = source.slice(source.indexOf('const LINKS_AFTER'), source.indexOf('function ChoiceButtons'))
+    expect(before).toContain('esawebb.org/images/jades4')
+    for (const href of ['nasa-webb-pushes-boundaries', 'how-big-is-space-we-asked-a-nasa-expert-episode-61', 'astro-ph/0310571', 'astro-ph/0310808', 'coolcosmos.ipac.caltech.edu/ask/237', 'age_size.html', 'imagine.gsfc.nasa.gov/ask_astro/cosmology.html']) {
+      expect(after).toContain(href)
+      expect(before).not.toContain(href)
+    }
+    expect(after).toContain('is not in contradiction with the limit for zero mass particles, ultimate speed')
+    expect(source).toContain('{part1Done ? (')
+    expect(rest).toContain('esawebb.org/images/jades4')
+    for (const hidden of ['astro-ph/0310571', 'astro-ph/0310808', 'how-big-is-space', 'coolcosmos']) expect(rest).not.toContain(hidden)
+  })
+
+  it('no longer gives the 46 billion in the links note before the run', () => {
+    const note = rest.slice(rest.indexOf('Want to know more?'), rest.indexOf('Part 1: Predict, then watch'))
+    expect(note).not.toContain('46 billion')
+    expect(note).not.toContain('92 billion')
+    expect(note).toContain('appear after your first run')
+  })
+
+  it('says what is known about the Silk interview and no longer calls it only an old interview about a larger universe', () => {
+    expect(rest).toContain('even if the universe is flat we still won’t know whether it is finite or infinite')
+    expect(rest).not.toContain('an old ESA interview on whether the whole universe is bigger than the part we can see')
+  })
+
+  it('has the new words entries', () => {
+    for (const term of ['Comoving distance', 'Event horizon']) expect(rest).toContain(term)
+  })
+})

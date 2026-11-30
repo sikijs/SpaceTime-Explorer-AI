@@ -11,6 +11,7 @@ import {
   workedExamples,
 } from '../physics/observableUniverseExperiment'
 import type { LeftGuess, TodayGuess } from '../physics/observableUniverseExperiment'
+import { DistantGalaxyFigure } from './ObservableUniverseFigures'
 import { ObservableUniverseResults } from './ObservableUniverseResults'
 import { ObservableUniverseTutor } from './ObservableUniverseTutor'
 import {
@@ -101,6 +102,7 @@ function Intro() {
       <p style={p}>
         <strong>Step 6: why ask this at all.</strong> Every picture of the sky is made of light that has had time to reach us, so the limit on how far we can see is a limit on what we can ever study. Astronomers give a number for how far away the edge of the observable universe is. How is that number found, and is it set only by how old the universe is? The three distances for your two sources are the way into that question.
       </p>
+      <DistantGalaxyFigure />
       <p style={p}>
         <strong>Your job.</strong> First, make two guesses about distances to the two sources. Then press Run. Afterwards, in Part 2, pick a source of your own.
       </p>
@@ -154,6 +156,8 @@ function referenceEntries(afterRun: boolean) {
     { term: 'Flat universe', meaning: 'space on the very largest scales is not curved, so straight parallel paths stay parallel.' },
     { term: 'Dark energy', meaning: 'the cause of the speeding up of the expansion; 70 percent of the model’s universe (Cosmology 5).' },
     { term: 'Radiation (left out here)', meaning: 'the light and other very fast particles of the early universe. The model leaves it out, which matters most at the earliest times.' },
+    { term: 'Comoving distance', meaning: 'the distance today between us and a faraway source, along a measuring tape that stretches with space. It is this page’s “how far away it is today”.' },
+    { term: 'Event horizon', meaning: 'the distance beyond which light sent out now will never reach us, because the expansion is speeding up.' },
     { term: 'Particle horizon', meaning: 'the edge of the observable universe: the farthest from which any signal could have reached us by now. Not computed here.' },
     { term: 'Hubble tension', meaning: 'the small disagreement between two ways of measuring the expansion rate: about 67 to 73 (Cosmology 1 and 6).' },
     { term: 'Formula: distance the light travelled', meaning: `travel time × the speed of light. For the oldest light: ${(w.travelYears / 1e9).toFixed(2)} billion years × 1 light-year per year = ${(w.travelLightYears / 1e9).toFixed(2)} billion light-years.` },
@@ -179,6 +183,11 @@ function referenceEntries(afterRun: boolean) {
 // says expansion is of space appears after the first Run (§12), because it says what the tutor asks about. ----
 const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
+    href: 'https://esawebb.org/images/jades4',
+    label: 'ESA/Webb: JADES-GS-z14-0 in a deep field',
+    what: 'the page of the Webb picture in the introduction, with its credit line and licence (CC BY 4.0). (Read through a summary; its licence page read.)',
+  },
+  {
     href: 'https://arxiv.org/abs/1807.06209',
     label: 'Planck Collaboration (2018): cosmological parameters',
     what: 'the paper behind the universe’s age (13.787 billion years) and the oldest light’s redshift (1089.8). A technical paper; the abstract is the readable part. (Abstract and an HTML copy read.)',
@@ -201,14 +210,44 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://esa.int/Science_Exploration/Space_Science/Is_the_Universe_finite_or_infinite_An_interview_with_Joseph_Silk',
     label: 'ESA: Is the Universe finite or infinite? An interview with Joseph Silk (2003)',
-    what: 'an old ESA interview on whether the whole universe is bigger than the part we can see. (Read; dated 2003.)',
+    what: 'an ESA interview from 2003 in which Joseph Silk says that even if the universe is flat we still won’t know whether it is finite or infinite, and that a finite universe would be about 100 times larger than the horizon. Old, from before Planck. (Read through a summary; dated 2003.)',
   },
 ]
 const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://imagine.gsfc.nasa.gov/ask_astro/cosmology.html',
     label: 'NASA: Ask an Astrophysicist, cosmology',
-    what: 'NASA’s question-and-answer page: expansion is of space itself, and it does not break relativity’s speed limit. Entries from 2003 to 2010; its 1997 answer about the size of the observable universe is out of date and should be skipped. (Read.)',
+    what: 'NASA’s question-and-answer page: in an entry of September 2007, space itself expands faster than light, which “is not in contradiction with the limit for zero mass particles, ultimate speed”; an entry of 2011 says light from galaxies beyond a certain distance “will never be able to reach us due to the accelerating expansion”. Entries from 1997 to 2011; its 1997 answer about the size of the observable universe (10 billion light-years in radius) is out of date and should be skipped. (Read.)',
+  },
+  {
+    href: 'https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang/',
+    label: 'NASA: Webb pushes boundaries of the observable universe closer to the Big Bang (January 2026)',
+    what: 'NASA’s page on the galaxy MoM-z14 (redshift 14.44): its light has travelled “for about 13.5 of the universe’s estimated 13.8 billion years”, and “discussion of physical distances and ‘years ago’ becomes tricky when looking this far”. It gives no distance in light-years. (Read.)',
+  },
+  {
+    href: 'https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/',
+    label: 'NASA: How big is space? (Episode 61, May 2025)',
+    what: 'NASA’s plain answer: the observable universe is “about 92 billion light-years across”, the universe is “even bigger than what we can see”, and “we don’t actually know if the universe is finite or infinite”. (Read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/astro-ph/0310571',
+    label: 'Gott and others (2005): a map of the universe',
+    what: 'the paper whose equation 13 gives “the co-moving radius of the cosmic microwave background” as 14,000 Mpc, which is 45.7 billion light-years, with WMAP-era values. A technical paper; the radius is in the text, not the abstract. (Text read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/astro-ph/0310808',
+    label: 'Davis and Lineweaver (2004): expanding confusion',
+    what: 'explains the particle horizon (about 46 billion light-years for Ω_M = 0.3, Ω_Λ = 0.7), why galaxies can recede faster than light, and the event horizon: galaxies at redshift about 1.8 are “currently crossing our event horizon”. A technical paper. (Text read.)',
+  },
+  {
+    href: 'https://coolcosmos.ipac.caltech.edu/ask/237-How-big-is-the-Universe-',
+    label: 'Caltech/IPAC Cool Cosmos: how big is the Universe?',
+    what: 'a short answer that also says the observable universe is “actually 92 billion light years” across, allowing for the expansion. No date on the page. (Read through a summary only.)',
+  },
+  {
+    href: 'https://imagine.gsfc.nasa.gov/educators/programs/cosmictimes/educators/guide/age_size.html',
+    label: 'NASA: Age and size of the universe through the years (Cosmic Times, 2006)',
+    what: 'how the numbers changed over time; written in 2006, when it gave 47 billion light-years as the distance to the most distant objects. (Read through a summary only.)',
   },
 ]
 
@@ -364,7 +403,7 @@ export function ObservableUniverseExperiment({ onComplete, onTutorComplete }: Ob
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 15 November 2026 through a helper&rsquo;s fetch tool, which returns summaries, so a quotation or figure on this page should be checked against the live page. No plain official page was found that gives the observable universe&rsquo;s radius (about 46 billion light-years) or explains why it is larger than the universe&rsquo;s age in years, and none prints the oldest light&rsquo;s distance today, so this page shows the two published figures it found and says where each comes from. The firework and rubber-band pictures are everyday comparisons and have no source.
+            Each link opens in a new tab. They were read on 15 and 30 November 2026, some through a helper&rsquo;s fetch tool, which returns summaries, so a quotation or figure on this page should be checked against the live page. Pages that print the size of the observable universe, a real galaxy&rsquo;s distances or the oldest light&rsquo;s distance today appear after your first run, because they would give away what the run shows. The firework and rubber-band pictures are everyday comparisons and have no source.
           </p>
           <ul style={listStyle}>
             {LINKS_BEFORE.map((l) => (

@@ -1,10 +1,20 @@
 import { useState } from 'react'
 import {
   PLANCK_AGE_YEARS,
+  PUBLISHED_DAVIS_LINEWEAVER_2004,
+  PUBLISHED_JADES_GS_Z14_0,
+  PUBLISHED_MOMZ14,
+  PUBLISHED_NASA_SIZE,
+  REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS,
   checkUp,
+  galaxyA,
+  gottRadiusLightYears,
   markLeftGuess,
   markTodayGuess,
   modelLightLeftYearsRounded,
+  planckDistanceToOldestLightLightYears,
+  planckDistanceUncertaintyLightYears,
+  realGalaxyThreeDistances,
   sourceB,
   workedExamples,
 } from '../physics/observableUniverseExperiment'
@@ -120,6 +130,11 @@ export function ObservableUniverseExplanation({ predictedToday, predictedLeft }:
   const w = workedExamples()
   const rows = Object.fromEntries(checkUp().map((r) => [r.id, r]))
   const cmbToday = bil(w.todayLightYears)
+  const mom = realGalaxyThreeDistances(PUBLISHED_MOMZ14.redshift)
+  const jades = realGalaxyThreeDistances(PUBLISHED_JADES_GS_Z14_0.redshift)
+  const gA = galaxyA()
+  const planckDistance = planckDistanceToOldestLightLightYears()
+  const gottPercentAbovePlanck = ((REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS - planckDistance) / planckDistance) * 100
   const travelled = bil(w.travelLightYears)
   const leftMillions = Math.round(w.leftLightYears / 1e6)
   const speedKmPerS = (Math.round(w.recessionSpeedKmPerS / 1000) * 1000).toLocaleString('en-US')
@@ -148,8 +163,22 @@ export function ObservableUniverseExplanation({ predictedToday, predictedLeft }:
       <p style={paragraph}>
         <strong>7. The model is close to the published values, not exact.</strong> This model gives {cmbToday} billion light-years for the oldest light&rsquo;s source, against about 45.2 to 45.7 in the published figures read for this page (the edge of the observable universe is about 46.1 to 46.5). It puts the oldest light&rsquo;s departure about {modelLightLeftYearsRounded().toLocaleString('en-US')} years after the Big Bang, against 370,000 to 380,000, and the universe&rsquo;s age at {bil(rows.d.model, 2)} billion years, against {bil(PLANCK_AGE_YEARS, 2)}. The model is a little off because it leaves out radiation, which matters most at the earliest times, and uses a Hubble constant of 70. Remember too that this experiment used the oldest light as a stand-in for the farthest we can see with light; the true edge is slightly farther.
       </p>
+      <p style={paragraph}>
+        <strong>8. A real galaxy, with the three distances.</strong> In January 2026 NASA announced that Webb had confirmed <strong>MoM-z14</strong>, a galaxy with a redshift of <strong>{PUBLISHED_MOMZ14.redshift}</strong>, seen &ldquo;only {Math.round(PUBLISHED_MOMZ14.yearsAfterBigBang / 1e6)} million years after the universe began&rdquo;. NASA says its light has been travelling &ldquo;for about {bil(PUBLISHED_MOMZ14.lightTravelYears)} of the universe&rsquo;s estimated {bil(PUBLISHED_MOMZ14.ageYears)} billion years&rdquo;, and adds that &ldquo;discussion of physical distances and &lsquo;years ago&rsquo; becomes tricky when looking this far&rdquo;. NASA&rsquo;s page gives no distance in light-years. This page&rsquo;s model (a Hubble constant of 70, 70 percent dark energy) can work it out for any redshift (calculated here, not from NASA): for a redshift of {PUBLISHED_MOMZ14.redshift} the light has travelled about <strong>{bil(mom.lightTravelYears)} billion years</strong> (the model&rsquo;s universe is {bil(rows.d.model, 2)} billion years old, not NASA&rsquo;s {bil(PUBLISHED_MOMZ14.ageYears)}, which is why it differs from NASA&rsquo;s {bil(PUBLISHED_MOMZ14.lightTravelYears)}), the galaxy is about <strong>{bil(mom.distanceTodayLightYears)} billion light-years away today</strong>, and it was about <strong>{bil(mom.distanceWhenLightLeftLightYears)} billion light-years away when the light left</strong>. Today&rsquo;s distance is about <strong>{mom.todayOverTravelled.toFixed(1)} times</strong> the {bil(mom.lightTravelYears)} billion light-years the light travelled ({bil(mom.distanceTodayLightYears)} &divide; {bil(mom.lightTravelYears)}), like this page&rsquo;s Galaxy A, whose {bil(gA.lightTravelYears, 0)} billion years of light came from {bil(gA.distanceTodayLightYears)} billion light-years away today. The galaxy in the introduction&rsquo;s picture, JADES-GS-z14-0 (redshift {PUBLISHED_JADES_GS_Z14_0.redshift}, {PUBLISHED_JADES_GS_Z14_0.yearsAfterBigBang / 1e6} million years after the Big Bang, NASA and ESA), gives almost the same numbers ({bil(jades.distanceTodayLightYears)} and {bil(jades.lightTravelYears)}).
+        <em> News and this page:</em> a headline that says a galaxy is &ldquo;13.5 billion light-years away&rdquo; is quoting the first of the three distances, how far its light travelled.
+      </p>
+      <p style={paragraph}>
+        <strong>9. How sure is the 46 billion?</strong> This page&rsquo;s {bil(REAL_CMB_SOURCE_DISTANCE_TODAY_LIGHT_YEARS)} billion light-years for the oldest light&rsquo;s source today is <strong>Gott and others&rsquo; 14,000 Mpc</strong> (2005, with WMAP-era values). Davis and Lineweaver (2004) give about {bil(PUBLISHED_DAVIS_LINEWEAVER_2004.particleHorizonLightYears, 0)} for the particle horizon with (Ω_M, Ω_Λ) = (0.3, 0.7). <strong>From Planck&rsquo;s own numbers</strong> (Table 2: r* = 144.57 Mpc and 100θ* = 1.04119, with θ* defined as r* divided by the comoving distance) the oldest light&rsquo;s source is 13,885 Mpc, <strong>about {bil(planckDistance, 2)} &plusmn; {bil(planckDistanceUncertaintyLightYears(), 2)} billion light-years</strong> away today (calculated here). So the figure depends a little on which measurements of the universe&rsquo;s contents and expansion rate are used: {bil(gottRadiusLightYears())} and {bil(planckDistance)} differ by about {((gottRadiusLightYears() / planckDistance - 1) * 100).toFixed(1)} percent ({gottPercentAbovePlanck.toFixed(1)} percent for the rounded 45.7). NASA&rsquo;s 2025 page says the observable universe is &ldquo;about {bil(PUBLISHED_NASA_SIZE.diameter2025LightYears, 0)} billion light-years across&rdquo;, about {bil(PUBLISHED_NASA_SIZE.diameter2025LightYears / 2, 0)} billion each way. The 46.5 in this page&rsquo;s check-up is Wikipedia&rsquo;s figure for the edge; it was not found in Gott and others&rsquo; text. This page&rsquo;s own model, with a Hubble constant of 70, gives {cmbToday} for the oldest light&rsquo;s source.
+      </p>
+      <p style={paragraph}>
+        <strong>10. Beyond the edge, and what we will never see.</strong> NASA says: &ldquo;we&rsquo;re pretty sure that the universe is even bigger than what we can see ... we don&rsquo;t actually know if the universe is finite or infinite.&rdquo; The edge of what we can see is not a wall; it is how far light has had time to come, and it moves outward as time goes on. But because the expansion is speeding up (Cosmology 5), some galaxies are already too far for any new light to reach us: Davis and Lineweaver say galaxies at redshift about {PUBLISHED_DAVIS_LINEWEAVER_2004.eventHorizonRedshift} &ldquo;are currently crossing our event horizon. These are the most distant objects from which we will ever be able to receive information about the present day.&rdquo; NASA&rsquo;s Ask an Astrophysicist (2011) says that &ldquo;light emitted from galaxies a certain distance from us will never be able to reach us due to the accelerating expansion&rdquo;.
+        <em> A picture:</em> a runner on a track that is stretching faster than they can run: the finish line may recede for ever.
+      </p>
+      <p style={paragraph}>
+        <strong>11. Where to go next.</strong> Cosmology 3 showed the oldest light itself, and Cosmology 5 and 10 ask what dark energy does to the future. Cosmic Horizons 5 asks how early galaxies like MoM-z14 can form. This page used none of their results.
+      </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>8. Not covered here:</strong> the exact edge of the observable universe (the farthest distance from which any signal could have reached us by now), the limit on what we will ever be able to see, cosmic inflation, and how large the whole universe is. NASA and ESA say the universe may be larger than the part we can see, and that we cannot know. This experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
+        <strong>12. Not covered here:</strong> what lies beyond the edge, how fast the edge grows, how redshifts are measured, and why galaxies this early are so bright. Remember too that this experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
       </p>
     </div>
   )
