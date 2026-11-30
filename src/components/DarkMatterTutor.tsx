@@ -1,12 +1,22 @@
 import { useState } from 'react'
 import {
+  EILERS_RANGE_KPC,
+  EILERS_SLOPE_KM_PER_S_PER_KPC,
   MARKER_STAR_RADII_KPC,
+  MILKY_WAY_ACROSS_KPC,
   MAX_RADIUS_KPC,
   MIN_RADIUS_KPC,
   OBSERVED_SPEED_KM_PER_S,
+  PUBLISHED_SUN_SPEED_EILERS_KM_PER_S,
+  PUBLISHED_SUN_SPEED_REID_KM_PER_S,
+  REID_SLOPE_KM_PER_S_PER_KPC,
+  STARCHILD_SUN_SPEED_KM_PER_H,
+  kmPerHourToKmPerS,
   measuredGuessMatches,
   rotationCurve,
+  speedChangeFromSlope,
   speedGuessMatches,
+  visibleOnlyPercentOfReference,
 } from '../physics/darkMatterExperiment'
 import type { MeasuredGuess, SpeedGuess } from '../physics/darkMatterExperiment'
 
@@ -20,6 +30,8 @@ interface DarkMatterTutorProps {
   predictedSpeed: SpeedGuess
   predictedMeasured: MeasuredGuess
   onExplained?: () => void
+  // Lets a render test show the explanation without typing three answers; the page never passes it.
+  startAt?: TutorStep
 }
 
 const speedLabels: Record<SpeedGuess, string> = { faster: 'faster than', same: 'about the same speed as', slower: 'slower than' }
@@ -40,8 +52,8 @@ export function tutorPrompt(step: 'observe' | 'compare' | 'conceptual', speed: S
 // Computed from the physics model, so the numbers quoted below can never drift from it.
 const [innerPoint, outerPoint] = rotationCurve(0, [MIN_RADIUS_KPC, MAX_RADIUS_KPC])
 
-export function DarkMatterTutor({ predictedSpeed, predictedMeasured, onExplained }: DarkMatterTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+export function DarkMatterTutor({ predictedSpeed, predictedMeasured, onExplained, startAt = 'observe' }: DarkMatterTutorProps) {
+  const [tutorStep, setTutorStep] = useState<TutorStep>(startAt)
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
@@ -117,15 +129,33 @@ export function DarkMatterTutor({ predictedSpeed, predictedMeasured, onExplained
           <p style={paragraph}>
             <strong>4. The simplest explanation is unseen mass: dark matter.</strong> It pulls with gravity but gives off no light, so we mostly know it is there from its gravitational pull on visible matter (NASA Space Place). NASA reports that ordinary matter makes up about 5 percent of the
             universe and dark matter about 27 percent, which is about five times as much; that figure is for the whole universe, not for the inside of 30 kpc. This kind of reasoning has worked before. In 1846, because Uranus did not travel exactly as astronomers expected, Urbain Le Verrier
-            worked out where an unknown planet should be, and Johann Galle found Neptune on his first night of searching (NASA). The difference is that nobody has yet found what dark matter is made of: NASA calls it a &ldquo;mysterious substance&rdquo;. This is the position as of November 2026.
+            worked out where an unknown planet should be, and Johann Galle found Neptune on his first night of searching (NASA). The difference is that nobody has yet found what dark matter is made of: NASA calls it a &ldquo;mysterious substance&rdquo; (Dark Matter 101). This is the position as of November 2026.
           </p>
           <p style={paragraph}>
             <strong>5. Keep in mind</strong> that this experiment used ordinary Newtonian gravity, which is fine at these speeds, and a simple teaching model of the galaxy&rsquo;s mass, not a fit to a real galaxy. The measured speed was a rounded reference value; published values for the Sun are
             a little higher (229 and 240 km/s in two papers), and one of them finds the real curve gently declining beyond the inner galaxy. At 8 kpc the visible matter alone gives {sun.visibleOnlySpeedKmPerS.toFixed(0)} km/s in this model.
           </p>
+          <p style={paragraph}>
+            <strong>6. How the first measurements were made.</strong> Vera Rubin and Kent Ford measured the speed of gas clouds in the Andromeda galaxy, and Carnegie Science says: &ldquo;In 1970, Rubin and Ford published those initial findings on Andromeda&rsquo;s flat curve.&rdquo; A
+            &ldquo;flat&rdquo; curve is a graph line that stays level: the speed stays the same however far out you go. In her own account, Rubin wrote: &ldquo;We found it puzzling that stars far from the center traveled as fast as those much closer to the center.&rdquo;
+            (Physics Today, 2006). The Vera C. Rubin Observatory says that she and Ford went on to study &ldquo;more than 60 galaxies&rdquo;. Compare your blue line: it falls, so a flat line is a different shape. That difference is the surprise they met.
+          </p>
+          <p style={paragraph}>
+            <strong>7. How sure is the {OBSERVED_SPEED_KM_PER_S} km/s?</strong> This page uses {OBSERVED_SPEED_KM_PER_S} km/s for the Sun&rsquo;s speed. Two published measurements give a little more: {PUBLISHED_SUN_SPEED_EILERS_KM_PER_S.toFixed(1)} ± 0.2 km/s (Eilers and others 2018;
+            their own systematic uncertainty is 2 to 5 percent) and {PUBLISHED_SUN_SPEED_REID_KM_PER_S} ± 8 km/s (Reid and others 2014). NASA Starchild&rsquo;s {STARCHILD_SUN_SPEED_KM_PER_H.toLocaleString('en-US')} km/h works out to {kmPerHourToKmPerS(STARCHILD_SUN_SPEED_KM_PER_H).toFixed(0)} km/s
+            ({STARCHILD_SUN_SPEED_KM_PER_H.toLocaleString('en-US')} ÷ 3,600; the page is from 2000). So the number depends on who measured and how. The two papers also disagree on the shape: Eilers finds the curve &ldquo;gently but significantly declining&rdquo;, with a slope of{' '}
+            {EILERS_SLOPE_KM_PER_S_PER_KPC} km/s per kpc beyond 5 kpc, which would mean about {Math.abs(speedChangeFromSlope(EILERS_SLOPE_KM_PER_S_PER_KPC, MARKER_STAR_RADII_KPC[0], EILERS_RANGE_KPC[1])).toFixed(0)} km/s less at {EILERS_RANGE_KPC[1]} kpc than at{' '}
+            {MARKER_STAR_RADII_KPC[0]} kpc ({Math.abs(EILERS_SLOPE_KM_PER_S_PER_KPC)} × {EILERS_RANGE_KPC[1] - MARKER_STAR_RADII_KPC[0]}); Reid finds it &ldquo;nearly flat&rdquo;, {REID_SLOPE_KM_PER_S_PER_KPC} ± 0.4 km/s per kpc. Our green line is flat at {OBSERVED_SPEED_KM_PER_S}, a
+            simple reference, not either paper&rsquo;s curve. What does not change: the visible-matter line at {MARKER_STAR_RADII_KPC[0]} kpc, {sun.visibleOnlySpeedKmPerS.toFixed(0)} km/s, is below all three values ({visibleOnlyPercentOfReference(OBSERVED_SPEED_KM_PER_S).toFixed(0)},{' '}
+            {visibleOnlyPercentOfReference(PUBLISHED_SUN_SPEED_EILERS_KM_PER_S).toFixed(0)} and {visibleOnlyPercentOfReference(PUBLISHED_SUN_SPEED_REID_KM_PER_S).toFixed(0)} percent of {OBSERVED_SPEED_KM_PER_S}, {PUBLISHED_SUN_SPEED_EILERS_KM_PER_S.toFixed(0)} and {PUBLISHED_SUN_SPEED_REID_KM_PER_S}).
+          </p>
+          <p style={paragraph}>
+            <strong>8. A note on the {MAX_RADIUS_KPC} kpc ring.</strong> The farthest ring in this model is {MAX_RADIUS_KPC} kpc from the centre. NASA gives the Milky Way as about {MILKY_WAY_ACROSS_KPC} kpc across, so about {MILKY_WAY_ACROSS_KPC / 2} kpc from the centre to the edge of its disk, and Eilers
+            measured stars out to {EILERS_RANGE_KPC[1]} kpc. So {MAX_RADIUS_KPC} kpc is farther than any measurement read here. It belongs to the teaching model, a galaxy that reaches out that far, and is not a measurement of the Milky Way.
+          </p>
           <p style={{ ...paragraph, marginBottom: '0' }}>
-            <strong>6. Not covered here:</strong> what dark matter is made of, gravitational lensing and galaxy clusters as further evidence, and the tiny ripples in the cosmic microwave background (Cosmology 3 showed the light itself). Dark energy, met in the Big Bang experiment, is a different
-            idea.
+            <strong>9. Not covered here, and where to go next.</strong> What dark matter is made of, and why a search that finds nothing still teaches something: see &ldquo;Where is the dark matter?&rdquo;. Whether gravity itself might change instead: see &ldquo;Do we need dark matter, or does
+            gravity change?&rdquo;. Gravitational lensing and galaxy clusters as further evidence: Cosmology 7. Dark energy, the other large part of the universe in NASA&rsquo;s pie (68 percent): Cosmology 5.
           </p>
         </div>
       )}

@@ -8,6 +8,7 @@ import {
   PUBLISHED_SUN_SPEED_EILERS_KM_PER_S,
   PUBLISHED_SUN_SPEED_REID_KM_PER_S,
   HYDROGEN_RED_LINE_NM,
+  speedOfSoundMPerS,
   amountVerdict,
   dopplerShiftNanometres,
   enclosedMassFromSpeed,
@@ -23,6 +24,7 @@ import {
 import type { MeasuredGuess, SpeedGuess } from '../physics/darkMatterExperiment'
 import { DarkMatterResults } from './DarkMatterResults'
 import { DarkMatterTutor } from './DarkMatterTutor'
+import { SpiralGalaxyFigure } from './DarkMatterFigures'
 import { GalaxyPicture, GraphPicture, Part1GalaxyCaption, Part1GraphCaption, Part2GalaxyCaption, Part2GraphCaption } from './DarkMatterPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
@@ -73,6 +75,7 @@ function Intro() {
         <li style={li}>
           <strong>Stars go round a galaxy the way planets go round the Sun.</strong> A galaxy is a huge family of stars, gas and dust held together by gravity. Each star moves sideways while gravity pulls it toward the middle, so instead of falling in or flying off it goes round in a circle,
           called an <strong>orbit</strong>. The Moon going round the Earth, and the Earth going round the Sun, are the same idea on a small scale.
+          <SpiralGalaxyFigure />
         </li>
         <li style={li}>
           <strong>There is one &ldquo;just right&rdquo; speed.</strong> In the Orbits experiment (Gravity and Curved Spacetime) you found that, for a given mass and distance, there is one sideways speed that keeps an object circling. Go slower and it falls inward; go faster and it flies
@@ -234,8 +237,14 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     { term: 'Newtonian gravity', meaning: 'gravity as Newton described it. Good enough at these speeds, which are far below the speed of light.' },
     { term: 'Enclosed mass', meaning: "all the mass inside a star's orbit. Only this decides the star's speed, in this model." },
     { term: 'Circular speed', meaning: 'the speed a star needs to stay on a circular orbit.' },
+    { term: 'Speed of sound', meaning: `how fast sound travels in air: about ${Math.round(speedOfSoundMPerS())} m/s (NASA Glenn gives about 761 mph, or 1,100 feet a second). Used only for the siren comparison.` },
+    { term: 'Hydrogen red line', meaning: `the red light that hydrogen gas gives off, at a wavelength of about ${HYDROGEN_RED_LINE_NM} nm (NIST lists the line near 656.27 to 656.29 nm).` },
   ]
   if (afterRun) {
+    entries.push(
+      { term: 'Flat rotation curve', meaning: 'a rotation curve that stays level: stars far from the centre move as fast as stars near it.' },
+      { term: '± (plus or minus)', meaning: 'how far a measurement could be off, either way. 229.0 ± 0.2 means somewhere from 228.8 to 229.2.' },
+    )
     entries.push({
       term: 'Formula, with a worked example',
       meaning: `v = √(G × M ÷ r), with G = 4.3×10⁻⁶ in these units. At 8 kpc, M = ${(mass8 / 1e10).toFixed(1)}×10¹⁰ solar masses: v = √(4.3×10⁻⁶ × ${(mass8 / 1e10).toFixed(1)}×10¹⁰ ÷ 8) ≈ ${sun.visibleOnlySpeedKmPerS.toFixed(0)} km/s. One lap: time = 2 × π × r ÷ v; at 8 kpc and ${sun.visibleOnlySpeedKmPerS.toFixed(0)} km/s that is about ${lapMillion.toFixed(0)} million years.`,
@@ -265,6 +274,29 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
     what: 'a short NASA answer: about 230 million years for one lap. Written in 2000. (Read.)',
   },
 ]
+// Four links added on 2026-11-30 (draft section 4), shown after the tutor's explanation. All four pages were read that day.
+const LINKS_AFTER_TUTOR: Array<{ href: string; label: string; what: ReactNode }> = [
+  {
+    href: 'https://carnegiescience.edu/vera-rubin-opening-doors-dark-matter-and-women-stem',
+    label: 'Carnegie Science: Vera Rubin, opening doors to dark matter and women in STEM',
+    what: 'the story of Rubin and Ford’s flat Andromeda curve of 1970. (Read 30 November 2026.)',
+  },
+  {
+    href: 'https://rubinobservatory.org/about/vera-rubin',
+    label: 'Vera C. Rubin Observatory: Vera Rubin',
+    what: 'a short account of her life and her work on more than 60 galaxies. (Read 30 November 2026.)',
+  },
+  {
+    href: 'https://www.cosmos.esa.int/web/gaia/dr3-where-do-the-stars-go-or-come-from',
+    label: 'ESA Gaia: Where do the stars go or come from?',
+    what: 'how stars in our own Milky Way orbit at different speeds, with the Milky Way’s rotation curve, in plain words. (Read 30 November 2026.)',
+  },
+  {
+    href: 'https://www.grc.nasa.gov/WWW/K-12/BGP/sound.html',
+    label: 'NASA Glenn: Speed of Sound',
+    what: 'a NASA page behind the siren comparison in the introduction: sound in air travels at about 761 mph. (Read 30 November 2026.)',
+  },
+]
 const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/dark-matter/',
@@ -289,7 +321,7 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://physicstoday.aip.org/opinion/seeing-dark-matter-in-the-andromeda-galaxy',
     label: 'Physics Today: Seeing dark matter in the Andromeda galaxy',
-    what: 'an account of the 1970 Andromeda measurements. Aimed at a reader with some science background. (Read; the author and date were not captured, so check them on the page.)',
+    what: 'Vera Rubin’s own account, written in 2006, of the 1970 Andromeda measurements she made with Kent Ford. Aimed at a reader with some science background. (Read; Physics Today, 1 December 2006.)',
   },
   {
     href: 'https://arxiv.org/abs/1810.09466',
@@ -473,7 +505,7 @@ export function DarkMatterExperiment({ onComplete, onTutorComplete }: DarkMatter
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 14 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain page from NASA or ESA was found for MOND (an idea that changes the law of gravity instead of adding
+            Each link opens in a new tab. They were read on 14 November 2026 and read again on 30 November 2026, both times through fetch tools that return short quotes, so a quotation or figure on this page should still be checked against the live page. No plain page from NASA or ESA was found for MOND (an idea that changes the law of gravity instead of adding
             matter), so this page does not discuss it, and Rubin and Ford&rsquo;s original 1970 and 1980 papers could not be fetched, so they are not linked.
           </p>
           <ul style={listStyle}>
@@ -669,6 +701,18 @@ export function DarkMatterExperiment({ onComplete, onTutorComplete }: DarkMatter
               />
             )}
             {explained && <p style={{ ...smallNote, marginTop: '1rem' }}>You have reached the tutor&rsquo;s explanation. You can still try another amount in Part 2; the tutor does not restart.</p>}
+            {explained && (
+              <div style={{ marginTop: '1rem', fontSize: '0.875rem' }}>
+                <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>More to read, now that you have reached the explanation</p>
+                <ul style={listStyle}>
+                  {LINKS_AFTER_TUTOR.map((l) => (
+                    <li key={l.href} style={{ marginBottom: '0.5rem' }}>
+                      <ExternalLink href={l.href}>{l.label}</ExternalLink>: {l.what}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         )}
       </div>

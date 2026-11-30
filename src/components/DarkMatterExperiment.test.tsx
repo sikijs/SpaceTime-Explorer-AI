@@ -268,3 +268,75 @@ describe('tutor marking in the explanation', () => {
     expect(source).toContain('That is not what was measured.')
   })
 })
+
+describe('added detail (2026-11-30): the credited photograph, the new tutor points, the new links', () => {
+  const count = (text: string, part: string) => text.split(part).length - 1
+  const rest = render(createElement(DarkMatterExperiment, {}))
+  const explained = render(createElement(DarkMatterTutor, { predictedSpeed: 'slower', predictedMeasured: 'faster', startAt: 'explained' }))
+
+  it('shows the ESA/Hubble photograph in the introduction with its credit, licence and a caption that answers nothing', () => {
+    expect(rest).toContain('images/cosmology-darkmatter/ngc4414-hubble-potw2444a.jpg')
+    expect(rest).toContain('Credit: ESA/Hubble &amp; NASA, O. Graur, S. W. Jha, A. Filippenko.')
+    expect(rest).toContain('Creative Commons Attribution 4.0 (CC BY 4.0)')
+    expect(rest).toContain('esahubble.org/images/potw2444a')
+    expect(rest).toContain('about 51 million light-years')
+    expect(rest).toContain('We resized it for this page and changed nothing else.')
+    expect(rest).toContain('Where the real picture comes from.')
+    const caption = rest.slice(rest.indexOf('<figcaption'), rest.indexOf('</figcaption>'))
+    expect(count(caption, 'Look at:')).toBe(3)
+    expect(count(caption, 'What it means:')).toBe(3)
+    expect(count(caption, 'Why it matters:')).toBe(3)
+    for (const giveaway of ['faster', 'slower', 'flat', 'dark matter', 'rotation curve']) expect(caption.toLowerCase()).not.toContain(giveaway)
+    expect(caption).not.toContain('NaN')
+  })
+
+  it('puts the photograph after step 1 and before step 2 of "What happens"', () => {
+    const at = rest.indexOf('ngc4414-hubble-potw2444a.jpg')
+    expect(at).toBeGreaterThan(rest.indexOf('Stars go round a galaxy the way planets go round the Sun.'))
+    expect(at).toBeLessThan(rest.indexOf('There is one “just right” speed.'))
+  })
+
+  it('has tutor points 6 to 9 with the module\'s numbers, and corrects the attribution in point 4', () => {
+    expect(explained).toContain('(Dark Matter 101)')
+    expect(explained).toContain('6. How the first measurements were made.')
+    expect(explained).toContain('We found it puzzling that stars far from the center traveled as fast as those much closer to the center.')
+    expect(explained).toContain('more than 60 galaxies')
+    expect(explained).toContain('7. How sure is the 220 km/s?')
+    expect(explained).toContain('229.0 ± 0.2 km/s')
+    expect(explained).toContain('240 ± 8 km/s')
+    expect(explained).toContain('828,000 km/h works out to 230 km/s')
+    expect(explained).toContain('about 29 km/s less at 25 kpc than at 8 kpc')
+    expect(explained).toContain('(77, 74 and 71 percent of 220, 229 and 240)')
+    expect(explained).toContain('8. A note on the 30 kpc ring.')
+    expect(explained).toContain('about 15 kpc from the centre')
+    expect(explained).toContain('9. Not covered here, and where to go next.')
+    for (const name of ['Where is the dark matter?', 'Do we need dark matter, or does gravity change?', 'Cosmology 7', 'Cosmology 5']) expect(explained).toContain(name)
+    expect(explained).not.toContain('met in the Big Bang experiment')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('keeps the tutor\'s questions free of the new points before the explanation', () => {
+    const asking = render(createElement(DarkMatterTutor, { predictedSpeed: 'slower', predictedMeasured: 'faster' }))
+    for (const later of ['Rubin and Kent Ford', 'How sure is', '30 kpc ring', 'Cosmology 7']) expect(asking).not.toContain(later)
+  })
+
+  it('lists the four new links only in the source, to be shown after the tutor\'s explanation, and keeps them out of the first screen', async () => {
+    for (const href of ['carnegiescience.edu/vera-rubin-opening-doors', 'rubinobservatory.org/about/vera-rubin', 'cosmos.esa.int/web/gaia/dr3-where-do-the-stars', 'grc.nasa.gov/WWW/K-12/BGP/sound.html']) {
+      expect(rest).not.toContain(href)
+      const source = (await import('node:fs')).readFileSync(new URL('./DarkMatterExperiment.tsx', import.meta.url), 'utf8')
+      expect(source).toContain(href)
+    }
+    const source = (await import('node:fs')).readFileSync(new URL('./DarkMatterExperiment.tsx', import.meta.url), 'utf8')
+    expect(source).toContain('{explained && (')
+    expect(source).toContain('LINKS_AFTER_TUTOR.map')
+  })
+
+  it('gives the physics-reference words box entries a source, and the new after-run entries only after the run', async () => {
+    expect(rest).toContain('about 340 m/s (NASA Glenn gives about 761 mph')
+    expect(rest).toContain('NIST lists the line near 656.27 to 656.29 nm')
+    expect(rest).not.toContain('Flat rotation curve')
+    const source = (await import('node:fs')).readFileSync(new URL('./DarkMatterExperiment.tsx', import.meta.url), 'utf8')
+    expect(source).toContain('Vera Rubin’s own account, written in 2006')
+    expect(source).toContain('Flat rotation curve')
+  })
+})
