@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  journeyRedshiftAt,
+  PLANCK_2018_Z_STAR,
+  SATELLITE_FACTS,
+  RELEASE_TIME_SOURCES_YEARS,
+  recombinationRedshiftVersusPublished,
+  releaseTimeSpread,
   CMB_TEMPERATURE_TODAY_KELVIN,
   MEASURED_SPREAD_FRACTION,
   PUBLISHED_RELEASE_TEMPERATURE_KELVIN,
@@ -342,5 +348,50 @@ describe('the figures for the introduction and "More about the CMB"', () => {
   it('finds the Sun-motion dipole about 1 part in 810 (taken from the dipole module), far larger than 1 in 100,000', () => {
     expect(dipoleOneInParts()).toBeCloseTo(810.7, 1)
     expect(dipoleOneInParts()).toBeLessThan(1 / MEASURED_SPREAD_FRACTION)
+  })
+
+  it('the satellites: launches, resolutions and the first-found differences', () => {
+    expect(SATELLITE_FACTS.cobe.launch).toBe('18 November 1989')
+    expect(SATELLITE_FACTS.cobe.dmrOneInParts).toBe(100_000)
+    expect(SATELLITE_FACTS.cobe.firasTemperatureKelvin).toBe(CMB_TEMPERATURE_TODAY_KELVIN)
+    expect(SATELLITE_FACTS.wmap.resolutionDegrees).toBe(0.2)
+    expect(SATELLITE_FACTS.planck.patternDegrees).toBeCloseTo(0.0833, 4)
+    expect(SATELLITE_FACTS.planck.patternDegrees).toBeLessThan(SATELLITE_FACTS.wmap.resolutionDegrees)
+  })
+
+  it("this page's redshift 1089.8 sits within half of Planck's uncertainty of 1089.92, and is not changed", () => {
+    const v = recombinationRedshiftVersusPublished()
+    expect(RECOMBINATION_REDSHIFT).toBe(1089.8)
+    expect(PLANCK_2018_Z_STAR.value).toBe(1089.92)
+    expect(v.difference).toBeCloseTo(0.12, 10)
+    expect(v.differenceInUncertainties).toBeCloseTo(0.48, 10)
+    expect(v.withinOneUncertainty).toBe(true)
+    expect(v.pageTemperatureKelvin).toBeCloseTo(2972.4, 0)
+    expect(v.publishedTemperatureKelvin).toBeCloseTo(2972.7, 0)
+    expect(v.temperatureDifferenceShare).toBeLessThan(0.001)
+  })
+
+  it('the release time is quoted from 370,000 to 380,000 years, and 380,000 is inside', () => {
+    const s = releaseTimeSpread()
+    expect(s.lowest).toBe(370_000)
+    expect(s.highest).toBe(380_000)
+    expect(s.pageValueWithin).toBe(true)
+    expect(RELEASE_TIME_SOURCES_YEARS).toContain(RECOMBINATION_YEARS_AFTER_BIG_BANG)
+  })
+
+  it("Part 2's run: the marker starts at today, ends at the chosen moment, never goes backward and is clamped", () => {
+    expect(journeyRedshiftAt(500, 0)).toBe(0)
+    expect(journeyRedshiftAt(500, 1)).toBe(500)
+    expect(journeyRedshiftAt(500, 0.5)).toBe(250)
+    expect(journeyRedshiftAt(500, -1)).toBe(0)
+    expect(journeyRedshiftAt(500, 2)).toBe(500)
+    expect(journeyRedshiftAt(0, 0.7)).toBe(0)
+    let previous = -1
+    for (let p = 0; p <= 1.0001; p += 0.1) {
+      const z = journeyRedshiftAt(RECOMBINATION_REDSHIFT, p)
+      expect(z).toBeGreaterThanOrEqual(previous)
+      previous = z
+    }
+    expect(() => journeyRedshiftAt(-1, 0.5)).toThrow(RangeError)
   })
 })

@@ -330,3 +330,51 @@ export function evenSpreadExampleKelvin(
 export function dipoleOneInParts(): number {
   return (MICROWAVE_TEMPERATURE_K * 1e6) / PLANCK_DIPOLE_AMPLITUDE_UK.value
 }
+
+// ---- Added detail (2026-11-30, docs/audit/cosmology/03-enrichment-draft-wording.md, section 5) ----
+// Figures from NASA and ESA pages, read through helpers' summaries on 2026-11-30 (see the draft's source table).
+export const SATELLITE_FACTS = {
+  cobe: { launch: '18 November 1989', dmrOneInParts: 100_000, firasTemperatureKelvin: 2.725, firasUncertaintyKelvin: 0.002 },
+  wmap: { launch: '30 June 2001', resolutionDegrees: 0.2, releaseYears: 375_000 },
+  planck: { launch: '14 May 2009', patternDegrees: 1 / 12 },
+}
+
+// Planck 2018 results VI, Table 2 (read through a helper's summary of the paper's ar5iv text): z* = 1089.92 +/- 0.25.
+export const PLANCK_2018_Z_STAR = { value: 1089.92, uncertainty: 0.25 }
+
+// This page's redshift (1089.8, "given, not derived") beside the published one. The page's constant is not changed.
+export function recombinationRedshiftVersusPublished() {
+  const difference = PLANCK_2018_Z_STAR.value - RECOMBINATION_REDSHIFT
+  const publishedTemperatureKelvin = cmbTemperatureKelvin(PLANCK_2018_Z_STAR.value)
+  const pageTemperatureKelvin = cmbTemperatureKelvin(RECOMBINATION_REDSHIFT)
+  return {
+    pageValue: RECOMBINATION_REDSHIFT,
+    publishedValue: PLANCK_2018_Z_STAR.value,
+    difference,
+    differenceInUncertainties: Math.abs(difference) / PLANCK_2018_Z_STAR.uncertainty,
+    withinOneUncertainty: Math.abs(difference) <= PLANCK_2018_Z_STAR.uncertainty,
+    publishedTemperatureKelvin,
+    pageTemperatureKelvin,
+    temperatureDifferenceShare: Math.abs(publishedTemperatureKelvin - pageTemperatureKelvin) / pageTemperatureKelvin,
+  }
+}
+
+// How different sources round the release time: JPL 2013, WMAP's page, ESA and LAMBDA, WMAP's final paper (379.5 thousand years).
+export const RELEASE_TIME_SOURCES_YEARS = [370_000, 375_000, 380_000, 379_500]
+
+export function releaseTimeSpread() {
+  const lowest = Math.min(...RELEASE_TIME_SOURCES_YEARS)
+  const highest = Math.max(...RELEASE_TIME_SOURCES_YEARS)
+  return { lowest, highest, pageValueWithin: RECOMBINATION_YEARS_AFTER_BIG_BANG >= lowest && RECOMBINATION_YEARS_AFTER_BIG_BANG <= highest }
+}
+
+// ---- Part 2's "Run my moment" (2026-11-30, requested by the owner) ----
+// The pink marker travels from today (z = 0) to the learner's chosen moment as a run progresses from 0 to 1. The run's real duration is
+// fixed by the interface (CLAUDE.md §11); this only says where the marker is at each point of it.
+export function journeyRedshiftAt(targetRedshift: number, progress: number): number {
+  if (!(targetRedshift >= 0)) {
+    throw new RangeError('The target redshift must be zero or more')
+  }
+  const p = Math.min(1, Math.max(0, progress))
+  return targetRedshift * p
+}
