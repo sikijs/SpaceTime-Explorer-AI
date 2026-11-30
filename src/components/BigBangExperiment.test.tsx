@@ -95,7 +95,8 @@ describe('Cosmology 2 renders (Part 1)', () => {
     expect(html).not.toContain('time back = distance')
     expect(html).not.toContain('4.408')
     expect(html).not.toContain('13.97 billion years ago, if')
-    expect(html).not.toContain('Calculated here:')
+    // Only the introduction's map carries a source line before the run ("Calculated here: nothing"); the Part 1 picture's appears after it.
+    expect(html.split('Calculated here:').length - 1).toBe(1)
     expect(html).not.toContain('A worked moment')
     expect(html).not.toContain('What to look for')
     expect(html).not.toContain('0.17 billion')
@@ -274,5 +275,46 @@ describe('Cosmology 2 renders (the results and the tutor)', () => {
     expect(html).not.toContain('matches')
     expect(html).not.toContain('balloon')
     expect(html).not.toContain('Mather')
+  })
+
+  it('the explanation adds points 6 and 7, credits point 1 and lists the links after the tutor', () => {
+    const html = clean(renderToStaticMarkup(createElement(BigBangTutor, { timeGuess: 'same', ageGuess: 'close', rows, startAt: 'explained' })))
+    expect(html).toContain('Ask an Astrophysicist')
+    expect(html).toContain('6. How the real age was measured.')
+    expect(html).toContain('67.4 ± 0.5')
+    expect(html).toContain('13.82 billion years')
+    expect(html).toContain('3,000 K')
+    expect(html).toContain('380,000 years')
+    expect(html).toContain('about 1,111 times cooler')
+    expect(html).toContain('7. Hubble’s own age, and why it changed.')
+    expect(html).toContain('1.96 billion years')
+    expect(html).toContain('14%')
+    expect(html).toContain('Edwin Hubble first estimated the universe was only 2 billion years old.')
+    for (const url of [
+      'Planck_and_the_cosmic_microwave_background',
+      'Planck_reveals_an_almost_perfect_Universe',
+      '60504-measurements-of-the-hubble-constant',
+      'hubble-uncovers-oldest-clocks-in-space-to-read-age-of-universe',
+      'imagine.gsfc.nasa.gov/ask_astro/cosmology.html',
+      'Freed1.html',
+      'Kinney4_2.html',
+      'ESA_Multimedia/Images/2013/03/Planck_CMB',
+    ])
+      expect(html).toContain(url)
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the introduction has the credited Planck map and the reworded link descriptions, and holds the Hubble-time page back until after the tutor', () => {
+    const page = clean(renderToStaticMarkup(createElement(BigBangExperiment, {})))
+    expect(page).toContain('images/cosmology-bigbang/planck-cmb.jpg')
+    expect(page).toContain('Credit: ESA and the Planck Collaboration')
+    expect(page).toContain('ESA’s terms for images and videos')
+    expect(page).toContain('not a point in time.')
+    expect(page).toContain('The two disagree in wording.')
+    expect(page).toContain('pages 168 to 170')
+    expect(page).not.toContain('imagine.gsfc.nasa.gov')
+    expect(page).not.toContain('Ask an Astrophysicist')
+    expect(page).not.toContain('1.96')
+    expect(page).not.toContain('Hubble’s own age')
   })
 })

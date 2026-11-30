@@ -10,6 +10,7 @@ import {
 import type { AgeGuess, TimeGuess } from '../physics/bigBangExperiment'
 import { BigBangPicture, Part1Caption, Part2Caption, fmtBillions } from './BigBangPictures'
 import type { PictureGalaxy } from './BigBangPictures'
+import { BigBangGlowFigure } from './BigBangFigure'
 import { BigBangResults } from './BigBangResults'
 import { BigBangTutor } from './BigBangTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
@@ -106,6 +107,7 @@ function Intro() {
           <strong>Why it is here.</strong> This page runs the expansion backward at one steady speed, which is a simplification. The puzzle is a reminder that the real early universe held surprises that a steady-speed run cannot show.
         </li>
       </ol>
+      <BigBangGlowFigure />
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>A daily-life picture.</strong> This is the same reasoning as noticing that a candle has been burning down at a steady rate and asking: at that rate, how long ago was it full length? You do not have to have watched it burn the whole time: today&rsquo;s length and the
         burning rate are enough to work backward. This experiment does the same for each galaxy&rsquo;s distance and speed.
@@ -186,12 +188,12 @@ const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-big-bang/',
     label: 'NASA: Big Bang (Hubble)',
-    what: 'a plain NASA timeline from the hot, tiny beginning about 13.8 billion years ago, through inflation and the first atoms, to stars and galaxies. It describes the start as a point that surged outward, so read it together with the next link. (Read in full; page last updated 22 October 2024.)',
+    what: 'a plain NASA timeline from the hot, tiny beginning about 13.8 billion years ago, through inflation and the first atoms, to stars and galaxies. It describes the start as a point that surged outward, so read it together with the next link. (It calls the start “a point”; Mather’s page below says it was not a point in time. The two disagree in wording.) (Read in full; page last updated 22 October 2024.)',
   },
   {
     href: 'https://science.nasa.gov/mission/webb/big-bang-q-and-a/',
     label: 'NASA: Webb Telescope and the Big Bang (a Q&A with Nobel laureate John Mather)',
-    what: 'why “Big Bang” is a misleading name: the universe has no centre, and it happened everywhere at once. Conversational and plain. (Read in full; page last updated 20 February 2026.)',
+    what: 'Mather says the universe has no centre and “the Big Bang happened everywhere at once and was a process happening in time, not a point in time.” Conversational and plain. (Read in full; page last updated 20 February 2026.)',
   },
   {
     href: 'https://science.nasa.gov/universe/overview/',
@@ -216,7 +218,7 @@ const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC522427/',
     label: 'Hubble’s original 1929 paper (PNAS)',
-    what: 'the paper behind the rule this page runs backward. It is a scan of the printed pages, written in the language of 1929, so it is a page to look at more than to read. (The record, title, author and date were read; the text was not.)',
+    what: 'the paper behind the rule this page runs backward. It is a scan of the printed pages, written in the language of 1929, so it is a page to look at more than to read. (The agent read pages 168 to 170 from the scans: the table of 24 distances, the 46 speeds and the constant of 500 km/s per million parsecs.)',
   },
   {
     href: 'https://arxiv.org/abs/2112.04510',
@@ -396,8 +398,7 @@ export function BigBangExperiment({ onComplete, onTutorComplete }: BigBangExperi
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 14 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain page from NASA or ESA was found for the Hubble time (1 divided by the Hubble constant) or
-            for the horizon problem, so this page explains them in its own words.
+            Each link opens in a new tab. They were read on 14 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain official page was found for the horizon problem (searched 30 November 2026); the nearest, NED’s, is technical, so this page explains it in its own words. The Hubble time now has a plain NASA question-and-answer page, listed after the tutor because it states this page’s answer.
           </p>
           <ul style={listStyle}>
             {LINKS.map((l) => (
