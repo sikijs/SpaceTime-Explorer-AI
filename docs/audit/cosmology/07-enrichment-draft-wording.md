@@ -1,0 +1,109 @@
+# Draft wording: Cosmology 7 (Gravitational Lensing), added detail (Gravity 7 standard)
+Date: 2026-11-30 | Status: **Approved 2026-11-30 ("approved") and built; the finished page approved the same day ("approve").** Differences from this draft, as built: seven links after the run in the draft counted Broadhurst, which moved; six are new (Coe, Umetsu, Limousin, Andersson and Madejski, ESA/Hubble heic1416c, the Einstein-Online history); the links note no longer mentions the 15 percent (a test caught it); the tutor writes masses with the page's own `massLabel`; `&sup4;` is not an HTML entity, so the exponent is written as "10¹⁴"; the Euclid picture is 800 pixels (ESA's JPEG) and the Bullet Cluster picture 1,000 pixels (resized from Chandra's file). Follows `07-enrichment-gap-report.md`; the owner answered "all defaults" to its seven decisions.
+
+Scope (decision 7): introduction, tutor and links only, plus the small wording corrections in section 2. Small tested functions only in the physics module; **the 47 arcseconds, the 15 percent and the 2.0 × 10¹⁴ constants do not change** (decision 3).
+
+## 0. Source work (G3 to G5), done 2026-11-30
+Four helper agents re-read the 16 links and searched for the gaps (their fetch tool returns a small model's extraction). **Facts that change or add wording were then checked a second time against raw page text by me, marked [raw].**
+
+**The three numbers that had no source now have one**
+- **The 47″ ring is published [raw]:** Coe and others 2010 (arXiv:1005.0398), abstract: "an Einstein radius of RE = 47.0" +/- 1.2" (143 +3/-4 kpc) for a lensed source at zs = 2"; Umetsu and others 2015 (arXiv:1503.01482), text: "a large Einstein radius of θEin=47.0″±1.2″ for a fiducial source at zs=2". Coe's abstract also confirms "135 images of 42 galaxies" (the page's ESA/Hubble figure) and a virial mass of "Mvir = 2.0 +0.5/-0.3 x 10^15 Msun / h70" within "rvir = 3.0 +/- 0.2 Mpc / h70". **Caution:** the Einstein radius depends on the assumed source distance (the page's own geometry uses a source at 1,730 Mpc, so the page's 47 is "kept as given", not recomputed).
+- **The 2.0 × 10¹⁴ is close to a published mass [raw, ar5iv copy]:** Limousin and others 2007 (astro-ph/0612165), body text: "the projected mass enclosed within the Einstein radius for Abell 1689 is M(45″) = 1.91 ± 0.27 × 10¹⁴ h70 M☉". The source redshift behind its 45″ was **not** found in the text read (an agent's search snippet said zs = 1; not used).
+- **The 15 percent visible share is plausible but not measured for this cluster:** Andersson and Madejski 2004 (astro-ph/0401604) [raw]: "f_gas = 0.072 ± 0.008"; Umetsu and others 2015 [raw]: "f_gas(<0.9 Mpc) = 0.100 (+0.031 −0.016)"; stars were not read as a number for Abell 1689. The page's 15 percent is worked out from Planck and Gonzalez and others' "7% (Planck)" below the universal value, for clusters with M500 above 2 × 10¹⁴ [raw].
+
+**Corrections to the existing page**
+| Item | Source says | Fix |
+|---|---|---|
+| Broadhurst and others 2005 link: "gives an Einstein radius of about 50 arcseconds. (Abstract read; the text read only in part.)" | The abstract has **no** Einstein radius [raw]. The **text** does [raw, ar5iv]: "an Einstein radius of approximately 50″" and "θe = 40−55″" for the most tangentially stretched arcs, with the radial critical curve at "≃ 17″" | Link text says "in the paper's text, not its abstract; it gives approximately 50″ and 40 to 55″". The link also moves to after the first Run (decision 5) |
+| Clowe and others 2006 link: "argues the Bullet Cluster is a direct empirical proof of dark matter" | "A direct empirical proof of the existence of dark matter" is the paper's **title**; the abstract says an 8-sigma offset "cannot be explained with an alteration of the gravitational force law, and thus proves that the majority of the matter in the system is unseen" [raw] | Link text quotes the title as the title |
+| Gonzalez and others 2013 | "For M500>2e14, the total baryon fractions within r500 are on average 18% (7%) below the Universal value from the WMAP7 (Planck) analysis" [raw]; 12 clusters at z~0.1 | Wording keeps the Planck 7 percent and says it applies to clusters above 2 × 10¹⁴ |
+| NASA and ESA/Hubble picture credits | The NASA pages for the diagram and for Abell 1689 show **no usage statement**; the "NASA images are generally not subject to copyright" line on the page rests on NASA's general images page; ESA is co-credited | The two credit lines say exactly that, instead of "generally not subject to copyright" as if it were the picture's own terms |
+| ESA/Hubble Abell 1689 page (opo1037a, linked before the run) | Its title is "Hubble helps astronomers map dark matter in Abell 1689" | Noted only (finding in section 7); the introduction already mentions the COSMOS dark-matter map |
+
+**New facts read**
+- *ESA/Hubble heic1416c (24 July 2014)* **[raw]**: "Strong lensing gives a much more precise indication of the mass at the cluster's core whilst weak lensing provides valuable information about the mass surrounding the cluster core."
+- *Albert Einstein Institute, "A brief history of gravitational lensing" (einstein-online.info)* **[raw]**: "The first gravitational lens was found in 1979 by Dennis Walsh, Robert F. Carswell and Ray J. Weymann, who identified the double quasar Q0957+561 as a double image of one and the same distant quasar"; Einstein published a brief note in *Science* in 1936 after first declining because "the phenomenon was unobservable"; Fritz Zwicky then "discussed the possibility of observing the lensing effect in the case of ... other galaxies". (A research-institute page, not NASA or ESA. NASA's own Hubble lensing page says "radio astronomers announced the discovery of a double quasar", which is not used for who found it.)
+- *Chandra, 1E 0657-56 (21 August 2006)* **[raw]**: "Most of the matter in the clusters (blue) is clearly separate from the normal matter (pink), giving direct evidence that nearly all of the matter in the clusters is dark"; colour code "X-ray: Pink; Optical: White/Orange; Lensing Map: Blue"; distance "about 3.8 billion light years"; credit "X-ray: NASA/CXC/CfA/M.Markevitch et al.; Optical: NASA/STScI; Magellan/U.Arizona/D.Clowe et al.; Lensing Map: NASA/STScI; ESO WFI; Magellan/U.Arizona/D.Clowe et al."; image-use page [raw]: "no claim to copyright is being asserted and the material may be used in accordance with NASA guidelines. It is requested that use of this work by NASA/SAO be given all appropriate acknowledgement."
+- *ESA, Euclid close-up of the ring round NGC 6505 (10 Feb 2025)* **[raw]**: credit "ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre, G. Anselmi, T. Li"; licence "CC BY-SA 3.0 IGO or ESA Standard Licence"; description "A thin ring of a perfect circular shape and a piercingly bright white disc in its middle". ESA's terms page (fetch tool only): credit the copyright holder; for CC BY-SA, link the licence and state changes.
+- ESA, Euclid, 19 March 2025 (fetch tool only): about 500 candidates, "about 7,000 candidates expected by end of 2026", about 100,000 by mission end.
+
+**Gaps that stay open (searched again):** no page says outright that lensing measures mass but not what it is made of (NASA's "dark matter is only detected by its influence on the light we see" is looser); no plain NASA, ESA or STScI page on strong against weak lensing beyond the ESA/Hubble sentence; the Webb COSMOS-Web dark-matter map has no stated licence (JPL's image-use policy was not fetched), so **it is not used as a picture**; the Euclid wide view (4,848 pixels, ring not visible at that scale) is not used.
+
+## 1. Pictures (G1, decision 2)
+**Introduction, Step 8 "lensing today": Euclid's close-up of the Einstein ring round NGC 6505.** I viewed it: a grey hazy background, a very bright white disc in the middle, and a thin, almost perfectly round ring with a few brighter patches along it. Nothing reveals dark matter or mass (§12). Placed after the Step 8 list.
+- Page: https://www.esa.int/ESA_Multimedia/Images/2025/02/Close-up_of_the_Einstein_ring_around_galaxy_NGC_6505 (10 Feb 2025). File: ESA's JPEG (148 KB), `public/images/lensing/euclid-ngc6505-ring-closeup.jpg`.
+- Credit line, unaltered: **ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre, G. Anselmi, T. Li.** Licence CC BY-SA 3.0 IGO (https://creativecommons.org/licenses/by-sa/3.0/igo/); resized only; shared under the same licence; the ESA logo is not used.
+
+> **A real Einstein ring, from Euclid.** The very bright disc in the middle is the galaxy NGC 6505, about 590 million light-years away. The thin ring round it is light from a galaxy 4.42 billion light-years away, bent into a ring by the gravity of NGC 6505. ESA describes it as "a thin ring of a perfect circular shape and a piercingly bright white disc in its middle".
+> **Look at** how round the ring is. **What it means:** the faraway galaxy, NGC 6505 and Euclid lie almost exactly on one line, so the light is bent equally on every side. **Why it matters:** a round ring is exactly the case this page draws and measures.
+> **Look at** the brighter patches along the ring. **What it means:** the ring is not equally bright all round. [Our reading of the picture; ESA's description does not say what the patches are.] **Why it matters:** a real ring is never as smooth as the one on this page, which uses a smooth ring to keep the sums simple.
+> *Where the real picture comes from:* **measured**, a real image from ESA's Euclid telescope, processed by the credited scientists. Nothing was calculated here and nothing was imagined for the question. It does not say how heavy NGC 6505 is.
+> *Credit:* ESA/Euclid/Euclid Consortium/NASA, image processing by J.-C. Cuillandre, G. Anselmi, T. Li. Licence: CC BY-SA 3.0 IGO. We resized it for this page and changed nothing else.
+
+**Tutor only, new point 10: the Bullet Cluster (Chandra composite).** I viewed it: pink gas with a bright shock front, blue clouds on two sides, many small galaxies. The offset of blue from pink is the evidence, so it waits for the tutor's explanation (§12).
+- Page: https://chandra.harvard.edu/photo/2006/1e0657/ . File: Chandra's medium JPEG (420 × 303), `public/images/lensing/bullet-cluster-chandra-1e0657.jpg`. Credit, unaltered: **X-ray: NASA/CXC/CfA/M.Markevitch et al.; Optical: NASA/STScI; Magellan/U.Arizona/D.Clowe et al.; Lensing Map: NASA/STScI; ESO WFI; Magellan/U.Arizona/D.Clowe et al.** Terms: Chandra image-use page (above). No logo.
+
+> **The Bullet Cluster (1E 0657-56).** Two clusters that collided, about 3.8 billion light-years away. **Pink** is hot gas seen by Chandra's X-ray telescope; **white and orange** are galaxies; **blue** is a map of where the mass is, worked out from lensing.
+> **Look at** the blue clouds beside the pink gas, not on it. **What it means:** Chandra says "most of the matter in the clusters (blue) is clearly separate from the normal matter (pink)". **Why it matters:** the pink gas is most of the ordinary matter in the clusters. If mass were only ordinary matter, the blue would sit on the pink. *Where the real picture comes from:* **measured**, a Chandra, Hubble and Magellan composite; the blue lensing map is the measurement of Clowe and others (2006), not calculated here.
+
+## 2. Small wording corrections (from section 0)
+- **Broadhurst link text:** as in the table above.
+- **Clowe link text:** "the paper whose title is 'A direct empirical proof of the existence of dark matter'. Its abstract says an 8-sigma offset 'cannot be explained with an alteration of the gravitational force law'. A technical paper; the abstract is the readable part. (Abstract read.)"
+- **Gonzalez link text:** adds "for clusters above 2 × 10¹⁴ solar masses, 7 percent below the universal value for Planck".
+- **Credit lines** of the diagram and the Abell 1689 picture: "NASA's page for this picture gives no usage statement. NASA's general images page says its images are generally not subject to copyright, and ESA is co-credited. Shown at a smaller size, with no other change."
+- **Introduction Step 8, last paragraph:** "the weak lensing used for the big maps" → "the weak lensing used for the big maps (the tutor says a little about it at the end)", because the new tutor point 8 does.
+
+## 3. Tutor: replacement of point 8 and new points 8 to 13
+Points 1 to 7 stay. Old point 8 ("Not covered here") becomes point 13.
+
+> **8. How astronomers really weigh a cluster.** The ring weighs only the middle. In this page the mass inside the ring is 2.0 × 10¹⁴ solar masses, and the ring's radius, 47 arcseconds, is about 143 kiloparsecs (kpc) from the cluster's centre (Coe and others 2010; 1 kpc is 3,260 light-years). Their model puts about 2.0 × 10¹⁵ solar masses inside the cluster's whole virial radius of 3.0 Mpc, **about ten times as much** (a different region, from a model that also uses weak lensing). ESA/Hubble puts it this way: "Strong lensing gives a much more precise indication of the mass at the cluster's core whilst weak lensing provides valuable information about the mass surrounding the cluster core." Strong lensing is the rings, arcs and multiple images of this page. Weak lensing is the tiny stretching of the shapes of many faraway galaxies; it reaches farther out and is the method behind the large mass maps.
+> *A map picture:* strong lensing is like measuring a mountain's peak from a helicopter close to the top, weak lensing like estimating the whole mountain's size from how far away its shadow falls.
+>
+> **9. How sure are the numbers?** The 47 arcseconds is not a guess: Coe and others (2010) and Umetsu and others (2015) both give **47.0 ± 1.2 arcseconds** for a lensed galaxy at redshift 2, and Broadhurst and others (2005) give approximately 50 (40 to 55) in their text. The Einstein radius depends on how far away the lensed galaxy is. The mass: Limousin and others (2007) give **1.91 ± 0.27 × 10¹⁴** solar masses inside 45 arcseconds, against this page's 2.0 × 10¹⁴ inside 47; because the mass inside a ring grows as the ring's radius squared, the 1.91 at 45 would be about 2.08 at 47 (calculated here). Close, with different assumptions behind each. The visible share is the least certain: this page uses 15 percent; for Abell 1689 the X-ray gas alone is **7.2 ± 0.8 percent** (Andersson and Madejski 2004) or about **10 percent** inside 0.9 Mpc (Umetsu and others 2015), and stars add some more (no number read for this cluster).
+> *What it would change* (calculated here, with the ring formula): a visible share of 15, 10 or 7.2 percent gives a visible-only ring of 18.2, 14.9 or 12.6 arcseconds, so the real ring (47) is 2.6, 3.2 or 3.7 times as wide and the cluster needs 6.7, 10 or 14 times the visible mass. **The conclusion that most of the mass is unseen does not depend on which share is right.**
+>
+> **10. The Bullet Cluster.** [Picture.] Clowe and others (2006) used lensing maps of two clusters that collided: the hot gas, "the dominant baryonic mass component", was slowed by the collision, but the lensing mass was not: it "approximately traces the distribution of galaxies". An "8-sigma significance spatial offset" between the centre of the total mass and the centre of the ordinary matter "cannot be explained with an alteration of the gravitational force law, and thus proves that the majority of the matter in the system is unseen" (the abstract). Whether gravity might change instead is the question of Cosmic Horizons 7.
+>
+> **11. How lensing was found.** Einstein worked out the idea in 1936 and at first declined to publish it, because the effect "was unobservable". Fritz Zwicky then asked whether other galaxies could act as lenses. The first real gravitational lens was found in 1979, when Walsh, Carswell and Weymann showed that the double quasar Q0957+561 is two images of one quasar (Albert Einstein Institute).
+>
+> **12. Where to go next.** Cosmology 4 weighed a galaxy from the speeds of its stars; this page weighed a cluster from its light, with no star speeds. Cosmic Horizons 6 asks what a search that finds nothing teaches about what dark matter is made of. Cosmic Horizons 7 asks whether gravity itself might change instead. Cosmic Horizons 3 uses the weak lensing of point 8 to ask how lumpy the universe is. Cosmology 9 asks how galaxies and clusters grew.
+>
+> **13. Not covered here:** what dark matter is made of, arcs and multiple images beyond the one ring, lensing by single stars, the time delays between images, and how the mass maps are built. Remember too that this experiment used a round lens with the source exactly behind it, and given distances for one cluster.
+
+Notes: points 8 to 12 appear only in the "explained" step, after both guesses are marked (§12). Nothing is added to the three questions. Every number in points 8 and 9 comes from the module (below). "About ten times" is 2.0 × 10¹⁵ ÷ 2.0 × 10¹⁴, our division. Point 12's pointers are to experiments that exist (Cosmic Horizons 3, 6 and 7; Cosmology 4 and 9).
+
+## 4. Links (G6, G7, decisions 5 and 6)
+**Moved to after the first Run (1):** Broadhurst and others 2005 (with the corrected text).
+**Added before the run (1):** **ESA: close-up of the Einstein ring round NGC 6505** (the picture's page with its credit line and licence). *Read [raw].*
+**Added after the first Run (7), each read first:**
+- **Coe and others (2010): Abell 1689 with LensPerfect** (https://arxiv.org/abs/1005.0398): the 47.0 ± 1.2″ and the virial mass. *Abstract read [raw].*
+- **Umetsu and others (2015): a three-dimensional analysis of Abell 1689** (https://arxiv.org/abs/1503.01482): the same ring and the gas fraction. *Text read [raw, ar5iv].*
+- **Limousin and others (2007): strong and weak lensing in Abell 1689** (https://arxiv.org/abs/astro-ph/0612165): the 1.91 ± 0.27 × 10¹⁴ inside 45″. *Body text read [raw, ar5iv]; the abstract page gives no mass figure.*
+- **Andersson and Madejski (2004): Abell 1689 in X-rays** (https://arxiv.org/abs/astro-ph/0401604): the gas fraction 0.072 ± 0.008. *Abstract read [raw].*
+- **ESA/Hubble: strong and weak lensing mass map of MCS J0416** (https://esahubble.org/images/heic1416c/): the strong against weak sentence. *Read [raw].*
+- **Albert Einstein Institute: a brief history of gravitational lensing** (https://www.einstein-online.info/spotlights/grav_lensing_history): Einstein 1936, Zwicky and the 1979 lens. *Read [raw]; a research-institute page.*
+- **Chandra: image use policy** is not linked as a page; the Bullet Cluster's Chandra page is already linked after the run.
+
+## 5. Words and formulas (additions)
+- **Strong lensing / weak lensing:** strong lensing gives rings, arcs and several images and weighs the cluster's core; weak lensing is the tiny stretching of the shapes of many faraway galaxies and reaches farther out.
+- **Virial radius:** roughly the radius out to which a cluster holds together as one object; here 3.0 Mpc for Abell 1689 (Coe and others).
+- **Gas mass fraction:** the share of a cluster's total mass that is hot gas.
+- **Formula (after the first Run), the visible-only ring for another visible share:** visible-only ring = observed ring × √share. At 15 percent: 47 × √0.15 = 47 × 0.387 = 18.2 arcseconds.
+
+## 6. Physics module (tested functions; no existing function or constant changes)
+- `visibleOnlyRingForShare(share)` = 47 × √share (18.2, 14.9, 12.6 for 0.15, 0.10, 0.072); `ringRatioForShare(share)` = 1 ÷ √share; `massRatioForShare(share)` = 1 ÷ share.
+- `massAtRadiusScaled(mass, fromArcseconds, toArcseconds)` = mass × (to ÷ from)² (1.91 × 10¹⁴ at 45″ becomes 2.08 × 10¹⁴ at 47″).
+- `ringMassShareOfVirialMass()` = 2.0 × 10¹⁴ ÷ 2.0 × 10¹⁵ = 0.1.
+- Constants: `PUBLISHED_COE_2010`, `PUBLISHED_UMETSU_2015`, `PUBLISHED_LIMOUSIN_2007`, `PUBLISHED_ANDERSSON_MADEJSKI_2004`, `PUBLISHED_BROADHURST_TEXT` (approximately 50, 40 to 55, radial 17).
+- Tests: the visible-only ring at the page's 15 percent equals the existing `visibleOnlyRingArcseconds()`; the ring ratio squared equals the mass ratio; the scaled mass; the published values; the three shares' numbers. Deliberate breaks as before. The existing 34 tests and the constants stay.
+
+## 7. Decisions needed from the owner ("all defaults" is valid)
+- **A. The two credit lines** (diagram, Abell 1689): reword to say NASA's page gives no usage statement (section 2). *Default:* reword. (The alternative, replacing the Abell 1689 picture by ESA/Hubble's copy under CC BY 4.0, is a bigger change.)
+- **B. The 47″ is now sourced** (Coe 2010; Umetsu 2015, at a source redshift of 2) and the page's 2.0 × 10¹⁴ is close to Limousin's published mass: shall the page say so in the tutor (point 9)? *Default:* yes; constants unchanged.
+- **C. Euclid picture (decision 2).** *Default:* the close-up in the introduction, CC BY-SA 3.0 IGO, our reading of the brighter patches labelled as such; the Bullet Cluster picture in the tutor only; Webb's COSMOS-Web map not used as a picture.
+- **D. Links.** *Default:* one before the run and seven after, Broadhurst moved after.
+- **E. The title of ESA/Hubble's Abell 1689 page** ("... map dark matter in Abell 1689"), linked before the run. *Default:* leave (the introduction already names the COSMOS dark-matter map); noted here.
+- **F. The chapter summary in `App.tsx`** matches the page's numbers (2.6 times, 6.7 times). *Default:* leave.
+
+## 8. Not checked
+Not built, not viewed in a browser, no tests run. The 2.08, 14.9, 12.6, 3.2, 3.7, 10, 14 and the ratio of ten are my arithmetic and have not yet been run through the module. The Euclid close-up's dimensions were not read. Limousin's source redshift for 45″ was not found. ESA's terms page and the March 2025 Euclid figures were read through the fetch tool only. No Bullet Cluster larger image was looked for. "Brighter patches" in the Euclid caption is our reading.
