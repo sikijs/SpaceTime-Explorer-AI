@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { chirpStateAt } from './gravitationalWaveChirpExperiment'
 import {
+  GWTC4_COMBINED_HUBBLE,
+  publishedHubbleSpread,
+  sinceThenFacts,
   compareWord,
   detectedAmplitude,
   DISPLAY_GAIN,
@@ -189,5 +192,24 @@ describe('the audit additions (draft wording, section 10)', () => {
     expect(compareWord(5, 5)).toBe('the same')
     expect(compareWord(5.01, 5)).toBe('more')
     expect(compareWord(4.99, 5)).toBe('less')
+  })
+
+  it('publishedHubbleSpread restates the published interval: 8 below, 12 above, 20 wide', () => {
+    const spread = publishedHubbleSpread()
+    expect(spread.lowerShare).toBeCloseTo(0.114, 3)
+    expect(spread.upperShare).toBeCloseTo(0.171, 3)
+    expect(spread.width).toBe(20)
+    expect(spread.widthShare).toBeCloseTo(0.286, 3)
+    expect(spread.lowerShare + spread.upperShare).toBeCloseTo(spread.widthShare, 12)
+    expect(PUBLISHED_HUBBLE.low).toBe(62)
+    expect(PUBLISHED_HUBBLE.high).toBe(82)
+  })
+
+  it('sinceThenFacts gives the GWTC-4.0 range, 67.1 to 89.6, and a central value above the 2017 one', () => {
+    const facts = sinceThenFacts()
+    expect(facts.low).toBeCloseTo(67.1, 10)
+    expect(facts.high).toBeCloseTo(89.6, 10)
+    expect(facts.higherThan2017Value).toBe(true)
+    expect(GWTC4_COMBINED_HUBBLE.value).toBe(76.6)
   })
 })

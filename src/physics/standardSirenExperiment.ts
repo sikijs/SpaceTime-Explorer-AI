@@ -273,3 +273,29 @@ export function yourChoiceComparison(eventId: EventId, distanceMpc: number): You
     },
   }
 }
+
+// ---- Added detail (2026-11-30, docs/audit/gravitational-waves/07-enrichment-draft-wording.md, section 5) ----
+// How wide the published range is, as a share of its most probable value (70.0, +12.0 / -8.0). No physics: it only
+// restates PUBLISHED_HUBBLE. The distance's own "about 15%" (LSC's summary) is a different quantity and is not computed here.
+export function publishedHubbleSpread() {
+  const { value, plus, minus, low, high } = PUBLISHED_HUBBLE
+  return {
+    lowerShare: minus / value,
+    upperShare: plus / value,
+    width: high - low,
+    widthShare: (high - low) / value,
+  }
+}
+
+// The LSC's GWTC-4.0 best estimate (many "dark sirens", events with no light counterpart, combined with GW170817).
+// A combined estimate, not a second GW170817-style measurement.
+export const GWTC4_COMBINED_HUBBLE = { value: 76.6, plus: 13.0, minus: 9.5 }
+
+export function sinceThenFacts() {
+  const { value, plus, minus } = GWTC4_COMBINED_HUBBLE
+  return {
+    low: value - minus,
+    high: value + plus,
+    higherThan2017Value: value > PUBLISHED_HUBBLE.value,
+  }
+}
