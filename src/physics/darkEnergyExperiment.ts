@@ -2,6 +2,7 @@
 // unchanged rather than redefining them, so this calculation can never silently drift from
 // Experiment 1's own values. See the specification's "Physics Model" and "Required Physics Tests".
 import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC, REAL_SPEED_OF_LIGHT_KM_PER_S } from './hubblesLawExperiment'
+import { REAL_UNIVERSE_AGE_YEARS } from './bigBangExperiment'
 
 // A given, rounded best-fit value (real fits are close to this); used only for the "observed" reference
 // curve, not derived here.
@@ -393,4 +394,45 @@ export function checkUp(): CheckUpRow[] {
 // (value - reference) / reference, in percent.
 export function percentDifference(value: number, reference: number): number {
   return ((value - reference) / reference) * 100
+}
+
+// ---- Added detail (2026-11-30): when the speed-up began, how sure the share is, the 1998 headlight example ----
+
+// NASA Science, "What is Dark Energy?" (read live 2026-11-30): "Nine billion years after the universe began, its expansion started to
+// speed up". NASA, "Hubble Finds Evidence for Dark Energy in the Young Universe" (2006, updated 2025): the expansion "began speeding up
+// about five to six billion years ago". The sources give a range, not one date.
+export const PUBLISHED_SPEEDUP_START = { nasaBillionYearsAfterBigBang: 9, nasa2006BillionYearsAgo: { low: 5, high: 6 } }
+
+// Billions of years ago that NASA's "nine billion years after the universe began" corresponds to, on the universe's age
+// (13.8 billion years, bigBangExperiment.ts). Our subtraction; NASA does not state it.
+export function speedUpStartedBillionYearsAgo(): number {
+  return REAL_UNIVERSE_AGE_YEARS / 1e9 - PUBLISHED_SPEEDUP_START.nasaBillionYearsAfterBigBang
+}
+
+// The redshift of the light that left when the expansion changed from slowing to speeding up, in this page's flat model.
+// The slowing term 0.5 (1 - L) (1 + z)^3 balances the speeding-up term L, so (1 + z)^3 = 2 L / (1 - L).
+// Zero at a share of one third (the switch is today); null when the share is below one third (no switch in the past)
+// or at 1 or more (no matter, so the expansion never slowed).
+export function switchRedshift(darkEnergyFraction: number): number | null {
+  if (darkEnergyFraction >= 1) return null
+  const cubed = (2 * darkEnergyFraction) / (1 - darkEnergyFraction)
+  if (cubed < 1 - 1e-12) return null
+  return Math.cbrt(cubed) - 1
+}
+
+// Whether light that left at `redshift` set off before the switch (true) or after it (false) for this share.
+export function lightLeftBeforeSwitch(redshift: number, darkEnergyFraction: number): boolean | null {
+  const z = switchRedshift(darkEnergyFraction)
+  return z === null ? null : redshift > z
+}
+
+// Dark energy share left over by Planck 2018's matter share in a flat universe: 1 - 0.315. Worked out here; the abstract does not state it.
+export function planckDarkEnergyShare(): number {
+  return 1 - PUBLISHED_MATTER_SHARE_PLANCK.value
+}
+
+// How much dimmer (percent) an object looks when it is `distanceRatio` times as far as expected: (1 - 1 / ratio^2) x 100.
+// 1.10 gives about 17; 1.15 gives about 24 (the headlight example in the tutor).
+export function percentDimmerAtDistanceRatio(distanceRatio: number): number {
+  return (1 - inverseSquareBrightness(distanceRatio)) * 100
 }

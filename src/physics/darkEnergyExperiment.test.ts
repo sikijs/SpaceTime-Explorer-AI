@@ -43,6 +43,12 @@ import {
   zeroCrossingShare,
   type GravityGuess,
   type LooksGuess,
+  PUBLISHED_SPEEDUP_START,
+  lightLeftBeforeSwitch,
+  percentDimmerAtDistanceRatio,
+  planckDarkEnergyShare,
+  speedUpStartedBillionYearsAgo,
+  switchRedshift,
 } from './darkEnergyExperiment'
 
 const hubbleDistance = REAL_SPEED_OF_LIGHT_KM_PER_S / HUBBLE_CONSTANT_KM_PER_S_PER_MPC
@@ -347,6 +353,67 @@ describe('the check-up', () => {
     expect(readingFor(-0.001)).toBe('less')
     expect(readingFor(0.001)).toBe('more')
     expect(readingFor(0)).toBe('the same')
+  })
+})
+
+describe('added detail (2026-11-30): the switch, the 70 percent and the headlights', () => {
+  it('the switch is today at a share of one third and earlier for a larger share', () => {
+    expect(switchRedshift(zeroCrossingShare())).toBeCloseTo(0, 9)
+    expect(switchRedshift(0.5)!).toBeGreaterThan(0)
+    expect(switchRedshift(0.8)!).toBeGreaterThan(switchRedshift(0.7)!)
+  })
+
+  it('is about 0.671 at the best fit: (2 x 0.7 / 0.3)^(1/3) - 1', () => {
+    expect(switchRedshift(BEST_FIT_DARK_ENERGY_FRACTION)!).toBeCloseTo(Math.cbrt(14 / 3) - 1, 12)
+    expect(switchRedshift(BEST_FIT_DARK_ENERGY_FRACTION)!).toBeCloseTo(0.671, 3)
+  })
+
+  it('is where the model really stops slowing: the deceleration at that redshift is zero', () => {
+    // q(z) = (0.5 (1 - L) (1 + z)^3 - L) / E(z)^2, taken from the model's own expansionRateRatio
+    for (const share of [0.4, 0.7, 0.85]) {
+      const z = switchRedshift(share)!
+      const e = expansionRateRatio(z, share)
+      const q = (0.5 * (1 - share) * (1 + z) ** 3 - share) / (e * e)
+      expect(q).toBeCloseTo(0, 10)
+      // slowing before (a larger redshift), speeding up after
+      expect((0.5 * (1 - share) * (1 + z + 0.2) ** 3 - share) > 0).toBe(true)
+      expect((0.5 * (1 - share) * (1 + Math.max(z - 0.2, 0)) ** 3 - share) < 0 || z < 0.2).toBe(true)
+    }
+  })
+
+  it('has no switch in the past below one third, and none at a share of 1 or more', () => {
+    expect(switchRedshift(0)).toBeNull()
+    expect(switchRedshift(0.3)).toBeNull()
+    expect(switchRedshift(1)).toBeNull()
+  })
+
+  it('puts the three supernovae either side of the switch at the best fit: 0.8 before it, 0.5 and 0.2 after', () => {
+    expect(lightLeftBeforeSwitch(0.8, BEST_FIT_DARK_ENERGY_FRACTION)).toBe(true)
+    expect(lightLeftBeforeSwitch(0.5, BEST_FIT_DARK_ENERGY_FRACTION)).toBe(false)
+    expect(lightLeftBeforeSwitch(0.2, BEST_FIT_DARK_ENERGY_FRACTION)).toBe(false)
+    expect(lightLeftBeforeSwitch(0.5, 0.2)).toBeNull()
+  })
+
+  it("converts NASA's nine billion years after the start to about 4.8 billion years ago, and keeps NASA's other range", () => {
+    expect(speedUpStartedBillionYearsAgo()).toBeCloseTo(4.8, 9)
+    expect(PUBLISHED_SPEEDUP_START.nasa2006BillionYearsAgo).toEqual({ low: 5, high: 6 })
+  })
+
+  it("Planck's matter share leaves 0.685 for dark energy, inside this page's matching band and just below the best fit", () => {
+    expect(planckDarkEnergyShare()).toBeCloseTo(0.685, 12)
+    expect(planckDarkEnergyShare()).toBeLessThan(BEST_FIT_DARK_ENERGY_FRACTION)
+    const band = matchingShareBand()
+    expect(planckDarkEnergyShare()).toBeGreaterThanOrEqual(band.low)
+    expect(planckDarkEnergyShare()).toBeLessThanOrEqual(band.high)
+  })
+
+  it('the headlight example: 10 percent too far is about 17 percent dimmer, 15 percent too far about 24 percent', () => {
+    expect(percentDimmerAtDistanceRatio(1)).toBeCloseTo(0, 12)
+    expect(percentDimmerAtDistanceRatio(1.1)).toBeCloseTo((1 - 1 / 1.21) * 100, 12)
+    expect(percentDimmerAtDistanceRatio(1.1)).toBeCloseTo(17.4, 1)
+    expect(percentDimmerAtDistanceRatio(1.15)).toBeCloseTo(24.4, 1)
+    // 100 m against 115 m: (100 / 115)^2 = 0.756 of the expected brightness
+    expect(inverseSquareBrightness(1.15)).toBeCloseTo(0.756, 3)
   })
 })
 
