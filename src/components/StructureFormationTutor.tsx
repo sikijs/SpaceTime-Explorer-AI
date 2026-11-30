@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import {
   MATTER_RADIATION_EQUALITY_REDSHIFT,
+  PLANCK_Z_EQ_ALL_COLUMNS_RANGE,
+  PLANCK_Z_EQ_COMBINED,
+  PLANCK_Z_STAR_UNCERTAINTY,
   RECOMBINATION_REDSHIFT,
   TEXTBOOK_LINEAR_COLLAPSE_THRESHOLD,
+  approximationAgreementPercent,
   captionNumbers,
   dragRedshiftNote,
+  growthApproximationSinceStart,
   markGrowthGuess,
   markHeadStartGuess,
+  redshiftPrecisionPercent,
   startFacts,
 } from '../physics/structureFormationExperiment'
 import type { GrowthGuess, HeadStartGuess } from '../physics/structureFormationExperiment'
 import { partsInLabel } from './StructureFormationPictures'
+import { MatterMapsFigure } from './StructureFormationFigures'
 
 // Cosmology, Experiment 9, Part 4: the tutor (docs/audit/cosmology/09-draft-wording.md, section 6, approved by the owner on 2026-11-15).
 // The observe and compare steps state no outcome and no verdict (CLAUDE.md §12, §13); the explanation marks each guess, and nowhere
@@ -148,13 +155,24 @@ export function StructureFormationExplanation({ predictedGrowth, predictedHeadSt
         <strong>5. Dark energy slows the growth late on.</strong> As the expansion speeds up (Cosmology 5), it becomes harder for gravity to gather matter, so the growth slows. You can see this as the gap between each red dashed line and its solid line on the growth graph, which grows towards the right: with no dark energy the growth would be {whole(o.growthWithoutDarkEnergy)} and {whole(d.growthWithoutDarkEnergy)}. We will come back to this in the next experiment.
       </p>
       <p style={paragraph}>
-        <strong>6. How big a ripple must start.</strong> Working backward from the growth, a region must start about {partsInLabel(o.requiredStartDelta)} denser to become a clump with ordinary matter, and about {partsInLabel(d.requiredStartDelta)} denser with the head start. The oldest light&rsquo;s ripple is about 1 part in 100,000, but that is a difference in <em>temperature</em>, not in how much denser a region of matter is, and how the two are related depends on the size of the region. No official page read for this experiment says how they differ. So this model does not say whether the real universe had enough, and the real, more detailed story needs physics this experiment does not model.
+        <strong>6. How big a ripple must start.</strong> Working backward from the growth, a region must start about {partsInLabel(o.requiredStartDelta)} denser to become a clump with ordinary matter, and about {partsInLabel(d.requiredStartDelta)} denser with the head start. The oldest light&rsquo;s ripple is about 1 part in 100,000, but that is a difference in <em>temperature</em>, not in how much denser a region of matter is, and how the two are related depends on the size of the region. ESA&rsquo;s plain pages say that the oldest light&rsquo;s temperature differences reflect differences in density, and that the early matter varied &ldquo;typically of order one part in 100,000&rdquo;. They do not give an exact rule that turns one into the other. This model leaves out radiation and the earliest times, so it cannot say whether the real universe started with enough. That needs more detailed physics than this experiment models.
       </p>
       <p style={paragraph}>
-        <strong>7. The honest limits.</strong> This is a simplified picture of one region that is still only slightly denser than average (only the first, simple stage of growth). The starting size is your own illustrative choice, and the dark matter head start is a given real value (Planck 2018 gives 3,387 to 3,407), not something the model works out. The model counts a density excess of 1 as a clump; the usual textbook figure for the linear value at which a region collapses is about {TEXTBOOK_LINEAR_COLLAPSE_THRESHOLD} (for a universe with matter only), so the clump times are approximate. Ordinary matter is released from the light a little later than the oldest light&rsquo;s release (the baryon drag redshift of about {whole(drag.dragRedshift)}, Planck 2018); starting there would trim the growth by about {Math.round(drag.percentLess)} percent. The model also leaves out radiation, as in Cosmology 5, 6 and 8.
+        <strong>7. The honest limits.</strong> This is a simplified picture of one region that is still only slightly denser than average (only the first, simple stage of growth). The starting size is your own illustrative choice, and the dark matter head start is a given real value (Planck 2018&rsquo;s three combined results are {PLANCK_Z_EQ_COMBINED.map((z) => whole(z)).join(', ')}), not something the model works out. The model counts a density excess of 1 as a clump; the usual textbook figure for the linear value at which a region collapses is about {TEXTBOOK_LINEAR_COLLAPSE_THRESHOLD} (for a universe with matter only), so the clump times are approximate. Ordinary matter is released from the light a little later than the oldest light&rsquo;s release (the baryon drag redshift of about {whole(drag.dragRedshift)}, Planck 2018); starting there would trim the growth by about {Math.round(drag.percentLess)} percent. The model also leaves out radiation, as in Cosmology 5, 6 and 8.
+      </p>
+      <p style={paragraph}>
+        <strong>8. From ripples to a web.</strong> The same pull of gravity that grows one ripple works everywhere at once. NASA says &ldquo;the web forms as the gravitational attraction of the universe&rsquo;s matter draws larger and larger objects together&rdquo;, leaving &ldquo;concentrations of galaxies with voids of space in between, as if the galaxies were resting on empty bubbles&rdquo;. ESA says of the early matter that &ldquo;as time went by, these fluctuations grew denser and more massive under the pull of gravity, and eventually gave rise to stars, galaxies and the rich variety of cosmic structure that we observe today&rdquo;. A comparison: after a snowfall, a field that is very slightly lower in a few places collects the meltwater into puddles, and the puddles become ponds. Nothing pours water into them: they just start a little lower and keep gathering. Like any comparison it is not exact: a ripple&rsquo;s growth is set by gravity and the stretching of space, not by water running downhill.
+      </p>
+      <div style={paragraph}>
+        <strong>9. A real map.</strong> Here is a real map of where the matter is, made by Hubble.
+        <MatterMapsFigure />
+        The page&rsquo;s model followed one region and stopped at a density excess of 1. This map shows many regions that have gone far beyond that. NASA says galaxies &ldquo;started to grow around pockets of space that were slightly denser than their surroundings&rdquo;. ESA/Hubble says the dark matter structures in this map can be traced across more than 80 million light-years.
+      </div>
+      <p style={paragraph}>
+        <strong>10. How sure are the numbers?</strong> The growth of about {whole(first.ordinaryGrowth)} times comes from the model&rsquo;s formula. It agrees with a standard published approximation to about {approximationAgreementPercent().toFixed(1)} percent ({o.growthSinceStart.toFixed(1)} against {growthApproximationSinceStart(o.startRedshift).toFixed(1)}, Table 1). That shows the arithmetic is sound; it does not show that the model describes the real universe correctly. Three things are given rather than worked out. The oldest light&rsquo;s redshift, {RECOMBINATION_REDSHIFT}, is from Planck&rsquo;s 2018 paper, which gives it to about {redshiftPrecisionPercent().toFixed(3)} percent ({PLANCK_Z_STAR_UNCERTAINTY} in {RECOMBINATION_REDSHIFT}). The redshift when matter began to outweigh radiation, about {whole(MATTER_RADIATION_EQUALITY_REDSHIFT)}, is also Planck&rsquo;s: its paper&rsquo;s three combined results are {PLANCK_Z_EQ_COMBINED.map((z) => whole(z)).join(', ')} (and its results from one kind of measurement alone range from {whole(PLANCK_Z_EQ_ALL_COLUMNS_RANGE.low)} to {whole(PLANCK_Z_EQ_ALL_COLUMNS_RANGE.high)}). The clump line is set at 1 in this model; a standard textbook value for the density excess at which a region collapses is {TEXTBOOK_LINEAR_COLLAPSE_THRESHOLD} (Pace, Waizmann and Bartelmann, 2010). So the times when regions become clumps are approximate, and what the model is for is the comparison between the two kinds of matter, not the exact date. A daily-life comparison: a recipe that says &ldquo;bake for 40 minutes&rdquo; is firm enough to tell you whether to expect a cake or a cracker, but your oven decides the last five.
       </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>8. Not covered here:</strong> the real shape of the early ripples, how a clump collapses into a galaxy, how galaxies merge into larger groups, and the web-like pattern the galaxies make across the universe.
+        <strong>11. Where to go next.</strong> Dark matter&rsquo;s evidence is the subject of Cosmology 4. Dark energy slowing the growth of structure comes back in Cosmology 10. How lumpy the universe is today, and whether two ways of measuring it agree, is Cosmic Horizons 3. How early the first galaxies could have formed is Cosmic Horizons 5, and where the dark matter is, Cosmic Horizons 6. What this experiment did not cover: how a clump collapses into a galaxy, how galaxies merge into larger groups, and how gas cools and forms stars.
       </p>
     </div>
   )

@@ -125,7 +125,7 @@ function Intro() {
         </li>
         <li>Only the first, simple stage of growth is modelled: a region that is still only slightly denser than average. Real structure formation also involves pressure, gas cooling, the birth of stars and mergers of clumps, and none of these are modelled.</li>
         <li>
-          The starting size of the region is your own illustrative choice, not a measurement. The oldest light&rsquo;s 1 part in 100,000 is a difference in <em>temperature</em>, which is not the same as how much denser a region of matter is, and how the two are related depends on the size of the region. This model does not capture that. (No official page was found that says how they differ.)
+          The starting size of the region is your own illustrative choice, not a measurement. The oldest light&rsquo;s 1 part in 100,000 is a difference in <em>temperature</em>, which is not the same as how much denser a region of matter is, and how the two are related depends on the size of the region. This model does not capture that. (ESA&rsquo;s plain pages say that denser regions look colder and less dense regions hotter in the oldest light, and that the early matter varied by &ldquo;typically of order one part in 100,000&rdquo;, but they give no exact link between the two sizes.)
         </li>
         <li>A single region is treated on its own. Real galaxies form where many ripples of many sizes overlap.</li>
         <li>The model says <em>when</em> a region would become a clump. It does not say what the clump looks like.</li>
@@ -155,8 +155,9 @@ function referenceEntries(afterRun: boolean) {
     { term: 'Dark energy', meaning: 'the cause of the speeding up of the expansion; 70 percent of the model’s universe (Cosmology 5).' },
     { term: 'The cosmic microwave background', meaning: 'the oldest light we can see, with temperature ripples of about 1 part in 100,000 (Cosmology 3; NASA’s COBE page).' },
     { term: 'Radiation (left out here)', meaning: 'the light and other very fast particles of the early universe. The model leaves it out, so the earliest times are rough.' },
-    { term: 'Matter-radiation equality', meaning: 'the time when matter began to outweigh radiation; redshift about 3,400 (Planck 2018 gives 3,387 to 3,407). The model starts dark matter’s growth here.' },
+    { term: 'Matter-radiation equality', meaning: 'the time when matter began to outweigh radiation; redshift about 3,400 (Planck 2018’s three combined results are 3,407, 3,402 and 3,387). The model starts dark matter’s growth here.' },
     { term: 'Linear growth', meaning: 'the simple first stage of growth, while a region is still only slightly denser than average. This model only follows that stage.' },
+    { term: 'Cosmic web', meaning: 'the pattern the galaxies make on the largest scales, with clusters and walls of galaxies around empty voids (NASA).' },
     { term: 'Flat universe', meaning: 'space on the very largest scales is not curved, so straight parallel paths stay parallel.' },
     { term: 'Hubble constant and Hubble tension', meaning: '70 km/s per megaparsec in this model; published values range from about 67 to 73, the “Hubble tension”.' },
     { term: 'Megaparsec', meaning: 'a unit of distance: about 3.3 million light-years.' },
@@ -181,7 +182,7 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://asd.gsfc.nasa.gov/archive/mather/cobe/science.html',
     label: 'NASA GSFC: COBE science results',
-    what: 'John Mather’s page on COBE, the first satellite to measure the oldest light’s ripples: “only one part in 100,000”. (Read; last updated 11 April 2013.)',
+    what: 'John Mather’s page on COBE, the first satellite to measure the oldest light’s ripples: “only one part in 100,000”. (Read; an archived page, last updated 11 April 2013.)',
   },
   {
     href: 'https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe',
@@ -196,7 +197,7 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://arxiv.org/abs/1807.06209',
     label: 'Planck Collaboration (2018): cosmological parameters',
-    what: 'the paper behind the oldest light’s redshift (1089.8) and the redshift when matter began to outweigh radiation (about 3,400). A technical paper; the abstract is the readable part. (Abstract and an HTML copy of Table 2 read.)',
+    what: 'the paper behind the oldest light’s redshift (1089.8) and the redshift when matter began to outweigh radiation (about 3,400). A technical paper; the abstract is the readable part. (Abstract read through a helper; Table 2 read from the page’s own text on 30 November 2026.)',
   },
   {
     href: 'https://imagine.gsfc.nasa.gov/observatories/satellite/wmap/shape.html',
@@ -206,10 +207,10 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
     label: 'NASA: the Hubble constant and the tension',
-    what: 'NASA’s plain page behind the range 67 to 73. (Read for Cosmology 6 and 8; to be re-read.)',
+    what: 'NASA’s plain page on the “Hubble tension”: space-telescope measurements of “around 70-76” against “about 67-68” from the oldest light. (Read 30 November 2026; raw.)',
   },
 ]
-const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
+export const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://www.jpl.nasa.gov/news/nasa-reveals-new-details-about-dark-matters-influence-on-universe/',
     label: 'NASA/JPL: NASA reveals new details about dark matter’s influence on the universe (26 January 2026)',
@@ -222,13 +223,48 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   },
   {
     href: 'https://arxiv.org/abs/astro-ph/0006089',
-    label: 'The growth approximation, printed in arXiv:astro-ph/0006089',
-    what: 'a technical paper that quotes the Carroll, Press and Turner (1992) formula for how much a ripple grows; this page checks its own number against it. The 1992 paper itself was not read. (Read.)',
+    label: 'Hamilton (2000): formulae for growth factors (arXiv:astro-ph/0006089)',
+    what: 'a technical paper that prints, as its equation (6), the Carroll, Press and Turner (1992) formula for how much a ripple grows; this page checks its own number against it. The 1992 paper itself was not read. (Read.)',
   },
   {
     href: 'https://arxiv.org/abs/1005.0233',
     label: 'Spherical collapse model in dark energy cosmologies (arXiv:1005.0233)',
     what: 'a technical paper that gives 1.686 as the linear density excess at which a region collapses, for a universe with matter only; this page’s clump line is a simpler 1. (Read.)',
+  },
+  {
+    href: 'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
+    label: 'NASA: Large Scale Structures',
+    what: 'NASA’s plain page on the cosmic web, with the “voids” and “scaffolding” lines quoted in the tutor. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://www.esa.int/articles/about-us/directorates/science/planck/the-cosmic-microwave-background-and-the-distribution-of-matter-in-the-universe',
+    label: 'ESA Planck toolkit: the oldest light and the distribution of matter (2013)',
+    what: 'how early ripples of about 1 part in 100,000 grew under gravity into stars and galaxies. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://www.esa.int/articles/about-us/directorates/science/planck/the-cosmic-microwave-background-and-inflation',
+    label: 'ESA Planck toolkit: the oldest light and inflation (2013)',
+    what: 'why hotter and colder spots in the oldest light mean less dense and denser regions. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://esahubble.org/news/heic0701/',
+    label: 'ESA/Hubble: First 3D map of the Universe’s dark matter scaffolding (2007)',
+    what: 'the release behind the tutor’s map, with clusters “traced across more than 80 million light-years”. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://science.nasa.gov/universe/galaxies/evolution/',
+    label: 'NASA: Galaxy Evolution',
+    what: 'how astronomers think the first galaxies grew around slightly denser pockets of space. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://www.illustris-project.org/about/',
+    label: 'Illustris Collaboration: About the simulation',
+    what: 'the project’s own page on a computer simulation that grows a universe from just after the oldest light’s release, with its “Cosmic Web” of filaments and voids. (Read 30 November 2026; raw.)',
+  },
+  {
+    href: 'https://ar5iv.labs.arxiv.org/html/1807.06209',
+    label: 'Planck Collaboration (2018): the paper’s Table 2 (HTML copy)',
+    what: 'where this page’s 1089.80 and the three combined 3,407, 3,402 and 3,387 come from; a technical table. (Read 30 November 2026; raw.)',
   },
 ]
 
@@ -396,7 +432,7 @@ export function StructureFormationExperiment({ onComplete, onTutorComplete }: St
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 15 November 2026 through a helper&rsquo;s fetch tool, which returns summaries, so a quotation or figure on this page should be checked against the live page. No single official page says all of &ldquo;ripples of about 1 part in 100,000, dark matter clumped first, ordinary matter followed&rdquo;, so this page uses three. No official page was found that says how the oldest light&rsquo;s temperature ripples differ from the matter ripples, or a plain one that says ordinary matter is held smooth by light until the universe becomes transparent, so this page states both as the model&rsquo;s own assumptions. The savings-account picture has no source.
+            Each link opens in a new tab. They were read on 15 and 30 November 2026. Those marked &ldquo;raw&rdquo; were read from the page&rsquo;s own text; the others were read through a helper&rsquo;s fetch tool, which returns summaries, so a quotation or figure from them should be checked against the live page. No single official page says all of &ldquo;ripples of about 1 part in 100,000, dark matter clumped first, ordinary matter followed&rdquo;, so this page uses three. No official page was found that gives an exact link between the oldest light&rsquo;s temperature ripples and the matter ripples (ESA&rsquo;s pages give only the idea and the size), or a plain one that says ordinary matter is held smooth by light until the universe becomes transparent, so this page states both as the model&rsquo;s own assumptions. The savings-account picture has no source.
           </p>
           <ul style={listStyle}>
             {LINKS_BEFORE.map((l) => (
@@ -407,7 +443,7 @@ export function StructureFormationExperiment({ onComplete, onTutorComplete }: St
           </ul>
           {part1Done ? (
             <>
-              <p style={{ ...smallNote, marginBottom: '0.25rem' }}>Four more links, now that you have run it:</p>
+              <p style={{ ...smallNote, marginBottom: '0.25rem' }}>{LINKS_AFTER.length} more links, now that you have run it:</p>
               <ul style={listStyle}>
                 {LINKS_AFTER.map((l) => (
                   <li key={l.href} style={{ marginBottom: '0.5rem' }}>
@@ -417,7 +453,7 @@ export function StructureFormationExperiment({ onComplete, onTutorComplete }: St
               </ul>
             </>
           ) : (
-            <p style={smallNote}>Four more links, on dark matter clumping first and on the numbers behind the growth, appear here after your first Run, because their wording would give away what you are asked about.</p>
+            <p style={smallNote}>{LINKS_AFTER.length} more links, on dark matter clumping first, the numbers behind the growth and the cosmic web, appear here after your first Run, because their wording would give away what you are asked about.</p>
           )}
         </div>
 

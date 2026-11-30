@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { GrowthGuess, HeadStartGuess } from '../physics/structureFormationExperiment'
-import { StructureFormationExperiment } from './StructureFormationExperiment'
+import { LINKS_AFTER, StructureFormationExperiment } from './StructureFormationExperiment'
 import { ExcessCaption, ExcessGraph, GrowthGraph, NeededSizeCaption, NeededSizePicture, Part1GrowthCaption, StripCaption, StripPicture } from './StructureFormationPictures'
 import { StructureFormationResults } from './StructureFormationResults'
 import { StructureFormationExplanation, StructureFormationTutor, tutorPrompt } from './StructureFormationTutor'
@@ -299,9 +299,81 @@ describe('Part 4: the tutor', () => {
       }
   })
 
-  it('has the eight points, the savings-account picture, the NASA quotation and the figures from the module', () => {
+  it('has the eleven points, the savings-account picture, the NASA quotation and the figures from the module', () => {
     const h = render(createElement(StructureFormationExplanation, { predictedGrowth: 'thousand', predictedHeadStart: 'small' }))
-    for (const n of ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.']) expect(h).toContain(`<strong>${n} `)
-    for (const text of ['savings account', 'Scientists think dark matter began to clump together first', '850', '2,649', '3.1', '1.686', '1,060', '2.65', '0.85', 'Cosmology 3', 'Cosmology 4', 'Cosmology 5', '1 part in 850', '1 part in 2,650', 'No official page read for this experiment']) expect(h).toContain(text)
+    for (const n of ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.', '11.']) expect(h).toContain(`<strong>${n} `)
+    for (const text of ['savings account', 'Scientists think dark matter began to clump together first', '850', '2,649', '3.1', '1.686', '1,060', '2.65', '0.85', 'Cosmology 3', 'Cosmology 4', 'Cosmology 5', '1 part in 850', '1 part in 2,650', 'typically of order one part in 100,000']) expect(h).toContain(text)
+    expect(h).not.toContain('No official page read for this experiment')
+    expect(h).not.toContain('Not covered here')
   })
 })
+
+describe('Cosmology 9, added detail (2026-11-30): tutor points 8 to 11, the map and the new links', () => {
+  const explained = render(createElement(StructureFormationExplanation, { predictedGrowth: 'thousand', predictedHeadStart: 'small' }))
+  const tutor = render(createElement(StructureFormationTutor, { predictedGrowth: 'thousand', predictedHeadStart: 'small' }))
+  const html = render(createElement(StructureFormationExperiment, {}))
+
+  it('shows the Hubble matter maps once, after guess 2 is marked, with credit, licence, alt text and a three-part caption', () => {
+    expect(count(explained, '<img ')).toBe(1)
+    expect(count(tutor, '<img ')).toBe(0)
+    expect(explained.indexOf('<img ')).toBeGreaterThan(explained.indexOf('That is partly what you guessed'))
+    expect(explained).toContain('Credit: NASA, ESA and R. Massey (California Institute of Technology)')
+    expect(explained).toContain('Creative Commons Attribution 4.0')
+    expect(explained).toContain('esahubble.org/images/heic0701c')
+    expect(explained).toContain('alt="Two square maps of the same patch of sky')
+    const caption = explained.slice(explained.indexOf('A map of where the matter is.'), explained.indexOf('</figcaption>'))
+    expect(count(caption, '<strong>Look at:</strong>')).toBe(2)
+    expect(count(caption, '<strong>What it means:</strong>')).toBe(2)
+    expect(count(caption, '<strong>Why it matters:</strong>')).toBe(2)
+    expect(caption).toContain('Where the real picture comes from.')
+    expect(caption).not.toMatch(VERDICT)
+  })
+
+  it('point 10 takes its numbers from the module and gives no verdict', () => {
+    const p10 = explained.slice(explained.indexOf('<strong>10. '), explained.indexOf('<strong>11. '))
+    for (const text of ['849.7', '848.6', '0.1 percent', '0.019 percent', '0.21 in 1089.8', '3,407, 3,402, 3,387', '3,340 to 3,411', '1.686']) expect(p10).toContain(text)
+    expect(p10).not.toContain('NaN')
+    expect(p10).not.toMatch(VERDICT)
+  })
+
+  it('point 11 points to Cosmology 4 and 10 and Cosmic Horizons 3, 5 and 6, and point 8 quotes NASA and ESA', () => {
+    const p11 = explained.slice(explained.indexOf('<strong>11. '))
+    for (const text of ['Cosmology 4', 'Cosmology 10', 'Cosmic Horizons 3', 'Cosmic Horizons 5', 'Cosmic Horizons 6']) expect(p11).toContain(text)
+    const p8 = explained.slice(explained.indexOf('<strong>8. '), explained.indexOf('<strong>9. '))
+    expect(p8).toContain('draws larger and larger objects together')
+    expect(p8).toContain('under the pull of gravity')
+  })
+
+  it('holds every new link and the cosmic-web words back from the first screen only where they would give an answer away, and counts the links', () => {
+    for (const href of ['large-scale-structures', 'distribution-of-matter-in-the-universe', 'the-cosmic-microwave-background-and-inflation', 'esahubble.org/news/heic0701', 'galaxies/evolution', 'illustris-project.org/about', 'ar5iv.labs.arxiv.org/html/1807.06209']) expect(html).not.toContain(href)
+    expect(html).toContain('11 more links')
+    expect(html).toContain('Cosmic web')
+    expect(html).toContain('3,407, 3,402 and 3,387')
+    expect(html).not.toContain('<img ')
+    expect(html).toContain('give no exact link between the two sizes')
+  })
+
+  it('has eleven links after the run, with the seven new read pages, none repeated, all opening from https', () => {
+    const hrefs = LINKS_AFTER.map((l) => l.href)
+    expect(hrefs).toHaveLength(11)
+    expect(new Set(hrefs).size).toBe(11)
+    for (const part of [
+      'science.nasa.gov/universe/galaxies/large-scale-structures/',
+      'the-cosmic-microwave-background-and-the-distribution-of-matter-in-the-universe',
+      'the-cosmic-microwave-background-and-inflation',
+      'esahubble.org/news/heic0701/',
+      'science.nasa.gov/universe/galaxies/evolution/',
+      'illustris-project.org/about/',
+      'ar5iv.labs.arxiv.org/html/1807.06209',
+    ])
+      expect(hrefs.some((h) => h.includes(part))).toBe(true)
+    for (const l of LINKS_AFTER) expect(l.href.startsWith('https://')).toBe(true)
+  })
+
+  it('the map caption\'s second look-for item says the normal matter follows the dark matter and points back to point 4', () => {
+    expect(explained).toContain('normal matter gathers where dark matter has already gathered')
+    expect(explained).toContain('the tutor said that a head start matters (point 4)')
+    expect(explained).toContain('the normal matter&rsquo;s pattern is much like the dark matter&rsquo;s pattern'.replace(/&rsquo;/g, '’'))
+  })
+})
+
