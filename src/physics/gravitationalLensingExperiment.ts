@@ -379,3 +379,92 @@ export function ringFormulaExample(massSolarMasses: number = OBSERVED_TOTAL_MASS
 export function observedBendArcseconds(): number {
   return runGravitationalLensingExperiment(OBSERVED_TOTAL_MASS_SOLAR_MASSES).bendingAngleArcseconds
 }
+
+// ---- Added detail (2026-11-30): where the page's numbers come from, and how sure they are ----------------------------------------------
+
+// Published values read on 2026-11-30 (docs/audit/cosmology/07-enrichment-draft-wording.md, section 0; each checked against raw page text).
+// Coe and others 2010 (arXiv:1005.0398), abstract: "an Einstein radius of RE = 47.0" +/- 1.2" (143 +3/-4 kpc) for a lensed source at zs = 2";
+// "135 images of 42 galaxies"; "Mvir = 2.0 +0.5/-0.3 x 10^15 Msun / h70 ... within the virial radius rvir = 3.0 +/- 0.2 Mpc / h70".
+export const PUBLISHED_COE_2010 = {
+  einsteinRadiusArcseconds: 47.0,
+  uncertaintyArcseconds: 1.2,
+  einsteinRadiusKpc: 143,
+  sourceRedshift: 2,
+  virialMassSolarMasses: 2.0e15,
+  virialRadiusMpc: 3.0,
+  lensedImages: 135,
+  lensedGalaxies: 42,
+}
+// Umetsu and others 2015 (arXiv:1503.01482): "theta_Ein = 47.0'' +/- 1.2'' for a fiducial source at zs = 2"; gas mass fraction within 0.9 Mpc
+// f_gas = 0.100 (+0.031 -0.016).
+export const PUBLISHED_UMETSU_2015 = {
+  einsteinRadiusArcseconds: 47.0,
+  uncertaintyArcseconds: 1.2,
+  sourceRedshift: 2,
+  gasFraction: 0.1,
+  gasFractionUpper: 0.031,
+  gasFractionLower: 0.016,
+  radiusMpc: 0.9,
+}
+// Limousin and others 2007 (astro-ph/0612165), body text: "the projected mass enclosed within the Einstein radius for Abell 1689 is
+// M(45'') = 1.91 +/- 0.27 x 10^14 h70 Msun". The source redshift behind the 45'' was not found in the text read.
+export const PUBLISHED_LIMOUSIN_2007 = { massSolarMasses: 1.91e14, uncertaintySolarMasses: 0.27e14, radiusArcseconds: 45 }
+// Andersson and Madejski 2004 (astro-ph/0401604), abstract: "f_gas = 0.072 +/- 0.008".
+export const PUBLISHED_ANDERSSON_MADEJSKI_2004 = { gasFraction: 0.072, uncertainty: 0.008 }
+// Broadhurst and others 2005 (astro-ph/0409132), text (not the abstract): "an Einstein radius of approximately 50''", "theta_e = 40-55''",
+// the radial critical curve "about 17''".
+export const PUBLISHED_BROADHURST_TEXT = { einsteinRadiusArcseconds: 50, lowArcseconds: 40, highArcseconds: 55, radialCriticalArcseconds: 17 }
+
+// The visible shares of the tutor's "how sure are the numbers": this page's 15 percent, Umetsu's 10 percent gas, Andersson and Madejski's 7.2 percent gas.
+export const VISIBLE_SHARE_EXAMPLES = [VISIBLE_MASS_FRACTION, PUBLISHED_UMETSU_2015.gasFraction, PUBLISHED_ANDERSSON_MADEJSKI_2004.gasFraction]
+
+// The ring the visible matter alone would make if it were this share of the observed total mass (the page's own ring formula).
+export function visibleOnlyRingForShare(share: number): number {
+  return einsteinRingArcseconds(share * OBSERVED_TOTAL_MASS_SOLAR_MASSES)
+}
+// How many times as wide the observed ring is as that visible-only ring: 1 / sqrt(share).
+export function ringRatioForShare(share: number): number {
+  return einsteinRingArcseconds(OBSERVED_TOTAL_MASS_SOLAR_MASSES) / visibleOnlyRingForShare(share)
+}
+// How many times the visible mass the cluster needs: 1 / share.
+export function massRatioForShare(share: number): number {
+  return OBSERVED_TOTAL_MASS_SOLAR_MASSES / (share * OBSERVED_TOTAL_MASS_SOLAR_MASSES)
+}
+export interface VisibleShareRow {
+  share: number
+  visibleOnlyRingArcseconds: number
+  ringRatio: number
+  massRatio: number
+}
+export function visibleShareRows(): VisibleShareRow[] {
+  return VISIBLE_SHARE_EXAMPLES.map((share) => ({
+    share,
+    visibleOnlyRingArcseconds: visibleOnlyRingForShare(share),
+    ringRatio: ringRatioForShare(share),
+    massRatio: massRatioForShare(share),
+  }))
+}
+
+// The mass inside a ring grows as the ring's radius squared (for fixed distances), so a mass measured inside one radius gives a rough mass inside another.
+export function massAtRadiusScaled(massSolarMasses: number, fromArcseconds: number, toArcseconds: number): number {
+  return massSolarMasses * (toArcseconds / fromArcseconds) ** 2
+}
+
+// Limousin's mass scaled from 45'' to this page's 47'' ring, and its difference from this page's mass inside that ring.
+export function limousinComparison(): { scaledMassSolarMasses: number; pageMassSolarMasses: number; percentAbovePublished: number } {
+  const scaled = massAtRadiusScaled(
+    PUBLISHED_LIMOUSIN_2007.massSolarMasses,
+    PUBLISHED_LIMOUSIN_2007.radiusArcseconds,
+    OBSERVED_RING_ARCSECONDS,
+  )
+  return {
+    scaledMassSolarMasses: scaled,
+    pageMassSolarMasses: OBSERVED_TOTAL_MASS_SOLAR_MASSES,
+    percentAbovePublished: percentDifference(OBSERVED_TOTAL_MASS_SOLAR_MASSES, PUBLISHED_LIMOUSIN_2007.massSolarMasses),
+  }
+}
+
+// The mass inside the ring as a fraction of the whole cluster's virial mass in Coe and others' fit (0.1: the ring weighs only the middle).
+export function ringMassShareOfVirialMass(): number {
+  return OBSERVED_TOTAL_MASS_SOLAR_MASSES / PUBLISHED_COE_2010.virialMassSolarMasses
+}

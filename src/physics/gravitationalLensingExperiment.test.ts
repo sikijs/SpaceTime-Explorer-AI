@@ -9,6 +9,18 @@ import {
   SOURCE_DISTANCE_MPC,
   VISIBLE_MASS_FRACTION,
   FOUR_TIMES_MASS_FACTOR,
+  PUBLISHED_ANDERSSON_MADEJSKI_2004,
+  PUBLISHED_BROADHURST_TEXT,
+  PUBLISHED_COE_2010,
+  PUBLISHED_LIMOUSIN_2007,
+  PUBLISHED_UMETSU_2015,
+  limousinComparison,
+  massAtRadiusScaled,
+  massRatioForShare,
+  ringMassShareOfVirialMass,
+  ringRatioForShare,
+  visibleOnlyRingForShare,
+  visibleShareRows,
   GUESS_ARROW_LENGTH_ARCSECONDS,
   PUBLISHED_BROADHURST,
   actualFourTimes,
@@ -315,5 +327,65 @@ describe('worked examples', () => {
   })
   it('the real bend at the observed ring is about 55 arcseconds', () => {
     expect(observedBendArcseconds()).toBeCloseTo(54.9, 0)
+  })
+})
+
+describe('added detail (2026-11-30): where the page\'s numbers come from, and how sure they are', () => {
+  it('makes the visible-only ring at the page\'s 15 percent the page\'s own 18.2 arcseconds', () => {
+    expect(visibleOnlyRingForShare(VISIBLE_MASS_FRACTION)).toBeCloseTo(visibleOnlyRingArcseconds(), 12)
+    expect(visibleOnlyRingForShare(VISIBLE_MASS_FRACTION)).toBeCloseTo(18.2, 1)
+  })
+
+  it('gives 18.2, 14.9 and 12.6 arcseconds for visible shares of 15, 10 and 7.2 percent, falling as the share falls', () => {
+    const rows = visibleShareRows()
+    expect(rows.map((r) => r.share)).toEqual([0.15, 0.1, 0.072])
+    expect(rows.map((r) => r.visibleOnlyRingArcseconds.toFixed(1))).toEqual(['18.2', '14.9', '12.6'])
+    expect(rows[1].visibleOnlyRingArcseconds).toBeLessThan(rows[0].visibleOnlyRingArcseconds)
+    expect(rows[2].visibleOnlyRingArcseconds).toBeLessThan(rows[1].visibleOnlyRingArcseconds)
+  })
+
+  it('keeps the ring ratio equal to 1 / sqrt(share) and the mass ratio equal to 1 / share, so the ratio squared is the mass ratio', () => {
+    for (const share of [0.15, 0.1, 0.072, 0.5]) {
+      expect(ringRatioForShare(share)).toBeCloseTo(1 / Math.sqrt(share), 9)
+      expect(massRatioForShare(share)).toBeCloseTo(1 / share, 9)
+      expect(ringRatioForShare(share) ** 2).toBeCloseTo(massRatioForShare(share), 9)
+    }
+    expect(visibleShareRows().map((r) => r.ringRatio.toFixed(1))).toEqual(['2.6', '3.2', '3.7'])
+    expect(visibleShareRows().map((r) => r.massRatio.toFixed(1))).toEqual(['6.7', '10.0', '13.9'])
+  })
+
+  it('keeps the observed ring wider than the visible-only ring for every share below 1: most of the mass is unseen whichever share is right', () => {
+    for (const row of visibleShareRows()) {
+      expect(row.visibleOnlyRingArcseconds).toBeLessThan(OBSERVED_RING_ARCSECONDS)
+      expect(row.massRatio).toBeGreaterThan(1)
+    }
+  })
+
+  it('scales a mass with the radius squared: 1.91e14 inside 45 arcseconds is about 2.08e14 inside 47, and the page\'s 2.0e14 is about 4 percent below that', () => {
+    expect(massAtRadiusScaled(1, 10, 20)).toBeCloseTo(4, 12)
+    expect(massAtRadiusScaled(5, 10, 10)).toBeCloseTo(5, 12)
+    const c = limousinComparison()
+    expect(c.scaledMassSolarMasses / 1e14).toBeCloseTo(2.08, 2)
+    expect(c.pageMassSolarMasses).toBe(OBSERVED_TOTAL_MASS_SOLAR_MASSES)
+    expect(c.percentAbovePublished).toBeCloseTo(4.7, 1)
+    // the page's mass is inside Limousin's published uncertainty at 45'' (1.91 +/- 0.27)
+    expect(Math.abs(OBSERVED_TOTAL_MASS_SOLAR_MASSES - PUBLISHED_LIMOUSIN_2007.massSolarMasses)).toBeLessThan(PUBLISHED_LIMOUSIN_2007.uncertaintySolarMasses)
+  })
+
+  it('puts the ring mass at one tenth of the cluster\'s virial mass in Coe and others\' fit', () => {
+    expect(ringMassShareOfVirialMass()).toBeCloseTo(0.1, 12)
+    expect(PUBLISHED_COE_2010.virialMassSolarMasses / OBSERVED_TOTAL_MASS_SOLAR_MASSES).toBeCloseTo(10, 9)
+  })
+
+  it('carries the published values read on 2026-11-30 and agrees with the page\'s given 47 arcseconds', () => {
+    expect(PUBLISHED_COE_2010.einsteinRadiusArcseconds).toBe(OBSERVED_RING_ARCSECONDS)
+    expect(PUBLISHED_UMETSU_2015.einsteinRadiusArcseconds).toBe(OBSERVED_RING_ARCSECONDS)
+    expect(PUBLISHED_COE_2010).toMatchObject({ uncertaintyArcseconds: 1.2, einsteinRadiusKpc: 143, sourceRedshift: 2, virialRadiusMpc: 3.0, lensedImages: 135, lensedGalaxies: 42 })
+    expect(PUBLISHED_UMETSU_2015).toMatchObject({ gasFraction: 0.1, gasFractionUpper: 0.031, gasFractionLower: 0.016, radiusMpc: 0.9 })
+    expect(PUBLISHED_ANDERSSON_MADEJSKI_2004).toEqual({ gasFraction: 0.072, uncertainty: 0.008 })
+    expect(PUBLISHED_BROADHURST_TEXT).toEqual({ einsteinRadiusArcseconds: 50, lowArcseconds: 40, highArcseconds: 55, radialCriticalArcseconds: 17 })
+    // the page's 47 lies inside Broadhurst's 40 to 55 range
+    expect(OBSERVED_RING_ARCSECONDS).toBeGreaterThan(PUBLISHED_BROADHURST_TEXT.lowArcseconds)
+    expect(OBSERVED_RING_ARCSECONDS).toBeLessThan(PUBLISHED_BROADHURST_TEXT.highArcseconds)
   })
 })
