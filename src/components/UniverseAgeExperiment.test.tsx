@@ -28,7 +28,10 @@ describe('Cosmology 6 renders (at rest)', () => {
     expect(html).toContain('Part 1: Predict, then watch')
     expect(html).toContain('Words and formulas')
     expect(html).toContain('Want to know more?')
-    for (const href of ['1807.06209', 'wmap-overview', 'hubble-constant-and-tension', '37087-info-04-1997', 'astro-ph/9706128', '2302.07899', 'what-is-dark-energy']) expect(html).toContain(href)
+    // from the 2026-11-30 added detail: only the picture's page and the dark energy explainer show before the run; the pages that print the real age, the oldest objects' ages or the matter-only age wait
+    for (const href of ['heic1214a', 'what-is-dark-energy']) expect(html).toContain(href)
+    for (const href of ['1807.06209', 'wmap-overview', 'hubble-constant-and-tension', '37087-info-04-1997', 'astro-ph/9706128', '2302.07899']) expect(html).not.toContain(href)
+    expect(html).toContain('More links appear here after your first run.')
     expect(html).toContain('target="_blank"')
     expect(html).not.toContain('Change prediction')
     for (const later of ['Part 2: Now try it yourself', 'Part 3: The results', 'Part 4: The tutor']) expect(html).not.toContain(later)
@@ -82,7 +85,7 @@ describe('Cosmology 6 renders (at rest)', () => {
     expect(html).toContain('print it on a photocopier at 50 percent')
     expect(html).toContain('says nothing about whether the universe has an edge')
     // "What to look for" in the introduction: four items, each in three parts, and no result
-    const look = html.slice(html.indexOf('What to look for.'), html.indexOf('How this page is laid out.'))
+    const look = html.slice(html.lastIndexOf('What to look for.', html.indexOf('How this page is laid out.')), html.indexOf('How this page is laid out.'))
     expect(count(look, '<strong>Look at:</strong>')).toBe(4)
     expect(count(look, '<strong>What it means:</strong>')).toBe(4)
     expect(count(look, '<strong>Why it matters:</strong>')).toBe(4)
@@ -96,7 +99,7 @@ describe('Cosmology 6 renders (at rest)', () => {
     expect(html).toContain('in a box labelled YOUR GUESS')
     expect(html).toContain('Parts 2, 3 and 4 appear when your first run has finished.')
     expect(html).toContain('as of November 2026, NASA says space-telescope measurements give around 70 to 76')
-    expect(html).toContain('older than about 13.3 billion years')
+    expect(html).toContain('ages above about 13.3 billion years')
     expect(html).toContain('The dark energy here is <strong>constant</strong>')
   })
 
@@ -118,7 +121,7 @@ describe('Cosmology 6 renders (at rest)', () => {
     expect(html).not.toContain('How big the universe was, from the Big Bang to today')
     expect(html).not.toContain('How to read this diagram')
     expect(html).not.toContain('YOUR GUESS</text>')
-    expect(html).not.toContain('Oldest known star clusters:')
+    expect(html).not.toContain('Oldest objects, 2023 study:')
     expect(html).toContain('After you press Run, the graph is drawn')
   })
 })
@@ -147,12 +150,13 @@ describe('the graph', () => {
     expect(full).toContain('Time since the Big Bang (billions of years)')
   })
 
-  it('draws the grey line only once the run has finished, with the lower-limit wording', () => {
-    expect(graph({ finished: false })).not.toContain('Oldest known star clusters:')
+  it('draws the grey line only once the run has finished, with the selection-cut wording', () => {
+    expect(graph({ finished: false })).not.toContain('Oldest objects, 2023 study:')
     const h = graph({ finished: true })
-    expect(h).toContain('Oldest known star clusters:')
-    expect(h).toContain('older than about 13.3')
-    expect(h).toContain('billion years (a 2023 study)')
+    expect(h).toContain('Oldest objects, 2023 study:')
+    expect(h).toContain('each older than about 13.3')
+    expect(h).toContain('billion years (its selection)')
+    expect(h).not.toContain('lower limit')
   })
 
   it('draws the amber line and its dot only in Part 2, following the share', () => {
@@ -277,7 +281,7 @@ describe('Part 3, the results', () => {
     expect(html).toContain('less, by 3.99')
     expect(html).toContain('more, by 0.17')
     expect(html).toContain('Less (two thirds); calculated here only')
-    expect(html).toContain('older than about 13.30')
+    expect(html).toContain('each older than about 13.30')
     expect(html).toContain('No cut-off such as')
     expect(html).not.toContain('close enough”</strong>')
     expect(html).not.toContain('NaN')
@@ -297,7 +301,7 @@ describe('Part 3, the results', () => {
     expect(html).toContain('How yours compares')
     expect(html).toContain('13.47')
     const matterOnly = part3(0)
-    const rowOf = (h: string) => h.slice(h.indexOf('Table 2: The ages'), h.indexOf('The oldest known star clusters (lower limit)'))
+    const rowOf = (h: string) => h.slice(h.indexOf('Table 2: The ages'), h.indexOf('The oldest objects in a 2023 study (selection cut)'))
     expect(rowOf(matterOnly)).toContain('9.31')
     expect(rowOf(matterOnly)).toContain('less, by 4.48')
     expect(matterOnly).toContain('your universe is <strong>younger</strong> than this')
@@ -395,9 +399,127 @@ describe('Part 4, the tutor', () => {
     expect(h).toContain('The graph shows the blue dot at 9.31, left of the purple dot at 13.97.')
     expect(h).toContain('The green dot is at 13.47, right of the blue dot at 9.31.')
     expect(h).toContain('Planck 2018: 13.797 ± 0.023')
-    expect(h).toContain('older than about 13.3 billion years, from a 2023 study')
+    expect(h).toContain('each older than about 13.3 billion years, the study’s selection')
     for (const gone of ['12.5', 'one of the clues', 'pointed toward dark energy']) expect(h).not.toContain(gone)
     expect(h).toContain('A car trip.')
     expect(h).toContain('The same car trip, the other way.')
+  })
+})
+
+describe('added detail (2026-11-30): the two credited photographs, the new tutor points, the corrected 13.3 wording, the moved links', () => {
+  const rest = render(createElement(UniverseAgeExperiment, {}))
+  const explained = render(createElement(UniverseAgeExplanation, { predictedMatterOnly: 'shorter', predictedDarkEnergy: 'older' }))
+
+  it('shows the Hubble eXtreme Deep Field in the introduction with its credit, licence and a caption that answers nothing', () => {
+    expect(rest).toContain('images/cosmology-age/xdf-heic1214a.jpg')
+    expect(rest).toContain('Credit: NASA, ESA, G. Illingworth, D. Magee, and P. Oesch (University of California, Santa Cruz), R. Bouwens (Leiden University), and the HUDF09 Team.')
+    expect(rest).toContain('Creative Commons Attribution 4.0 (CC BY 4.0)')
+    expect(rest).toContain('esahubble.org/images/heic1214a')
+    expect(rest).toContain('about 5,500 galaxies')
+    expect(rest).toContain('We resized it for this page and changed nothing else.')
+    const caption = rest.slice(rest.indexOf('A tiny patch of sky, seen for a very long time.'), rest.indexOf('</figcaption>', rest.indexOf('A tiny patch of sky')))
+    expect(count(caption, 'Look at:')).toBe(2)
+    expect(count(caption, 'What it means:')).toBe(2)
+    expect(count(caption, 'Why it matters:')).toBe(2)
+    expect(caption).toContain('Where the real picture comes from.')
+    // ESA/Hubble's "5% of its current age" hint is not copied, and nothing says how old the universe is (§12)
+    for (const giveaway of ['5%', 'current age', 'billion years', 'older', 'younger', 'ancient', 'oldest']) expect(caption.toLowerCase()).not.toContain(giveaway.toLowerCase())
+    expect(caption).not.toContain('NaN')
+  })
+
+  it('puts the Deep Field after the relative-size list and before "What older and younger mean"', () => {
+    const at = rest.indexOf('xdf-heic1214a.jpg')
+    expect(at).toBeGreaterThan(rest.indexOf('How you will see it.'))
+    expect(at).toBeLessThan(rest.indexOf('older</strong> and <strong>younger</strong>') === -1 ? rest.indexOf('What “older” and “younger” mean here.') : rest.indexOf('older</strong> and <strong>younger</strong>'))
+  })
+
+  it('has the globular cluster only inside the explanation, with its credit and only the first-sentence quotes', () => {
+    expect(rest).not.toContain('ngc6752-potw1205a.jpg')
+    expect(explained).toContain('images/cosmology-age/ngc6752-potw1205a.jpg')
+    expect(explained).toContain('Credit: ESA/Hubble &amp; NASA.')
+    expect(explained).toContain('esahubble.org/images/potw1205a')
+    expect(explained).toContain('over 10 billion years old')
+    expect(explained).toContain('the most ancient collections of stars known')
+    expect(explained).not.toContain('blue straggler')
+    expect(count(explained, '<strong>Look at:</strong>')).toBe(1)
+  })
+
+  it('has tutor points 7 to 11 with the module\'s numbers, and no old "7. Not covered here"', () => {
+    expect(explained).toContain('7. Why 13.47 and not 13.797?')
+    for (const n of ['13.47', '13.28', '13.99', '<strong>13.80</strong>']) expect(explained).toContain(n)
+    expect(explained).toContain('adds 0.52 billion years')
+    expect(explained).toContain('takes away about 0.18')
+    expect(explained).toContain('by +0.33')
+    expect(explained).toContain('the two effects do not simply add')
+    expect(explained).toContain('8. Why the Hubble constant matters so much.')
+    for (const n of ['12.74', '12.24']) expect(explained).toContain(n)
+    expect(explained).toContain('depends upon the current density of the Universe and on the composition of the Universe')
+    expect(explained).toContain('H0 &lt; 70.6')
+    expect(explained).toContain('H0 &lt; 73 with a probability of 90.3%')
+    expect(explained).toContain('<strong>69.9 km/s per Mpc</strong>')
+    expect(explained).toContain('9. The oldest objects, and how firm 13.3 is.')
+    expect(explained).toContain('stars could not be older than the universe itself')
+    expect(explained).toContain('anywhere from 9.7 billion years to 19.5 billion years')
+    expect(explained).toContain('13.39 ± 0.10 ± 0.23 billion years')
+    expect(explained).toContain('13.61 ± 0.25 ± 0.23')
+    expect(explained).toContain('13.81 ± 0.25 ± 0.23')
+    expect(explained).toContain('only 0.17 billion years')
+    expect(explained).toContain('10. Where to go next.')
+    for (const name of ['Cosmic Horizons 1', 'Cosmic Horizons 5', 'Cosmology 10', 'only 280 million years after the universe began']) expect(explained).toContain(name)
+    expect(explained).toContain('11. Not covered here:')
+    expect(explained).not.toContain('7. Not covered here')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('puts each age in the right cell of the tutor\'s 2 x 2 and in the right column of the Hubble constant table', () => {
+    const rows = [...explained.matchAll(/<tr><th[^>]*>(\d+(?:\.\d+)?) km\/s per Mpc<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>(?:<strong>)?([^<]*)(?:<\/strong>)?<\/td><\/tr>/g)].map((m) => [m[1], m[2], m[3]])
+    expect(rows).toEqual([
+      ['70', '13.47', '13.28'],
+      ['67.4', '13.99', '13.80'],
+    ])
+    const ages = explained.slice(explained.indexOf('Age (billion years)'), explained.indexOf('</tr>', explained.indexOf('Age (billion years)')))
+    expect([...ages.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((m) => m[1])).toEqual(['13.80', '13.28', '12.74', '12.24'])
+    const heads = explained.slice(explained.indexOf('Hubble constant (km/s per Mpc)'), explained.indexOf('</tr>', explained.indexOf('Hubble constant (km/s per Mpc)')))
+    expect([...heads.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1])).toEqual(['67.4', '70', '73', '76'])
+  })
+
+  it('keeps the new points out of the questions before the explanation', () => {
+    const asking = render(createElement(UniverseAgeTutor, { predictedMatterOnly: 'shorter', predictedDarkEnergy: 'older' }))
+    for (const later of ['Why 13.47', 'Hubble constant matters', 'Valcin', 'NGC 6752', 'Where to go next']) expect(asking).not.toContain(later)
+  })
+
+  it('no longer calls 13.3 a "lower limit" or "star clusters" anywhere the learner sees it, and says it is a selection cut', async () => {
+    const fs = await import('node:fs')
+    for (const file of ['UniverseAgeExperiment.tsx', 'UniverseAgePictures.tsx', 'UniverseAgeResults.tsx', 'UniverseAgeTutor.tsx']) {
+      const source = fs.readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')
+      expect(source).not.toContain('oldest known star clusters')
+      expect(source).not.toContain('a lower limit from a 2023 study')
+      expect(source).not.toContain('lower limit for the')
+    }
+    // the corrected sentence is in the run-only caption; check it in the source
+    const exp = fs.readFileSync(new URL('./UniverseAgeExperiment.tsx', import.meta.url), 'utf8')
+    expect(exp).toContain('the cut Cimatti and Moresco (2023) used to select the oldest stars, clusters and white dwarfs for their study')
+  })
+
+  it('moves the six result-revealing links after the first Run and adds the new ones there, with the corrected texts', async () => {
+    const source = (await import('node:fs')).readFileSync(new URL('./UniverseAgeExperiment.tsx', import.meta.url), 'utf8')
+    const before = source.slice(source.indexOf('const LINKS_BEFORE'), source.indexOf('const LINKS_AFTER'))
+    const after = source.slice(source.indexOf('const LINKS_AFTER'), source.indexOf('function ChoiceButtons'))
+    for (const href of ['heic1214a', 'what-is-dark-energy']) expect(before).toContain(href)
+    for (const href of ['1807.06209', 'wmap-overview', 'hubble-constant-and-tension', '37087-info-04-1997', 'astro-ph/9706128', '2302.07899', 'imagine.gsfc.nasa.gov/science/questions/age.html', 'hubble-uncovers-oldest-clocks', '2503.19481', '2603.04872', 'Planck_reveals_an_almost_perfect_Universe', 'webb-pushes-boundaries', 'potw1205a']) {
+      expect(after).toContain(href)
+      expect(before).not.toContain(href)
+    }
+    expect(after).toContain('so that parenthesis is not used')
+    expect(after).toContain('It does not state a lower limit on the universe’s age')
+    expect(source).toContain('{part1Done ? (')
+  })
+
+  it('has the new words entries, and the age-for-another-Hubble-constant formula only after the first run', () => {
+    for (const term of ['Globular cluster', 'Selection cut', 'Upper limit']) expect(rest).toContain(term)
+    expect(rest).not.toContain('977.8')
+    expect(rest).not.toContain('Verdict') // no verdict wording slipped into the box
+    // the old "Star cluster" entry stated the verdict (the universe must be at least as old as they are) before the run
+    expect(rest).not.toContain('the universe must be at least as old as they are')
   })
 })

@@ -5,7 +5,13 @@ import {
   MAX_DARK_ENERGY_FRACTION,
   OLDEST_STARS_AGE_YEARS,
   PUBLISHED_NASA_HUBBLE_RANGES,
+  PUBLISHED_CIMATTI_MORESCO,
+  PLANCK_LIKE_DARK_ENERGY_FRACTION,
+  PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC,
+  ageFactor,
   darkEnergyExample,
+  hubbleTimeBillionYearsFor,
+  universeAgeYears,
   matterOnlyExample,
   runUniverseAgeExperiment,
   yourComparison,
@@ -14,6 +20,7 @@ import type { DarkEnergyGuess, MatterOnlyGuess } from '../physics/universeAgeExp
 import { UniverseAgeResults } from './UniverseAgeResults'
 import { UniverseAgeTutor } from './UniverseAgeTutor'
 import { AgeGraph, Part1GraphCaption, Part2Caption } from './UniverseAgePictures'
+import { DeepFieldFigure } from './UniverseAgeFigures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 import { Block, ExternalLink, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
@@ -86,6 +93,7 @@ function Intro() {
           <strong>How you will see it.</strong> The up-and-down axis of the graph is this number. A line that is at height 1 has reached today&rsquo;s size. A line at height 0.5 is at the moment when galaxies were half as far apart as now.
         </li>
       </ul>
+      <DeepFieldFigure />
       <p style={{ ...p, marginBottom: '0.5rem' }}>
         <strong>What &ldquo;older&rdquo; and &ldquo;younger&rdquo; mean here.</strong> You will be asked whether a universe would be &ldquo;older&rdquo; or &ldquo;younger&rdquo; than another. That can sound as if we were changing a real universe, so here is exactly what is meant:
       </p>
@@ -171,7 +179,7 @@ function Intro() {
         <li>The Big Bang is treated as an idealized starting moment, when the relative size was 0. What happened at or before it, including cosmic inflation, is not modeled.</li>
         <li>Cosmology 2&rsquo;s constant-speed line is a simplified model shown for comparison, not a rival theory.</li>
         <li>
-          The real measured age is a given value, not worked out here. The age of the oldest known star clusters is used only as a comparison marker: a 2023 study finds the oldest ones older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years, a figure that depends on the model the study used.
+          The real measured age is a given value, not worked out here. The age of the oldest objects is used only as a comparison marker: a 2023 study (Cimatti and Moresco) chose the oldest stars, clusters and white dwarfs it could find with ages above about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years, and assumed a matter share of {PUBLISHED_CIMATTI_MORESCO.matterShare}. A universe cannot be younger than its oldest objects, so the marker is a rough test.
         </li>
         <li>
           The dark energy here is <strong>constant</strong> (it never changes). As of November 2026 some recent measurements hint that it may change with time; Cosmic Horizons has an experiment on that. This page does not try that idea.
@@ -203,7 +211,10 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
     { term: 'Dark energy', meaning: 'the name for whatever could make the expansion speed up (Cosmology 5). It is not the same as dark matter.' },
     { term: 'Radiation', meaning: 'light and other energy that travels at the speed of light. It mattered only very early on and is left out here.' },
     { term: 'Inflation', meaning: 'a very early, very fast stretching of space that some theories propose. Not modeled here.' },
-    { term: 'Star cluster', meaning: 'a ball of hundreds of thousands of stars that formed together. The oldest are among the oldest things we can date, so the universe must be at least as old as they are.' },
+    { term: 'Star cluster', meaning: 'a ball of hundreds of thousands of stars that formed together.' },
+    { term: 'Globular cluster', meaning: 'a tight, round star cluster, held together by gravity, whose stars were all born at about the same time long ago. Astronomers read one age for the whole cluster.' },
+    { term: 'Selection cut', meaning: 'a rule for choosing which objects to study, such as “only those older than 13.3 billion years”.' },
+    { term: 'Upper limit', meaning: '“H0 < 73” means a study found the value to be below 73, not that it is 73.' },
     { term: 'Billion years', meaning: '1,000,000,000 years.' },
     { term: 'Formula: the Hubble time', meaning: `1 ÷ H0. At 70 km/s per megaparsec this is ${billions(matter.hubbleTimeYears)} billion years.` },
   ]
@@ -216,6 +227,10 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
       term: 'Formula: the age with dark energy share L (flat universe), with a worked example',
       meaning: `age = Hubble time × (2 ÷ (3 × √L)) × asinh(√(L ÷ (1 − L))). At L = ${best.share}: √${best.share} = ${best.root.toFixed(3)}; 2 ÷ (3 × ${best.root.toFixed(3)}) = ${best.factor.toFixed(3)}; √(${best.share} ÷ ${(1 - best.share).toFixed(1)}) = ${best.argument.toFixed(3)}; asinh(${best.argument.toFixed(3)}) = ${best.asinhValue.toFixed(4)}; so ${billions(best.hubbleTimeYears)} × ${best.factor.toFixed(3)} × ${best.asinhValue.toFixed(4)} = ${billions(best.ageYears)} billion years. The page checks this closed form against a direct sum over many small steps.`,
     })
+    entries.push({
+      term: 'Formula: the age for another Hubble constant, with a worked example',
+      meaning: `age = (977.8 ÷ H0) × factor, in billions of years, where 977.8 ÷ H0 is the Hubble time and the factor depends only on the dark energy share. At ${PLANCK_LIKE_DARK_ENERGY_FRACTION * 100}% the factor is ${ageFactor(PLANCK_LIKE_DARK_ENERGY_FRACTION).toFixed(3)}: (977.8 ÷ ${PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC}) × ${ageFactor(PLANCK_LIKE_DARK_ENERGY_FRACTION).toFixed(3)} = ${hubbleTimeBillionYearsFor(PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC).toFixed(2)} × ${ageFactor(PLANCK_LIKE_DARK_ENERGY_FRACTION).toFixed(3)} = ${(universeAgeYears(PLANCK_LIKE_DARK_ENERGY_FRACTION, PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC) / 1e9).toFixed(2)} billion years.`,
+    })
   } else {
     entries.push({ term: 'More words', meaning: 'the formulas for the age and their worked examples appear here after your first run, because the numbers in them would give away what you are about to guess.' })
   }
@@ -223,7 +238,22 @@ function referenceEntries(afterRun: boolean): { term: string; meaning: string }[
 }
 
 // ---- links (pages read 2026-11-15 through helper summaries; see the draft's source table) ----
-const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
+// Shown from the start: the picture's own page and the dark energy explainer (neutral background; no result of the run).
+const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
+  {
+    href: 'https://esahubble.org/images/heic1214a/',
+    label: 'ESA/Hubble: The Hubble eXtreme Deep Field',
+    what: 'the page of the picture in the introduction, with its credit line and licence. (Read.)',
+  },
+  {
+    href: 'https://science.nasa.gov/universe/the-universe-is-expanding-faster-these-days-and-dark-energy-is-responsible-so-what-is-dark-energy',
+    label: 'NASA: What is dark energy?',
+    what: 'NASA’s plain explainer on dark energy, the ingredient that changes the age. The same page is linked from Cosmology 5. (Read for Cosmology 5; re-read on 30 November 2026.)',
+  },
+]
+
+// Shown only after the first Run: these pages print the real age, the oldest objects' ages or the matter-only age, which the run reveals (CLAUDE.md §12).
+const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://arxiv.org/abs/1807.06209',
     label: 'Planck Collaboration (2018): cosmological parameters',
@@ -237,7 +267,7 @@ const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
     label: 'NASA: The Hubble constant and the tension',
-    what: 'NASA’s plain page on why two ways of measuring the expansion rate disagree, and how that rate gives an age of about 13.8 billion years. (Read; dated 4 August 2025.)',
+    what: 'NASA’s plain page on why two ways of measuring the expansion rate disagree, (about 70 to 76 against about 67 to 68 km/s per Mpc), and how Hubble narrowed the age from “anywhere from 9.7 billion years to 19.5 billion years” to 13.8. (Read; dated 4 August 2025. The page puts “about 13.8 billion years” beside the 70 to 76 range; this page’s own formula gives lower ages for those rates, so that parenthesis is not used.)',
   },
   {
     href: 'https://sci.esa.int/web/hipparcos/-/37087-info-04-1997-esa-s-hipparcos-satellite-revises-the-scale-of-the-cosmos',
@@ -252,12 +282,42 @@ const LINKS: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://arxiv.org/abs/2302.07899',
     label: 'Cimatti and Moresco (2023): the oldest stars as a clock',
-    what: 'a recent paper that uses the oldest star clusters and stars to set a lower limit on the universe’s age (older than 13.3 billion years). A technical paper; the abstract is the readable part. (Abstract read; the journal page was read too.)',
+    what: 'a 2023 paper that uses the ages of the oldest stars, clusters and white dwarfs to limit the Hubble constant: it selected the objects older than 13.3 billion years and found H0 below 70.6, or below 73.0 with a probability of 90.3 percent, for a matter share of 0.3. It does not state a lower limit on the universe’s age. A technical paper; the abstract is the readable part. (Abstract read.)',
   },
   {
-    href: 'https://science.nasa.gov/universe/the-universe-is-expanding-faster-these-days-and-dark-energy-is-responsible-so-what-is-dark-energy',
-    label: 'NASA: What is dark energy?',
-    what: 'NASA’s plain explainer on dark energy, the ingredient that changes the age. The same page is linked from Cosmology 5. (Read for Cosmology 5; to be re-read before printing.)',
+    href: 'https://imagine.gsfc.nasa.gov/science/questions/age.html',
+    label: 'NASA Imagine the Universe: How do we measure the size and the age of the Universe?',
+    what: 'the page that says the age “depends upon the current density of the Universe and on the composition of the Universe”, and gives 2/(3 H0) for a flat universe of mostly matter, the two-thirds rule used here. (Read; updated 15 September 2021.)',
+  },
+  {
+    href: 'https://science.nasa.gov/missions/hubble/hubble-uncovers-oldest-clocks-in-space-to-read-age-of-universe/',
+    label: 'NASA/Hubble: Oldest “clocks” in space (2002)',
+    what: 'how Hubble dated white dwarfs in a star cluster at 12 to 13 billion years, and why “stars could not be older than the universe itself”. (Read; written in 2002.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/2503.19481',
+    label: 'Valcin and others (2025): the age of the Universe with globular clusters III',
+    what: 'a 2025 paper that finds the oldest globular clusters to be 13.39 billion years old and the universe 13.57, from Gaia distances. A technical paper; the abstract is the readable part. (Abstract read.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/2603.04872',
+    label: 'Valcin and others (2026): the age of the Universe with globular clusters IV',
+    what: 'the 2026 follow-up with 69 clusters: mean cluster age 13.61 and universe age 13.81 billion years, after a conservative delay for the first clusters to form. A technical paper; the abstract is the readable part. (Abstract read.)',
+  },
+  {
+    href: 'https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_reveals_an_almost_perfect_Universe',
+    label: 'ESA: Planck reveals an almost perfect Universe (2013)',
+    what: 'ESA’s news of Planck’s first results: an age of 13.82 billion years and a Hubble constant of 67.15. Written in 2013, before Planck’s 2018 values used on this page. (Read through a summary only.)',
+  },
+  {
+    href: 'https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang/',
+    label: 'NASA: Webb pushes boundaries of the observable universe (2026)',
+    what: 'the galaxy MoM-z14, seen “only 280 million years after the universe began”. It concerns how early galaxies form, not the universe’s age; see Cosmic Horizons 5. (Read through a summary only.)',
+  },
+  {
+    href: 'https://esahubble.org/images/potw1205a',
+    label: 'ESA/Hubble: Young stars at home in an ancient cluster',
+    what: 'the page of the globular cluster NGC 6752 shown in the tutor, with its credit line. (Read.)',
   },
 ]
 
@@ -407,15 +467,26 @@ export function UniverseAgeExperiment({ onComplete, onTutorComplete }: UniverseA
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 15 November 2026 through helper summaries, so a quotation or figure on this page should be checked against the live page. No plain official page was found that explains how the age is worked out from the expansion history or that the age depends on what the universe contains, so this page defines those ideas in its own words and does not point to a source for them.
+            Each link opens in a new tab. They were read on 15 and 30 November 2026, some through helper summaries, so a quotation or figure on this page should be checked against the live page. Pages that print the real age, the ages of the oldest objects or the matter-only age appear after your first run, because they would give away what the run shows. The pages that explain how the age is worked out from the expansion history are there too.
           </p>
           <ul style={listStyle}>
-            {LINKS.map((l) => (
+            {LINKS_BEFORE.map((l) => (
               <li key={l.href} style={{ marginBottom: '0.5rem' }}>
                 <ExternalLink href={l.href}>{l.label}</ExternalLink>: {l.what}
               </li>
             ))}
           </ul>
+          {part1Done ? (
+            <ul style={listStyle}>
+              {LINKS_AFTER.map((l) => (
+                <li key={l.href} style={{ marginBottom: '0.5rem' }}>
+                  <ExternalLink href={l.href}>{l.label}</ExternalLink>: {l.what}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p style={smallNote}>More links appear here after your first run.</p>
+          )}
         </div>
 
         {/* ===== Part 1 ===== */}
@@ -469,8 +540,8 @@ export function UniverseAgeExperiment({ onComplete, onTutorComplete }: UniverseA
         {part1Done && (
           <Block>
             <WhereFrom>
-              <strong>Calculated here:</strong> all three lines and every age on them, from the formulas in the Words and formulas box, for a flat universe with matter and a constant dark energy and this page&rsquo;s 70 km/s per megaparsec. <strong>The green line is a calculation at {BEST_PERCENT} percent dark energy, not a plot of measurements.</strong> <strong>Measured (by others):</strong> the oldest known star clusters are older than about{' '}
-              {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years (a lower limit from a 2023 study by Cimatti and Moresco, which depends on the model it used). It is given here, not worked out. <strong>Imagined for the question:</strong> the matter-only universe (we cannot visit one), Cosmology 2&rsquo;s constant-speed line (a simplified picture) and, in Part 2, your own share of dark energy.{' '}
+              <strong>Calculated here:</strong> all three lines and every age on them, from the formulas in the Words and formulas box, for a flat universe with matter and a constant dark energy and this page&rsquo;s 70 km/s per megaparsec. <strong>The green line is a calculation at {BEST_PERCENT} percent dark energy, not a plot of measurements.</strong> <strong>Measured (by others):</strong> the oldest objects in a 2023 study are each older than about{' '}
+              {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years (the cut Cimatti and Moresco (2023) used to select the oldest stars, clusters and white dwarfs for their study, which assumes a matter share of 0.3). A universe cannot be younger than its oldest objects, so this page uses it as a marker. It is given here, not worked out. <strong>Imagined for the question:</strong> the matter-only universe (we cannot visit one), Cosmology 2&rsquo;s constant-speed line (a simplified picture) and, in Part 2, your own share of dark energy.{' '}
               <strong>Your guess:</strong> the white marks only.
             </WhereFrom>
           </Block>
@@ -529,7 +600,7 @@ export function UniverseAgeExperiment({ onComplete, onTutorComplete }: UniverseA
                 <br />
                 Matter only: {billions(run.matterOnlyAgeYears)} billion years &nbsp;|&nbsp; Hubble time (Cosmology 2): {billions(run.hubbleTimeYears)} billion years &nbsp;|&nbsp; Real measured age: {billions(run.realAgeYears)} billion years
                 <br />
-                This universe is <strong>{yours.againstOldestStars.older ? 'older' : 'younger'}</strong> than the oldest known star clusters (older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years).
+                This universe is <strong>{yours.againstOldestStars.older ? 'older' : 'younger'}</strong> than the oldest objects in a 2023 study (each older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years).
               </p>
             </div>
 

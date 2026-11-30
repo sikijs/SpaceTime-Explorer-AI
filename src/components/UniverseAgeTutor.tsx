@@ -1,14 +1,26 @@
 import { useState } from 'react'
+import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from '../physics/hubblesLawExperiment'
 import {
   BEST_FIT_DARK_ENERGY_FRACTION,
   OLDEST_STARS_AGE_YEARS,
+  PLANCK_LIKE_DARK_ENERGY_FRACTION,
+  PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC,
+  PUBLISHED_CIMATTI_MORESCO,
+  PUBLISHED_HIPPARCOS,
+  PUBLISHED_HST_WHITE_DWARFS_2002,
   PUBLISHED_PLANCK,
+  PUBLISHED_PRE_HUBBLE_AGE_RANGE,
+  PUBLISHED_VALCIN,
+  hubbleConstantAgeRows,
+  hubbleConstantForAge,
+  inputSwapAges,
   markDarkEnergyGuess,
   markMatterOnlyGuess,
   matterOnlyExample,
   universeAgeYears,
 } from '../physics/universeAgeExperiment'
 import type { DarkEnergyGuess, MatterOnlyGuess } from '../physics/universeAgeExperiment'
+import { GlobularClusterFigure } from './UniverseAgeFigures'
 
 // Cosmology, Experiment 6, Part 4: the tutor (docs/audit/cosmology/06-draft-wording.md, section 6).
 // The observe and compare steps state no outcome and no verdict (CLAUDE.md §12, §13); the explanation marks each guess, and nowhere
@@ -46,6 +58,8 @@ const darkEnergyMarks: Record<DarkEnergyGuess, string> = {
 const paragraph = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 const indented = { margin: '0 0 1rem 1.25rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 const billions = (years: number) => (years / 1e9).toFixed(2)
+const HUBBLE_70 = HUBBLE_CONSTANT_KM_PER_S_PER_MPC
+const cellStyle = { border: '1px solid #bbb', padding: '0.35rem 0.6rem', textAlign: 'center', verticalAlign: 'top' } as const
 
 // The question for each step before the explanation. None of them states an outcome or a verdict (§12, §13).
 export function tutorPrompt(step: 'observe' | 'compare' | 'conceptual', matterOnly: MatterOnlyGuess, darkEnergy: DarkEnergyGuess): string {
@@ -120,6 +134,8 @@ export function UniverseAgeExplanation({ predictedMatterOnly, predictedDarkEnerg
   const matter = matterOnlyExample()
   const hubbleTimeBillions = billions(matter.hubbleTimeYears)
   const bestAge = universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION)
+  const swap = inputSwapAges()
+  const ageRows = hubbleConstantAgeRows()
   return (
     <div>
       <p style={paragraph}>
@@ -157,10 +173,86 @@ export function UniverseAgeExplanation({ predictedMatterOnly, predictedDarkEnerg
         <strong>5. Cosmology 2&rsquo;s estimate was close by coincidence.</strong> The early slowdown makes the age shorter than the Hubble time, and the later speed-up makes it longer again. The two effects roughly cancel. It was a useful estimate, not the real method.
       </p>
       <p style={paragraph}>
-        <strong>6. The universe cannot be younger than the oldest things in it.</strong> That is how a matter-only universe, only about 9 billion years old, is ruled out: it would be younger than the oldest known star clusters (older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years, from a 2023 study), so it cannot be the real one.
+        <strong>6. The universe cannot be younger than the oldest things in it.</strong> That is how a matter-only universe, only about 9 billion years old, is ruled out: it would be younger than the oldest objects in a 2023 study (each older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years, the study&rsquo;s selection), so it cannot be the real one.
+      </p>
+      <p style={paragraph}>
+        <strong>7. Why {billions(swap.thisPage)} and not {(PUBLISHED_PLANCK.ageYears / 1e9).toFixed(3)}?</strong> This page&rsquo;s best fit uses {HUBBLE_70} km/s per Mpc (Cosmology 1&rsquo;s value) and a {Math.round(BEST_FIT_DARK_ENERGY_FRACTION * 100)} percent dark energy share. Planck&rsquo;s analysis found {PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC} and {PLANCK_LIKE_DARK_ENERGY_FRACTION * 100} percent. The same formula gives:
+      </p>
+      <div style={{ overflowX: 'auto', margin: '0 0 1rem 1.25rem' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+          <thead>
+            <tr>
+              <th style={cellStyle} />
+              <th style={cellStyle}>share {Math.round(BEST_FIT_DARK_ENERGY_FRACTION * 100)} percent</th>
+              <th style={cellStyle}>share {PLANCK_LIKE_DARK_ENERGY_FRACTION * 100} percent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th style={cellStyle}>{HUBBLE_70} km/s per Mpc</th>
+              <td style={cellStyle}>{billions(swap.thisPage)}</td>
+              <td style={cellStyle}>{billions(swap.onlyShare)}</td>
+            </tr>
+            <tr>
+              <th style={cellStyle}>{PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC} km/s per Mpc</th>
+              <td style={cellStyle}>{billions(swap.onlyHubbleConstant)}</td>
+              <td style={cellStyle}>
+                <strong>{billions(swap.both)}</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style={indented}>
+        Lowering only the Hubble constant adds {billions(swap.hubbleConstantEffectYears)} billion years; lowering only the share takes away about {billions(-swap.shareEffectYears)} ({billions(swap.thisPage)} to {billions(swap.onlyShare)} in the rounded table); lowering both moves the age by +{billions(swap.bothEffectYears)}, from {billions(swap.thisPage)} to {billions(swap.both)} (the two effects do not simply add). So the gap to Planck&rsquo;s {(PUBLISHED_PLANCK.ageYears / 1e9).toFixed(3)} ± {(PUBLISHED_PLANCK.ageUncertaintyYears / 1e9).toFixed(3)} comes from the two numbers we fed in, not from the formula: with Planck&rsquo;s two numbers it gives {billions(swap.both)}.
+        <em> A recipe picture:</em> two bakers follow the same recipe, but one has a little more flour and a slightly hotter oven. The recipe is not wrong; the loaves differ because the ingredients do.
+      </p>
+      <p style={paragraph}>
+        <strong>8. Why the Hubble constant matters so much.</strong> NASA says the age &ldquo;depends upon the current density of the Universe and on the composition of the Universe&rdquo;, and for a flat universe of mostly matter gives 2/(3 H0), the two-thirds rule you used. Whatever the contents, a faster rate today means less time to reach today&rsquo;s size. With Planck&rsquo;s share held at {PLANCK_LIKE_DARK_ENERGY_FRACTION * 100} percent, this page&rsquo;s formula gives (calculated here):
+      </p>
+      <div style={{ overflowX: 'auto', margin: '0 0 1rem 1.25rem' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+          <thead>
+            <tr>
+              <th style={cellStyle}>Hubble constant (km/s per Mpc)</th>
+              {ageRows.map((r) => (
+                <th key={r.hubbleConstant} style={cellStyle}>
+                  {r.hubbleConstant}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th style={cellStyle}>Age (billion years)</th>
+              {ageRows.map((r) => (
+                <td key={r.hubbleConstant} style={cellStyle}>
+                  {billions(r.ageYears)}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style={indented}>
+        NASA gives &ldquo;around 70-76&rdquo; for the space-telescope measurements and &ldquo;about 67-68&rdquo; for the microwave background: the <strong>Hubble tension</strong>, taught in Cosmic Horizons 1. The oldest objects add a clue of their own: Cimatti and Moresco (2023) found &ldquo;H0 &lt; {PUBLISHED_CIMATTI_MORESCO.hubbleConstantLimitIndividual}&rdquo; from their most accurate ages and &ldquo;H0 &lt; {PUBLISHED_CIMATTI_MORESCO.hubbleConstantLimitAveraged} with a probability of {PUBLISHED_CIMATTI_MORESCO.limitAveragedProbabilityPercent}%&rdquo; from averaged ages, assuming a matter share of {PUBLISHED_CIMATTI_MORESCO.matterShare}.
+        In this page&rsquo;s formula the age drops below {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} at about <strong>{hubbleConstantForAge(OLDEST_STARS_AGE_YEARS).toFixed(1)} km/s per Mpc</strong> (calculated here, for a share of {PLANCK_LIKE_DARK_ENERGY_FRACTION * 100} percent). These are two different models, so the numbers are not meant to match.
+        <em> A trip picture:</em> the same 100 km, driven at an average of 50 or 60 km/h: 2 hours or 1 hour 40 minutes. A higher speed means a shorter trip.
+      </p>
+      <p style={paragraph}>
+        <strong>9. The oldest objects, and how firm {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} is.</strong> The universe cannot be younger than the oldest things in it: NASA&rsquo;s 2002 Hubble page says &ldquo;stars could not be older than the universe itself&rdquo;. The estimates have moved a lot. NASA says that before Hubble the universe&rsquo;s age was estimated &ldquo;anywhere from {(PUBLISHED_PRE_HUBBLE_AGE_RANGE.lowYears / 1e9).toFixed(1)} billion years to {(PUBLISHED_PRE_HUBBLE_AGE_RANGE.highYears / 1e9).toFixed(1)} billion years&rdquo;; ESA&rsquo;s 1997 Hipparcos announcement gave &ldquo;other estimates&rdquo; of the oldest stars as {(PUBLISHED_HIPPARCOS.earlierEstimateYears / 1e9).toFixed(1)} billion years against Hipparcos&rsquo;s {(PUBLISHED_HIPPARCOS.hipparcosYears / 1e9).toFixed(0)}; in 2002 Hubble&rsquo;s white dwarfs in the cluster M4 came out &ldquo;{(PUBLISHED_HST_WHITE_DWARFS_2002.lowYears / 1e9).toFixed(0)} to {(PUBLISHED_HST_WHITE_DWARFS_2002.highYears / 1e9).toFixed(0)} billion years old&rdquo;.
+      </p>
+      <GlobularClusterFigure />
+      <p style={indented}>
+        Today, the Valcin and others papers find the oldest globular clusters to be <strong>{(PUBLISHED_VALCIN.y2025.clusterYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2025.statYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2025.sysYears / 1e9).toFixed(2)} billion years</strong> (2025) and <strong>{(PUBLISHED_VALCIN.y2026.clusterYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2026.statYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2026.sysYears / 1e9).toFixed(2)}</strong> (2026; each trio is the value, then the statistical and the systematic uncertainty), and, after allowing a conservative delay for the first clusters to form, a universe of{' '}
+        <strong>{(PUBLISHED_VALCIN.y2025.universeYears / 1e9).toFixed(2)}</strong> (2025) and <strong>{(PUBLISHED_VALCIN.y2026.universeYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2026.statYears / 1e9).toFixed(2)} &plusmn; {(PUBLISHED_VALCIN.y2026.sysYears / 1e9).toFixed(2)}</strong> (2026). So the marker is not firm: it is one study&rsquo;s selection cut, and independent work puts the clusters&rsquo; ages about as high.{' '}
+        <strong>This page&rsquo;s best fit passes the {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} marker by only {billions(universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION) - OLDEST_STARS_AGE_YEARS)} billion years</strong>, so it is a rough test, not a measurement.
+      </p>
+      <p style={paragraph}>
+        <strong>10. Where to go next.</strong> Cosmic Horizons 1 asks why two ways of measuring the expansion rate today disagree, which point 8 touched. Cosmic Horizons 5 asks how early galaxies can form: NASA&rsquo;s 2026 Webb page says the galaxy MoM-z14 is seen &ldquo;only 280 million years after the universe began&rdquo;, which concerns how galaxies form, not the universe&rsquo;s age. Cosmology 10 asks how the universe might end, using the same expansion history.
       </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>7. Not covered here:</strong> radiation and inflation&rsquo;s effect on the age, curved universes, and how star ages are measured. Remember too that this experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
+        <strong>11. Not covered here:</strong> radiation and inflation&rsquo;s effect on the age, curved universes, how star ages are measured, and how Planck fits many numbers at once to the whole microwave sky. Remember too that this experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
       </p>
     </div>
   )

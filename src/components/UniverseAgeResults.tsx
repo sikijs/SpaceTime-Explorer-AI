@@ -124,9 +124,9 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
           </td>
         </tr>
         <tr>
-          <td style={cell}>(c) A universe of only matter against the oldest known star clusters</td>
+          <td style={cell}>(c) A universe of only matter against the oldest objects in a 2023 study</td>
           <td style={cell}>{b(rows.c.thisPageYears)}</td>
-          <td style={cell}>older than about {b(stars)} (a 2023 study; depends on its model)</td>
+          <td style={cell}>each older than about {b(stars)} (the study’s selection; it assumes a matter share of 0.3)</td>
           <td style={cell}>
             <strong>{diffText(rows.c.reading, rows.c.differenceYears!)}</strong>
           </td>
@@ -153,7 +153,7 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
         </tr>
       </Table>
       <p style={smallNote}>
-        Rows (a), (b) and (d) are measured against Planck 2018&rsquo;s age; row (c) against a lower limit from a 2023 study; row (e) has no published value. &ldquo;The same&rdquo; is said only when the difference is inside the published uncertainty (± {b3(planck.ageUncertaintyYears)}). No cut-off such as &ldquo;close enough&rdquo; is used here.
+        Rows (a), (b) and (d) are measured against Planck 2018&rsquo;s age; row (c) against the ages of the oldest objects in a 2023 study (older than 13.3, its selection cut); row (e) has no published value. &ldquo;The same&rdquo; is said only when the difference is inside the published uncertainty (± {b3(planck.ageUncertaintyYears)}). No cut-off such as &ldquo;close enough&rdquo; is used here.
       </p>
 
       <Note title="What this table tells us">
@@ -165,7 +165,7 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
           <strong>Row (b), the Planck-like pair.</strong> <em>What it is:</em> the same formula with the values the Planck paper gives ({PUBLISHED_PLANCK.hubbleConstant}, here rounded to {PLANCK_LIKE_HUBBLE_CONSTANT_KM_PER_S_PER_MPC}, and a dark energy share of {PUBLISHED_PLANCK.darkEnergyShare}, rounded to {(PLANCK_LIKE_DARK_ENERGY_FRACTION * 100).toFixed(1)} percent). <em>What it means:</em> {(rows.b.thisPageYears / 1e9).toFixed(3)} against {b3(planck.ageYears)}. <em>Why it matters:</em> the simple model you are using is the model that gives the age; only its inputs were illustrative. <em>How sure:</em> the match is to the digits shown, and a different rounding would shift the last digit.
         </li>
         <li>
-          <strong>Row (c), only matter against the oldest clusters.</strong> <em>What it is:</em> the matter-only age against a lower limit for the oldest star clusters. <em>What it means:</em> {b(rows.c.thisPageYears)} against &ldquo;older than about {b(stars)}&rdquo;: the universe would be about {abs(rows.c.differenceYears!)} billion years younger than stars inside it. <em>Why it matters:</em> a universe cannot be younger than its own stars, so this version cannot be the real one, whatever the exact figure. <em>How sure:</em> the {b(stars)} depends on the study&rsquo;s model (it assumed a matter share of 0.3), so it is a rough test.
+          <strong>Row (c), only matter against the oldest clusters.</strong> <em>What it is:</em> the matter-only age against the oldest objects in a 2023 study. <em>What it means:</em> {b(rows.c.thisPageYears)} against &ldquo;older than about {b(stars)}&rdquo;: the universe would be about {abs(rows.c.differenceYears!)} billion years younger than objects inside it. <em>Why it matters:</em> a universe cannot be younger than its own oldest objects, so this version cannot be the real one, whatever the exact figure. <em>How sure:</em> the {b(stars)} depends on the study&rsquo;s model (it assumed a matter share of 0.3), so it is a rough test.
         </li>
         <li>
           <strong>Row (d), the straight-line estimate.</strong> <em>What it is:</em> the Hubble time from Cosmology 2. <em>What it means:</em> {b(rows.d.thisPageYears)} is {abs(rows.d.differenceYears!)} more than {b3(planck.ageYears)}, about {percentDifference(rows.d.thisPageYears, planck.ageYears).toFixed(1)} percent. <em>Why it matters:</em> it is close, but you will be asked in Part 4 why.
@@ -177,7 +177,7 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
 
       <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The oldest star clusters, and how their ages have moved.</strong> In 1997 ESA reported that the Hipparcos satellite&rsquo;s distances showed the oldest stars were farther away, and so brighter and younger, than thought: other estimates had given them about {(PUBLISHED_HIPPARCOS.earlierEstimateYears / 1e9).toFixed(1)} billion years, and Hipparcos gave about {(PUBLISHED_HIPPARCOS.hipparcosYears / 1e9).toFixed(0)}. Chaboyer and others (1997) found {(PUBLISHED_CHABOYER_1997.ageYears / 1e9).toFixed(1)} ± {(PUBLISHED_CHABOYER_1997.uncertaintyYears / 1e9).toFixed(1)} billion years. A 2023 study finds the oldest ones older than about {b(stars)}. The estimates have moved a good deal as the methods improved, which is why this page treats the marker as a rough test and not a precise figure.
+          <strong>The oldest star clusters, and how their ages have moved.</strong> In 1997 ESA reported that the Hipparcos satellite&rsquo;s distances showed the oldest stars were farther away, and so brighter and younger, than thought: other estimates had given them about {(PUBLISHED_HIPPARCOS.earlierEstimateYears / 1e9).toFixed(1)} billion years, and Hipparcos gave about {(PUBLISHED_HIPPARCOS.hipparcosYears / 1e9).toFixed(0)}. Chaboyer and others (1997) found {(PUBLISHED_CHABOYER_1997.ageYears / 1e9).toFixed(1)} ± {(PUBLISHED_CHABOYER_1997.uncertaintyYears / 1e9).toFixed(1)} billion years. A 2023 study chose the oldest objects it could find, each older than about {b(stars)}. The estimates have moved a good deal as the methods improved, which is why this page treats the marker as a rough test and not a precise figure.
         </p>
       </div>
 
@@ -210,7 +210,7 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
           </td>
         </tr>
         <tr>
-          <td style={cell}>The oldest known star clusters (lower limit)</td>
+          <td style={cell}>The oldest objects in a 2023 study (selection cut)</td>
           <td style={cell}>n/a</td>
           <td style={cell}>older than about {b(stars)}</td>
           <td style={cell}>
@@ -235,7 +235,7 @@ export function UniverseAgeResults({ guesses, share }: UniverseAgeResultsProps) 
       <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', border: `1px solid ${YOUR_SHARE_COLOR}`, borderRadius: '6px', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
           <strong>What your numbers show.</strong> With <strong>{pct}%</strong> dark energy, your universe is <strong>{b(yours.ageYears)}</strong> billion years old: <strong>{yours.againstMeasured.reading === 'the same' ? 'the same as' : `${yours.againstMeasured.reading} than`}</strong> the measured {b3(planck.ageYears)}
-          {yours.againstMeasured.reading === 'the same' ? '' : ` by ${abs(yours.againstMeasured.differenceYears)}`}, and <strong>{yours.againstOldestStars.older ? 'older' : 'younger'}</strong> than the oldest known star clusters by {abs(yours.againstOldestStars.differenceYears)}. Row (c) of Table 1 does not change with your share: a universe of only matter is still younger than the clusters. Each time you raise the share the age rises.
+          {yours.againstMeasured.reading === 'the same' ? '' : ` by ${abs(yours.againstMeasured.differenceYears)}`}, and <strong>{yours.againstOldestStars.older ? 'older' : 'younger'}</strong> than the oldest objects in a 2023 study by {abs(yours.againstOldestStars.differenceYears)}. Row (c) of Table 1 does not change with your share: a universe of only matter is still younger than those objects. Each time you raise the share the age rises.
         </p>
         <p style={{ margin: 0, fontSize: '0.8125rem' }}>
           <strong>These are trial values and your own numbers. They do not say the real universe is like that.</strong>

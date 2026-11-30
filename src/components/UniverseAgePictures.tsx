@@ -207,9 +207,9 @@ export function AgeGraph({ drawn, share, shareDrawn, finished, guesses }: AgeGra
           <line x1={starX} y1={graphY(1)} x2={starX} y2={GRAPH_BOTTOM} stroke={STARS_COLOR} strokeWidth={1.5} strokeDasharray="3 3" />
           <line x1={starX} y1={graphY(0.45)} x2={starX + 12} y2={graphY(0.45)} stroke={STARS_COLOR} strokeWidth={1.5} />
           <text fill={STARS_COLOR} fontSize="10">
-            <tspan x={starX + 16} y={graphY(0.45) - 6}>◄ Oldest known star clusters:</tspan>
-            <tspan x={starX + 16} y={graphY(0.45) + 7}>older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)}</tspan>
-            <tspan x={starX + 16} y={graphY(0.45) + 20}>billion years (a 2023 study)</tspan>
+            <tspan x={starX + 16} y={graphY(0.45) - 6}>◄ Oldest objects, 2023 study:</tspan>
+            <tspan x={starX + 16} y={graphY(0.45) + 7}>each older than about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)}</tspan>
+            <tspan x={starX + 16} y={graphY(0.45) + 20}>billion years (its selection)</tspan>
           </text>
         </g>
       )}
@@ -327,7 +327,7 @@ export function Part1GraphCaption({ started, arrived }: { started: boolean; arri
           </p>
           <ul style={listStyle}>
             <li>
-              It marks <strong>about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years</strong>, a lower limit for the age of the oldest known star clusters, from a 2023 study (<strong>measured by others</strong>; it depends on the model the study used). A universe cannot be younger than the things inside it, like a pot that cannot have been boiling for longer than the stove has existed. So a dot to the <em>left</em> of the grey line describes a universe too young to be the real one. A dot to the right passes the test, but that only shows it is not too young, not that its age is exactly right. Treat the line as a rough test.
+              It marks <strong>about {(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)} billion years</strong>, the cut a 2023 study (Cimatti and Moresco) used to select the oldest stars, clusters and white dwarfs for its sample (<strong>measured by others</strong>; the study assumes a matter share of 0.3). A universe cannot be younger than the objects inside it, like a pot that cannot have been boiling for longer than the stove has existed. So a dot to the <em>left</em> of the grey line describes a universe too young to be the real one. A dot to the right passes the test, but that only shows it is not too young, not that its age is exactly right. Treat the line as a rough test.
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
@@ -357,7 +357,7 @@ export function Part1GraphCaption({ started, arrived }: { started: boolean; arri
               {
                 look: 'the grey dotted line against the blue dot',
                 means: `the blue dot (${billions(matterAge)}) is about ${((OLDEST_STARS_AGE_YEARS - matterAge) / 1e9).toFixed(1)} billion years to the left of the grey line (${(OLDEST_STARS_AGE_YEARS / 1e9).toFixed(1)}).`,
-                matters: 'a universe younger than the stars inside it cannot be the real one.',
+                matters: 'a universe younger than the oldest objects inside it cannot be the real one.',
               },
               {
                 look: 'the green dot against the grey line',
