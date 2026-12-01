@@ -27,7 +27,6 @@ import { CaptionBox, LookFor } from './TidalEffectExperiment'
 const PANEL_WIDTH = 400
 const PANEL_HEIGHT = 584
 const CENTER_X = 200
-const CENTER_Y = 340 // the center of the black hole
 const AREA_TOP = 66
 const AREA_BOTTOM = 360
 const ZOOM_MARGIN = 1.08
@@ -239,7 +238,9 @@ export function FallPanel({
   const finished = progress >= 1
   const stretch = stretchInG(result.preset.massSolarMasses, state.r)
 
-  const y = (r: number) => CENTER_Y - r * pixelsPerHorizonRadius
+  // The center of the black hole sits one horizon radius above the bottom of the drawing area, so the whole disc shows (it was cut off before).
+  const centerY = AREA_TOP + ZOOM_MARGIN * start * pixelsPerHorizonRadius
+  const y = (r: number) => centerY - r * pixelsPerHorizonRadius
   const releaseY = y(start)
   const travelerY = y(state.r)
   const clockText = (horizonLightTimes: number) =>
@@ -312,7 +313,7 @@ export function FallPanel({
         <line x1={CENTER_X - 14} y1={releaseY} x2={CENTER_X + 14} y2={releaseY} stroke={REFERENCE_COLOR} strokeWidth={2} />
 
         {/* The black hole and its horizon */}
-        <circle cx={CENTER_X} cy={CENTER_Y} r={pixelsPerHorizonRadius} fill={BLACK_HOLE_COLOR} fillOpacity={0.35} stroke={HORIZON_COLOR} strokeWidth={2} />
+        <circle cx={CENTER_X} cy={centerY} r={pixelsPerHorizonRadius} fill={BLACK_HOLE_COLOR} fillOpacity={0.35} stroke={HORIZON_COLOR} strokeWidth={2} />
 
         {/* The traveler */}
         <circle cx={CENTER_X} cy={travelerY} r={5} fill={TRAVELER_COLOR} stroke="#0b1020" strokeWidth={1.5} />
@@ -325,10 +326,10 @@ export function FallPanel({
       <text x={CENTER_X + 12} y={Math.max(travelerY - 8, AREA_TOP)} fill={TRAVELER_COLOR} fontSize="10">
         traveler
       </text>
-      <text x={CENTER_X - 14} y={Math.min(CENTER_Y - pixelsPerHorizonRadius - 5, AREA_BOTTOM - 4)} fill={HORIZON_COLOR} fontSize="10" textAnchor="end">
+      <text x={CENTER_X - pixelsPerHorizonRadius - 8} y={centerY - 3} fill={HORIZON_COLOR} fontSize="10" textAnchor="end">
         horizon
       </text>
-      <text x={CENTER_X - 14} y={Math.min(CENTER_Y + 14, AREA_BOTTOM - 4)} fill={BLACK_HOLE_COLOR} fontSize="10" textAnchor="end">
+      <text x={CENTER_X - pixelsPerHorizonRadius - 8} y={centerY + 11} fill={BLACK_HOLE_COLOR} fontSize="10" textAnchor="end">
         black hole
       </text>
 
@@ -696,7 +697,8 @@ export function StretchGraph({ presetId, currentR, guess = null }: { presetId: O
 // The zoom of the fall picture: from the center up to a little beyond the release point, with a scale bar.
 export function fallScale(startInHorizonRadii: number) {
   const viewRadius = ZOOM_MARGIN * startInHorizonRadii
-  const pixelsPerHorizonRadius = (CENTER_Y - AREA_TOP) / viewRadius
+  // From the release point down to the bottom of the horizon disc (one more horizon radius below the center), with room for the ring's stroke.
+  const pixelsPerHorizonRadius = (AREA_BOTTOM - 4 - AREA_TOP) / (viewRadius + 1)
   const scaleBarHorizonRadii = [...SCALE_BAR_LENGTHS].reverse().find((n) => n * pixelsPerHorizonRadius <= 120) ?? 1
   return { viewRadius, pixelsPerHorizonRadius, scaleBarHorizonRadii }
 }
