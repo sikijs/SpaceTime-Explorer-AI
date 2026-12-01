@@ -14,6 +14,8 @@ import {
   S2_CLOSEST_APPROACH_KM_UPPER_BOUND,
   S301_CLOSEST_APPROACH_KM,
   checkUpRows,
+  modelEdgeAboveExactPercent,
+  s2DistanceComparedWithEdge,
   farGuessIsModelAnswer,
   farGuessMark,
   guessedLastSafeInHorizonRadii,
@@ -465,5 +467,25 @@ describe('where real orbits sit, in horizon radii', () => {
     expect(m87.lastSafeOrbitKm / 1e9).toBeCloseTo(57.6, 1)
     expect(m87.lastSafeOrbitAu).toBeCloseTo(385, -1)
     for (const row of [stellar, sgr, m87]) expect(row.lastSafeOrbitKm / row.horizonRadiusKm).toBeCloseTo(3, 10)
+  })
+})
+
+describe('added detail: how sure the edge is', () => {
+  it("puts the model's edge 0.84 percent above the exact theory's 3, the same gap the check-up row reads", () => {
+    within(modelEdgeAboveExactPercent(), 0.84, 0.01)
+    expect(modelEdgeAboveExactPercent()).toBeCloseTo((modelEdgeInHorizonRadii() / 3 - 1) * 100, 12)
+    expect(modelEdgeAboveExactPercent()).toBeGreaterThan(0)
+  })
+
+  it('puts S2 at its closest about 467 to 500 times farther out than the edge, from the two published distances', () => {
+    const r = s2DistanceComparedWithEdge()
+    within(r.low, 1400 / 3, 1e-12)
+    within(r.high, 1500 / 3, 1e-12)
+    expect(r.low).toBeLessThan(r.high)
+  })
+
+  it("keeps S2's published distances inside the page's own upper bound, so the ratio cannot exceed it", () => {
+    const bound = S2_CLOSEST_APPROACH_KM_UPPER_BOUND / horizonRadiusKm(BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses)
+    expect(s2DistanceComparedWithEdge().high * 3).toBeLessThan(bound)
   })
 })

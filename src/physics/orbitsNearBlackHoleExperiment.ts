@@ -1,5 +1,6 @@
 import { KM_PER_AU, OBJECT_PRESETS, PUBLISHED, horizonRadiusKm, readAgainstPublished } from './blackHoleSizeExperiment'
 import type { ObjectPreset } from './blackHoleSizeExperiment'
+import { S2_CLOSEST_APPROACH_HORIZON_RADII } from './timeNearBlackHoleExperiment'
 
 // Orbits of a small probe near a non-rotating, uncharged black hole, in the equatorial plane. Two probes are
 // followed with the same nudge: one under ordinary (Newtonian) gravity and one under the exact theory. Each is
@@ -407,4 +408,21 @@ export function lastSafeOrbitRows(): LastSafeOrbitRow[] {
     const km = LAST_SAFE_ORBIT_IN_HORIZON_RADII * horizon
     return { preset, horizonRadiusKm: horizon, lastSafeOrbitKm: km, lastSafeOrbitAu: km / KM_PER_AU }
   })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Added detail (2026-12-01): how sure the edge is. The model's edge lies a little above the exact theory's 3 because the probe is
+// given a small push; this is that gap as a percent (0.84), the number the check-up row already reads. And how much farther out than
+// the edge the star S2 comes at its closest, from the two published distances in Black Holes 2's module (ESO: about 1,500 horizon
+// radii; the GRAVITY paper: about 1,400).
+// ---------------------------------------------------------------------------------------------------------------
+export function modelEdgeAboveExactPercent(): number {
+  return (modelEdgeInHorizonRadii() / LAST_SAFE_ORBIT_IN_HORIZON_RADII - 1) * 100
+}
+
+export function s2DistanceComparedWithEdge(): { low: number; high: number } {
+  return {
+    low: S2_CLOSEST_APPROACH_HORIZON_RADII.gravity2018 / LAST_SAFE_ORBIT_IN_HORIZON_RADII,
+    high: S2_CLOSEST_APPROACH_HORIZON_RADII.eso / LAST_SAFE_ORBIT_IN_HORIZON_RADII,
+  }
 }
