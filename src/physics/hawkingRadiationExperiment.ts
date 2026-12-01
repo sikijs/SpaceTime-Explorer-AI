@@ -324,3 +324,31 @@ export function checkUp(): CheckUpRow[] {
     row('evaporatingNowMass', massForLifetimeKg(UNIVERSE_AGE_YEARS), PUBLISHED.hawking1974EvaporatedByNowMassKg),
   ]
 }
+
+// Added detail (2026-12-01): Page's 1976 careful calculation, for the tutor's point 9. Page, Phys. Rev. D 13, 198 (1976), Eq. 27 (read in his
+// Caltech thesis): for a black hole far heavier than 1e17 g, with only the known massless particles emitted, the lifetime is
+// 2.16e66 (M / Sun)^3 years. The page's simple formula is about ten times longer. Our own arithmetic: the ratio below.
+export const PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS = 2.16e66
+// Page's abstract: a primordial black hole has decayed within the age of the universe only if it started below about 5e14 g (= 5e11 kg; the
+// "+/- 1" is read from scanned text and is not used).
+export const PAGE_1976_EVAPORATED_BY_NOW_MASS_KG = 5e11
+
+// How many times longer this page's 1-Sun lifetime is than Page's (about 9.7).
+export function lifetimeRatioToPage(): number {
+  return lifetimeYears(SUN_MASS_KG) / PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS
+}
+
+// How many times smaller this page's "evaporating now" mass is than Page's (about 2.9).
+export function evaporatingNowMassRatioToPage(): number {
+  return PAGE_1976_EVAPORATED_BY_NOW_MASS_KG / massForLifetimeKg(UNIVERSE_AGE_YEARS)
+}
+
+// Yin, Cheng and Visinelli, Phys. Dark Univ. 54, 102487 (2026), abstract: limits on evaporating primordial black holes for masses
+// 3.2e13 g to 5e14 g, which is 3.2e10 kg to 5e11 kg (our own conversion).
+export const YIN_2026_LIMITS_MASS_RANGE_KG = { low: 3.2e10, high: 5e11 } as const
+
+// Whether this page's "evaporating now" mass lies inside that range (our own arithmetic: 1.73e11 kg does).
+export function evaporatingNowInsideYinRange(): boolean {
+  const m = massForLifetimeKg(UNIVERSE_AGE_YEARS)
+  return m >= YIN_2026_LIMITS_MASS_RANGE_KG.low && m <= YIN_2026_LIMITS_MASS_RANGE_KG.high
+}

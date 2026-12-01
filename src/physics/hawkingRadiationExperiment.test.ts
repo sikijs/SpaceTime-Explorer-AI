@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import source from './hawkingRadiationExperiment.ts?raw'
 import {
+  PAGE_1976_EVAPORATED_BY_NOW_MASS_KG,
+  YIN_2026_LIMITS_MASS_RANGE_KG,
+  evaporatingNowInsideYinRange,
+  PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS,
+  evaporatingNowMassRatioToPage,
+  lifetimeRatioToPage,
   BACKGROUND_KELVIN,
   HAWKING_PRESETS,
   HAWKING_TEMPERATURE_OF_ONE_SUN_KELVIN,
@@ -333,5 +339,36 @@ describe('the check-up against published values (audit update)', () => {
   })
   it('each row\'s ratio is the page value over the published value', () => {
     for (const r of checkUp()) closeTo(r.ratio, r.page / r.published, 1e-12)
+  })
+})
+
+describe('the comparison with Page\'s 1976 calculation (added detail)', () => {
+  it('Page\'s Eq. 27 agrees with itself: 8.66e-27 s per g^3 is 2.16e66 years per Sun^3', () => {
+    closeTo((8.66e-27 * (SUN_MASS_KG * 1000) ** 3) / (365.25 * 86_400), PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS, 5e-3)
+  })
+  it('the page\'s 1-Sun time is about 9.7 times Page\'s, and the ratio is the two times divided', () => {
+    closeTo(lifetimeRatioToPage(), 9.7, 1e-2)
+    closeTo(lifetimeRatioToPage(), lifetimeYears(SUN_MASS_KG) / 2.16e66, 1e-12)
+    expect(lifetimeRatioToPage()).toBeGreaterThan(5)
+    expect(lifetimeRatioToPage()).toBeLessThan(15)
+  })
+  it('both times follow the cube law, so ten times the mass is 1,000 times the time in either', () => {
+    closeTo(lifetimeYears(10 * SUN_MASS_KG) / lifetimeYears(SUN_MASS_KG), 1000, 1e-9)
+    closeTo(lifetimeRatioToPage(), lifetimeYears(10 * SUN_MASS_KG) / (1000 * PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS), 1e-9)
+  })
+  it('Page\'s "evaporating now" mass is 5e11 kg, about 2.9 times the page\'s 1.73e11 kg', () => {
+    expect(PAGE_1976_EVAPORATED_BY_NOW_MASS_KG).toBe(5e11)
+    closeTo(evaporatingNowMassRatioToPage(), 2.89, 1e-2)
+    expect(PAGE_1976_EVAPORATED_BY_NOW_MASS_KG).toBeGreaterThan(massForLifetimeKg(REAL_UNIVERSE_AGE_YEARS))
+  })
+  it('Page\'s lifetime is shorter than the page\'s for 1 Sun', () => {
+    expect(PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS).toBeLessThan(lifetimeYears(SUN_MASS_KG))
+  })
+  it('the page\'s "evaporating now" mass lies inside the 2026 reionization paper\'s mass range (3.2e13 g to 5e14 g, as kilograms)', () => {
+    expect(YIN_2026_LIMITS_MASS_RANGE_KG).toEqual({ low: 3.2e10, high: 5e11 })
+    expect(evaporatingNowInsideYinRange()).toBe(true)
+    const m = massForLifetimeKg(UNIVERSE_AGE_YEARS)
+    expect(m).toBeGreaterThan(3.2e10)
+    expect(m).toBeLessThan(5e11)
   })
 })
