@@ -4,13 +4,17 @@ import {
   FUTURE_GRAPH_MAX_YEARS,
   HUBBLE_RANGE_OLDEST_LIGHT,
   HUBBLE_RANGE_SPACE_TELESCOPES,
+  NASA_SPEED_UP_OTHER_STATEMENTS_YEARS_AGO,
   NASA_SPEED_UP_YEARS_AGO,
   NEXT_DOUBLING_GUESS_YEARS,
   NUMBER_OF_DOUBLINGS_SHOWN,
   PAST_GRAPH_YEARS,
+  PLANCK_CURVATURE_WITH_BAO,
+  PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY,
   PLANCK_MATTER_SHARE,
   PLANCK_MATTER_SHARE_UNCERTAINTY,
   expansionRateAtSize,
+  flatnessGapInPlanckUncertainties,
   farFutureAnswer,
   farFutureMatches,
   farFutureSketch,
@@ -26,6 +30,7 @@ import {
   nextDoublingDistancesInDecades,
   nextDoublingMatches,
   noDarkEnergyUniverse,
+  publishedSpeedUpRangeAllStatementsYearsAgo,
   publishedSpeedUpRangeYearsAgo,
   realUniverse,
   ruleOfSeventy,
@@ -421,5 +426,33 @@ describe('the check-up against published values', () => {
     expect(hubbleRateWithinPublishedValues(70)).toEqual({ spaceTelescopes: true, oldestLight: false, any: true })
     expect(hubbleRateWithinPublishedValues(68)).toEqual({ spaceTelescopes: false, oldestLight: true, any: true })
     expect(hubbleRateWithinPublishedValues(80).any).toBe(false)
+  })
+})
+
+describe('the added detail (2026-11-30): how sure the numbers are', () => {
+  it("NASA's two further statements widen the spread to 4 to 7.5 billion years ago, and the model's 6.14 is inside it, while the Table 1 range is unchanged", () => {
+    expect(NASA_SPEED_UP_OTHER_STATEMENTS_YEARS_AGO.map((n) => n.year)).toEqual([2023, 2006])
+    const all = publishedSpeedUpRangeAllStatementsYearsAgo()
+    expect(all.minYears / BILLION).toBeCloseTo(4, 6)
+    expect(all.maxYears / BILLION).toBeCloseTo(7.5, 6)
+    const table1 = publishedSpeedUpRangeYearsAgo()
+    expect(table1.minYears / BILLION).toBeCloseTo(4.8, 6)
+    expect(table1.maxYears / BILLION).toBeCloseTo(7.5, 6)
+    const yearsAgo = -realUniverse().speedUpYearsFromNow!
+    expect(yearsAgo).toBeGreaterThanOrEqual(all.minYears)
+    expect(yearsAgo).toBeLessThanOrEqual(all.maxYears)
+  })
+
+  it("Planck's curvature, 0.001 +/- 0.002 with BAO, puts a flat universe half an uncertainty below it", () => {
+    expect(PLANCK_CURVATURE_WITH_BAO).toBe(0.001)
+    expect(PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY).toBe(0.002)
+    expect(flatnessGapInPlanckUncertainties()).toBeCloseTo(-0.5, 12)
+  })
+
+  it('the rule of 70 agrees with the settled doubling time to within about 1 percent for the real share', () => {
+    const rule = ruleOfSeventy(L)
+    expect(rule.gapPercent).not.toBeNull()
+    expect(Math.abs(rule.gapPercent!)).toBeLessThan(1.5)
+    expect(relativeError(rule.exactDoublingTimeYears, 11.57 * BILLION)).toBeLessThan(0.002)
   })
 })

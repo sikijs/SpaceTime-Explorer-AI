@@ -280,6 +280,17 @@ export function galaxySpeedKmPerS(distanceTodayMpc: number, relativeSize: number
 export const PLANCK_MATTER_SHARE = 0.315
 export const PLANCK_MATTER_SHARE_UNCERTAINTY = 0.007
 
+// Planck 2018 VI abstract, read verbatim on 2026-11-30: the curvature, 0.001 +/- 0.002, is the joint constraint
+// of Planck's analysis with BAO (galaxy-map) measurements, and is "consistent with a flat universe". Unlike the
+// matter share above, it is not Planck alone.
+export const PLANCK_CURVATURE_WITH_BAO = 0.001
+export const PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY = 0.002
+
+// How far a flat universe (curvature 0) is from that result, in its stated uncertainties (negative: below it).
+export function flatnessGapInPlanckUncertainties(): number {
+  return (0 - PLANCK_CURVATURE_WITH_BAO) / PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY
+}
+
 // How far a matter share is from Planck's, in Planck's stated uncertainties (negative: below it).
 export function matterShareGapInPlanckUncertainties(matterShare: number): number {
   return (matterShare - PLANCK_MATTER_SHARE) / PLANCK_MATTER_SHARE_UNCERTAINTY
@@ -304,6 +315,22 @@ export function publishedSpeedUpRangeYearsAgo(): { minYears: number; maxYears: n
     n.yearsAgoRange ? n.yearsAgoRange : [ASSUMED_AGE_FOR_NASA_2026_ARITHMETIC_YEARS - (n.yearsAfterBigBang ?? 0)],
   )
   return { minYears: Math.min(...values), maxYears: Math.max(...values) }
+}
+
+// Two further statements on the same NASA pages, read in full on 2026-11-30: the 2023-updated Hubble page's body
+// says "about seven billion years ago" (its caption says 7.5), and the 2006 Hubble page's own background list
+// says "4 to 5 billion years ago" (its body says five to six). They are kept apart from NASA_SPEED_UP_YEARS_AGO
+// so that the range used in Table 1 does not change.
+export const NASA_SPEED_UP_OTHER_STATEMENTS_YEARS_AGO: Array<{ year: number; where: string; yearsAgoRange: [number, number] }> = [
+  { year: 2023, where: 'body of the Hubble page', yearsAgoRange: [7e9, 7e9] },
+  { year: 2006, where: "the Hubble page's own background list", yearsAgoRange: [4e9, 5e9] },
+]
+
+// The spread of every NASA statement above, the first three and these two.
+export function publishedSpeedUpRangeAllStatementsYearsAgo(): { minYears: number; maxYears: number } {
+  const first = publishedSpeedUpRangeYearsAgo()
+  const others = NASA_SPEED_UP_OTHER_STATEMENTS_YEARS_AGO.flatMap((n) => n.yearsAgoRange)
+  return { minYears: Math.min(first.minYears, ...others), maxYears: Math.max(first.maxYears, ...others) }
 }
 
 // The model's speed-up as years after the Big Bang (null where it never happens).
