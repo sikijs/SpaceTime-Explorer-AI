@@ -9,6 +9,8 @@ import {
   clockReadingsAt,
   exactSlowingFactor,
   firstOrderSlowingFactor,
+  howFarTested,
+  S2_CLOSEST_APPROACH_HORIZON_RADII,
   runTimeNearBlackHoleExperiment,
   surfaceSlowing,
   APPROXIMATION_ACCURATE_WITHIN_PERCENT,
@@ -402,5 +404,52 @@ describe('audit update: how strong gravity is, and how big the horizons are', ()
     const h = horizonComparisons()
     expect(h.stellarHorizonKm).toBe(horizonRadiusKm(BLACK_HOLE_PRESETS[0].massSolarMasses))
     expect(h.m87HorizonKm).toBe(horizonRadiusKm(BLACK_HOLE_PRESETS[2].massSolarMasses))
+  })
+})
+
+describe('added detail: how far from a horizon the formula has been tested', () => {
+  const rows = howFarTested()
+  const byId = (id: string) => rows.find((r) => r.id === id)!
+
+  it('has the four rows, in order: Earth, S2 by ESO, S2 by the GRAVITY paper, and the Part 1 clock', () => {
+    expect(rows.map((r) => r.id)).toEqual(['earth-surface', 's2-eso', 's2-gravity-2018', 'part-one'])
+  })
+
+  it("puts Earth's surface about 700 million horizon radii out, slowed by less than one part in a billion", () => {
+    within(byId('earth-surface').distanceInHorizonRadii, 7.2e8, 0.02)
+    expect(byId('earth-surface').fractionSlower).toBeLessThan(1e-9)
+    expect(byId('earth-surface').fractionSlower).toBeGreaterThan(0)
+  })
+
+  it("agrees with the page's own surface-slowing numbers for Earth", () => {
+    expect(byId('earth-surface').exactFactor).toBeCloseTo(surfaceSlowing('earth').exactFactor, 15)
+  })
+
+  it('gives S2 the published 1,500 (ESO) and 1,400 (GRAVITY paper) horizon radii, with factors 0.99967 and 0.99964', () => {
+    expect(S2_CLOSEST_APPROACH_HORIZON_RADII).toEqual({ eso: 1500, gravity2018: 1400 })
+    expect(byId('s2-eso').exactFactor).toBeCloseTo(0.99967, 5)
+    expect(byId('s2-gravity-2018').exactFactor).toBeCloseTo(0.99964, 5)
+  })
+
+  it('keeps the two published S2 distances inside the "less than 20 billion km" bound (about 1,570 radii)', () => {
+    const bound = s2ClosestApproachInHorizonRadiiUpperBound()
+    expect(S2_CLOSEST_APPROACH_HORIZON_RADII.eso).toBeLessThan(bound)
+    expect(S2_CLOSEST_APPROACH_HORIZON_RADII.gravity2018).toBeLessThan(bound)
+    within(bound, 1570, 0.01)
+  })
+
+  it("takes the Part 1 row from the page's fixed run: 1.01 radii, factor 0.0995", () => {
+    expect(byId('part-one').distanceInHorizonRadii).toBe(PART_ONE_DISTANCE_IN_HORIZON_RADII)
+    within(byId('part-one').exactFactor, 0.0995, 0.001)
+  })
+
+  it('has every factor between 0 and 1 and orders the rows from the weakest field to the strongest', () => {
+    for (const r of rows) {
+      expect(r.exactFactor).toBeGreaterThan(0)
+      expect(r.exactFactor).toBeLessThan(1)
+      expect(r.fractionSlower).toBeCloseTo(1 - r.exactFactor, 15)
+    }
+    expect(byId('earth-surface').fractionSlower).toBeLessThan(byId('s2-eso').fractionSlower)
+    expect(byId('s2-gravity-2018').fractionSlower).toBeLessThan(byId('part-one').fractionSlower)
   })
 })

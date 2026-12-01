@@ -233,7 +233,7 @@ export function gpsCheckUpRow(): { found: number; published: number; percentDiff
 }
 
 // How far out the star S2 came at its closest approach to Sgr A* in 2018, in Sgr A*'s horizon radii. ESO (eso1825)
-// says "less than 20 billion kilometres", so this is an upper bound. Held back from the page until the owner approves it.
+// says "less than 20 billion kilometres", so this is an upper bound. Used on the page from the added-detail pass of 2026-12-01 (tutor point 8).
 export const S2_CLOSEST_APPROACH_KM_UPPER_BOUND = 20e9
 export function s2ClosestApproachInHorizonRadiiUpperBound(): number {
   const sgr = OBJECT_PRESETS.find((p) => p.id === 'sgr-a-star')
@@ -313,4 +313,35 @@ export function horizonComparisons(): HorizonComparisons {
     m87HorizonAu: m87 / KM_PER_AU,
     m87HorizonInNeptuneOrbits: m87 / KM_PER_AU / NEPTUNE_ORBIT_AU,
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Added detail (2026-12-01): how far from a horizon the exact formula has been tested. S2's closest approach to Sagittarius A*
+// in horizon (Schwarzschild) radii, as two published figures that differ: ESO's release eso1825 (26 July 2018) says "about 1500
+// times the Schwarzschild radius"; the GRAVITY paper (arXiv 1807.09409, abstract) says "120 AU, ~1400 Schwarzschild radii".
+// Both were relayed by a summarising fetch tool. The page shows both.
+// ---------------------------------------------------------------------------------------------------------------
+export const S2_CLOSEST_APPROACH_HORIZON_RADII = { eso: 1500, gravity2018: 1400 }
+
+export interface TestedDistanceRow {
+  id: 'earth-surface' | 's2-eso' | 's2-gravity-2018' | 'part-one'
+  label: string
+  distanceInHorizonRadii: number
+  exactFactor: number
+  fractionSlower: number
+}
+
+export function howFarTested(): TestedDistanceRow[] {
+  const earthRadius = OBJECT_PRESETS.find((p) => p.id === 'earth')!
+  const earthDistance = (earthRadius.realRadiusKm as number) / horizonRadiusKm(earthRadius.massSolarMasses)
+  const row = (id: TestedDistanceRow['id'], label: string, distanceInHorizonRadii: number): TestedDistanceRow => {
+    const exactFactor = exactSlowingFactor(distanceInHorizonRadii)
+    return { id, label, distanceInHorizonRadii, exactFactor, fractionSlower: 1 - exactFactor }
+  }
+  return [
+    row('earth-surface', "Earth's surface", earthDistance),
+    row('s2-eso', 'S2 at its closest to Sagittarius A* (ESO)', S2_CLOSEST_APPROACH_HORIZON_RADII.eso),
+    row('s2-gravity-2018', 'S2 at its closest to Sagittarius A* (GRAVITY paper)', S2_CLOSEST_APPROACH_HORIZON_RADII.gravity2018),
+    row('part-one', "This page's Part 1 clock", PART_ONE_DISTANCE_IN_HORIZON_RADII),
+  ]
 }
