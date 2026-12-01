@@ -10,6 +10,7 @@ import {
   exactSlowingFactor,
   firstOrderSlowingFactor,
   guessHeightForJustOutside,
+  howFarTested,
   justOutsideGuessIsModelAnswer,
   massGuessIsModelAnswer,
   simpleAgainstExactRows,
@@ -257,6 +258,12 @@ export function TimeNearBlackHoleExplanation({
   const two = rows[1]
   const near = rows[2]
   const earth = surfaceSlowing('earth')
+  const tested = howFarTested()
+  const testedRow = (id: string) => tested.find((r) => r.id === id)!
+  const s2Eso = testedRow('s2-eso')
+  const s2Paper = testedRow('s2-gravity-2018')
+  const earthTested = testedRow('earth-surface')
+  const partOneTested = testedRow('part-one')
   const sun = surfaceSlowing('sun')
   const neutronStar = surfaceSlowing('neutron-star')
   const justOutsideMatch = justOutsideGuessIsModelAnswer(predictedJustOutside)
@@ -448,6 +455,83 @@ export function TimeNearBlackHoleExplanation({
               <li>The neutron star’s size is a rounded value, and the stellar black hole’s mass of 10 Suns is an illustrative round value.</li>
               <li>The exact formula has been tested by clocks on Earth and by light from a star near our galaxy’s black hole, but not at a horizon.</li>
             </ul>
+          </Section>
+
+          <Section title="8. How far has this formula been tested?">
+            <p style={paragraphStyle}>
+              The exact slowing factor √(1 − r_s ÷ r) has been checked many times, but never close to a horizon. Here is how far from one each test was, in
+              horizon radii (the distance of Black Holes 1).
+            </p>
+            <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+              <table style={{ borderCollapse: 'collapse', marginBottom: '0.75rem' }}>
+                <thead>
+                  <tr>
+                    {['Test', 'Distance from the centre, in horizon radii', 'Slowing factor', 'What was found'].map((h) => (
+                      <th key={h} style={{ ...cellStyle, textAlign: 'left', borderBottom: '1px solid #ccc' }}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style={cellStyle}>Clocks on Earth (NIST 2010, JILA 2022, GPS)</td>
+                    <td style={cellStyle}>about {Math.round(earthTested.distanceInHorizonRadii / 1e7) * 10} million (Earth’s surface)</td>
+                    <td style={cellStyle}>about {earthTested.exactFactor.toFixed(10)}</td>
+                    <td style={cellStyle}>the clocks agreed with the formula (the three real tests on this page)</td>
+                  </tr>
+                  <tr>
+                    <td style={cellStyle}>The star S2 at its closest to Sagittarius A*, 2018</td>
+                    <td style={cellStyle}>
+                      about {formatNumber(s2Paper.distanceInHorizonRadii)} to {formatNumber(s2Eso.distanceInHorizonRadii)}
+                    </td>
+                    <td style={cellStyle}>
+                      about {s2Paper.exactFactor.toFixed(5)} to {s2Eso.exactFactor.toFixed(5)}
+                    </td>
+                    <td style={cellStyle}>
+                      light stretched by gravity, agreeing with the theory: the paper gives f = 0.90 ± 0.09 (statistical) ± 0.15 (systematic), where 0 is the
+                      old Newtonian answer and 1 is Einstein’s
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={cellStyle}>The hovering clock in Part 1 of this page</td>
+                    <td style={cellStyle}>{partOneTested.distanceInHorizonRadii}</td>
+                    <td style={cellStyle}>{partOneTested.exactFactor.toFixed(4)}</td>
+                    <td style={cellStyle}>not a measurement: this is what the formula says</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style={paragraphStyle}>
+              Reading it: the best test of this effect near a black hole slowed time by about {(s2Eso.fractionSlower * 100).toFixed(2)} to{' '}
+              {(s2Paper.fractionSlower * 100).toFixed(2)} percent. The clock in Part 1 is slowed to about a tenth ({partOneTested.exactFactor.toFixed(4)}).
+              Nobody has yet tested the formula where it matters most, so what it says about a hovering clock at {partOneTested.distanceInHorizonRadii} horizon
+              radii is a prediction from a theory that has passed every test so far, not a measurement. Why it matters: a prediction that has passed every test
+              is strong, and it is still a different thing from a result.
+            </p>
+            <p style={smallStyle}>
+              Where the numbers come from: ESO’s release (eso1825, 26 July 2018) says S2 passed “at a distance of less than 20 billion kilometres” from the black
+              hole, “about 1500 times the Schwarzschild radius”. The GRAVITY paper (arXiv 1807.09409) says “120 AU, ~1400 Schwarzschild radii”, “z ~ 200 km/s / c”
+              and “f = 0.90 +/- 0.09 (stat) +/- 0.15 (sys)”. The two sources differ, so both are shown. The distance for Earth and every factor are calculated here
+              from the formula.
+            </p>
+          </Section>
+
+          <Section title="9. What would a faraway watcher see?">
+            <p style={paragraphStyle}>
+              A faraway watcher cannot see a clock’s face directly: they receive signals from it. The closer the clock hovers to the horizon, the more slowly it
+              ticks, so the farther apart its ticks arrive. NASA says the same of something nearing the horizon: it “appears to start moving infinitely slower
+              until the object will appear completely frozen”. That statement is about an object that is falling in, which is not what this page shows. Black
+              Holes 5 asks what a falling traveler feels, and Black Holes 6 asks what a watcher sees of the fall. A comparison from daily life: a film played in
+              slow motion, slower and slower. (The colour of the light is Black Holes 7’s subject.)
+            </p>
+          </Section>
+
+          <Section title="10. Where this goes next">
+            <p style={paragraphStyle}>
+              Four questions are waiting: what orbits are possible near a black hole (Black Holes 3), what happens to light (Black Holes 4), what falling in
+              feels like (Black Holes 5), and what a watcher sees of the fall (Black Holes 6), then what happens to the colour of the light (Black Holes 7).
+            </p>
           </Section>
 
           <Section title="What to take away">

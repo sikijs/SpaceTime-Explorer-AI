@@ -586,7 +586,7 @@ export function TimeNearBlackHoleIntro() {
 export function TimeNearBlackHoleRealTests() {
   return (
     <div style={{ margin: '1.25rem 0 1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Where to read about these tests (as of November 2026)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Where to read about these tests (as of December 2026)</h4>
       <p style={{ margin: '0 0 0.5rem' }}>
         These are the tests described above, with where each was reported, and one more that reaches nearer to a black hole: ESO’s 2018
         measurement of light from a star passing our galaxy’s central black hole.
@@ -913,6 +913,42 @@ export function DistanceTable({ presetId }: { presetId: ObjectPreset['id'] }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+// Added detail (2026-12-01): links shown after the tutor's explanation, so that they cannot give away the guesses. Each page was
+// fetched by a helper with a summarising tool; the arXiv page's abstract was read, the PDF was not.
+export function TimeNearBlackHoleGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>
+        The paper and the releases behind section 8 of the tutor&rsquo;s explanation, and a newer clock experiment. All links open in a new
+        tab.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/1807.09409">
+            GRAVITY Collaboration, &ldquo;Detection of the gravitational redshift in the orbit of the star S2 near the Galactic centre massive black
+            hole&rdquo;
+          </Ext>{' '}
+          (2018): the paper behind the S2 test, with the 1,400 horizon radii. Only the abstract page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.eso.org/public/news/eso2006/">
+            ESO, &ldquo;ESO Telescope Sees Star Dance Around Supermassive Black Hole, Proves Einstein Right&rdquo;
+          </Ext>{' '}
+          (16 April 2020): the next test, of the star&rsquo;s orbit turning in a rosette shape, over 27 years.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks">
+            NIST, &ldquo;Putting Einstein to the Test With the World&rsquo;s Most Accurate Clocks&rdquo;
+          </Ext>{' '}
+          (25 February 2026): a 2025 experiment comparing two of the best clocks about 2,500 metres apart in height, on a Colorado mountain. The
+          page describes the experiment and states no result.
+        </li>
+      </ul>
     </div>
   )
 }

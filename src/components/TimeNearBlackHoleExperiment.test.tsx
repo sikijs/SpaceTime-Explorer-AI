@@ -9,7 +9,7 @@ import {
 import type { ApproximationGuess, JustOutsideGuess, MassGuess } from '../physics/timeNearBlackHoleExperiment'
 import { TimeNearBlackHoleExperiment } from './TimeNearBlackHoleExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
-import { BlackHoleOptionsNote, DistanceTable, PartTwoGuide, TimeNearBlackHoleIntro, TimeNearBlackHoleLinks, TimeNearBlackHoleRealTests, timeNearBlackHoleWordsEntries } from './TimeNearBlackHoleIntro'
+import { BlackHoleOptionsNote, DistanceTable, PartTwoGuide, TimeNearBlackHoleGoingFurther, TimeNearBlackHoleIntro, TimeNearBlackHoleLinks, TimeNearBlackHoleRealTests, timeNearBlackHoleWordsEntries } from './TimeNearBlackHoleIntro'
 import {
   ClocksPicture,
   FactorPicture,
@@ -58,7 +58,7 @@ describe('Black Holes 2 renders (at rest)', () => {
     expect(html.indexOf('Words and formulas: click to open')).toBeLessThan(html.indexOf('Want to know more?'))
     expect(html.indexOf('Words and formulas: click to open')).toBeGreaterThan(html.indexOf('Where to read about these tests'))
     expect(html).toContain('Want to know more?')
-    expect(html).toContain('Where to read about these tests (as of November 2026)')
+    expect(html).toContain('Where to read about these tests (as of December 2026)')
     for (const href of [
       'nist.gov/news-events/news/2010/09/nist-pair-aluminum-atomic-clocks-reveal-einsteins-relativity-personal',
       'nist.gov/news-events/news/2022/02/jila-atomic-clocks-measure-einsteins-general-relativity-millimeter-scale',
@@ -901,5 +901,54 @@ describe('Part 4, the tutor', () => {
     expect(text).toContain('thought experiment')
     expect(text).not.toMatch(/\bnot close\b/)
     expect(text).not.toContain('NaN')
+  })
+})
+
+describe('added detail (2026-12-01): tutor sections 8 to 10 and the links after the tutor', () => {
+  const html = render(createElement(TimeNearBlackHoleExplanation, { predictedJustOutside: 'tenth', predictedMass: 'same', predictedApproximation: 'worse-closer' }))
+
+  it('has sections 8 to 10, after the honest limits and before "What to take away"', () => {
+    const at = (t: string) => html.indexOf(t)
+    for (const t of ['8. How far has this formula been tested?', '9. What would a faraway watcher see?', '10. Where this goes next']) expect(at(t)).toBeGreaterThan(-1)
+    expect(at('7. The honest limits')).toBeLessThan(at('8. How far has this formula been tested?'))
+    expect(at('10. Where this goes next')).toBeLessThan(at('What to take away'))
+  })
+
+  it('section 8 gives the tested distances and factors from the module, and both S2 figures', () => {
+    expect(html).toContain('about 720 million (Earth’s surface)')
+    expect(html).toContain('about 0.9999999993')
+    expect(html).toContain('about 1,400 to 1,500')
+    expect(html).toContain('about 0.99964 to 0.99967')
+    expect(html).toContain('about 0.03 to 0.04 percent')
+    expect(html).toContain('f = 0.90 ± 0.09 (statistical) ± 0.15 (systematic)')
+    expect(html).toContain('about 1500 times the Schwarzschild radius')
+    expect(html).toContain('120 AU, ~1400 Schwarzschild radii')
+    expect(html).toContain('not a measurement: this is what the formula says')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('section 9 says the NASA sentence is about a falling object and points to Black Holes 5, 6 and 7', () => {
+    expect(html).toContain('appears to start moving infinitely slower until the object will appear completely frozen')
+    expect(html).toContain('That statement is about an object that is falling in, which is not what this page shows')
+    for (const n of ['Black Holes 5', 'Black Holes 6', 'Black Holes 7']) expect(html).toContain(n)
+  })
+
+  it('section 10 names Black Holes 3 to 7', () => {
+    for (const n of ['Black Holes 3', 'Black Holes 4', 'Black Holes 5', 'Black Holes 6', 'Black Holes 7']) expect(html).toContain(n)
+  })
+
+  it('"Going further" has three links that open in a new tab: the GRAVITY paper, ESO eso2006 and NIST\'s 2026 blog', () => {
+    const links = render(createElement(TimeNearBlackHoleGoingFurther))
+    expect(count(links, 'target="_blank"')).toBe(3)
+    for (const u of ['arxiv.org/abs/1807.09409', 'eso.org/public/news/eso2006', 'nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks']) expect(links).toContain(u)
+    expect(links).toContain('states no result')
+  })
+
+  it('the tutor shows none of it before the explanation, and the page at rest has no "Going further"', () => {
+    const tutor = render(createElement(TimeNearBlackHoleTutor, { predictedJustOutside: 'tenth', predictedMass: 'same', predictedApproximation: 'worse-closer' }))
+    expect(tutor).not.toContain('How far has this formula been tested?')
+    const page = render(createElement(TimeNearBlackHoleExperiment, {}))
+    expect(page).not.toContain('Going further')
+    expect(page).not.toContain('How far has this formula been tested?')
   })
 })

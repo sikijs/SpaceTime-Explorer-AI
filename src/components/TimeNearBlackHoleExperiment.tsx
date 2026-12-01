@@ -23,6 +23,7 @@ import {
   DistanceTable,
   GuessNotes,
   PartTwoGuide,
+  TimeNearBlackHoleGoingFurther,
   TimeNearBlackHoleIntro,
   TimeNearBlackHoleLinks,
   timeNearBlackHoleWordsEntries,
@@ -160,6 +161,7 @@ export function TimeNearBlackHoleExperiment({ onComplete, onTutorComplete }: Tim
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setJustOutsideGuess(null)
     setMassGuess(null)
@@ -171,6 +173,7 @@ export function TimeNearBlackHoleExperiment({ onComplete, onTutorComplete }: Tim
     setDistance(DEFAULT_DISTANCE)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = justOutsideGuess !== null || massGuess !== null || approximationGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -527,8 +530,12 @@ export function TimeNearBlackHoleExperiment({ onComplete, onTutorComplete }: Tim
               predictedJustOutside={justOutsideGuess}
               predictedMass={massGuess}
               predictedApproximation={approximationGuess}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <TimeNearBlackHoleGoingFurther />}
           </>
         )}
       </div>
