@@ -13,7 +13,7 @@ import type { ColorChoice, ColorOfTheFallResult, MassChoice, VisibleChoice } fro
 import type { ObjectPreset } from '../physics/blackHoleSizeExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
-import { ColorOfTheFallHeldBackLinks, ColorOfTheFallIntro, ColorOfTheFallLinks, GuessNotes, colorOfTheFallWordsEntries } from './ColorOfTheFallIntro'
+import { ColorOfTheFallGoingFurther, ColorOfTheFallHeldBackLinks, ColorOfTheFallIntro, ColorOfTheFallLinks, GuessNotes, colorOfTheFallWordsEntries } from './ColorOfTheFallIntro'
 import { COLOR_CHOICES, COLOR_QUESTION, MASS_CHOICES, MASS_QUESTION, VISIBLE_CHOICES, VISIBLE_QUESTION, colorLabel, massLabel, visibleLabel } from './ColorOfTheFallChoices'
 import { ColorStrip, GraphCaption, StripCaption, WavelengthGraph, formatDistance, formatMass, formatWavelength, withBand } from './ColorOfTheFallPictures'
 import { ColorOfTheFallResults } from './ColorOfTheFallResults'
@@ -118,6 +118,7 @@ export function ColorOfTheFallExperiment({ onComplete, onTutorComplete }: ColorO
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setColorGuess(null)
     setVisibleGuess(null)
@@ -129,6 +130,7 @@ export function ColorOfTheFallExperiment({ onComplete, onTutorComplete }: ColorO
     setStart(DEFAULT_START)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = colorGuess !== null || visibleGuess !== null || massGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -366,7 +368,12 @@ export function ColorOfTheFallExperiment({ onComplete, onTutorComplete }: ColorO
             <PartHeader color="#0066cc" title="Part 4: The tutor">
               The tutor asks three questions, one at a time: what you saw, how your three guesses compare with the pictures, and one question about two things that both seem true. Then it goes through your three guesses and explains. The tutor’s questions are not marked.
             </PartHeader>
-            <ColorOfTheFallTutor key={tutorKey} predictedColor={colorGuess} predictedVisible={visibleGuess} predictedMass={massGuess} onExplained={() => onTutorComplete?.()} />
+            <ColorOfTheFallTutor key={tutorKey} predictedColor={colorGuess} predictedVisible={visibleGuess} predictedMass={massGuess} onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
+            />
+            {tutorExplained && <ColorOfTheFallGoingFurther />}
           </>
         )}
       </div>

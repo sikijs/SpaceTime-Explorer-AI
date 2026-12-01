@@ -324,3 +324,24 @@ export function GuessNotes({ n }: { n: 1 | 2 | 3 }) {
     </p>
   )
 }
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first (as relayed by a fetch tool).
+export function ColorOfTheFallGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Pages behind the measured redshifts in point 8 of the tutor’s explanation. All three links open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://esahubble.org/news/heic0516/">ESA/Hubble, “Astronomers use Hubble to ‘weigh’ Dog Star’s companion”</Ext> (13 December 2005): a plain page on the redshift of a white dwarf’s light. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.chandra.harvard.edu/photo/2020/lmxb/">NASA/Chandra, “Einstein’s Theory of Relativity, Critical for GPS, Seen in Distant Stars”</Ext> (22 October 2020): redshifted iron and silicon signatures in a neutron-star system. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.xrism.jaxa.jp/en/topics/science/1249">XRISM (JAXA), “Probing Spacetime Distortion around a Black Hole”</Ext> (28 January 2026): light from near the black hole in the galaxy MCG–6-30-15. The page was read; it is a mission page, not NASA or ESA.
+        </li>
+      </ul>
+    </div>
+  )
+}

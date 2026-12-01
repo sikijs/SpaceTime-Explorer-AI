@@ -5,7 +5,7 @@ import { colorGuessMarker, massGuessMarker, runColorOfTheFallExperiment, runPart
 import type { ColorChoice, MassChoice, VisibleChoice } from '../physics/colorOfTheFallExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { ColorOfTheFallExperiment } from './ColorOfTheFallExperiment'
-import { ColorOfTheFallHeldBackLinks, ColorOfTheFallIntro, ColorOfTheFallLinks, GuessNotes, colorOfTheFallWordsEntries } from './ColorOfTheFallIntro'
+import { ColorOfTheFallGoingFurther, ColorOfTheFallHeldBackLinks, ColorOfTheFallIntro, ColorOfTheFallLinks, GuessNotes, colorOfTheFallWordsEntries } from './ColorOfTheFallIntro'
 import { ColorStrip, GraphCaption, StripCaption, WavelengthGraph } from './ColorOfTheFallPictures'
 import { ColorOfTheFallResults } from './ColorOfTheFallResults'
 import { ColorOfTheFallExplanation, ColorOfTheFallTutor } from './ColorOfTheFallTutor'
@@ -338,5 +338,41 @@ describe('Part 4, the tutor', () => {
     expect(html).toContain('S2')
     expect(html).not.toContain('NaN')
     expect(html).not.toMatch(/Experiment [0-9]/)
+  })
+})
+
+describe('Black Holes 7, added detail (2026-12-01)', () => {
+  const explained = render(createElement(ColorOfTheFallExplanation, { predictedColor: 'no-limit', predictedVisible: 'well-before', predictedMass: 'same' }))
+
+  it('adds point 8 (has it been seen, and how well, with the limit) and point 9 (where next) after point 7', () => {
+    expect(explained.indexOf('7. This finishes a loose end')).toBeLessThan(explained.indexOf('8. Has the stretching of light been seen, and how well?'))
+    expect(explained.indexOf('8. Has the stretching')).toBeLessThan(explained.indexOf('9. Where this goes next.'))
+    for (const text of ['Sirius B', 'z ~ 200 km/s / c', 'about 0.07 percent', 'f = 0.90 +/- 0.09 (stat) +/- 0.15 (sys)', 'a real test but not a precise one', 'XRISM', 'Nobody has watched a lamp fall toward a horizon', 'Black Holes 8', 'Black Holes 9']) expect(explained).toContain(text)
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('does not teach spin or brightness in the new points', () => {
+    const added = explained.slice(explained.indexOf('8. Has the stretching'))
+    expect(added).not.toMatch(/brightness|dimmer|frame dragging|spin rate/i)
+  })
+
+  it('"Going further" has three links that open in a new tab, and says XRISM is a mission page', () => {
+    const html = render(createElement(ColorOfTheFallGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const href of ['heic0516', 'chandra.harvard.edu/photo/2020/lmxb', 'xrism.jaxa.jp/en/topics/science/1249']) expect(html).toContain(href)
+    expect(html).toContain('not NASA or ESA')
+  })
+
+  it('the real-observations block is dated December 2026, has the XRISM item and the two published S2 distances', () => {
+    const html = results('no-limit', 'well-before', 'same')
+    expect(html).toContain('as of December 2026')
+    expect(html).toContain('XRISM')
+    expect(html).toContain('about 1,400 to 1,500 horizon radii from the black hole (two published figures)')
+    expect(html).not.toContain('about 1,400 horizon radii from')
+  })
+
+  it('nothing new appears before the learner has run: no "Going further", no point 8 and no XRISM on the page at rest', () => {
+    const page = render(createElement(ColorOfTheFallExperiment, {}))
+    for (const text of ['Going further', 'Has the stretching of light been seen', 'XRISM']) expect(page).not.toContain(text)
   })
 })

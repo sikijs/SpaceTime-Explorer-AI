@@ -376,7 +376,7 @@ export function ColorOfTheFallResults({ colorGuess, visibleGuess, massGuess, par
           fontSize: '0.875rem',
         }}
       >
-        <h4 style={{ margin: '0 0 0.5rem' }}>Seeing near real black holes (outside the model)</h4>
+        <h4 style={{ margin: '0 0 0.5rem' }}>Seeing near real black holes (outside the model), as of December 2026</h4>
         <p style={{ marginTop: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>This block is outside the model. It describes what NASA, ESO and others have said or observed, and none of it is a falling traveler with a lamp.</p>
         <p style={noteParagraph}>
           <strong>What a far-away watcher is told.</strong> NASA Goddard’s page on a falling explorer (last updated 7 May 2015) says the Watchers “notice that the Explorer now appears to look redder than normal, as light loses energy in its struggle with gravity to pull away from the hole”, which is NASA’s way of putting it, and that just above the horizon “the light has become extremely red and dim”. Nobody has watched a real
@@ -384,7 +384,7 @@ export function ColorOfTheFallResults({ colorGuess, visibleGuess, massGuess, par
         </p>
         <p style={noteParagraph}>
           <strong>A real star near a real black hole.</strong> In 2018 ESO’s telescopes followed the star S2 as it passed Sagittarius A*. ESO says “light from the star is stretched to longer wavelengths by the very strong gravitational field of the black hole”, and that the change “agrees precisely with that predicted by Einstein’s theory of general relativity” (ESO, 26 July 2018; the paper is the GRAVITY Collaboration’s, in Astronomy &amp;
-          Astrophysics Letters). The effect is called <strong>gravitational redshift</strong>. It is small: S2 stays about 1,400 horizon radii from the black hole, so its light changed by only a small fraction of a percent.
+          Astrophysics Letters). The effect is called <strong>gravitational redshift</strong>. It is small: S2 stays about 1,400 to 1,500 horizon radii from the black hole (two published figures), so its light changed by only a small fraction of a percent. In January 2026 the XRISM team of Japan’s space agency reported light from close to the black hole in the galaxy MCG–6-30-15, and said it “is strongly affected by intense gravity, which distorts spacetime and alters the observed wavelengths of the radiation”; the effect comes from the gas’s fast orbit as well as from gravity.
         </p>
         <p style={{ marginTop: 0, marginBottom: 0 }}>
           <strong>How this differs from the model.</strong> S2 does not fall in. Our lamp falls straight in, and the model follows it down to {formatGap(near[2].gap)} horizon radii above the horizon. The real measurement shows that light from near a black hole is stretched. It does not show how far it could be stretched. It also includes
