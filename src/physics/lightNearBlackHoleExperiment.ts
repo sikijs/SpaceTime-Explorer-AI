@@ -450,3 +450,34 @@ export function checkUpRows(): LightCheckUpRow[] {
     },
   ]
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Added detail (2026-12-01): how far in, and how precisely, the bending of light has been tested. A ray that grazes the Sun has an
+// aim equal to the Sun's radius, measured in the Sun's own horizon radii (the same number as Black Holes 1's squeeze needed); the
+// page's simple formula, bend = 2 / aim, then gives the familiar 1.75 arcseconds. The EHT ring diameters are published figures, in
+// millionths of an arcsecond (EHT Paper VI, arXiv 1906.11243: 42 +/- 3; the 2025 variability paper, arXiv 2509.24593: 43.9 +/- 0.6;
+// the Sagittarius A* paper, arXiv 2311.08680: 51.8 +/- 2.3), read in the papers' abstracts through a mirror that returned them as text.
+// ---------------------------------------------------------------------------------------------------------------
+const ARCSECONDS_PER_RADIAN = 180 * 3600 / Math.PI
+
+export function sunEdgeInHorizonRadii(): number {
+  const sun = OBJECT_PRESETS.find((p) => p.id === 'sun')
+  if (!sun || sun.realRadiusKm === null) throw new Error('Sun preset missing')
+  return sun.realRadiusKm / horizonRadiusKm(sun.massSolarMasses)
+}
+
+export function weakFieldBendAtSunEdgeArcseconds(): number {
+  return weakFieldBendRadians(sunEdgeInHorizonRadii()) * ARCSECONDS_PER_RADIAN
+}
+
+export const EHT_RING_MICROARCSECONDS = {
+  'm87-2019': { diameter: 42, uncertainty: 3 },
+  'm87-2017-2021': { diameter: 43.9, uncertainty: 0.6 },
+  'sgr-a-star': { diameter: 51.8, uncertainty: 2.3 },
+} as const
+
+export function ringDiameterUncertaintyPercent(id: keyof typeof EHT_RING_MICROARCSECONDS): number {
+  const ring = EHT_RING_MICROARCSECONDS[id]
+  return (ring.uncertainty / ring.diameter) * 100
+}
+

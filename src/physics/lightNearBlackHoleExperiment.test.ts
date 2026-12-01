@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { horizonRadiusKm } from './blackHoleSizeExperiment'
 import source from './lightNearBlackHoleExperiment.ts?raw'
+import { lightBendingTestNumbers } from './lightBendingExperiment'
+import { runBlackHoleSizeExperiment } from './blackHoleSizeExperiment'
 import {
   BLACK_HOLE_PRESETS,
+  EHT_RING_MICROARCSECONDS,
+  ringDiameterUncertaintyPercent,
+  sunEdgeInHorizonRadii,
+  weakFieldBendAtSunEdgeArcseconds,
   CRITICAL_AIM_IN_HORIZON_RADII,
   MAX_AIM_IN_HORIZON_RADII,
   MIN_AIM_IN_HORIZON_RADII,
@@ -587,5 +593,34 @@ describe('the existing exports are unchanged (Cosmic Horizons 21 imports the cri
   it('still imports only horizonRadiusKm and OBJECT_PRESETS (the new code adds no import)', () => {
     const importLines = source.split('\n').filter((line: string) => line.trim().startsWith('import'))
     expect(importLines).toHaveLength(2)
+  })
+})
+
+describe('added detail: how far in, and how precisely, the bending of light has been tested', () => {
+  it("puts the Sun's edge about 236,000 horizon radii out, the same number as Black Holes 1's squeeze for the Sun", () => {
+    expect(sunEdgeInHorizonRadii()).toBeCloseTo(runBlackHoleSizeExperiment('sun', 1).squeezeNeeded as number, 6)
+    expect(sunEdgeInHorizonRadii()).toBeGreaterThan(235_000)
+    expect(sunEdgeInHorizonRadii()).toBeLessThan(237_000)
+  })
+
+  it("gives the page's own formula, bend = 2 / aim, about 1.75 arcseconds at the Sun's edge, within 0.1 percent of Gravity 8's 1.7505", () => {
+    const bend = weakFieldBendAtSunEdgeArcseconds()
+    expect(Math.abs(bend / lightBendingTestNumbers().grazingRealArcseconds - 1)).toBeLessThan(0.001)
+    expect(bend).toBeGreaterThan(1.74)
+    expect(bend).toBeLessThan(1.76)
+  })
+
+  it('holds the three published EHT ring diameters and turns them into 7.1, 1.4 and 4.4 percent', () => {
+    expect(EHT_RING_MICROARCSECONDS['m87-2019']).toEqual({ diameter: 42, uncertainty: 3 })
+    expect(EHT_RING_MICROARCSECONDS['m87-2017-2021']).toEqual({ diameter: 43.9, uncertainty: 0.6 })
+    expect(EHT_RING_MICROARCSECONDS['sgr-a-star']).toEqual({ diameter: 51.8, uncertainty: 2.3 })
+    expect(ringDiameterUncertaintyPercent('m87-2019')).toBeCloseTo(7.14, 2)
+    expect(ringDiameterUncertaintyPercent('m87-2017-2021')).toBeCloseTo(1.37, 2)
+    expect(ringDiameterUncertaintyPercent('sgr-a-star')).toBeCloseTo(4.44, 2)
+  })
+
+  it('orders the precision: the 2025 M87* figure is the most precise ring, the 2019 one the least', () => {
+    expect(ringDiameterUncertaintyPercent('m87-2017-2021')).toBeLessThan(ringDiameterUncertaintyPercent('sgr-a-star'))
+    expect(ringDiameterUncertaintyPercent('sgr-a-star')).toBeLessThan(ringDiameterUncertaintyPercent('m87-2019'))
   })
 })
