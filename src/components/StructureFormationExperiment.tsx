@@ -178,7 +178,7 @@ function referenceEntries(afterRun: boolean) {
 // ---- links (read on 2026-11-15 through a helper's fetch tool, which returns model summaries; see the draft's source table). The pages
 // that say dark matter clumped first, and the two technical papers that give the growth formula and the 1.686, appear after the first Run
 // (§12), because they say what the tutor asks about. ----
-const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
+export const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://asd.gsfc.nasa.gov/archive/mather/cobe/science.html',
     label: 'NASA GSFC: COBE science results',

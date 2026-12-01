@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { GrowthGuess, HeadStartGuess } from '../physics/structureFormationExperiment'
-import { LINKS_AFTER, StructureFormationExperiment } from './StructureFormationExperiment'
+import { LINKS_AFTER, LINKS_BEFORE, StructureFormationExperiment } from './StructureFormationExperiment'
 import { ExcessCaption, ExcessGraph, GrowthGraph, NeededSizeCaption, NeededSizePicture, Part1GrowthCaption, StripCaption, StripPicture } from './StructureFormationPictures'
 import { StructureFormationResults } from './StructureFormationResults'
 import { StructureFormationExplanation, StructureFormationTutor, tutorPrompt } from './StructureFormationTutor'
@@ -368,6 +368,17 @@ describe('Cosmology 9, added detail (2026-11-30): tutor points 8 to 11, the map 
     ])
       expect(hrefs.some((h) => h.includes(part))).toBe(true)
     for (const l of LINKS_AFTER) expect(l.href.startsWith('https://')).toBe(true)
+  })
+
+  it('shows every before-run link with its visible label, and every link in both lists has a label and a plain description', () => {
+    for (const l of LINKS_BEFORE) {
+      expect(html).toContain(`href="${l.href}"`)
+      expect(html).toContain(l.label.replace(/&/g, '&amp;'))
+    }
+    for (const l of [...LINKS_BEFORE, ...LINKS_AFTER]) {
+      expect(l.label.trim().length).toBeGreaterThan(10)
+      expect(String(l.what).trim().length).toBeGreaterThan(10)
+    }
   })
 
   it('the map caption\'s second look-for item says the normal matter follows the dark matter and points back to point 4', () => {
