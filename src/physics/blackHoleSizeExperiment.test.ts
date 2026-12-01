@@ -5,11 +5,13 @@ import {
   MASS_SCALING_GUESS_RATIO,
   OBJECT_PRESETS,
   PUBLISHED,
+  PUBLISHED_MASS_UNCERTAINTY,
   SUN_RADIUS_GUESS_KM,
   checkUpRows,
   compareHorizonsOfSunAndThousandSuns,
   guessInHorizonRadii,
   guessedLargeHorizonKm,
+  horizonWithUncertainty,
   massScalingGuessIsModelAnswer,
   objectCards,
   percentDifference,
@@ -343,5 +345,43 @@ describe('audit update: the escape-speed check with the real Sun', () => {
   it("agrees with Earth's published escape speed worked out from its mass and radius (an independent check on 11.186)", () => {
     const earthEscapeSI = Math.sqrt((2 * G_SI * 5.9722e24) / (6_371_000)) / 1000
     within(PUBLISHED.earthEscapeSpeedKmPerS, earthEscapeSI, 0.001)
+  })
+})
+
+describe('added detail: how sure the horizon radius is', () => {
+  const m87 = horizonWithUncertainty('m87-star')
+  const sgr = horizonWithUncertainty('sgr-a-star')
+
+  it("uses the published mass uncertainties: 0.7 billion Suns for M87*, 0.25 percent for Sagittarius A*", () => {
+    expect(PUBLISHED_MASS_UNCERTAINTY.m87StarSolarMasses).toBe(0.7e9)
+    expect(PUBLISHED_MASS_UNCERTAINTY.sgrAStarFraction).toBe(0.0025)
+  })
+
+  it('takes the masses from the objects already on the page, not from separate copies', () => {
+    expect(m87.massSolarMasses).toBe(OBJECT_PRESETS.find((p) => p.id === 'm87-star')!.massSolarMasses)
+    expect(sgr.massSolarMasses).toBe(OBJECT_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses)
+  })
+
+  it('gives M87* a horizon of about 19 billion km, plus or minus about 2 billion km', () => {
+    within(m87.horizonRadiusKm, 1.92e10, 0.005)
+    within(m87.horizonUncertaintyKm, 2.07e9, 0.005)
+  })
+
+  it('gives Sagittarius A* a horizon of about 12.7 million km, plus or minus about 32,000 km', () => {
+    within(sgr.horizonRadiusKm, 1.27e7, 0.005)
+    within(sgr.horizonUncertaintyKm, 3.2e4, 0.02)
+  })
+
+  it('passes the mass uncertainty straight through, because the radius is directly proportional to the mass', () => {
+    expect(m87.horizonUncertaintyKm / m87.horizonRadiusKm).toBeCloseTo(m87.fractionalUncertainty, 12)
+    expect(sgr.horizonUncertaintyKm / sgr.horizonRadiusKm).toBeCloseTo(sgr.fractionalUncertainty, 12)
+    within(m87.fractionalUncertainty, 0.7 / 6.5, 1e-9)
+    expect(sgr.fractionalUncertainty).toBeCloseTo(0.0025, 12)
+  })
+
+  it("agrees with the horizon radii the objects strip already prints", () => {
+    const cards = objectCards()
+    expect(m87.horizonRadiusKm).toBe(cards.find((c) => c.id === 'm87-star')!.horizonRadiusKm)
+    expect(sgr.horizonRadiusKm).toBe(cards.find((c) => c.id === 'sgr-a-star')!.horizonRadiusKm)
   })
 })

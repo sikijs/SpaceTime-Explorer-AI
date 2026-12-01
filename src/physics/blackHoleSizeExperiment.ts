@@ -347,3 +347,33 @@ export function sunEscapeSpeedCheck(): SunEscapeSpeedCheck {
     ratioToSpeedOfLight: escapeSpeedAtHorizonKmPerS / REAL_SPEED_OF_LIGHT_KM_PER_S,
   }
 }
+
+// Added detail (2026-12-01): how sure the horizon radius is. The radius is directly proportional to the mass, so the published
+// uncertainty of the mass passes straight into the radius. M87*: (6.5 +/- 0.7) billion Suns (EHT Collaboration 2019, Paper I,
+// arXiv 1906.11238). Sagittarius A*: 4.30 million Suns with a precision of about +/-0.25% (GRAVITY Collaboration 2021,
+// A&A 657, L12, arXiv 2112.07478). Both read in the papers' abstracts (relayed by a summarising fetch tool).
+export const PUBLISHED_MASS_UNCERTAINTY = {
+  m87StarSolarMasses: 0.7e9,
+  sgrAStarFraction: 0.0025,
+}
+
+export interface HorizonWithUncertainty {
+  massSolarMasses: number
+  massUncertaintySolarMasses: number
+  horizonRadiusKm: number
+  horizonUncertaintyKm: number
+  fractionalUncertainty: number
+}
+
+export function horizonWithUncertainty(id: 'm87-star' | 'sgr-a-star'): HorizonWithUncertainty {
+  const mass = OBJECT_PRESETS.find((p) => p.id === id)!.massSolarMasses
+  const massUncertainty =
+    id === 'm87-star' ? PUBLISHED_MASS_UNCERTAINTY.m87StarSolarMasses : mass * PUBLISHED_MASS_UNCERTAINTY.sgrAStarFraction
+  return {
+    massSolarMasses: mass,
+    massUncertaintySolarMasses: massUncertainty,
+    horizonRadiusKm: horizonRadiusKm(mass),
+    horizonUncertaintyKm: horizonRadiusKm(massUncertainty),
+    fractionalUncertainty: massUncertainty / mass,
+  }
+}
