@@ -401,6 +401,10 @@ export function BlackHoleFormationResults({ sizeGuess, thresholdGuess, limitGues
       </ol>
 
       <p>
+        <strong>Where the size formula comes from.</strong> Its shape is Nauenberg’s 1972 approximation (<em>The Astrophysical Journal</em> 175, 417), as printed in Even and Tohline (2009), Selvelli and Gilmozzi (2019) and other papers. Written the way those papers print it, R = k × (M ÷ M<sub>Ch</sub>)<sup>−1/3</sup> × √(1 − (M ÷ M<sub>Ch</sub>)<sup>4/3</sup>), the published k is 0.0112 to 0.0115 R☉. This page’s 0.0131 is the same as k = 0.0116 in that form, a fit to a numerical calculation, about 1 to 4 percent from the published values. For Sirius B, Bond and others (2017) measured a radius of 0.008098 ± 0.000046 R☉; this page’s formula gives about 0.0079. All these comparisons are our own arithmetic, and Nauenberg’s paper itself was not read.
+      </p>
+
+      <p>
         <strong>A comparison from daily life.</strong> Think of people being squeezed into a lift. At first you can keep adding people, and the crowd pushes back harder and harder against being squeezed. But a crowd can only push back so hard, and past a certain number there is no way to fit more in. A dead core’s push is a little like this: the more mass is squeezed together, the harder the particles push back, but each kind of push (the electrons’, the neutrons’) has a most it can give. This is only a comparison, and it does not explain why the pushes give out where they do.
       </p>
 

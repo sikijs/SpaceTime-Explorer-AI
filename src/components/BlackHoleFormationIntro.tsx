@@ -273,7 +273,7 @@ export function BlackHoleFormationIntro() {
         </li>
       </ul>
       <p style={{ margin: 0, fontSize: '0.8125rem' }}>
-        <strong>As of November 2026.</strong> This page uses standard results for dead stars, given and not derived. Some are not known exactly. Real white dwarfs, neutron stars and young black holes are measured and their numbers are published; some of the newest results are listed under “Want to know more?” and shown after your first run.
+        <strong>As of December 2026.</strong> This page uses standard results for dead stars, given and not derived. Some are not known exactly. Real white dwarfs, neutron stars and young black holes are measured and their numbers are published; some of the newest results are listed under “Want to know more?” and shown after your first run.
       </p>
     </div>
   )
@@ -356,10 +356,10 @@ export function BlackHoleFormationHeldBackLinks() {
           <Ext href="https://arxiv.org/abs/1609.01283">Adams et al., “The search for failed supernovae with the LBT: confirmation of a disappearing star”</Ext> (2017): the star N6946-BH1.
         </li>
         <li style={linkItem}>
-          Where the two limits come from: Chandrasekhar, <em>The Astrophysical Journal</em> 74, 81 (1931), and Oppenheimer and Volkoff, <em>Physical Review</em> 55, 374 (1939). These two were not read for this page; they are given as the origin of the limits.
+          Where the two limits come from: Chandrasekhar, <em>The Astrophysical Journal</em> 74, 81 (1931), and Oppenheimer and Volkoff, <em>Physical Review</em> 55, 374 (1939). Chandrasekhar’s paper was not read for this page. The text of Oppenheimer and Volkoff’s, as hosted on a JILA course page, was read for point 9 of the tutor’s explanation.
         </li>
       </ul>
-      <p style={{ margin: 0, fontSize: '0.75rem' }}>All links open in a new tab. No plain official page was found for the “mass gap”; it is explained in plain words on this page, and the paper on GW230529 is the source.</p>
+      <p style={{ margin: 0, fontSize: '0.75rem' }}>All links open in a new tab. No plain official page was found for the “lower mass gap”; it is explained in plain words on this page, and the paper on GW230529 is the source.</p>
     </div>
   )
 }
@@ -371,7 +371,7 @@ const figureCredit = { fontSize: '0.75rem' } as const
 export function RealDeadStars() {
   return (
     <div style={{ margin: '1.25rem 0', padding: '0.75rem 1rem', fontSize: '0.875rem', border: '1px solid var(--border-color, #ccc)', borderRadius: '8px' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Real dead stars and young black holes (outside this page’s model)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Real dead stars and young black holes (outside this page’s model), as of December 2026</h4>
       <p style={{ marginTop: 0 }}>
         Everything above was calculated here, from standard results given and not derived. Astronomers also measure real dead stars. Here are some published results. They are not outputs of this page: the numbers in the tables are calculated here, and these are measured by others, with their own uncertainties.
       </p>
@@ -420,6 +420,9 @@ export function RealDeadStars() {
           style={{ ...imgStyle, maxWidth: 'min(100%, 380px)' }}
         />
       </Figure>
+      <p>
+        <strong>M31-2014-DS1, a candidate in dispute.</strong> A 2024 paper (De and others) reported that a star in the Andromeda Galaxy faded until it could not be seen, and said it may have collapsed to a black hole without a supernova. A follow-up in January 2026 using the James Webb Space Telescope, the Submillimeter Array and Chandra found a bright mid-infrared source still at the same place and no X-rays, and said a merger of two stars could explain what was seen; another paper that month argued that the failed-supernova explanation needs unlikely fine-tuning. So, like N6946-BH1, it is a candidate, not a settled case. These are research papers, not releases by NASA, ESA or ESO.
+      </p>
       <p style={{ marginBottom: '0.25rem' }}>
         <strong>Measured numbers, each from its own source:</strong>
       </p>
@@ -428,7 +431,7 @@ export function RealDeadStars() {
           <strong>Sirius B, a white dwarf.</strong> About 12,000 km across (ESA/Hubble, 2005) and {PUBLISHED.siriusBMassSolarMasses} ± 0.011 times the Sun’s mass (Bond and others, 2017). <em>How sure:</em> the 12,000 km is given to two figures.
         </li>
         <li>
-          <strong>Three neutron stars.</strong> One of {PUBLISHED.neutronStarRadii[0].massSolarMasses} ± 0.037 Suns with a radius of {PUBLISHED.neutronStarRadii[0].radiusKm} km (plus {PUBLISHED.neutronStarRadii[0].plusKm}, minus {PUBLISHED.neutronStarRadii[0].minusKm}) (NICER, 2024). One of {PUBLISHED.neutronStarRadii[1].massSolarMasses} ± 0.069 Suns with a radius of {PUBLISHED.neutronStarRadii[1].radiusKm} km (plus {PUBLISHED.neutronStarRadii[1].plusKm}, minus {PUBLISHED.neutronStarRadii[1].minusKm}) (NICER, 2024). And one of 2.35 ± 0.17 Suns, which the paper calls “the largest well-measured mass found to date” (Romani and others, 2022). <em>How sure:</em> the heaviest has a wide error bar.
+          <strong>Three neutron stars.</strong> One of {PUBLISHED.neutronStarRadii[0].massSolarMasses} ± 0.037 Suns with a radius of {PUBLISHED.neutronStarRadii[0].radiusKm} km (plus {PUBLISHED.neutronStarRadii[0].plusKm}, minus {PUBLISHED.neutronStarRadii[0].minusKm}) (NICER, 2024). One of {PUBLISHED.neutronStarRadii[1].massSolarMasses} ± 0.069 Suns with a radius of {PUBLISHED.neutronStarRadii[1].radiusKm} km (plus {PUBLISHED.neutronStarRadii[1].plusKm}, minus {PUBLISHED.neutronStarRadii[1].minusKm}) (NICER, 2024). And one of 2.35 ± 0.17 Suns, which the paper calls “the largest well-measured mass found to date” (Romani and others, 2022); a refit of the same pulsar published in December 2025 gives 2.35 ± 0.11 Suns (Romani and others, arXiv). <em>How sure:</em> the heaviest has a wide error bar.
         </li>
         <li>
           <strong>GW230529.</strong> Two objects merged, and one of them had a mass between 2.5 and 4.5 Suns. The paper says gravitational waves alone cannot tell whether it was a neutron star or a black hole, and that it lies within the “lower mass gap” between the heaviest neutron stars and the lightest black holes seen in our galaxy. This is the not-known zone of the ladder, met in nature.
@@ -499,5 +502,26 @@ export function GuessNotes({ n }: { n: 1 | 2 | 3 }) {
     <p style={notesBox} aria-label={`About question ${n}`}>
       {body[n]}
     </p>
+  )
+}
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first (as relayed by a fetch tool; the papers by abstract or appendix).
+export function BlackHoleFormationGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Pages and papers behind points 9 and 10 of the tutor’s explanation, and behind the white dwarf formula. All three links open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://ligo.org/science-summaries/GW231123">LIGO, “GW231123: The most massive black hole binary detected through gravitational waves”</Ext> (a science summary of the 2025 announcement): a plain page on black holes in the “forbidden” range of about 60 to 130 Suns. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2512.05099">Romani and others, “PSR J0952-0607: Tightening a Record-High Neutron Star Mass”</Ext> (arXiv, 4 December 2025): the refit that raises the lower limit on the largest mass a neutron star can have. A research paper, not a plain page. The abstract was read; the full paper was not.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/0908.2116">Even and Tohline, “Constructing Synchronously Rotating Double White Dwarf Binaries”</Ext> (arXiv, 2009): a research paper whose Appendix A prints the white dwarf size formula that this page’s formula approximates. Not a plain page. The appendix was read; the full paper was not.
+        </li>
+      </ul>
+    </div>
   )
 }

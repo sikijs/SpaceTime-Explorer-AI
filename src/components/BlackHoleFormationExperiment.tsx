@@ -3,7 +3,7 @@ import { PART_ONE_MASS, markGuesses, runBlackHoleFormationExperiment } from '../
 import type { CoreResult, LimitAnswer, SizeAnswer, ThresholdAnswer } from '../physics/blackHoleFormationExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
-import { BlackHoleFormationHeldBackLinks, BlackHoleFormationIntro, BlackHoleFormationLinks, GuessNotes, blackHoleFormationWordsEntries } from './BlackHoleFormationIntro'
+import { BlackHoleFormationGoingFurther, BlackHoleFormationHeldBackLinks, BlackHoleFormationIntro, BlackHoleFormationLinks, GuessNotes, blackHoleFormationWordsEntries } from './BlackHoleFormationIntro'
 import {
   LIMIT_CHOICES,
   LIMIT_QUESTION,
@@ -112,6 +112,7 @@ export function BlackHoleFormationExperiment({ onComplete, onTutorComplete }: Bl
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setSizeGuess(null)
     setThresholdGuess(null)
@@ -122,6 +123,7 @@ export function BlackHoleFormationExperiment({ onComplete, onTutorComplete }: Bl
     setMass(DEFAULT_MASS)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = sizeGuess !== null || thresholdGuess !== null || limitGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -337,8 +339,12 @@ export function BlackHoleFormationExperiment({ onComplete, onTutorComplete }: Bl
               predictedThreshold={thresholdGuess}
               predictedLimit={limitGuess}
               matches={markGuesses({ size: sizeGuess, threshold: thresholdGuess, limit: limitGuess })}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <BlackHoleFormationGoingFurther />}
           </>
         )}
       </div>

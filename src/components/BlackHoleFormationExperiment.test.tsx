@@ -5,10 +5,10 @@ import { PART_ONE_MASS, runBlackHoleFormationExperiment } from '../physics/black
 import type { LimitAnswer, SizeAnswer, ThresholdAnswer } from '../physics/blackHoleFormationExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BlackHoleFormationExperiment } from './BlackHoleFormationExperiment'
-import { BlackHoleFormationHeldBackLinks, BlackHoleFormationIntro, BlackHoleFormationLinks, GuessNotes, RealDeadStars, blackHoleFormationWordsEntries } from './BlackHoleFormationIntro'
+import { BlackHoleFormationGoingFurther, BlackHoleFormationHeldBackLinks, BlackHoleFormationIntro, BlackHoleFormationLinks, GuessNotes, RealDeadStars, blackHoleFormationWordsEntries } from './BlackHoleFormationIntro'
 import { GraphCaption, Ladder, LadderCaption, RulerCaption, SizeRuler, WhiteDwarfGraph } from './BlackHoleFormationPictures'
 import { BlackHoleFormationResults } from './BlackHoleFormationResults'
-import { BlackHoleFormationTutor } from './BlackHoleFormationTutor'
+import { BlackHoleFormationMoreSure, BlackHoleFormationTutor } from './BlackHoleFormationTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -223,5 +223,46 @@ describe('the tutor and the notes', () => {
     const html = render(createElement(BlackHoleFormationIntro))
     expect(html).not.toContain('Chandrasekhar')
     expect(html).not.toContain('NaN')
+  })
+})
+
+describe('Black Holes 9, added detail (2026-12-01)', () => {
+  const points = render(createElement(BlackHoleFormationMoreSure))
+
+  it('has point 9 (how sure the limits are) and point 10 (the other end of the ladder, and where next), in order, with the quoted figures', () => {
+    expect(points.indexOf('9. How sure are the limits, and have they moved?')).toBeLessThan(points.indexOf('10. Is that the only way a black hole forms, and where next?'))
+    for (const text of ['about 1.4 times the mass of the Sun', '1.4355', 'no static equilibrium solutions', '2.35 ± 0.11', 'above 2.27', 'squeezed from both sides', 'lower mass gap', 'between approximately 60 and 130 solar masses', 'Black Holes 10', 'Black Holes 11']) expect(points).toContain(text)
+    expect(points).not.toContain('NaN')
+  })
+
+  it('does not teach Black Holes 10 or 11: no Hawking radiation, quasar or accretion mechanism in the new points', () => {
+    expect(points).not.toMatch(/Hawking radiation|quasar|accretion disk|evaporat/i)
+  })
+
+  it('keeps the new points out of the tutor until its explanation', () => {
+    const start = render(createElement(BlackHoleFormationTutor, { predictedSize: 'smaller', predictedThreshold: 'about-three', predictedLimit: 'higher', matches: { size: true, threshold: true, limit: true } }))
+    expect(start).not.toContain('How sure are the limits')
+  })
+
+  it('"Going further" has three links that open in a new tab, with the true paper titles and the not-plain warnings', () => {
+    const html = render(createElement(BlackHoleFormationGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const text of ['ligo.org/science-summaries/GW231123', 'arxiv.org/abs/2512.05099', 'arxiv.org/abs/0908.2116', 'Tightening a Record-High Neutron Star Mass', 'Constructing Synchronously Rotating Double White Dwarf Binaries', 'Not a plain page']) expect(html).toContain(text)
+  })
+
+  it('the real dead stars block is dated December 2026, has the refit and the disputed M31 candidate', () => {
+    const html = render(createElement(RealDeadStars))
+    for (const text of ['as of December 2026', '2.35 ± 0.11', 'M31-2014-DS1', 'a candidate in dispute', 'not releases by NASA, ESA or ESO']) expect(html).toContain(text)
+    expect(render(createElement(BlackHoleFormationIntro))).toContain('As of December 2026')
+  })
+
+  it('says where the white dwarf formula comes from, in the results, with the published coefficients and our own arithmetic', () => {
+    const html = results('smaller', 'about-three', 'higher')
+    for (const text of ['Where the size formula comes from', 'Nauenberg’s 1972 approximation', '0.0112 to 0.0115', 'k = 0.0116', '0.008098', 'our own arithmetic']) expect(html).toContain(text)
+  })
+
+  it('nothing new appears before the learner has run: no "Going further", no point 9 and no M31 on the page at rest', () => {
+    const page = render(createElement(BlackHoleFormationExperiment, {}))
+    for (const text of ['Going further', 'How sure are the limits', 'M31-2014-DS1', 'Where the size formula comes from']) expect(page).not.toContain(text)
   })
 })

@@ -49,6 +49,47 @@ const fmtKm = (km: number) => `${fmt(km)} km`
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 
+// Points 9 and 10 of the explanation (added detail, 2026-12-01): how sure the limits are and how they have moved, and the other end of the ladder
+// and where the chapter goes next. Exported so that it can be checked without clicking through the tutor.
+export function BlackHoleFormationMoreSure() {
+  const li = { marginBottom: '0.5rem' } as const
+  return (
+    <>
+      <p style={{ ...paragraphStyle, marginBottom: '0.5rem' }}>
+        <strong>9. How sure are the limits, and have they moved?</strong> Here is where each one stands.
+      </p>
+      <ul style={{ ...paragraphStyle, marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={li}>
+          <strong>The white dwarf limit.</strong> NASA’s and Chandra’s pages say “about 1.4 times the mass of the Sun”; this page uses 1.44. They are the same result at different precision: one derivation (Even and Tohline, 2009) gets 1.4355 with its own constants. This is our reading of the two figures.
+        </li>
+        <li style={li}>
+          <strong>The neutron star limit has moved a great deal.</strong> Oppenheimer and Volkoff’s 1939 paper, for a gas of free neutrons, found that “for masses greater than 3/4 solar masses there are no static equilibrium solutions”. They did not know the forces between neutrons, which matter. Today the heaviest well-measured neutron star, PSR J0952−0607, is 2.35 ± 0.17 Suns (Romani and others, 2022: “the largest well-measured mass found to date”), and 2.35 ± 0.11 in a refit of December 2025. The 2022 paper says the largest mass a neutron star can have is above 2.19 Suns “at 1σ”, and the 2025 refit says above 2.27. Two studies of the 2017 neutron-star merger (GW170817) put it at about 2.16 to 2.17 Suns, with their own uncertainties. Our reading, not a source’s: the range is being squeezed from both sides, so “somewhere between about 2 and 3” on this page is a safe description, and the exact number is still being worked on.
+        </li>
+        <li style={li}>
+          <strong>An object in the gap.</strong> The LIGO–Virgo–KAGRA paper on GW230529 reports a merger with an object of 2.5 to 4.5 Suns, “between the most massive neutron stars and the least massive black holes observed in the Galaxy”, and calls it “further evidence for compact objects existing within the purported lower mass gap”. This is the “not known” stretch of the ladder, met in nature.
+        </li>
+        <li style={li}>
+          <strong>The limit.</strong> This page uses round values (2 and 3 Suns) for a range that is still being measured, and a core’s mass is not a star’s whole mass: NASA’s 8 and 20 Sun figures are for the whole star.
+        </li>
+      </ul>
+      <p style={{ ...paragraphStyle, marginBottom: '0.5rem' }}>
+        <strong>10. Is that the only way a black hole forms, and where next?</strong>
+      </p>
+      <ul style={{ ...paragraphStyle, marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={li}>
+          <strong>Another end of the ladder.</strong> LIGO’s science summary of GW231123, the merger Black Holes 8 uses for its spins, says current theories suggest black holes “between approximately 60 and 130 solar masses should be rare or nonexistent”, a “forbidden” range thought to come from explosions “that either tear heavy stars apart (pair-instability supernovae) or eject a significant portion of their mass before collapse”. The merger’s black holes lie in or above that range, and the paper says this “suggests the formation of black holes from channels beyond standard stellar collapse”. This page’s model starts from a dead core of 3 Suns or more and does not model that.
+        </li>
+        <li style={li}>
+          <strong>Black Holes 10</strong> asks how a black hole might end.
+        </li>
+        <li style={li}>
+          <strong>Black Holes 11</strong> asks how a black hole that is fed gas can outshine a whole galaxy.
+        </li>
+      </ul>
+    </>
+  )
+}
+
 export function BlackHoleFormationTutor({ predictedSize, predictedThreshold, predictedLimit, matches, onExplained }: BlackHoleFormationTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
   const [responseInput, setResponseInput] = useState('')
@@ -200,6 +241,7 @@ export function BlackHoleFormationTutor({ predictedSize, predictedThreshold, pre
             way of showing the result. The explosion that can follow a collapse, which stars end as which, and everything
             inside the horizon were not modeled. The limits were given, not derived, and the sizes are round or fitted numbers.
           </p>
+          <BlackHoleFormationMoreSure />
         </div>
       )}
     </div>
