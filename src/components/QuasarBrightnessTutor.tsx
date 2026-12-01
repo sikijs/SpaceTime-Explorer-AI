@@ -1,5 +1,11 @@
 import { useState } from 'react'
 import {
+  CEILING_EFFICIENCY,
+  EFFICIENCY_AVERAGE_YU_TREMAINE_2002,
+  EFFICIENCY_LUMINOUS_YU_TREMAINE_2002,
+  EFFICIENCY_RANGE_MARCONI_2004,
+  J0529_BLACK_HOLE_MASS_SOLAR,
+  REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR,
   FLICKER_ILLUSTRATION_DAYS,
   FUSION_EFFICIENCY,
   J0529_LUMINOSITY_SOLAR,
@@ -7,6 +13,11 @@ import {
   PART_ONE_LUMINOSITY_SOLAR,
   PART_ONE_SPIN,
   checkUp,
+  infallEfficiency,
+  insideTheoryRange,
+  j0529MassOverSlowSpinMass,
+  j0529RateCheck,
+  overlapsTheoryRange,
   runQuasarExperiment,
   sizeLimitInNeptuneOrbits,
 } from '../physics/quasarBrightness'
@@ -29,6 +40,43 @@ interface QuasarBrightnessTutorProps {
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+// Points 8 and 9 of the explanation (added detail, 2026-12-01; wording approved by the owner as "all defaults" on the draft of the same day): how sure the
+// share of mass that becomes light is, from measurements, and what is known about spin and where next. Exported so that it can be checked without clicking
+// through the tutor. Every number comes from the physics module.
+export function QuasarBrightnessMoreSure() {
+  const percent = (fraction: number) => Number((fraction * 100).toPrecision(2))
+  const [marconiLow, marconiHigh] = EFFICIENCY_RANGE_MARCONI_2004
+  const at10 = j0529RateCheck(EFFICIENCY_AVERAGE_YU_TREMAINE_2002)
+  const at20 = j0529RateCheck(EFFICIENCY_LUMINOUS_YU_TREMAINE_2002)
+  return (
+    <>
+      <p style={paragraphStyle}>
+        <strong>8. How sure is the share of mass that becomes light?</strong> So far this page used a share from theory: about {percent(infallEfficiency(0))} percent with no
+        spin, up to about {percent(CEILING_EFFICIENCY)} percent at the fastest spin there can be (Black Holes 8). Can it be checked against measurements? Partly. Astronomers have
+        compared the mass of the black holes that now sit in galaxies with the light that quasars gave out while those black holes were growing. One study (Yu and Tremaine,
+        2002) found that the two fit together if about {percent(EFFICIENCY_AVERAGE_YU_TREMAINE_2002)} percent of the mass became light. It adds that the very brightest
+        quasars may need about {percent(EFFICIENCY_LUMINOUS_YU_TREMAINE_2002)} percent, and fainter ones less than 10. Another (Marconi and others, 2004) found shares from{' '}
+        {percent(marconiLow)} to {percent(marconiHigh)} percent. So the measured average falls inside the range from theory{' '}
+        {insideTheoryRange(EFFICIENCY_AVERAGE_YU_TREMAINE_2002) && overlapsTheoryRange(marconiLow, marconiHigh) ? 'or, in the second study’s case, overlaps it' : ''}, which is
+        reassuring. But it is an average over many quasars, and each study says other readings are possible, for example that some quasars are partly hidden by dust. It does not
+        measure the share for any one quasar. For J0529-4351 this page used {percent(EFFICIENCY_AVERAGE_YU_TREMAINE_2002)} percent. ESO’s own rate, a Sun a day, would need about{' '}
+        {formatPercent(at10.impliedEfficiency).replace(' percent', '')} percent, and at {percent(EFFICIENCY_LUMINOUS_YU_TREMAINE_2002)} percent the formula would give about{' '}
+        {formatNumber(at20.modelSolarMassesPerYear)} Suns a year instead of {formatNumber(at10.modelSolarMassesPerYear)}. A daily-life comparison: it is like working out the fuel
+        economy of the cars in a town from the petrol sold and the miles driven. It is a good average, and no guide to one particular car.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>9. What do we know about spin, and where next?</strong> The spin matters, because it changes the share. Astronomers measure it in two ways, both from X-rays: by
+        studying how X-rays bounce off the hot disk, and by fitting the disk’s glow. A 2020 review says these work for black holes that are being fed at moderate rates. It says many
+        supermassive black holes turn out to be spinning fast, and that more slowly spinning ones appear above about {REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR / 1e6} million
+        Suns. The black hole in J0529-4351 weighs {J0529_BLACK_HOLE_MASS_SOLAR / 1e9} billion Suns, about {Math.round(j0529MassOverSlowSpinMass())} times that, and this
+        page makes no claim about its spin, or about 3C 273’s. As of December 2026 we found no report of a quasar brighter than J0529-4351 (we checked ESO’s 2026 releases and ESA’s
+        and NASA’s pages on quasars); the newest quasar records are for distance, not brightness. The next question is how a black hole can be fed fast enough to grow so heavy so
+        early. That is the subject of Cosmic Horizons 22, “How fast can a black hole grow?”.
+      </p>
+    </>
+  )
+}
 
 export function QuasarBrightnessTutor({ ratioGuess, widthGuess, fuelGuess, matches, onExplained }: QuasarBrightnessTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
@@ -144,6 +192,7 @@ export function QuasarBrightnessTutor({ ratioGuess, widthGuess, fuelGuess, match
           <p style={paragraphStyle}>
             <strong>7. The honest limits.</strong> This page used a stand-in: the share of mass that a probe gives up on its way down to the last safe orbit (Black Holes 8), as the share of falling gas that becomes light. It did not model the disk, magnetic fields, jets, dust, the host galaxy’s own light, or how long a quasar lasts. The one-week flicker, the four trial brightnesses and the “star-powered” bar are examples for the question, and not measurements.
           </p>
+          <QuasarBrightnessMoreSure />
         </div>
       )}
     </div>

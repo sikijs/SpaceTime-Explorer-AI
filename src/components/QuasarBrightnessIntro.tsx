@@ -656,6 +656,11 @@ export function QuasarBrightnessHeldBack() {
           <Ext href="https://news.mit.edu/2026/mit-astronomers-discover-earliest-known-flickering-quasar-0608">MIT News</Ext>, a university report of the work).
         </li>
         <li>
+          <strong>6 July 2026, ESA/Euclid.</strong> Euclid found 31 new quasars from the early universe. The two most distant, at redshifts of 7.77 and 7.69, “shone with the light
+          of a trillion Suns back when the Universe was 670 million years old”, ESA says. They were the most distant known until the November result below (
+          <Ext href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-discovers-the-most-ancient-quasar-in-the-universe">ESA, “Euclid discovers the most ancient quasar in the Universe”</Ext>).
+        </li>
+        <li>
           <strong>24 November 2026, ESA/Euclid.</strong> The most distant quasar found so far, J1504+6252, nicknamed Dún Aonghasa, after an ancient stone fort in Ireland. Its
           redshift is 8.13, so its light left about 630 million years after the Big Bang and has travelled about 13.1 billion years to reach us. Webb showed that its black hole has a
           mass of “approximately 360 million Suns”. ESA says it is “consuming material at a relatively slow rate” and gives no number. It adds that the black hole “must have
@@ -664,6 +669,28 @@ export function QuasarBrightnessHeldBack() {
           <Ext href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years">ESA, “Euclid breaks own quasar record by 40 million years”</Ext>).
         </li>
       </ul>
+    </div>
+  )
+}
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each abstract was read first; no full paper was.
+export function QuasarBrightnessGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Papers behind points 8 and 9 of the tutor’s explanation. All three are research papers, not plain pages, and open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/astro-ph/0203082">Yu and Tremaine, “Observational constraints on growth of massive black holes”</Ext>, <em>Monthly Notices of the Royal Astronomical Society</em> 335, 965 (2002): the study behind “about 10 percent”. A research paper, not a plain page. The abstract was read; the full paper was not.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/astro-ph/0311619">Marconi and others, “Local Supermassive Black Holes, Relics of Active Galactic Nuclei and the X-ray Background”</Ext>, <em>Monthly Notices of the Royal Astronomical Society</em> 351, 169 (2004): the study behind “4 to 16 percent”. Not a plain page. The abstract was read; the full paper was not.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2011.08948">Reynolds, “Observational Constraints on Black Hole Spin”</Ext> (arXiv, 2020; an invited review for <em>Annual Review of Astronomy and Astrophysics</em>): how spins are measured and what has been found. Not a plain page. The abstract was read; the full review was not.
+        </li>
+      </ul>
+      <p style={{ margin: 0, fontSize: '0.75rem' }}>No plain page from NASA, ESA, Chandra or an observatory was found on how a black hole’s spin is measured or on how much of a falling mass becomes light, so none is linked. NASA’s anatomy page and Chandra’s pages on quasars and black holes were checked on 1 December 2026.</p>
     </div>
   )
 }
@@ -701,6 +728,10 @@ export function QuasarBrightnessHeldBackLinks() {
         <li style={linkItem}>
           <Ext href="https://news.mit.edu/2026/mit-astronomers-discover-earliest-known-flickering-quasar-0608">MIT News, “MIT astronomers discover the earliest known flickering quasar”</Ext>{' '}
           (8 June 2026).
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-discovers-the-most-ancient-quasar-in-the-universe">ESA, “Euclid discovers the most ancient quasar in the Universe”</Ext>{' '}
+          (6 July 2026): 31 new quasars from the early universe, and the two most distant known until November.
         </li>
         <li style={linkItem}>
           <Ext href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years">ESA, “Euclid breaks own quasar record by 40 million years”</Ext>{' '}

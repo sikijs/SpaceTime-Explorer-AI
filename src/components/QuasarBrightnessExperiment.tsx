@@ -19,6 +19,7 @@ import { QuasarBrightnessResults } from './QuasarBrightnessResults'
 import { QuasarBrightnessTutor } from './QuasarBrightnessTutor'
 import {
   QuasarBrightnessHeldBack,
+  QuasarBrightnessGoingFurther,
   QuasarBrightnessHeldBackLinks,
   QuasarBrightnessIntro,
   QuasarBrightnessLinks,
@@ -100,6 +101,7 @@ export function QuasarBrightnessExperiment({ onComplete, onTutorComplete }: Quas
   const [ownResult, setOwnResult] = useState<QuasarResult | null>(null)
   const [ownHasRun, setOwnHasRun] = useState(false)
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
 
   // A new setting clears the result, so a table never sits beside settings it was not made for.
   const chooseLuminosity = (value: number) => {
@@ -131,6 +133,7 @@ export function QuasarBrightnessExperiment({ onComplete, onTutorComplete }: Quas
     setOwnResult(null)
     setOwnHasRun(false)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const startOverDisabled = !hasAnyGuess && !locked
 
@@ -319,8 +322,12 @@ export function QuasarBrightnessExperiment({ onComplete, onTutorComplete }: Quas
               widthGuess={widthGuess!}
               fuelGuess={fuelGuess!}
               matches={markGuesses({ ratio: ratioGuess!, width: widthGuess!, fuel: fuelGuess! })}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <QuasarBrightnessGoingFurther />}
           </>
         )}
       </div>
