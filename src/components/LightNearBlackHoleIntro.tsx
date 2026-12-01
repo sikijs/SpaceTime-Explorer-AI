@@ -469,7 +469,7 @@ function BendsDrawing() {
 export function RealPictures() {
   return (
     <div style={{ margin: '1.25rem 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Real black-hole pictures, and recent news (as of November 2026)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Real black-hole pictures, and recent news (as of December 2026)</h4>
       <p style={paragraph}>
         <strong>The first picture of a black hole’s shadow (ESO, 10 April 2019).</strong> The Event Horizon Telescope, a network of radio telescopes working together, showed a ring of glowing gas with a dark middle, in the galaxy M87. ESO says the black hole’s edge is
         “around 2.5 times smaller than the shadow it casts”. NASA’s page on black hole anatomy calls the shadow “roughly twice as big as the black hole’s actual surface”. <strong>This page’s number, {formatNumber(CRITICAL_AIM_IN_HORIZON_RADII)}, comes from the same equation as your
@@ -507,6 +507,12 @@ export function RealPictures() {
         />
       </Figure>
       <p style={paragraph}>
+        <strong>12 November 2026: a second look at the M87* picture.</strong> CSIRO, Australia’s national science agency, applied a new technique to the original Event Horizon Telescope data and found a black
+        hole “almost identical in size and shape” to the famous 2019 image. CSIRO calls it “the first truly independent validation of the EHT image”. Its technique “combines triplets rather than the standard
+        pairs of telescope data”.{' '}
+        <Ext href="https://www.csiro.au/en/news/all/news/2026/november/confirm-black-hole">CSIRO’s news release</Ext>
+      </p>
+      <p style={paragraph}>
         <strong>Recent news.</strong> A 2025 paper by the Event Horizon Telescope team found that M87*’s ring stayed the same size, 43.9 ± 0.6 millionths of an arcsecond, in 2017, 2018 and 2021, while the bright pattern around it changed. In March 2024 ESO reported that the pictures of
         M87* and Sagittarius A* look “remarkably similar” when seen in polarized light.
       </p>
@@ -523,6 +529,36 @@ export function RealPictures() {
         These pictures were not made by this experiment. The ring is glowing gas around the dark region, and the experiment’s beams are a thought experiment, not a camera view. Cosmic Horizons, Experiment {displayNumber(21)} (“Can we photograph a black hole’s shadow?”), sets the calculated shadow beside the measured ring sizes. Science changes
         quickly; this block shows what was true on the date above.
       </p>
+    </div>
+  )
+}
+
+// Added detail (2026-12-01): links shown after the tutor's explanation, so that they cannot give away the guesses. The Sagittarius A*
+// abstract was read as text through a mirror. The 1920 eclipse paper is linked at the owner's request ("yes include royal society page");
+// its Royal Society page returned 403 to the fetch tool, so its text was not read for this page, and the link text says so.
+export function LightNearBlackHoleGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>
+        The papers behind the 1919 eclipse result and the Sagittarius A* ring in point 10 of the tutor&rsquo;s explanation. Both links open in a new tab.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://doi.org/10.1098/rsta.1920.0009">
+            Dyson, Eddington and Davidson, &ldquo;A determination of the deflection of light by the Sun&rsquo;s gravitational field, from observations made at the total eclipse
+            of May 29, 1919&rdquo;
+          </Ext>{' '}
+          (Philosophical Transactions of the Royal Society A, 1920): the paper behind the 1919 result. This page could not open the Royal Society&rsquo;s page (it returned an
+          access error), so the paper&rsquo;s text was not read for this page.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2311.08680">
+            EHT Collaboration, &ldquo;First Sagittarius A* Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole in the Center of the Milky Way&rdquo;
+          </Ext>{' '}
+          (2023): the paper behind the second picture, with the 51.8 ± 2.3 millionths of an arcsecond and the finding about spin. The abstract was read.
+        </li>
+      </ul>
     </div>
   )
 }

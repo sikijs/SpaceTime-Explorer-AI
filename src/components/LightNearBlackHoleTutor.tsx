@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { lightBendingTestNumbers } from '../physics/lightBendingExperiment'
 import {
   CRITICAL_AIM_IN_HORIZON_RADII,
   PHOTON_SPHERE_IN_HORIZON_RADII,
@@ -9,6 +10,9 @@ import {
   criticalAimRows,
   justOutsideGuessIsModelAnswer,
   lightPath,
+  ringDiameterUncertaintyPercent,
+  sunEdgeInHorizonRadii,
+  weakFieldBendAtSunEdgeArcseconds,
   weakFieldBendDegrees,
 } from '../physics/lightNearBlackHoleExperiment'
 import type { BendChoice, CaptureChoice, JustOutsideChoice } from '../physics/lightNearBlackHoleExperiment'
@@ -43,11 +47,15 @@ const justOutsideClauses: Record<JustOutsideChoice, string> = {
   'captured-anyway': 'light aimed only a bit farther out than the capture distance would be captured anyway',
 }
 
+const cellStyle = { padding: '0.25rem 1rem 0.25rem 0', verticalAlign: 'top', fontSize: '0.85rem', color: '#333' } as const
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 
 // The explanation: marks each guess against the module's numbers, then the physics step by step. Exported so that it can be checked without clicking.
 export function LightNearBlackHoleExplanation({ predictedBend, predictedCapture, predictedJustOutside }: Omit<LightNearBlackHoleTutorProps, 'onExplained'>) {
   const checks = answerCheckPaths()
+  const sunEdge = sunEdgeInHorizonRadii()
+  const sunBend = weakFieldBendAtSunEdgeArcseconds()
+  const radioTests = lightBendingTestNumbers()
   const farBend = bendDegrees(lightPath(20)) as number
   const farSimple = weakFieldBendDegrees(20)
   const nearPath = lightPath(3)
@@ -113,6 +121,56 @@ export function LightNearBlackHoleExplanation({ predictedBend, predictedCapture,
       <p style={paragraphStyle}>
         <strong>9. The honest limits.</strong> This was a thought experiment about a thin beam of light. The exact equation was given, not derived, and is for a black hole that does not spin and has no electric charge. This page does not model a spinning black hole. It was not a camera view,
         and nothing inside the horizon was modeled.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>10. How well has the bending of light been tested, and how close in?</strong> Two kinds of test, at very different aims. The aim is measured in horizon radii, as on this page.
+      </p>
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+        <table style={{ borderCollapse: 'collapse', marginBottom: '0.75rem' }}>
+          <thead>
+            <tr>
+              {['Test', 'Aim, in horizon radii', 'What was found'].map((h) => (
+                <th key={h} style={{ ...cellStyle, textAlign: 'left', borderBottom: '1px solid #ccc' }}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={cellStyle}>Light grazing the Sun (the 1919 eclipse, and radio telescopes since)</td>
+              <td style={cellStyle}>about {(Math.round(sunEdge / 1000) * 1000).toLocaleString('en-US')} (the Sun’s edge)</td>
+              <td style={cellStyle}>
+                This page’s simple formula, bend = 2 ÷ aim, gives {sunBend.toFixed(2)} arcseconds there. Radio telescopes measured the Sun’s bending of radio waves to about{' '}
+                {radioTests.radioPercent.toFixed(2)} percent of Einstein’s value (Gravity and Curved Spacetime 8).
+              </td>
+            </tr>
+            <tr>
+              <td style={cellStyle}>The glowing rings around M87* and Sagittarius A* (Event Horizon Telescope)</td>
+              <td style={cellStyle}>a few, near this page’s {formatNumber(CRITICAL_AIM_IN_HORIZON_RADII)}</td>
+              <td style={cellStyle}>
+                The rings agree with the predictions: for Sagittarius A*, a ring of 51.8 ± 2.3 millionths of an arcsecond, which the team says shows “consistency with the predictions of general relativity
+                spanning over three orders of magnitude in central mass”.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style={paragraphStyle}>
+        How precise each is: the Sun’s bend, to about {radioTests.radioPercent.toFixed(2)} percent; the EHT rings, to a few percent: M87* 42 ± 3 millionths of an arcsecond in 2019 (about{' '}
+        {ringDiameterUncertaintyPercent('m87-2019').toFixed(0)} percent) and 43.9 ± 0.6 in 2017 to 2021 (about {ringDiameterUncertaintyPercent('m87-2017-2021').toFixed(1)} percent); Sagittarius A* 51.8 ± 2.3
+        (about {ringDiameterUncertaintyPercent('sgr-a-star').toFixed(1)} percent).
+      </p>
+      <p style={paragraphStyle}>
+        Reading it: light that skims the Sun was tested to a few parts in ten thousand, about {(Math.round(sunEdge / 1000) * 1000).toLocaleString('en-US')} horizon
+        radii out. Close in, the EHT rings match the predicted size and shape, but to a few percent, not a few parts in ten thousand. Why it matters: the bending is very well confirmed where gravity is weak, and
+        confirmed in outline, not to fine precision, where gravity is strong enough to catch light. Gravity and Curved Spacetime 8 has the weak-gravity tests in full.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>11. Where this goes next, and one thing about spin.</strong> Four questions are waiting: what falling in feels like (Black Holes 5), what a watcher sees of the fall, which uses the same bent
+        light you just saw (Black Holes 6), what happens to the colour of that light (Black Holes 7), and what changes when the black hole spins (Black Holes 8). One thing to know: this page models a black hole
+        that does not spin. The EHT team’s Sagittarius A* paper says its comparisons “disfavor ... non-spinning black holes”. The shadow of a spinning black hole is, in Einstein’s theory, slightly flattened (a
+        research institute’s news item on the EHT, as relayed); Black Holes 8 takes up spin.
       </p>
     </div>
   )

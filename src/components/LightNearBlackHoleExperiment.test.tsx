@@ -7,6 +7,7 @@ import { LightNearBlackHoleExperiment } from './LightNearBlackHoleExperiment'
 import {
   BlackHoleOptionsNote,
   GuessNotes,
+  LightNearBlackHoleGoingFurther,
   LightNearBlackHoleHeldBackLinks,
   LightNearBlackHoleIntro,
   LightNearBlackHoleLinks,
@@ -376,5 +377,62 @@ describe('Part 4, the tutor', () => {
     expect(html).not.toContain('generally described as matching')
     expect(html).toContain('This page does not model a spinning black hole')
     expect(html).not.toContain('captures light in a different circle')
+  })
+})
+
+describe('added detail (2026-12-01): tutor points 10 and 11, the links after the tutor, the CSIRO item and the date', () => {
+  const html = render(createElement(LightNearBlackHoleExplanation, { predictedBend: 'bent', predictedCapture: 'critical', predictedJustOutside: 'swings' }))
+
+  it('has points 10 and 11 after the honest limits', () => {
+    expect(html.indexOf('9. The honest limits')).toBeLessThan(html.indexOf('10. How well has the bending of light been tested, and how close in?'))
+    expect(html.indexOf('10. How well has the bending of light been tested')).toBeLessThan(html.indexOf('11. Where this goes next, and one thing about spin.'))
+  })
+
+  it('point 10 gives the Sun-edge aim and bend from the module, Gravity 8\'s 0.02 percent and the three EHT precisions', () => {
+    expect(html).toContain('about 236,000 (the Sun’s edge)')
+    expect(html).toContain('gives 1.75 arcseconds there')
+    expect(html).toContain('to about 0.02 percent of Einstein’s value')
+    expect(html).toContain('M87* 42 ± 3 millionths of an arcsecond in 2019 (about 7 percent)')
+    expect(html).toContain('43.9 ± 0.6 in 2017 to 2021 (about 1.4 percent)')
+    expect(html).toContain('Sagittarius A* 51.8 ± 2.3 (about 4.4 percent)')
+    expect(html).toContain('consistency with the predictions of general relativity spanning over three orders of magnitude in central mass')
+    expect(html).toContain('Gravity and Curved Spacetime 8 has the weak-gravity tests in full')
+    expect(html).toContain('confirmed in outline, not to fine precision, where gravity is strong enough to catch light')
+    expect(html).toContain('to a few percent, not a few parts in ten thousand')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('point 11 names Black Holes 5 to 8 and says this page models a black hole that does not spin', () => {
+    for (const n of ['Black Holes 5', 'Black Holes 6', 'Black Holes 7', 'Black Holes 8']) expect(html).toContain(n)
+    expect(html).toContain('this page models a black hole that does not spin')
+    expect(html).toContain('“disfavor ... non-spinning black holes”')
+    expect(html).toContain('slightly flattened')
+  })
+
+  it('"Going further" has two links that open in a new tab: the 1920 eclipse paper (said not to have been read) and the EHT Sagittarius A* paper', () => {
+    const links = render(createElement(LightNearBlackHoleGoingFurther))
+    expect((links.match(/target="_blank"/g) ?? []).length).toBe(2)
+    expect(links).toContain('doi.org/10.1098/rsta.1920.0009')
+    expect(links).toContain('arxiv.org/abs/2311.08680')
+    expect(links).toContain('the paper’s text was not read for this page')
+    expect(links).toContain('Dyson, Eddington and Davidson')
+    expect(links.indexOf('rsta.1920.0009')).toBeLessThan(links.indexOf('2311.08680'))
+  })
+
+  it('the real-pictures block is dated December 2026 and has the CSIRO item before the 2025 paper, in CSIRO\'s own words', () => {
+    const real = render(createElement(RealPictures))
+    expect(real).toContain('as of December 2026')
+    expect(real).toContain('12 November 2026: a second look at the M87* picture.')
+    expect(real).toContain('almost identical in size and shape')
+    expect(real).toContain('the first truly independent validation of the EHT image')
+    expect(real).toContain('csiro.au/en/news/all/news/2026/november/confirm-black-hole')
+    expect(real.indexOf('12 November 2026')).toBeLessThan(real.indexOf('Recent news.'))
+  })
+
+  it('nothing new appears before the learner has run: the page at rest has no "Going further", no point 10, and no CSIRO item', () => {
+    const page = render(createElement(LightNearBlackHoleExperiment, {}))
+    expect(page).not.toContain('Going further')
+    expect(page).not.toContain('How well has the bending of light been tested')
+    expect(page).not.toContain('CSIRO')
   })
 })
