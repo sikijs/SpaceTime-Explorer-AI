@@ -396,3 +396,31 @@ export function markGuesses(guesses: QuasarGuesses): { ratio: boolean; width: bo
     fuel: guessResult(guesses.fuel, fuelAnswer()) === 'matched',
   }
 }
+
+// ---- Added detail (2026-12-01): how sure is the share of mass that becomes light, and what is known about spin (tutor points 8 and 9) ----
+// Published values, each read as an arXiv abstract on 2026-12-01 (the full papers were not read).
+// Yu and Tremaine 2002, MNRAS 335, 965: the local black hole mass density "is consistent with the density accreted during optically bright QSO
+// phases if QSOs have an efficiency 0.1"; luminous quasars may have about 0.2.
+export const EFFICIENCY_AVERAGE_YU_TREMAINE_2002 = 0.1
+export const EFFICIENCY_LUMINOUS_YU_TREMAINE_2002 = 0.2
+// Marconi and others 2004, MNRAS 351, 169: efficiencies "0.04-0.16".
+export const EFFICIENCY_RANGE_MARCONI_2004: readonly [number, number] = [0.04, 0.16]
+// Reynolds 2020 (Annual Review of Astronomy and Astrophysics): "a population of more slowly spinning black holes emerges at masses above 3e7 Suns".
+export const REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR = 3e7
+// ESO eso2402: J0529-4351's black hole "has a mass of 17 billion Suns".
+export const J0529_BLACK_HOLE_MASS_SOLAR = 17e9
+
+// Whether a measured average efficiency lies inside the theory's range, from no spin (Black Holes 8) to the ceiling.
+export function insideTheoryRange(efficiency: number): boolean {
+  return efficiency >= infallEfficiency(0) && efficiency <= CEILING_EFFICIENCY
+}
+
+// Whether a published range of efficiencies overlaps the theory's range (it can overlap without lying inside it).
+export function overlapsTheoryRange(low: number, high: number): boolean {
+  return low <= CEILING_EFFICIENCY && high >= infallEfficiency(0)
+}
+
+// How many times heavier J0529-4351's black hole is than the mass above which Reynolds finds more slowly spinning ones (about 570).
+export function j0529MassOverSlowSpinMass(): number {
+  return J0529_BLACK_HOLE_MASS_SOLAR / REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR
+}

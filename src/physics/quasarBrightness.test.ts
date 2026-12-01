@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { energyReleasedFraction } from './spinningBlackHoleExperiment'
 import {
+  EFFICIENCY_AVERAGE_YU_TREMAINE_2002,
+  EFFICIENCY_LUMINOUS_YU_TREMAINE_2002,
+  EFFICIENCY_RANGE_MARCONI_2004,
+  J0529_BLACK_HOLE_MASS_SOLAR,
+  REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR,
+  insideTheoryRange,
+  j0529MassOverSlowSpinMass,
+  overlapsTheoryRange,
   BRIGHTNESS_CHOICES_SOLAR,
   BRIGHTNESS_RULER_MAX_SOLAR,
   BRIGHTNESS_RULER_MIN_SOLAR,
@@ -404,5 +412,43 @@ describe('rulerTicksBetween: how far apart two values sit on a ruler of tenfold 
   it('rejects a value that is not positive', () => {
     expect(() => rulerTicksBetween(0, 10)).toThrow()
     expect(() => rulerTicksBetween(10, -1)).toThrow()
+  })
+})
+
+describe('how sure is the share of mass that becomes light, and spin (added detail)', () => {
+  it('the published efficiencies are as the abstracts give them', () => {
+    expect(EFFICIENCY_AVERAGE_YU_TREMAINE_2002).toBe(0.1)
+    expect(EFFICIENCY_LUMINOUS_YU_TREMAINE_2002).toBe(0.2)
+    expect(EFFICIENCY_RANGE_MARCONI_2004).toEqual([0.04, 0.16])
+  })
+  it('the measured averages of 10 and 20 percent lie inside the theory\'s range (5.7 percent with no spin to the 42 percent ceiling)', () => {
+    expect(insideTheoryRange(EFFICIENCY_AVERAGE_YU_TREMAINE_2002)).toBe(true)
+    expect(insideTheoryRange(EFFICIENCY_LUMINOUS_YU_TREMAINE_2002)).toBe(true)
+    expect(insideTheoryRange(0.01)).toBe(false)
+    expect(insideTheoryRange(0.5)).toBe(false)
+  })
+  it('Marconi\'s range overlaps the theory\'s but does not lie inside it, because 4 percent is below the 5.7 percent of no spin', () => {
+    expect(overlapsTheoryRange(...EFFICIENCY_RANGE_MARCONI_2004)).toBe(true)
+    expect(insideTheoryRange(EFFICIENCY_RANGE_MARCONI_2004[0])).toBe(false)
+    expect(insideTheoryRange(EFFICIENCY_RANGE_MARCONI_2004[1])).toBe(true)
+    expect(overlapsTheoryRange(0.5, 0.9)).toBe(false)
+    expect(overlapsTheoryRange(0.001, 0.01)).toBe(false)
+  })
+  it('J0529-4351 at 20 percent needs about 169 Suns a year, half the 338 at 10 percent, and ESO\'s rate implies about 9.3 percent', () => {
+    const at10 = j0529RateCheck(0.1)
+    const at20 = j0529RateCheck(0.2)
+    expect(at10.modelSolarMassesPerYear).toBeGreaterThan(335)
+    expect(at10.modelSolarMassesPerYear).toBeLessThan(341)
+    expect(at20.modelSolarMassesPerYear / at10.modelSolarMassesPerYear).toBeCloseTo(0.5, 9)
+    expect(at20.modelSolarMassesPerYear).toBeGreaterThan(167)
+    expect(at20.modelSolarMassesPerYear).toBeLessThan(171)
+    expect(at10.impliedEfficiency).toBeGreaterThan(0.092)
+    expect(at10.impliedEfficiency).toBeLessThan(0.093)
+  })
+  it('J0529-4351\'s black hole is about 570 times the mass above which Reynolds finds more slowly spinning black holes', () => {
+    expect(REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR).toBe(3e7)
+    expect(J0529_BLACK_HOLE_MASS_SOLAR).toBe(17e9)
+    expect(j0529MassOverSlowSpinMass()).toBeCloseTo(566.67, 1)
+    expect(j0529MassOverSlowSpinMass()).toBe(J0529_BLACK_HOLE_MASS_SOLAR / REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR)
   })
 })
