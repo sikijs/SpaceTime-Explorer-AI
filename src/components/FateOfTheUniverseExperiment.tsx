@@ -15,6 +15,7 @@ import type { FarFutureGuess, NextDoublingGuess } from '../physics/fateOfTheUniv
 import { FateOfTheUniverseResults } from './FateOfTheUniverseResults'
 import { FateOfTheUniverseTutor } from './FateOfTheUniverseTutor'
 import { CosmologySynthesis } from './CosmologySynthesis'
+import { GalaxyCrowdFigure } from './FateOfTheUniverseFigures'
 import {
   BarsCaption,
   DoublingBars,
@@ -85,6 +86,7 @@ function Intro() {
       <p style={p}>
         <strong>What happens.</strong> Every earlier experiment in this chapter looked at the universe as it was, or as it is today: how it began, how fast it is stretching, what it is made of, how old it is. This one looks the other way, at what happens <em>next</em>. That is a bigger question than it first sounds. In the model you will use, the universe is {billions(universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION))} billion years old today, and the graph you will see runs {billions(FUTURE_GRAPH_MAX_YEARS, 0)} billion years into the future: more than {WORDS_FOR_NUMBERS[Math.floor(FUTURE_GRAPH_MAX_YEARS / universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION))]} times as long as everything that has happened since the Big Bang. So we are asking about a future far longer than the whole past.
       </p>
+      <GalaxyCrowdFigure />
       <p style={p}>
         Nobody can watch that future. What astronomers do instead is what a weather forecaster does: take what is known today and the rules that have worked so far, and run them forward. A forecast is only as good as its ingredients, and here there are just a few: how fast space is stretching today, how much of the universe&rsquo;s energy is matter (whose gravity pulls everything together), and how much is dark energy (which works in a different way, as you saw in Cosmology 5). Run the same rules forward with different amounts of each, and you get different futures. This experiment lets you see how different they can be.
       </p>
@@ -171,13 +173,15 @@ function referenceEntries(afterRun: boolean) {
     { term: 'Hubble constant and Hubble tension', meaning: '70 km/s per megaparsec in this model; published values differ by how they are measured (about 70 to 76 from space telescopes and about 67 to 68 from the oldest light, NASA 2025): the “Hubble tension”.' },
     { term: 'Megaparsec', meaning: 'a unit of distance: about 3.3 million light-years.' },
     { term: 'Contribution (matter’s, dark energy’s)', meaning: 'the part each adds to the expansion rate. Today they add up to 1 (0.30 and 0.70 for the real universe).' },
-    { term: 'Flat', meaning: 'space on the very largest scales is not curved, so straight parallel paths stay parallel. Planck 2018 is consistent with flat (0.001 ± 0.002).' },
+    { term: 'Flat', meaning: 'space on the very largest scales is not curved, so straight parallel paths stay parallel. Planck 2018, combined with galaxy-map (BAO) measurements, is consistent with flat (0.001 ± 0.002).' },
     { term: 'Dark energy', meaning: 'the cause of the speeding up of the expansion (Cosmology 5). In this model it is a constant that never changes.' },
     { term: 'Matter', meaning: 'the stars, planets and us, and dark matter (Cosmology 4). Its density thins out as the universe grows.' },
     { term: 'Radiation (left out)', meaning: 'the light and other very fast particles of the early universe. The model leaves it out; it makes no practical difference to the future.' },
     { term: 'Speeding up', meaning: 'the speed at which faraway galaxies move apart gets larger and larger. This is not the same as the expansion rate rising: the rate can fall while the speeds still grow.' },
     { term: 'Settle', meaning: 'a number that stops changing much, such as the doubling time with dark energy or the expansion rate at late times.' },
-    { term: 'Big Crunch and Big Rip', meaning: 'two other endings: a collapse back together, and a runaway stretching that tears even galaxies apart. This model cannot say anything about them.' },
+    { term: 'Big chill', meaning: 'one possible ending: the expansion goes on for ever and the universe ends “cold, dark and empty”, as ESO puts it. It is what this model gives, because the model’s dark energy never changes.' },
+    { term: 'Big crunch', meaning: 'another possible ending: the expansion halts and turns into a contraction (ESO), with the universe imploding or compressing (NASA). This model cannot say anything about it.' },
+    { term: 'Big rip', meaning: 'another possible ending: dark energy gets stronger over time until space and matter are torn apart (ESO), breaking even what is bound together today, galaxies, planets and people (NASA). This model cannot say anything about it.' },
     { term: 'Escape speed', meaning: 'the speed a thrown ball needs to climb away from a planet for ever without falling back (the Gravity chapter).' },
     { term: 'DESI and the Dark Energy Survey', meaning: 'two projects that map galaxies and supernovae to test whether dark energy changes.' },
     { term: 'σ (sigma)', meaning: 'a measure of how strong a statistical hint is: the larger, the stronger.' },
@@ -200,11 +204,11 @@ function referenceEntries(afterRun: boolean) {
 
 // ---- links (read on 2026-11-16 through a helper's fetch tool, which returns model summaries; see the draft's source table). The pages that say
 // the expansion speeds up, and what the alternatives are, appear after the first Run (§12), because they say what the tutor asks about. ----
-const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
+export const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://arxiv.org/abs/1807.06209',
     label: 'Planck 2018 results VI: cosmological parameters (arXiv:1807.06209)',
-    what: 'the paper behind the matter share (0.315 ± 0.007), the curvature (0.001 ± 0.002) and the Hubble constant (67.4 ± 0.5). A technical paper; the abstract is the readable part. (Abstract read through an HTML copy.)',
+    what: 'the paper behind the matter share (0.315 ± 0.007), the curvature (0.001 ± 0.002) and the Hubble constant (67.4 ± 0.5). A technical paper; the abstract is the readable part. (Abstract read from an HTML copy’s own text on 30 November 2026; the curvature is a joint result with BAO, the matter share is Planck alone.)',
   },
   {
     href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/',
@@ -214,12 +218,12 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://imagine.gsfc.nasa.gov/observatories/satellite/wmap/shape.html',
     label: 'NASA: The Shape of the Universe',
-    what: 'the page behind the word “flat”. (Read for Cosmology 8; to be re-read.)',
+    what: 'the page behind the word “flat”. (Read 30 November 2026; published 2001, reviewed 2018.)',
   },
   {
     href: 'https://www.desi.lbl.gov/2025/03/19/more-than-a-hint-of-evolving-dark-energy-new-results-and-data-from-desi/',
     label: 'DESI collaboration: DR2 results, March 2025',
-    what: 'the collaboration’s page on the first three years of data: “strengthen hints that dark energy is evolving”. (Read.)',
+    what: 'the collaboration’s page on the first three years of data: “strengthen hints that dark energy is evolving”. The page gives no significance figure; the paper below gives 3.1σ. (Read 30 November 2026.)',
   },
   {
     href: 'https://arxiv.org/abs/2503.14738',
@@ -237,7 +241,7 @@ const LINKS_BEFORE: Array<{ href: string; label: string; what: ReactNode }> = [
     what: 'the Dark Energy Survey’s final supernova and galaxy-map analysis: its data fit the evolving model “but no better than they fit the standard model”. (Read.)',
   },
 ]
-const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
+export const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/dark-energy/',
     label: 'NASA: Dark Energy (updated 12 August 2026)',
@@ -246,7 +250,7 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/missions/hubble/dark-energy-changes-the-universe',
     label: 'NASA Hubble: Dark energy changes the universe (updated 17 April 2023)',
-    what: 'the speed-up “about 7.5 billion years ago”, and what a “big rip” or a “big crunch” would be, if dark energy were not constant. (Read.)',
+    what: 'the speed-up “about 7.5 billion years ago”, and what a “big rip” or a “big crunch” would be, if dark energy were not constant. The page gives the universe’s age as 15 billion years, now out of date. (Read 30 November 2026.)',
   },
   {
     href: 'https://science.nasa.gov/universe/overview/',
@@ -256,7 +260,17 @@ const LINKS_AFTER: Array<{ href: string; label: string; what: ReactNode }> = [
   {
     href: 'https://science.nasa.gov/missions/hubble/hubble-finds-evidence-for-dark-energy-in-the-young-universe/',
     label: 'NASA Hubble: Hubble finds evidence for dark energy in the young universe (16 November 2006)',
-    what: 'the older figure: the expansion “began speeding up about five to six billion years ago”. (Read.)',
+    what: 'the older figure: the expansion “began speeding up about five to six billion years ago”; its own background list says “4 to 5 billion years ago”. (Read 30 November 2026.)',
+  },
+  {
+    href: 'https://supernova.eso.org/exhibition/1109/?lang=en',
+    label: 'ESO: The Three Fates of the Universe',
+    what: 'ESO’s exhibition page on the big chill, the big crunch and the big rip, with a picture of each. (Read 30 November 2026; no date shown.)',
+  },
+  {
+    href: 'https://www.nasa.gov/missions/roman-space-telescope/nasas-wfirst-will-help-uncover-universes-fate/',
+    label: 'NASA: WFIRST will help uncover the universe’s fate (13 September 2019)',
+    what: 'NASA’s page on how a space telescope could tell which ending is real, with a plain account of the big crunch and the big rip. (Read 30 November 2026; its “big chill” sentence was read only in part.)',
   },
 ]
 
@@ -412,7 +426,7 @@ export function FateOfTheUniverseExperiment({ onComplete, onTutorComplete }: Fat
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem' }}>
           <p style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>Want to know more?</p>
           <p style={{ ...smallNote, marginTop: 0 }}>
-            Each link opens in a new tab. They were read on 16 November 2026 through a helper&rsquo;s fetch tool, which returns summaries, so a quotation or figure on this page should be checked against the live page. No plain official page was found for flatness, for galaxies not expanding or for how strong a hint must be to count as a discovery, so this page gives the first two as the model&rsquo;s own assumptions and does not discuss the third. The savings-account, ball and bath comparisons have no source.
+            Each link opens in a new tab. They were read on 16 and 30 November 2026 through a helper&rsquo;s fetch tool, which returns short quotations, so a quotation or figure on this page should be checked against the live page. No plain official page was found (searched again on 30 November 2026) for flatness, for galaxies not expanding or for how strong a hint must be to count as a discovery, so this page gives the first two as the model&rsquo;s own assumptions and does not discuss the third. The savings-account, ball and bath comparisons have no source.
           </p>
           <ul style={listStyle}>
             {LINKS_BEFORE.map((l) => (

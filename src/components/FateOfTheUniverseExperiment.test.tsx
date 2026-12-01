@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { FarFutureGuess, NextDoublingGuess } from '../physics/fateOfTheUniverseExperiment'
-import { FateOfTheUniverseExperiment } from './FateOfTheUniverseExperiment'
+import { FateOfTheUniverseExperiment, LINKS_AFTER, LINKS_BEFORE } from './FateOfTheUniverseExperiment'
 import { BarsCaption, DoublingBars, GalaxyStrip, GraphCaption, SizeGraph, StripCaption, YourBarsCaption, YourGraphCaption } from './FateOfTheUniversePictures'
 import { FateOfTheUniverseResults } from './FateOfTheUniverseResults'
 import { FateOfTheUniverseExplanation, FateOfTheUniverseTutor, tutorPrompt } from './FateOfTheUniverseTutor'
@@ -287,9 +287,69 @@ describe('Part 4: the tutor', () => {
     expect(render(createElement(FateOfTheUniverseExplanation, { predictedFarFuture: 'stops', predictedNextDoubling: 'same' }))).toContain('does not stop, even with no dark energy')
   })
 
-  it('has the seven points, the comparisons moved from Results, the dated DESI sentence and the figures from the module', () => {
+  it('has the nine points, the comparisons moved from Results, the dated DESI sentence and the figures from the module', () => {
     const h = render(createElement(FateOfTheUniverseExplanation, { predictedFarFuture: 'faster', predictedNextDoubling: 'same' }))
-    for (const n of ['1. With only matter', '2. Dark energy does not thin out', '3. With dark energy, each doubling', '4. The real universe has already been through both stages', '5. What grows is the space between groups', '6. The honest limits', '7. Not covered here']) expect(h).toContain(n)
-    for (const text of ['bath fed by two taps', 'savings account', 'A simple calculation.', 'about 20', '21.3', '424.8', '48', '2.83', 'As of November 2026', '3.1σ', '0.001 ± 0.002', 'whether dark energy changes is still open', 'from about 5 to 7.5 billion years ago', '6.1 billion years ago', '0.60 times']) expect(h).toContain(text)
+    for (const n of ['1. With only matter', '2. Dark energy does not thin out', '3. With dark energy, each doubling', '4. The real universe has already been through both stages', '5. What grows is the space between groups', '6. The honest limits', '7. Other possible endings', '8. How sure are the numbers?', '9. Where to go next', 'Not covered here:']) expect(h).toContain(n)
+    for (const text of ['bath fed by two taps', 'savings account', 'A simple calculation.', 'about 20', '21.3', '424.8', '48', '2.83', 'As of November 2026', '3.1σ', '0.001 ± 0.002', 'whether dark energy changes is still open', 'from about 4 to 7.5 billion years ago (point 8)', '6.1 billion years ago', '0.60 times']) expect(h).toContain(text)
+  })
+})
+
+describe('Cosmology 10, added detail (2026-11-30): the picture, points 7 to 9 and the links', () => {
+  const html = render(createElement(FateOfTheUniverseExperiment, {}))
+  const explained = render(createElement(FateOfTheUniverseExplanation, { predictedFarFuture: 'faster', predictedNextDoubling: 'same' }))
+
+  it('shows the Hubble picture in the introduction with its credit, licence, source and three-part look-for items, and no number or answer', () => {
+    expect(html).toContain('images/cosmology-fate/potw1833a.jpg')
+    expect(html).toContain('Credit: ESA/Hubble &amp; NASA, RELICS')
+    expect(html).toContain('Creative Commons Attribution 4.0')
+    expect(html).toContain('esahubble.org/images/potw1833a')
+    expect(html).toContain('Where the real picture comes from')
+    const figure = html.slice(html.indexOf('potw1833a.jpg'), html.indexOf('Where the real picture comes from'))
+    expect(count(figure, '<strong>Look at:</strong>')).toBe(2)
+    expect(count(figure, '<strong>What it means:</strong>')).toBe(2)
+    expect(count(figure, '<strong>Why it matters:</strong>')).toBe(2)
+    expect(html.indexOf('potw1833a.jpg')).toBeGreaterThan(html.indexOf('What happens.'))
+    expect(html.indexOf('potw1833a.jpg')).toBeLessThan(html.indexOf('Part 1: Predict, then watch'))
+    expect(html).not.toContain('lensing')
+  })
+
+  it('point 7 names the three endings from ESO and NASA and says the model gives only the first', () => {
+    for (const text of ['“big chill”', '“big crunch”', '“big rip”', '“cold, dark and empty”', '“unstable dark energy”', 'galaxies, planets, people', 'it gives only the first ending', 'likely the universe will continue to expand forever']) expect(explained).toContain(text)
+  })
+
+  it('point 8 gives the figures from the module: the doublings, the rule of 70, the speed-up inside 4 to 7.5, the Planck shares with BAO named', () => {
+    for (const text of ['10.7, 11.4, 11.6 billion years', 'within 1.0 percent', 'about 4.8 billion years ago', 'from 4 to 7.5', '0.315 ± 0.007', 'combines Planck with galaxy-map (BAO) measurements', 'Both are as Planck’s abstract gives them']) expect(explained).toContain(text)
+  })
+
+  it('point 6 now says the curvature is combined with BAO, and point 9 points to Cosmology 5, 1 and 8 and gives NASA’s answer on what dark energy is', () => {
+    expect(explained).toContain('curvature, combined with galaxy-map (BAO) measurements, 0.001 ± 0.002')
+    expect(explained).toContain('Cosmology 5. The expansion rate')
+    expect(explained).toContain('Cosmology 1 and 8')
+    expect(explained).toContain('The short answer is: We don’t know')
+    expect(explained).not.toContain('Black Holes chapter')
+  })
+
+  it('has six links after the run (the two new ones read and added), none repeated, all from https, and every link has a label and a description', () => {
+    const hrefs = LINKS_AFTER.map((l) => l.href)
+    expect(hrefs).toHaveLength(6)
+    expect(new Set(hrefs).size).toBe(6)
+    expect(hrefs.some((h) => h.includes('supernova.eso.org/exhibition/1109'))).toBe(true)
+    expect(hrefs.some((h) => h.includes('nasas-wfirst-will-help-uncover-universes-fate'))).toBe(true)
+    for (const l of [...LINKS_BEFORE, ...LINKS_AFTER]) {
+      expect(l.href.startsWith('https://')).toBe(true)
+      expect(l.label.trim().length).toBeGreaterThan(10)
+      expect(String(l.what).trim().length).toBeGreaterThan(10)
+    }
+    for (const l of LINKS_BEFORE) {
+      expect(html).toContain(`href="${l.href}"`)
+      expect(html).toContain(l.label.replace(/&/g, '&amp;'))
+    }
+  })
+
+  it('the links note says they were read on 16 and 30 November 2026 and holds the new links back from the first screen', () => {
+    expect(html).toContain('16 and 30 November 2026')
+    expect(html).not.toContain('supernova.eso.org')
+    expect(html).not.toContain('nasas-wfirst-will-help')
+    expect(html).toContain('(Read 30 November 2026; published 2001, reviewed 2018.)')
   })
 })

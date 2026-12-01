@@ -7,6 +7,12 @@ import {
   matterContributionAtSize,
   nextDoublingMatches,
   noDarkEnergyUniverse,
+  PLANCK_CURVATURE_WITH_BAO,
+  PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY,
+  PLANCK_MATTER_SHARE,
+  PLANCK_MATTER_SHARE_UNCERTAINTY,
+  publishedSpeedUpRangeAllStatementsYearsAgo,
+  publishedSpeedUpRangeYearsAgo,
   realUniverse,
   ruleOfSeventy,
   runFateOfTheUniverseExperiment,
@@ -123,6 +129,10 @@ export function FateOfTheUniverseExplanation({ predictedFarFuture, predictedNext
   const rule = ruleOfSeventy(L)
   const steady = steadyDoublingEstimate(L, 50e9)
 
+  const allSpeedUp = publishedSpeedUpRangeAllStatementsYearsAgo()
+  const nasa2026YearsAgo = publishedSpeedUpRangeYearsAgo().minYears // 13.8 billion minus the page's 9 billion: our arithmetic
+  const modelSpeedUpYearsAgo = -(real.speedUpYearsFromNow ?? 0)
+
   const noDarkRatio = matterOnly.doublings[1].years / matterOnly.doublings[0].years
   const sizeIn50 = futureRelativeSize(50e9, L)
   const matterPartToday = 1 - L
@@ -163,16 +173,39 @@ export function FateOfTheUniverseExplanation({ predictedFarFuture, predictedNext
         <strong>A simple calculation.</strong> If every doubling took the settled {billions(real.longTermDoublingTimeYears)} billion years, then 50 billion years would be 50 ÷ {billions(real.longTermDoublingTimeYears)} ≈ {steady.doublings.toFixed(1)} doublings, and the size would grow by 2 multiplied by itself {steady.doublings.toFixed(1)} times, which is about {formatSize(steady.estimate)}. The model&rsquo;s own value is {formatSize(steady.modelSize)}, about {steady.gapPercent.toFixed(0)}% {steady.modelIsHigher ? 'higher' : 'lower'}, because the earliest doublings are shorter than the settled time: matter&rsquo;s pull has not yet faded. Like any comparison, the savings account is not exact: the universe&rsquo;s early doublings are not quite equal.
       </p>
       <p style={paragraph}>
-        <strong>4. The real universe has already been through both stages.</strong> For most of its history, matter dominated and the expansion was slowing down. Then, as matter thinned out, dark energy took over. In this model the switch happened about {billions(-(real.speedUpYearsFromNow ?? 0))} billion years ago, when the universe was about {real.speedUpSize.toFixed(2)} times its present size. NASA&rsquo;s pages give figures that differ, from about 5 to 7.5 billion years ago. That speed-up is what the supernovae in Cosmology 5 revealed.
+        <strong>4. The real universe has already been through both stages.</strong> For most of its history, matter dominated and the expansion was slowing down. Then, as matter thinned out, dark energy took over. In this model the switch happened about {billions(-(real.speedUpYearsFromNow ?? 0))} billion years ago, when the universe was about {real.speedUpSize.toFixed(2)} times its present size. NASA&rsquo;s pages give figures that differ, from about {billions(allSpeedUp.minYears, 0)} to {billions(allSpeedUp.maxYears)} billion years ago (point 8). That speed-up is what the supernovae in Cosmology 5 revealed.
       </p>
       <p style={paragraph}>
         <strong>5. What grows is the space between groups.</strong> Things held together by their own gravity, such as our galaxy and its neighbors, the Solar System, and you, do not expand. As the space between groups of galaxies stretches, the groups themselves stay the same size, as in the drawing. What keeps growing is the distance between faraway galaxies and us.
       </p>
       <p style={paragraph}>
-        <strong>6. The honest limits.</strong> Everything here depends on dark energy being a constant that never changes, which nobody yet knows, so this is what the model gives, not a prediction of how the real universe will end. As of November 2026 the question of whether dark energy changes is still open: in March 2025 DESI&rsquo;s data, combined with the oldest light, favoured a changing dark energy at 3.1σ, and the 2026 results (the Dark Energy Survey in January, DESI&rsquo;s Lyman-alpha measurements in July) have neither confirmed nor ruled it out. The model also assumes a flat universe, which Planck&rsquo;s 2018 curvature, 0.001 ± 0.002, is consistent with, and it covers only how the size of the universe changes. Other endings, such as a collapse back together or a runaway stretching that tears everything apart, are possible if dark energy changed or the universe were not flat, and this model cannot say anything about them. The graph stops at {billions(FUTURE_GRAPH_MAX_YEARS, 0)} billion years only because that is the range of its axis, not because anything is predicted to happen then.
+        <strong>6. The honest limits.</strong> Everything here depends on dark energy being a constant that never changes, which nobody yet knows, so this is what the model gives, not a prediction of how the real universe will end. As of November 2026 the question of whether dark energy changes is still open: in March 2025 DESI&rsquo;s data, combined with the oldest light, favoured a changing dark energy at 3.1σ, and the 2026 results (the Dark Energy Survey in January, DESI&rsquo;s Lyman-alpha measurements in July) have neither confirmed nor ruled it out. The model also assumes a flat universe, which Planck&rsquo;s 2018 curvature, combined with galaxy-map (BAO) measurements, {PLANCK_CURVATURE_WITH_BAO} ± {PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY}, is consistent with, and it covers only how the size of the universe changes. Other endings, such as a collapse back together or a runaway stretching that tears everything apart, are possible if dark energy changed or the universe were not flat, and this model cannot say anything about them. The graph stops at {billions(FUTURE_GRAPH_MAX_YEARS, 0)} billion years only because that is the range of its axis, not because anything is predicted to happen then.
+      </p>
+      <p style={paragraph}>
+        <strong>7. Other possible endings, and what this model says about them.</strong> Astronomers name three. ESO&rsquo;s exhibition puts them like this: if the expansion continues, the universe ends in a &ldquo;big chill&rdquo;, &ldquo;cold, dark and empty&rdquo;; if dark energy starts to decrease, the expansion may halt and turn into a contraction, a &ldquo;big crunch&rdquo;; and if dark energy gets stronger over time, space and matter may be torn apart in a &ldquo;big rip&rdquo;. NASA&rsquo;s Hubble page says a crunch or a rip could come from &ldquo;unstable dark energy&rdquo;, and NASA&rsquo;s Roman page describes a rip as dark energy becoming strong enough that &ldquo;everything that is currently bound together — galaxies, planets, people&rdquo; breaks apart. In this model dark energy is a constant that never changes, so it gives only the first ending: the expansion keeps going. NASA&rsquo;s &ldquo;Cosmic History&rdquo; page says cosmologists suggest it is &ldquo;likely the universe will continue to expand forever&rdquo;. Which ending is real depends on whether dark energy changes, and, as point 6 says, that is still open as of November 2026.
+      </p>
+      <p style={paragraph}>
+        <strong>8. How sure are the numbers?</strong>
+      </p>
+      <ul style={{ ...paragraph, paddingLeft: '1.25rem' }}>
+        <li>
+          <strong>The doubling times.</strong> The model gives {real.doublings.slice(0, 3).map((d) => billions(d.years)).join(', ')} billion years for the first three doublings, settling toward {billions(real.longTermDoublingTimeYears)}. The &ldquo;70 divided by the percentage&rdquo; rule gives {billions(rule.doublingTimeYears)}, within {Math.abs(rule.gapPercent ?? 0).toFixed(1)} percent of the exact value. Both come from the same model, so they check the arithmetic, not the universe.
+        </li>
+        <li>
+          <strong>When the speed-up began.</strong> The model says {billions(modelSpeedUpYearsAgo)} billion years ago. NASA&rsquo;s own pages do not agree with each other: its current Dark Energy page says the speed-up started &ldquo;nine billion years after the universe began&rdquo; (about {billions(nasa2026YearsAgo)} billion years ago, with an age of 13.8 billion years), its Hubble pages give &ldquo;about five to six&rdquo; and &ldquo;about 7.5 billion years ago&rdquo;, and one of those pages also says &ldquo;4 to 5 billion years ago&rdquo;. The Hubble pages are releases from 2004 and 2006. So the real figure is known only to within a few billion years here, from {billions(allSpeedUp.minYears, 0)} to {billions(allSpeedUp.maxYears)}, and the model&rsquo;s number sits inside that spread.
+        </li>
+        <li>
+          <strong>The shares.</strong> Matter, {PLANCK_MATTER_SHARE} ± {PLANCK_MATTER_SHARE_UNCERTAINTY}, comes from Planck&rsquo;s oldest-light analysis alone; the flatness figure, {PLANCK_CURVATURE_WITH_BAO} ± {PLANCK_CURVATURE_WITH_BAO_UNCERTAINTY}, combines Planck with galaxy-map (BAO) measurements. Both are as Planck&rsquo;s abstract gives them.
+        </li>
+        <li>
+          <strong>&ldquo;Constant dark energy&rdquo;</strong> is the model&rsquo;s assumption, not a measurement (point 6).
+        </li>
+      </ul>
+      <p style={paragraph}>
+        <strong>9. Where to go next.</strong> How we found that the expansion is speeding up: Cosmology 5. The expansion rate, and why measurements of it disagree: Cosmology 1 and 8.
       </p>
       <p style={{ ...paragraph, marginBottom: 0 }}>
-        <strong>7. Not covered here:</strong> what happens to stars, black holes and matter in the far future, including the universe growing cold and dark, and what dark energy actually is.
+        <strong>Not covered here:</strong> what dark energy actually is (NASA&rsquo;s plain answer is &ldquo;The short answer is: We don&rsquo;t know&rdquo;, with four leading ideas: vacuum energy, quintessence, space wrinkles and a flaw in general relativity), and what happens to stars, black holes and matter in the far future (no official page was read for this experiment, so no figure is given).
       </p>
     </div>
   )
