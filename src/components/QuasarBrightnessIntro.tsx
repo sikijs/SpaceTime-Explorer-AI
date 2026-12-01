@@ -484,6 +484,10 @@ export function QuasarBrightnessIntro() {
           size picture is an example, and not the measured flicker of any particular quasar.
         </li>
       </ul>
+      <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
+        <strong>One more thing.</strong> This is the last experiment in this group. Once you have run it and read the tutor’s explanation, scroll down to “Putting It All Together”. It
+        steps back and shows how all eleven experiments fit into one story, and which parts of that story are still open.
+      </p>
     </div>
   )
 }
