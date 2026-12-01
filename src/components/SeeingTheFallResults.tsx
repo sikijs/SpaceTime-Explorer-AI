@@ -405,7 +405,7 @@ export function SeeingTheFallResults({ spacingGuess, lastFlashGuess, causeGuess,
           fontSize: '0.875rem',
         }}
       >
-        <h4 style={{ margin: '0 0 0.5rem' }}>Seeing near real black holes (outside the model)</h4>
+        <h4 style={{ margin: '0 0 0.5rem' }}>Seeing near real black holes (outside the model), as of December 2026</h4>
         <p style={{ marginTop: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
           This block is outside the model. It describes what NASA, ESO and others have said or observed, and none of it is a falling traveler.
         </p>

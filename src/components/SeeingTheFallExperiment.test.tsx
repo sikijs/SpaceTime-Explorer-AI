@@ -5,7 +5,7 @@ import { causeGuessMarker, runPartOne, runSeeingTheFallExperiment, spacingSummar
 import type { CauseChoice, LastFlashChoice, SpacingChoice } from '../physics/seeingTheFallExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { SeeingTheFallExperiment } from './SeeingTheFallExperiment'
-import { GuessNotes, SeeingTheFallHeldBackLinks, SeeingTheFallIntro, SeeingTheFallLinks, seeingTheFallWordsEntries } from './SeeingTheFallIntro'
+import { GuessNotes, SeeingTheFallGoingFurther, SeeingTheFallHeldBackLinks, SeeingTheFallIntro, SeeingTheFallLinks, seeingTheFallWordsEntries } from './SeeingTheFallIntro'
 import { ClockCaption, ClockGraph, FlashRows, FlashesCaption, StretchCaption, StretchGraph } from './SeeingTheFallPictures'
 import { SeeingTheFallResults } from './SeeingTheFallResults'
 import { SeeingTheFallExplanation, SeeingTheFallTutor } from './SeeingTheFallTutor'
@@ -302,5 +302,39 @@ describe('Part 4, the tutor', () => {
     expect(html).toContain('5.03')
     expect(html).toContain('3.16')
     expect(html).not.toContain('NaN')
+  })
+})
+
+describe('Black Holes 6, added detail (2026-12-01)', () => {
+  const explained = render(createElement(SeeingTheFallExplanation, { predictedSpacing: 'further', predictedLastFlash: 'never', predictedCause: 'both' }))
+
+  it('adds point 8 (how much has been seen, with the limit) and point 9 (where next) after point 7', () => {
+    expect(explained.indexOf('7. The honest limits')).toBeLessThan(explained.indexOf('8. How much of this has actually been seen?'))
+    expect(explained.indexOf('8. How much')).toBeLessThan(explained.indexOf('9. Where this goes next.'))
+    for (const text of ['20 parts per million', 'about 30 percent of the speed of light', 'about 3 to 5 of this page', 'with a delay of several minutes', 'Nobody has watched an object cross an event horizon', 'Black Holes 7', 'Black Holes 8']) expect(explained).toContain(text)
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('does not give away or teach Black Holes 7 and 8: no colour, redshift, dimming or spin rate in the new points', () => {
+    const added = explained.slice(explained.indexOf('8. How much'))
+    expect(added).not.toMatch(/redder|redshift|dimmer|dims|fades|spin rate|frame dragging/i)
+  })
+
+  it('"Going further" has three links that open in a new tab and says the paper\'s full text was not read', () => {
+    const html = render(createElement(SeeingTheFallGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const href of ['saturn-bound-spacecraft-tests-einsteins-theory', 'xmm-newton-sees-light-echo-from-behind-a-black-hole', 'arxiv.org/abs/2107.13555']) expect(html).toContain(href)
+    expect(html).toContain('the full paper was not')
+  })
+
+  it('the real-observations block is dated December 2026 and gains no new item', () => {
+    const html = results('same', 'soon', 'gravity')
+    expect(html).toContain('Seeing near real black holes (outside the model), as of December 2026')
+    expect(html).not.toContain('S301')
+  })
+
+  it('nothing new appears before the learner has run: no "Going further" and no point 8 on the page at rest', () => {
+    const page = render(createElement(SeeingTheFallExperiment, {}))
+    for (const text of ['Going further', 'How much of this has actually been seen']) expect(page).not.toContain(text)
   })
 })

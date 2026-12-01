@@ -115,6 +115,15 @@ export function SeeingTheFallExplanation({ predictedSpacing, predictedLastFlash,
         <strong>7. The honest limits.</strong> This was a thought experiment about thin flashes of light sent straight outward. Only their timing was modeled: not how bright they are, what color they become, or what a camera or telescope would show, and nothing about whether the last flashes could be detected in practice. Nothing inside the horizon was modeled. The equations were given, not derived, and are for a black hole that does not spin and has no
         electric charge.
       </p>
+      <p style={paragraphStyle}>
+        <strong>8. How much of this has actually been seen?</strong> The delay of light by gravity has been measured, far from a black hole: NASA’s Jet Propulsion Laboratory says that researchers “precisely measured the change in the round-trip light time of the radio signal as it traveled close to the Sun” (the Cassini spacecraft, 2003) and confirmed Einstein’s theory
+        to “an accuracy of 20 parts per million”. Light from very close to a real black hole has been seen too. In 2018 ESO’s GRAVITY instrument saw flares of infrared light from clumps of gas moving at about 30 percent of the speed of light on a circular orbit just outside the event horizon of Sagittarius A*; the team’s paper puts the orbit at “approximately six to ten
+        times the gravitational radius” of the black hole, which is about 3 to 5 of this page’s horizon radii (our own conversion: a gravitational radius is half a horizon radius). In 2021 NuSTAR and XMM-Newton saw X-ray flashes, bent around a black hole of 10 million Suns in the galaxy I Zwicky 1, arrive “with a delay of several minutes”. And here is the limit: all of that is light from <em>outside</em> the horizon.
+        Nobody has watched an object cross an event horizon, so “the observer never sees the traveler cross” is what the equations on this page give, and what NASA’s pages describe, not something anyone has watched. This page also modeled only the timing of thin flashes sent straight outward; NASA’s FAQ, linked above, goes on to say what real light would do, which is more than timing. That is Black Holes 7’s question.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>9. Where this goes next.</strong> Black Holes 7 asks what the light from the fall is like, which this page does not model. Black Holes 8 asks what changes when a black hole spins; this page’s equations are for one that does not.
+      </p>
     </div>
   )
 }

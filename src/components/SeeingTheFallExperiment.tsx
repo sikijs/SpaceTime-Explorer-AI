@@ -14,6 +14,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 import {
   GuessNotes,
+  SeeingTheFallGoingFurther,
   SeeingTheFallHeldBackLinks,
   SeeingTheFallIntro,
   SeeingTheFallLinks,
@@ -143,6 +144,7 @@ export function SeeingTheFallExperiment({ onComplete, onTutorComplete }: SeeingT
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setSpacingGuess(null)
     setLastFlashGuess(null)
@@ -154,6 +156,7 @@ export function SeeingTheFallExperiment({ onComplete, onTutorComplete }: SeeingT
     setStart(DEFAULT_START)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = spacingGuess !== null || lastFlashGuess !== null || causeGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -393,7 +396,12 @@ export function SeeingTheFallExperiment({ onComplete, onTutorComplete }: SeeingT
               The tutor asks three questions, one at a time: what you saw, how your three guesses compare with the pictures, and one question about two things that both seem true. Then it goes through your three guesses and explains. The tutor’s
               questions are not marked.
             </PartHeader>
-            <SeeingTheFallTutor key={tutorKey} predictedSpacing={spacingGuess} predictedLastFlash={lastFlashGuess} predictedCause={causeGuess} onExplained={() => onTutorComplete?.()} />
+            <SeeingTheFallTutor key={tutorKey} predictedSpacing={spacingGuess} predictedLastFlash={lastFlashGuess} predictedCause={causeGuess} onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
+            />
+            {tutorExplained && <SeeingTheFallGoingFurther />}
           </>
         )}
       </div>

@@ -425,3 +425,27 @@ export function GuessNotes({ n }: { n: 1 | 2 | 3 }) {
     </p>
   )
 }
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first; the paper by abstract only.
+export function SeeingTheFallGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>
+        Pages behind the measured delay of light and the echoes in point 8 of the tutor’s explanation. All three links open in a new tab.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://www.jpl.nasa.gov/news/saturn-bound-spacecraft-tests-einsteins-theory/">NASA Jet Propulsion Laboratory, “Saturn-Bound Spacecraft Tests Einstein’s Theory”</Ext> (2 October 2003): the measured delay of a radio signal passing close to the Sun. The page was
+          read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.esa.int/media/xmm-newton-sees-light-echo-from-behind-a-black-hole">ESA, “XMM-Newton sees light echo from behind a black hole”</Ext> (28 July 2021): a plain page on the X-ray echoes from behind a black hole. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2107.13555">Wilkins et al., “Light bending and X-ray echoes from behind a supermassive black hole”</Ext> (Nature, 2021; the copy on arXiv): the paper behind the NuSTAR release. The abstract was read; the full paper was not.
+        </li>
+      </ul>
+    </div>
+  )
+}
