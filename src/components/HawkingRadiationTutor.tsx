@@ -4,7 +4,13 @@ import {
   HAWKING_PRESETS,
   SUN_MASS_KG,
   UNIVERSE_AGE_YEARS,
+  PAGE_1976_EVAPORATED_BY_NOW_MASS_KG,
+  PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS,
+  YIN_2026_LIMITS_MASS_RANGE_KG,
   balanceMassKg,
+  evaporatingNowInsideYinRange,
+  evaporatingNowMassRatioToPage,
+  lifetimeRatioToPage,
   lifetimeYears,
   massForLifetimeKg,
   runHawkingRadiationExperiment,
@@ -65,6 +71,45 @@ function fmt(value: number): string {
 const kelvin = (k: number) => (k >= 0.01 && k < 1e4 ? `${Number(k.toPrecision(4))} K` : `${sci(k)} K`)
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+// Points 9 and 10 of the explanation (added detail, 2026-12-01; wording approved by the owner as "all defaults" on the draft of the same day): how sure
+// the times are, against Page's 1976 calculation, and what is still open and where the chapter goes next. Exported so that it can be checked without
+// clicking through the tutor. Every number comes from the physics module.
+export function HawkingRadiationMoreSure() {
+  const sun = runHawkingRadiationExperiment(SUN_MASS_KG)
+  const ratio = lifetimeRatioToPage()
+  const massRatio = evaporatingNowMassRatioToPage()
+  return (
+    <>
+      <p style={paragraphStyle}>
+        <strong>9. How sure are these numbers?</strong> The temperature formula is the standard one. The time to evaporate is the shakier number. This page
+        used the simplest form of the formula, which treats the black hole as a perfect glowing body and counts only the glow itself. For 1 Sun it gives{' '}
+        {fmt(sun.lifetimeYears)} years. In 1976 the physicist Don Page did a more careful calculation. It allows for the fact that a real black hole is
+        not a perfect glowing body, and for the other kinds of particle it can give off, such as neutrinos and gravitons. For 1 Sun he found{' '}
+        {fmt(PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS)} years. That is about {Number(ratio.toPrecision(2))} times shorter: {fmt(sun.lifetimeYears)} ÷{' '}
+        {fmt(PAGE_1976_LIFETIME_OF_ONE_SUN_YEARS)} ≈ {Number(ratio.toPrecision(2))} (our own arithmetic). So the times on this page may be as much as about
+        ten times too long. Both are still far beyond the age of the universe, about {sci(UNIVERSE_AGE_YEARS)} years, and in both the time grows as the
+        cube of the mass. A daily-life comparison: it is like guessing a journey time by dividing the distance by the top speed. It gives the right size of
+        answer, but the real journey is a little different.
+      </p>
+      <p style={paragraphStyle}>
+        The same careful calculation gives a different “evaporating now” mass. Page found that a black hole would have disappeared within the age of the
+        universe only if it started with less than about {sci(PAGE_1976_EVAPORATED_BY_NOW_MASS_KG * 1000)} grams, which is about{' '}
+        {sci(PAGE_1976_EVAPORATED_BY_NOW_MASS_KG)} kg. This page’s figure is {sci(massForLifetimeKg(UNIVERSE_AGE_YEARS))} kg, about {Math.round(massRatio)}{' '}
+        times smaller. Both are the mass of a mountain or so. Nobody has seen Hawking radiation from a real black hole, so all of these are results of
+        calculation, not measurements. (As of December 2026.)
+      </p>
+      <p style={paragraphStyle}>
+        <strong>10. What is still open, and where next.</strong> Three things are not settled. First, nobody has seen Hawking radiation from a real black
+        hole. Second, nobody has found a primordial black hole, though astronomers keep searching. A 2026 study of the universe’s reionization sets limits on
+        how many evaporating black holes of {sci(YIN_2026_LIMITS_MASS_RANGE_KG.low)} to {sci(YIN_2026_LIMITS_MASS_RANGE_KG.high)} kg there could be
+        {evaporatingNowInsideYinRange() ? '; the mass this page worked out for “evaporating now” falls inside that range' : ''}. Third, what becomes of the
+        information that fell in is the information paradox, and it is not solved. This page does not try to solve it. Black Holes 11 turns to the other side
+        of the story: a black hole that is being fed gas, and how it can outshine a whole galaxy.
+      </p>
+    </>
+  )
+}
 
 export function HawkingRadiationTutor({ predictedHot, predictedDirection, predictedLonger, matches, onExplained }: HawkingRadiationTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
@@ -215,6 +260,7 @@ export function HawkingRadiationTutor({ predictedHot, predictedDirection, predic
             to within a few times. How fast a black hole gains mass from the background, and the last stage of an evaporation,
             were not modeled, and the time-lapse you watched was only a way of showing the direction.
           </p>
+          <HawkingRadiationMoreSure />
         </div>
       )}
     </div>

@@ -1,14 +1,15 @@
 import { createElement } from 'react'
+import tutorSource from './HawkingRadiationTutor.tsx?raw'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HAWKING_PRESETS, PART_ONE_MASS_KG, SUN_MASS_KG, runHawkingRadiationExperiment } from '../physics/hawkingRadiationExperiment'
 import type { DirectionAnswer, HotAnswer, LongerAnswer } from '../physics/hawkingRadiationExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { HawkingRadiationExperiment } from './HawkingRadiationExperiment'
-import { GuessNotes, HawkingRadiationHeldBackLinks, HawkingRadiationIntro, HawkingRadiationLinks, hawkingRadiationWordsEntries } from './HawkingRadiationIntro'
+import { GuessNotes, HawkingRadiationGoingFurther, HawkingRadiationHeldBackLinks, HawkingRadiationIntro, HawkingRadiationLinks, hawkingRadiationWordsEntries } from './HawkingRadiationIntro'
 import { Flow, FlowCaption, GraphCaption, LifetimeGraph, Thermometer, ThermometerCaption } from './HawkingRadiationPictures'
 import { HawkingRadiationResults } from './HawkingRadiationResults'
-import { HawkingRadiationTutor } from './HawkingRadiationTutor'
+import { HawkingRadiationMoreSure, HawkingRadiationTutor } from './HawkingRadiationTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear exactly
 // when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says "right" or
@@ -248,5 +249,45 @@ describe('the tutor and the notes', () => {
   it('renders the introduction alone with no NaN', () => {
     expect(render(createElement(HawkingRadiationIntro))).not.toContain('NaN')
     expect(PART_ONE_MASS_KG).toBe(10 * SUN_MASS_KG)
+  })
+})
+
+describe('added detail, December 2026: tutor points 9 and 10 and "Going further"', () => {
+  const points = render(createElement(HawkingRadiationMoreSure))
+  it('point 9 gives this page\'s time, Page\'s time and the ratio, all from the module, with our own arithmetic named', () => {
+    for (const text of ['9. How sure are these numbers?', '2.1 × 10⁶⁷ years', '2.16 × 10⁶⁶ years', 'about 9.7 times shorter', 'our own arithmetic', 'about ten times too long', 'the cube of the mass']) expect(points).toContain(text)
+    expect(points).not.toContain('NaN')
+  })
+  it('point 9 gives Page\'s "evaporating now" mass and this page\'s, and says they are results of calculation', () => {
+    for (const text of ['5 × 10¹⁴ grams', '5 × 10¹¹ kg', '1.73 × 10¹¹ kg', 'about 3 times smaller', 'results of calculation, not measurements', 'As of December 2026']) expect(points).toContain(text)
+  })
+  it('point 10 names the three open things, the 2026 range with the page\'s mass inside it, and points on to Black Holes 11 without teaching it', () => {
+    for (const text of ['10. What is still open, and where next.', '3.2 × 10¹⁰ to 5 × 10¹¹ kg', 'falls inside that range', 'information paradox', 'not solved', 'Black Holes 11']) expect(points).toContain(text)
+    expect(points).not.toMatch(/memory burden|quasar|accretion disk/i)
+  })
+  it('keeps the new points out of the tutor until its explanation, and does not change point 8', () => {
+    const start = render(createElement(HawkingRadiationTutor, { predictedHot: 'small', predictedDirection: 'gaining', predictedLonger: 'thousand', matches: { hot: true, direction: true, longer: true } }))
+    for (const text of ['How sure are these numbers', 'still open, and where next']) expect(start).not.toContain(text)
+    // Point 8's text is as approved on 2026-10-12, and the new points come straight after it.
+    const point8 = tutorSource.indexOf('were not modeled, and the time-lapse you watched was only a way of showing the direction.')
+    expect(point8).toBeGreaterThan(-1)
+    expect(tutorSource.indexOf('<HawkingRadiationMoreSure />')).toBeGreaterThan(point8)
+    expect(tutorSource).toContain('The times are rough, good')
+    expect(tutorSource).toContain('to within a few times.')
+  })
+  it('"Going further" has three links that open in a new tab, says they are papers, and names the missing plain page on the paradox', () => {
+    const html = render(createElement(HawkingRadiationGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    expect(count(html, 'Not a plain page')).toBe(3)
+    for (const text of ['thesis.caltech.edu/7179/1/Page_dn_1976.pdf', 'arxiv.org/abs/2602.06794', 'arxiv.org/abs/2406.11949', 'Physical Review D</em> 13, 198 (1976)', 'Not a plain page', 'No plain page from NASA, ESA, CERN or an institute']) expect(html).toContain(text)
+  })
+  it('nothing new appears on the page at rest: no points 9 or 10 and no "Going further"', () => {
+    const page = render(createElement(HawkingRadiationExperiment, {}))
+    for (const text of ['Going further', 'How sure are these numbers', 'still open, and where next', 'Page, “Particle emission rates']) expect(page).not.toContain(text)
+  })
+  it('the words box still has its one greybody entry and the intro\'s November 2026 heading is unchanged', () => {
+    const entries = hawkingRadiationWordsEntries(true).filter((e) => /greybody/i.test(e.term))
+    expect(entries).toHaveLength(1)
+    expect(render(createElement(HawkingRadiationIntro))).toContain('As of November 2026')
   })
 })

@@ -433,6 +433,29 @@ export function HawkingRadiationHeldBackLinks() {
   )
 }
 
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each source was read first: Page's paper in his thesis's text
+// (the PDF is 20 MB and scanned, so the text has errors), the other two as abstract pages.
+export function HawkingRadiationGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Papers behind points 9 and 10 of the tutor’s explanation. All three are research papers, not plain pages, and open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://thesis.caltech.edu/7179/1/Page_dn_1976.pdf">Page, “Particle emission rates from a black hole: Massless particles from an uncharged, nonrotating hole”</Ext>, <em>Physical Review D</em> 13, 198 (1976), printed as chapter (c) of his Caltech thesis (a 20 MB scanned PDF): the careful calculation behind point 9. Not a plain page. The text was read; the scan has errors.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2602.06794">Yin, Cheng and Visinelli, “Primordial Black Hole Abundance from Reionization”</Ext>, <em>Physics of the Dark Universe</em> 54 (2026): a 2026 paper that sets limits on how many tiny black holes could be ending now. Not a plain page. The abstract was read; the full paper was not.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2406.11949">De la Torre Luque, Koechler and Balaji, “Refining Galactic primordial black hole evaporation constraints”</Ext> (arXiv, revised March 2026): limits from Voyager 1, XMM-Newton and INTEGRAL data. Not a plain page, and no journal reference was found. The abstract was read; the full paper was not.
+        </li>
+      </ul>
+      <p style={{ margin: 0, fontSize: '0.75rem' }}>No plain page from NASA, ESA, CERN or an institute was found on the “information paradox” (the home pages and black hole pages of NASA, Perimeter Institute and CERN were checked on 1 December 2026), so none is linked.</p>
+    </div>
+  )
+}
+
 // The entries of the shared "Words and formulas" panel. The formulas (with their worked numbers) and the words that name an answer come only after the
 // first run, because they give guesses away (CLAUDE.md §12).
 export function hawkingRadiationWordsEntries(afterRun: boolean): { term: string; meaning: string }[] {

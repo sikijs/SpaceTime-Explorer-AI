@@ -5,7 +5,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 import {
   GuessNotes,
-  HawkingRadiationHeldBackLinks,
+  HawkingRadiationGoingFurther, HawkingRadiationHeldBackLinks,
   HawkingRadiationIntro,
   HawkingRadiationLinks,
   hawkingRadiationWordsEntries,
@@ -133,6 +133,7 @@ export function HawkingRadiationExperiment({ onComplete, onTutorComplete }: Hawk
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setHotGuess(null)
     setDirectionGuess(null)
@@ -143,6 +144,7 @@ export function HawkingRadiationExperiment({ onComplete, onTutorComplete }: Hawk
     setMassKg(DEFAULT_MASS_KG)
     setLastPartTwoMassKg(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = hotGuess !== null || directionGuess !== null || longerGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -358,8 +360,12 @@ export function HawkingRadiationExperiment({ onComplete, onTutorComplete }: Hawk
               predictedDirection={directionGuess}
               predictedLonger={longerGuess}
               matches={markGuesses({ hot: hotGuess, direction: directionGuess, longer: longerGuess })}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <HawkingRadiationGoingFurther />}
           </>
         )}
       </div>
