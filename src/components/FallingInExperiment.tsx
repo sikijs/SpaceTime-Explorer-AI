@@ -13,6 +13,7 @@ import { PartHeader } from './GravitationalWaveExperiment'
 import {
   BlackHoleOptionsNote,
   FallingInIntro,
+  FallingInGoingFurther,
   FallingInLinks,
   GuessNotes,
   PartTwoGuide,
@@ -143,6 +144,7 @@ export function FallingInExperiment({ onComplete, onTutorComplete }: FallingInEx
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setEndGuess(null)
     setFarClockGuess(null)
@@ -154,6 +156,7 @@ export function FallingInExperiment({ onComplete, onTutorComplete }: FallingInEx
     setStart(DEFAULT_START)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = endGuess !== null || farClockGuess !== null || stretchGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -413,7 +416,12 @@ export function FallingInExperiment({ onComplete, onTutorComplete }: FallingInEx
               The tutor asks three questions, one at a time: what you saw, how your three guesses compare with the pictures, and one question about why. Then it goes through your three guesses one by one, explains the physics step by step with numbers from this page, and ends with what to take away. Your answers to the
               questions are not marked.
             </PartHeader>
-            <FallingInTutor key={tutorKey} predictedEnd={endGuess} predictedFarClock={farClockGuess} predictedStretch={stretchGuess} onExplained={() => onTutorComplete?.()} />
+            <FallingInTutor key={tutorKey} predictedEnd={endGuess} predictedFarClock={farClockGuess} predictedStretch={stretchGuess} onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
+            />
+            {tutorExplained && <FallingInGoingFurther />}
           </>
         )}
       </div>

@@ -617,11 +617,11 @@ export function RealThings() {
   const small = stretchInG(10, 1)
   return (
     <div style={{ margin: '1.25rem 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Real things pulled toward black holes, and recent news (as of November 2026)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Real things pulled toward black holes, and recent news (as of December 2026)</h4>
       <p style={paragraph}>
         <strong>Stars torn apart.</strong> NASA’s HEASARC explains that a black hole’s gravity pulls harder on the near side of a star than on the far side, and that this tidal force can be large enough to pull the star apart. Astronomers call such a flare a tidal disruption event. NASA, ESO and Chandra call being stretched
         out like this “spaghettification”, and NASA says: “Infalling objects stretch out like noodles.” ESO’s release of 12 October 2020 described a star about the mass of the Sun that lost about half of itself to a black hole more than a million times as heavy. In a NASA release of 27 July 2026, Swift saw a star shredded
-        by a black hole of about a million Suns, in a galaxy about 750 million light-years away. In these cases the star is torn apart outside the black hole, which this experiment does not model: it follows one small traveler as far as the horizon.
+        by a black hole of about a million Suns, in a galaxy about 750 million light-years away. In August 2026 ESO reported the fastest known star in the Milky Way, S301, passing about 1.78 billion km from Sagittarius A*; researchers propose that it was one of a pair of stars whose partnership was torn apart by the black hole’s tidal forces. In these cases the star is torn apart outside the black hole, which this experiment does not model: it follows one small traveler as far as the horizon.
       </p>
       <p style={paragraph}>
         <strong>A cloud that was expected to be torn apart.</strong> In 2011 ESO reported a gas cloud, called G2, with about three times the mass of the Earth, heading for Sagittarius A*, and said it would not survive the experience. It made its closest approach in May 2014. In 2015 ESO reported that it had survived,
@@ -639,3 +639,33 @@ export function RealThings() {
   )
 }
 
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first; the two papers by abstract only.
+export function FallingInGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>
+        A plain page and the papers behind the real stars and the gas cloud in point 9 of the tutor’s explanation. All three links open in a new tab.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://www.esa.int/About_Us/ESAC/Spinning_black_hole_swallowing_star_explains_superluminous_event_heic1622">
+            ESA, “Spinning black hole swallowing star explains superluminous event”
+          </Ext>{' '}
+          (13 December 2016): a plain page about a star torn apart by a very massive black hole, and why a spinning one may be needed. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/1407.4354">Pfuhl et al., “The Galactic Center cloud G2 and its gas streamer”</Ext> (Astrophysical Journal, 2015): the research on what G2 may be, including the idea that it is a
+          knot in a longer stream of gas. The abstract was read; the full paper was not.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2006.02454">
+            Nicholl et al., “An outflow powers the optical rise of the nearby, fast-evolving tidal disruption event AT2019qiz”
+          </Ext>{' '}
+          (Monthly Notices of the Royal Astronomical Society, 2020): the paper behind ESO’s 2020 release about a star torn apart. The abstract was read; the full paper was not.
+        </li>
+      </ul>
+    </div>
+  )
+}

@@ -12,6 +12,7 @@ import {
   FallingInLinks,
   GuessNotes,
   PartTwoGuide,
+  FallingInGoingFurther,
   RealThings,
   fallingInWordsEntries,
 } from './FallingInIntro'
@@ -365,5 +366,43 @@ describe('Part 4, the tutor', () => {
     expect(html).not.toContain('far more than any body could survive')
     expect(html).not.toContain('spaghettification')
     expect(html).toContain('This page does not model a spinning black hole')
+  })
+})
+
+describe('Black Holes 5, added detail (2026-12-01)', () => {
+  const explained = render(createElement(FallingInExplanation, { predictedEnd: 'finite', predictedFarClock: 'no-limit', predictedStretch: 'small' }))
+
+  it('adds point 9 (how much has been seen, with the limit) and point 10 (where next) to the explanation, after point 8', () => {
+    expect(explained.indexOf('8. How this ties back')).toBeLessThan(explained.indexOf('9. How much of this has actually been seen?'))
+    expect(explained.indexOf('9. How much')).toBeLessThan(explained.indexOf('10. Where this goes next.'))
+    for (const text of ['215 million light-years', 'about 30 such events a year', 'has not been settled', 'would normally be unable to disrupt stars outside of its event horizon', 'nobody has watched an object cross an event horizon', 'not the clocks', 'Black Holes 6', 'Black Holes 7', 'Black Holes 8']) expect(explained).toContain(text)
+    expect(explained).not.toContain('spaghettification')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('keeps points 9 and 10 out of the tutor until the explanation, and does not teach Black Holes 6 to 8', () => {
+    const start = render(createElement(FallingInTutor, { predictedEnd: 'finite', predictedFarClock: 'no-limit', predictedStretch: 'small' }))
+    expect(start).not.toContain('How much of this has actually been seen')
+    expect(explained).not.toMatch(/redshift|spin rate|frame dragging/i)
+  })
+
+  it('"Going further" has three links that open in a new tab, and shows the ESA page and the two papers', () => {
+    const html = render(createElement(FallingInGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const href of ['heic1622', 'arxiv.org/abs/1407.4354', 'arxiv.org/abs/2006.02454']) expect(html).toContain(href)
+    expect(html).toContain('the full paper was not')
+  })
+
+  it('the real-things block is dated December 2026 and has the S301 sentence', () => {
+    const real = render(createElement(RealThings))
+    expect(real).toContain('as of December 2026')
+    expect(real).not.toContain('as of November 2026')
+    expect(real).toContain('S301')
+    expect(real).toContain('1.78 billion km')
+  })
+
+  it('nothing new appears before the learner has run: the page at rest has no "Going further", no S301 and no point 9', () => {
+    const page = render(createElement(FallingInExperiment, {}))
+    for (const text of ['Going further', 'S301', 'How much of this has actually been seen']) expect(page).not.toContain(text)
   })
 })

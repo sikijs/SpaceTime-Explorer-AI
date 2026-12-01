@@ -106,6 +106,17 @@ export function FallingInExplanation({ predictedEnd, predictedFarClock, predicte
         <strong>8. How this ties back.</strong> In Experiment 2, “time stops at the horizon” was a statement about far-away clocks. In Experiment 3, an orbit inside 3 horizon radii plunges in, and in Experiment 4, light aimed closer than 2.598 horizon radii is captured. Both are the same one-way trip, and this experiment
         followed it from the traveler’s side.
       </p>
+      <p style={paragraphStyle}>
+        <strong>9. How much of this has actually been seen?</strong> The stretching is real, on real stars. When a star passes close to a black hole, the pull on its near side is stronger than on its far side, and that can pull the star apart. Astronomers call the flash a tidal disruption event. ESO’s release of 12
+        October 2020 reported one in a galaxy just over 215 million light-years away, where a star about the mass of the Sun lost about half of itself to a black hole more than a million times heavier. NASA’s release of 27 July 2026 says surveys find about 30 such events a year. Predictions about real objects can fail,
+        though. In 2011 ESO said the gas cloud G2 would not survive its pass of Sagittarius A*; in 2015 ESO said it had survived and was not significantly stretched, and a 2014 paper suggested that G2 may be a bright knot in a longer stream of gas, so what G2 is has not been settled. A very big black hole may also not tear a
+        star apart first: ESA’s release of 13 December 2016 says a black hole of at least 100 million Suns “would normally be unable to disrupt stars outside of its event horizon”. That fits point 5, where the horizon of a big black hole is gentle. (ESA’s page is about one event, and says a spinning black hole may be needed to
+        explain it; Black Holes 8 is about spin.) And here is the limit: nobody has watched an object cross an event horizon. NASA’s page on black holes says that there is “much we don’t know about black holes, like what matter looks like inside their event horizons”. What the traveler’s clock reads, and that the far-away
+        clock never gets there, come from the equations this page was given. The real stars and clouds show the stretching, not the clocks.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>10. Where this goes next.</strong> Black Holes 6 asks what a far-away watcher would actually see of the fall, as light reaching them, rather than reading off a clock. Black Holes 7 asks what color that light is. Black Holes 8 asks what changes when a black hole spins; this page’s equations are for one that does not.
+      </p>
     </div>
   )
 }
