@@ -464,17 +464,17 @@ export function BlackHoleSizeIntro() {
   )
 }
 
-// Recent news, as of November 2026. Each item was read on its source page on 2026-11-16.
+// Recent news, as of December 2026. Each item was read on its source page on 2026-11-16 and re-read on 2026-12-01.
 export function BlackHoleRecentNews() {
   return (
     <div style={{ marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Recent news from black-hole science (as of November 2026)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Recent news from black-hole science (as of December 2026)</h4>
       <ol style={{ marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' }}>
         <li style={{ marginBottom: '0.4rem' }}>
           <strong>12 November 2026: a second look at the M87* picture.</strong> A new technique from CSIRO,
           Australia’s national science agency, was applied to the original Event Horizon Telescope data and found a
           black hole “almost identical in size and shape” to the famous 2019 image. CSIRO calls it the first truly
-          independent check of the picture.{' '}
+          independent validation of the picture.{' '}
           <Ext href="https://www.csiro.au/en/news/all/news/2026/november/confirm-black-hole">CSIRO’s news release</Ext>
         </li>
         <li style={{ marginBottom: '0.4rem' }}>
@@ -602,95 +602,113 @@ export function BlackHoleSizeLinks() {
   )
 }
 
-const termStyle = { marginBottom: '0.4rem' } as const
+// The words box now uses the shared ReferencePanel (as the other pages do); the entries are unchanged in wording.
+export function blackHoleSizeWordsEntries(afterRun: boolean): { term: string; meaning: string }[] {
+  const sunKm = String(Number(horizonRadiusKm(1).toPrecision(3)))
+  const tenSunsKm = String(Number(horizonRadiusKm(10).toPrecision(3)))
+  const entries: { term: string; meaning: string }[] = [
+    { term: 'Radius', meaning: 'the distance from the middle of a ball to its surface.' },
+    {
+      term: 'Horizon, event horizon',
+      meaning: 'the one-way edge of a black hole. Anything can cross it going in; nothing, not even light, can come back out.',
+    },
+    {
+      term: 'Horizon radius',
+      meaning: 'the critical size for a mass. A ball of that mass squeezed to this radius or smaller is a black hole.',
+    },
+    { term: 'Solar mass', meaning: 'the mass of our Sun, about 2 × 10³⁰ kilograms. We measure other masses in Suns.' },
+    { term: 'Astronomical unit (AU)', meaning: 'the distance from the Earth to the Sun, about 150 million kilometers.' },
+    {
+      term: 'Logarithmic ruler',
+      meaning: 'a ruler where each tick is 10 times the one before it, so very small and very large sizes fit on one line.',
+    },
+    {
+      term: 'Degeneracy pressure',
+      meaning:
+        'the push of very squeezed material that comes from the rule that two electrons (or two neutrons) cannot be in the same state in the same place. When all the low-energy states are taken, the particles are forced into higher-energy ones and push outward, even if the material is cold.',
+    },
+    {
+      term: 'White dwarf',
+      meaning: 'the small, dense core left behind by a star like our Sun, held up by electron degeneracy pressure.',
+    },
+    {
+      term: 'Chandrasekhar limit',
+      meaning:
+        'the heaviest a white dwarf can be, about 1.4 times the Sun’s mass. A white dwarf is held up by electrons pushing back against gravity (electron degeneracy pressure). More mass means gravity squeezes harder, so the electrons have to push back harder by moving faster, and nothing can move faster than light. So their push has a maximum. Above about 1.4 Suns, gravity is stronger than the strongest push the electrons can give, and the star collapses. A comparison: every bridge has a maximum load. Beyond it, adding weight does not make the bridge push back harder; it fails. This limit is for white dwarfs. The neutron-star limit, about 3 Suns, is a different and higher threshold. It is named after Subrahmanyan Chandrasekhar, who found it in his twenties.',
+    },
+    {
+      term: 'Neutron star',
+      meaning: 'the tiny, extremely dense core left behind when a large star dies. It is packed so tightly that it can resist further squeezing.',
+    },
+    {
+      term: 'Stellar black hole',
+      meaning: 'a black hole with a mass of a few to hundreds of Suns (NASA), made when a massive star dies.',
+    },
+    {
+      term: 'Supermassive black hole',
+      meaning: 'a black hole with hundreds of thousands to billions of Suns’ worth of mass (NASA), found at the centres of galaxies.',
+    },
+    { term: 'Hypothetical', meaning: 'invented for the question, not a real object or size.' },
+  ]
+  if (afterRun) {
+    entries.push(
+      {
+        term: 'Schwarzschild radius',
+        meaning: 'another name for the horizon radius of a black hole that does not spin, after Karl Schwarzschild, who found it in 1916.',
+      },
+      {
+        term: 'Escape speed',
+        meaning:
+          'the speed something needs to get away from a ball’s gravity and never come back. At the horizon radius, ordinary gravity needs exactly the speed of light.',
+      },
+      {
+        term: 'Formula',
+        meaning: `horizon radius r = 2GM / c², where G is the gravitational constant, M is the mass and c is the speed of light. It works out to about ${sunKm} kilometers for every solar mass. Worked example: 10 solar masses gives 10 × ${sunKm} ≈ ${tenSunsKm} km.`,
+      },
+    )
+  } else {
+    entries.push({
+      term: 'More words',
+      meaning:
+        'more words, and the formula for the horizon radius, appear here after your first run. They are held back so that they do not give away your guesses.',
+    })
+  }
+  return entries
+}
 
-export function BlackHoleSizeWords({ afterRun }: { afterRun: boolean }) {
-  const sunKm = horizonRadiusKm(1)
+// Added detail (2026-12-01): links shown after the tutor's explanation, so that they cannot give away the guesses. Each page was
+// fetched by a helper with a summarising tool; the arXiv pages' abstracts were read, the PDFs were not.
+export function BlackHoleGoingFurther() {
   return (
-    <details style={{ marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>Words and formulas</summary>
-      <ul style={{ marginTop: '0.75rem', marginBottom: 0, paddingLeft: '1.25rem' }}>
-        <li style={termStyle}>
-          <strong>Radius:</strong> the distance from the middle of a ball to its surface.
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>
+        The papers behind the masses in point 8 of the tutor&rsquo;s explanation, and a recent measurement. All links open in a
+        new tab.
+      </p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/1906.11238">
+            EHT Collaboration, &ldquo;First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black
+            Hole&rdquo;
+          </Ext>{' '}
+          (2019): the paper behind the first picture of a black hole, and the 6.5 billion Suns. Only the abstract page was read.
         </li>
-        <li style={termStyle}>
-          <strong>Horizon, event horizon:</strong> the one-way edge of a black hole. Anything can cross it going in;
-          nothing, not even light, can come back out.
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2112.07478">
+            GRAVITY Collaboration, &ldquo;The mass distribution in the Galactic Centre from interferometric astrometry of
+            multiple stellar orbits&rdquo;
+          </Ext>{' '}
+          (2021): the paper behind Sagittarius A*&rsquo;s 4.3 million Suns, worked out from the paths of stars around it.
+          Only the abstract page was read.
         </li>
-        <li style={termStyle}>
-          <strong>Horizon radius:</strong> the critical size for a mass. A ball of that mass squeezed to this radius
-          or smaller is a black hole.
+        <li style={linkItem}>
+          <Ext href="https://ligo.org/detections/gw250114-10-years-of-gravitational-wave-astronomy/">
+            LIGO Lab, &ldquo;GW250114: 10 Years of Gravitational-Wave Astronomy&rdquo;
+          </Ext>{' '}
+          (10 September 2025): the clearest gravitational-wave signal so far, from two black holes of about 34 and 32 Suns.
         </li>
-        <li style={termStyle}>
-          <strong>Solar mass:</strong> the mass of our Sun, about 2 × 10³⁰ kilograms. We measure other masses in
-          Suns.
-        </li>
-        <li style={termStyle}>
-          <strong>Astronomical unit (AU):</strong> the distance from the Earth to the Sun, about 150 million
-          kilometers.
-        </li>
-        <li style={termStyle}>
-          <strong>Logarithmic ruler:</strong> a ruler where each tick is 10 times the one before it, so very small
-          and very large sizes fit on one line.
-        </li>
-        <li style={termStyle}>
-          <strong>Degeneracy pressure:</strong> the push of very squeezed material that comes from the rule that two
-          electrons (or two neutrons) cannot be in the same state in the same place. When all the low-energy states are
-          taken, the particles are forced into higher-energy ones and push outward, even if the material is cold.
-        </li>
-        <li style={termStyle}>
-          <strong>White dwarf:</strong> the small, dense core left behind by a star like our Sun, held up by electron
-          degeneracy pressure.
-        </li>
-        <li style={termStyle}>
-          <strong>Chandrasekhar limit:</strong> the heaviest a white dwarf can be, about 1.4 times the Sun’s mass. A white
-          dwarf is held up by electrons pushing back against gravity (electron degeneracy pressure). More mass means gravity
-          squeezes harder, so the electrons have to push back harder by moving faster, and nothing can move faster than
-          light. So their push has a maximum. Above about 1.4 Suns, gravity is stronger than the strongest push the
-          electrons can give, and the star collapses. A comparison: every bridge has a maximum load. Beyond it, adding weight
-          does not make the bridge push back harder; it fails. This limit is for white dwarfs. The neutron-star limit, about
-          3 Suns, is a different and higher threshold. It is named after Subrahmanyan Chandrasekhar, who found it in his
-          twenties.
-        </li>
-        <li style={termStyle}>
-          <strong>Neutron star:</strong> the tiny, extremely dense core left behind when a large star dies. It is
-          packed so tightly that it can resist further squeezing.
-        </li>
-        <li style={termStyle}>
-          <strong>Stellar black hole:</strong> a black hole with a mass of a few to hundreds of Suns (NASA), made
-          when a massive star dies.
-        </li>
-        <li style={termStyle}>
-          <strong>Supermassive black hole:</strong> a black hole with hundreds of thousands to billions of Suns’
-          worth of mass (NASA), found at the centres of galaxies.
-        </li>
-        <li style={termStyle}>
-          <strong>Hypothetical:</strong> invented for the question, not a real object or size.
-        </li>
-        {afterRun ? (
-          <>
-            <li style={termStyle}>
-              <strong>Schwarzschild radius:</strong> another name for the horizon radius of a black hole that does
-              not spin, after Karl Schwarzschild, who found it in 1916.
-            </li>
-            <li style={termStyle}>
-              <strong>Escape speed:</strong> the speed something needs to get away from a ball’s gravity and never
-              come back. At the horizon radius, ordinary gravity needs exactly the speed of light.
-            </li>
-            <li style={termStyle}>
-              <strong>Formula:</strong> horizon radius r = 2GM / c², where G is the gravitational constant, M is the
-              mass and c is the speed of light. It works out to about {String(Number(sunKm.toPrecision(3)))} kilometers
-              for every solar mass. Worked example: 10 solar masses gives 10 × {String(Number(sunKm.toPrecision(3)))} ≈{' '}
-              {String(Number(horizonRadiusKm(10).toPrecision(3)))} km.
-            </li>
-          </>
-        ) : (
-          <li style={termStyle}>
-            <em>More words, and the formula for the horizon radius, appear here after your first run. They are held
-            back so that they do not give away your guesses.</em>
-          </li>
-        )}
       </ul>
-    </details>
+    </div>
   )
 }

@@ -277,10 +277,10 @@ export function BlackHoleGuide() {
           <strong>(c) Gravitational waves.</strong> When two black holes spiral together and merge, they send
           out ripples in spacetime (see the Gravitational Waves chapter). In 2015 the LIGO detectors caught
           the first one, from two black holes of about 36 and 29 Suns merging more than a billion light-years
-          away. Since then, hundreds of mergers have been detected. The loudest and clearest so far, GW250114
-          (detected in January 2025), came from black holes of about 33 and 32 Suns merging into one of about
-          62. It was so clear that scientists could check a prediction made by Stephen Hawking in 1971: the
-          total area of the horizons can never decrease in a merger. The measurement agreed, with very high
+          away. Since then, hundreds of mergers have been detected. The clearest so far, GW250114 (the highest
+          signal-to-noise ratio of any detection), came from black holes of about 34 and 32 Suns merging. It
+          was so clear that scientists could check a prediction made by Stephen Hawking in 1971: the total
+          area of the horizons can never decrease in a merger. The measurement agreed, with very high
           confidence.
         </P>
         <P>
@@ -356,7 +356,8 @@ export function BlackHoleGuide() {
           <li style={{ marginBottom: '0.4rem' }}>
             <strong>A black hole growing too fast (reported January 2026).</strong> A quasar seen as it was
             about 12 billion years ago appears to be taking in matter at about 13 times what is called the
-            Eddington limit. That limit is the rate at which, by the usual theory, the glow of the falling gas
+            Eddington limit by one estimate (from its X-rays; an estimate from its ultraviolet light gives
+            only about 1.4 times). That limit is the rate at which, by the usual theory, the glow of the falling gas
             should push incoming gas away and slow the feeding. The same object also makes X-rays and radio
             jets, a combination theory says should not happen together. The authors suggest it is a brief,
             unstable growth spurt. If so, fast bursts like this might help explain how black holes grew
@@ -420,7 +421,7 @@ export function BlackHoleGuide() {
 
         <H>Sources</H>
         <P>
-          Facts in this guide come from the following, read in October 2026. The statements on spin, the
+          Facts in this guide come from the following, read in October and December 2026. The statements on spin, the
           no-hair idea, jets, tidal stretching, Genzel, Ghez and Penrose's Nobel Prize, the first
           gravitational-wave detection in 2015, the Event Horizon Telescope's 2019 and 2022 images, the
           Sun's future, and the account of how stars end are standard textbook knowledge, not taken from the
@@ -466,51 +467,75 @@ export function BlackHoleGuide() {
             .
           </li>
           <li>
-            <a href="https://en.wikipedia.org/wiki/GW250114" target="_blank" rel="noreferrer">
-              GW250114
-            </a>{' '}
-            (summary page) and{' '}
+            LIGO Lab,{' '}
             <a
-              href="https://en.unimib.it/node/3938"
+              href="https://ligo.org/detections/gw250114-10-years-of-gravitational-wave-astronomy/"
               target="_blank"
               rel="noreferrer"
             >
-              University of Milano-Bicocca news
+              GW250114: 10 Years of Gravitational-Wave Astronomy
             </a>{' '}
-            on the area theorem test (2025).
+            (September 2025), and the paper{' '}
+            <a href="https://arxiv.org/abs/2509.08054" target="_blank" rel="noreferrer">
+              GW250114: testing Hawking&apos;s area law and the Kerr nature of black holes
+            </a>{' '}
+            (Physical Review Letters 135, 111403; the abstract text could not be fetched).
           </li>
           <li>
             MIT News,{' '}
+            <a
+              href="https://news.mit.edu/2025/ten-years-later-ligo-black-hole-hunting-machine-0910"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ten years later, LIGO is a black-hole hunting machine
+            </a>{' '}
+            (September 2025; the area before and after the merger, about 240,000 and 400,000 square kilometers).
+          </li>
+          <li>
+            The &ldquo;black hole star&rdquo; (August 2026): the paper, Naidu, Matthee et al.,{' '}
+            <a href="https://www.nature.com/articles/s41586-026-10846-4" target="_blank" rel="noreferrer">
+              A Gas Enshrouded and Gas Reddened Black Hole at Cosmic Dawn
+            </a>{' '}
+            (Nature; its page could not be opened here, so it was not read); the European Research Council&apos;s{' '}
+            <a
+              href="https://erc.europa.eu/news-events/news/earliest-known-black-hole-star-found-cosmic-dawn"
+              target="_blank"
+              rel="noreferrer"
+            >
+              release
+            </a>
+            ; and MIT News,{' '}
             <a
               href="https://news.mit.edu/2026/astronomers-discover-brand-new-type-astrophysical-object-black-hole-star-0812"
               target="_blank"
               rel="noreferrer"
             >
               Astronomers discover a brand-new type of astrophysical object: a black hole star
-            </a>{' '}
-            (August 2026).
+            </a>
+            , the only one of the three that gives the 100,000-Sun figure.
           </li>
           <li>
-            ScienceDaily,{' '}
-            <a
-              href="https://www.sciencedaily.com/releases/2026/01/260124003816.htm"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Astronomers found a black hole growing way too fast
-            </a>{' '}
-            (January 2026).
+            A black hole growing too fast (January 2026): Waseda University,{' '}
+            <a href="https://www.waseda.jp/top/en/news/87104" target="_blank" rel="noreferrer">
+              Rule-Breaking, Extremely Fast-Growing Supermassive Black Hole in the Early Universe
+            </a>
+            , and the paper, Obuchi et al., Astrophysical Journal 997, 156 (
+            <a href="https://arxiv.org/abs/2511.05029" target="_blank" rel="noreferrer">
+              arXiv 2511.05029
+            </a>
+            ). The 13 times comes from the X-ray estimate; the ultraviolet one is about 1.4 times.
           </li>
           <li>
-            Phys.org,{' '}
-            <a
-              href="https://phys.org/news/2026-07-astronomers-universe-rarest-black-hole.html"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Astronomers identify one of the universe's rarest black hole events
+            A wandering black hole (July 2026): the University of North Carolina at Chapel Hill&apos;s release,{' '}
+            <a href="https://www.eurekalert.org/news-releases/1137703" target="_blank" rel="noreferrer">
+              UNC-Chapel Hill Astronomers Identify Rare Wandering Black Hole
+            </a>
+            , and the paper, Stein et al.,{' '}
+            <a href="https://doi.org/10.3847/2041-8213/ae77f3" target="_blank" rel="noreferrer">
+              TDE 2025abcr: A Tidal Disruption Event in the Outskirts of a Massive Galaxy
             </a>{' '}
-            (July 2026; known to us only from a search summary).
+            (Astrophysical Journal Letters 1006; read only as far as its first 100,000 characters).
           </li>
           <li>
             Hawking radiation and the information paradox:{' '}

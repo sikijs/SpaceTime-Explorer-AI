@@ -12,7 +12,9 @@ import type { MassScalingGuess, SunRadiusGuess } from '../physics/blackHoleSizeE
 import { BlackHoleSizeExperiment } from './BlackHoleSizeExperiment'
 import { BallPicture, HorizonBarsPicture, PartOneCaption, PartTwoCaption, RulerPicture } from './BlackHoleSizePictures'
 import { BlackHoleSizeResults } from './BlackHoleSizeResults'
-import { BlackHoleSizeTutor } from './BlackHoleSizeTutor'
+import { BlackHoleSizeExplanation, BlackHoleSizeTutor } from './BlackHoleSizeTutor'
+import { BlackHoleGoingFurther, BlackHoleRecentNews } from './BlackHoleSizeIntro'
+import { BlackHoleGuide } from './BlackHoleGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks
 // appear exactly when a guess is given, the real tables never change with a guess, and no page says "right" or "wrong" before the tutor.
@@ -56,7 +58,7 @@ describe('Black Holes 1 renders (at rest)', () => {
     expect(html).toContain('Part 1: Predict, then watch')
     expect(html).toContain('Words and formulas')
     expect(html).toContain('Want to know more?')
-    expect(html).toContain('Recent news from black-hole science (as of November 2026)')
+    expect(html).toContain('Recent news from black-hole science (as of December 2026)')
     for (const href of [
       'science.nasa.gov/universe/black-holes/',
       'science.nasa.gov/universe/black-holes/types/',
@@ -303,5 +305,83 @@ describe('Black Holes 1: the tutor', () => {
     expect(h).toContain('Picture 1')
     expect(h).not.toContain('NaN')
     expect(noOwnWords(h)).not.toMatch(VERDICT)
+  })
+})
+
+describe('added detail (2026-12-01): tutor points 8 to 10, the links after the tutor, the corrected guide and news', () => {
+  const explained = render(
+    createElement(BlackHoleSizeExplanation, { predictedSunRadius: 'about-3-km', predictedMassScaling: 'thousand' }),
+  )
+
+  it('the explanation has points 7 to 10, with the numbers coming from the module', () => {
+    for (const n of ['7. Not covered here', '8. How sure are these numbers?', '9. How can anyone weigh a black hole', '10. Where this goes next']) {
+      expect(explained).toContain(n)
+    }
+    expect(explained).toContain('(6.5 ± 0.7) billion Suns')
+    expect(explained).toContain('≈ 19 billion km')
+    expect(explained).toContain('about ± 2 billion km')
+    expect(explained).toContain('about 12.7 million km')
+    expect(explained).toContain('± 32,000 km')
+    expect(explained).toContain('42 ± 3 millionths of an arcsecond')
+    expect(explained).not.toContain('NaN')
+  })
+
+  it('names the four later experiments and says the glowing ring is not the horizon (Black Holes 4 owns that)', () => {
+    for (const n of ['Black Holes 2', 'Black Holes 3', 'Black Holes 4', 'Black Holes 5']) expect(explained).toContain(n)
+    expect(explained).toContain('The glowing ring is not the horizon itself')
+  })
+
+  it('"Going further" has three links that open in a new tab, to the two papers and the LIGO page', () => {
+    const html = render(createElement(BlackHoleGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const u of ['arxiv.org/abs/1906.11238', 'arxiv.org/abs/2112.07478', 'ligo.org/detections/gw250114']) expect(html).toContain(u)
+  })
+
+  it('the guide no longer links Wikipedia, ScienceDaily, Phys.org or Milano-Bicocca, and links the replacements', () => {
+    const html = render(createElement(BlackHoleGuide))
+    for (const gone of ['wikipedia.org', 'sciencedaily.com', 'phys.org', 'unimib.it']) expect(html).not.toContain(gone)
+    for (const u of [
+      'ligo.org/detections/gw250114',
+      'arxiv.org/abs/2509.08054',
+      'news.mit.edu/2025/ten-years-later',
+      'erc.europa.eu/news-events/news/earliest-known-black-hole-star',
+      'waseda.jp/top/en/news/87104',
+      'eurekalert.org/news-releases/1137703',
+      'doi.org/10.3847/2041-8213/ae77f3',
+    ]) {
+      expect(html).toContain(u)
+    }
+    expect(html).not.toContain('known to us only from a search summary')
+  })
+
+  it('the guide says "clearest", not "loudest", and gives both Eddington estimates', () => {
+    const html = render(createElement(BlackHoleGuide))
+    expect(html).not.toContain('loudest')
+    expect(html).toContain('about 34 and 32 Suns')
+    expect(html).toContain('by one estimate')
+    expect(html).toContain('about 1.4 times')
+  })
+
+  it('the news says "validation" (CSIRO\'s own word) and is dated December 2026', () => {
+    const html = render(createElement(BlackHoleRecentNews))
+    expect(html).toContain('as of December 2026')
+    expect(html).toContain('independent validation')
+    expect(html).not.toContain('independent check')
+  })
+
+  it('nothing new appears before the learner has run: the page at rest has no "Going further" and no point 8', () => {
+    const page = render(createElement(BlackHoleSizeExperiment, {}))
+    expect(page).not.toContain('Going further')
+    expect(page).not.toContain('How sure are these numbers?')
+  })
+
+  it('the "Words and formulas" box is the shared panel and sits above "Want to know more?", with the later words held back at rest', () => {
+    const page = render(createElement(BlackHoleSizeExperiment, {}))
+    expect(page).toContain('Words and formulas: click to open a quick reference')
+    expect(page.indexOf('Words and formulas')).toBeLessThan(page.indexOf('Want to know more?'))
+    expect(page).toContain('Chandrasekhar limit:')
+    expect(page).toContain('appear here after your first run')
+    expect(page).not.toContain('Schwarzschild radius:')
+    expect(count(page, 'Words and formulas: click')).toBe(1)
   })
 })

@@ -11,7 +11,14 @@ import {
 } from '../physics/blackHoleSizeExperiment'
 import type { BlackHoleSizeResult, MassScalingGuess, ObjectPreset, SunRadiusGuess } from '../physics/blackHoleSizeExperiment'
 import { BlackHoleGuide } from './BlackHoleGuide'
-import { BlackHoleSizeIntro, BlackHoleRecentNews, BlackHoleSizeLinks, BlackHoleSizeWords } from './BlackHoleSizeIntro'
+import {
+  BlackHoleGoingFurther,
+  BlackHoleSizeIntro,
+  BlackHoleRecentNews,
+  BlackHoleSizeLinks,
+  blackHoleSizeWordsEntries,
+} from './BlackHoleSizeIntro'
+import { ReferencePanel } from './EnergyMomentumExperiment'
 import {
   BallPicture,
   HorizonBarsPicture,
@@ -186,8 +193,8 @@ export function BlackHoleSizeExperiment({ onComplete, onTutorComplete }: BlackHo
         {/* ===== Above Part 1: the introduction, the news, the links and the words ===== */}
         <BlackHoleSizeIntro />
         <BlackHoleRecentNews />
+        <ReferencePanel entries={blackHoleSizeWordsEntries(part1Done)} />
         <BlackHoleSizeLinks />
-        <BlackHoleSizeWords afterRun={part1Done} />
 
         {/* ===== Part 1 ===== */}
         <PartHeader color="#d97706" title="Part 1: Predict, then watch">
@@ -460,6 +467,7 @@ export function BlackHoleSizeExperiment({ onComplete, onTutorComplete }: BlackHo
                 onTutorComplete?.()
               }}
             />
+            {tutorExplained && <BlackHoleGoingFurther />}
             {tutorExplained && <BlackHoleGuide />}
           </>
         )}
