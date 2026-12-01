@@ -10,7 +10,7 @@ import type { EdgeAnswer, EnergyAnswer, HorizonAnswer, SpinningBlackHoleResult }
 import type { ObjectPreset } from '../physics/blackHoleSizeExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
-import { GuessNotes, SpinningBlackHoleHeldBackLinks, SpinningBlackHoleIntro, SpinningBlackHoleLinks, spinningBlackHoleWordsEntries } from './SpinningBlackHoleIntro'
+import { GuessNotes, SpinningBlackHoleGoingFurther, SpinningBlackHoleHeldBackLinks, SpinningBlackHoleIntro, SpinningBlackHoleLinks, spinningBlackHoleWordsEntries } from './SpinningBlackHoleIntro'
 import {
   AGAINST_QUESTION,
   EDGE_CHOICES,
@@ -139,6 +139,7 @@ export function SpinningBlackHoleExperiment({ onComplete, onTutorComplete }: Spi
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setWithGuess(null)
     setAgainstGuess(null)
@@ -151,6 +152,7 @@ export function SpinningBlackHoleExperiment({ onComplete, onTutorComplete }: Spi
     setSpin(DEFAULT_SPIN)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = withGuess !== null || againstGuess !== null || horizonGuess !== null || energyGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -397,8 +399,12 @@ export function SpinningBlackHoleExperiment({ onComplete, onTutorComplete }: Spi
               predictedHorizon={horizonGuess}
               predictedEnergy={energyGuess}
               matches={markGuesses(PART_ONE_SPIN, { with: withGuess, against: againstGuess, horizon: horizonGuess, energy: energyGuess })}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <SpinningBlackHoleGoingFurther />}
           </>
         )}
       </div>

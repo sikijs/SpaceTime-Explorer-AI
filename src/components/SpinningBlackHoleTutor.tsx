@@ -51,6 +51,42 @@ const FAST_SPIN = 0.99
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 
+// Points 9 and 10 of the explanation (added detail, 2026-12-01): how real spins are found and how sure they are, and where the chapter goes next.
+// Exported so that it can be checked without clicking through the tutor.
+export function SpinningBlackHoleRealSpins() {
+  const li = { marginBottom: '0.5rem' } as const
+  return (
+    <>
+      <p style={{ ...paragraphStyle, marginBottom: '0.5rem' }}>
+        <strong>9. How are the spins of real black holes found, and how sure are they?</strong> There are three main ways, and then a word on how sure each is.
+      </p>
+      <ul style={{ ...paragraphStyle, marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={li}>
+          <strong>From X-rays near the disk.</strong> NASA’s NuSTAR page says Einstein’s theory “predicts the faster a black hole spins, the closer the accretion disk lies to the black hole”, and that astronomers look for the warping this causes in the light of iron atoms circling in the disk. This is the idea of this page’s last safe orbit moving inward. The XRISM page of Japan’s space agency (28 January 2026), about the black hole in the galaxy MCG–6-30-15, says it plainly: for a non-rotating black hole “the accretion disk cannot extend inward beyond three times the radius of the event horizon”, while for a rapidly rotating one “the disk can extend much closer”. It gives no spin value, only that the black hole “may be rapidly rotating”.
+        </li>
+        <li style={li}>
+          <strong>From the ripples of a merger.</strong> Reynolds’ 2020 review says most black holes before a merger are found to be slowly spinning, with a notable exception; GW231123, in the real-black-holes block above, is a merger with both black holes spinning fast.
+        </li>
+        <li style={li}>
+          <strong>From pictures.</strong> The Event Horizon Telescope’s paper on Sagittarius A* says its comparisons “disfavor” “non-spinning black holes and those with retrograde accretion disks”, and gives no spin value. The review says the M87* image alone does not constrain the spin strongly, with agreement possible for {'−0.94 < a < +0.94'} (a 2020 statement, before the later EHT papers; the 2025 EHT release gives no spin for M87*).
+        </li>
+        <li style={li}>
+          <strong>How sure.</strong> The review says spins are quoted with 90 percent ranges and many are lower limits, that the thickness of the disk could shift an X-ray result by about 0.1, and that rapidly spinning black holes are over-represented in any sample limited by brightness (our paraphrase of its cautions). So a measured spin is a range, with assumptions, as in the examples above.
+        </li>
+        <li style={li}>
+          <strong>This page’s own formulas.</strong> The horizon and the last safe orbit are the ones printed in the review, which cites Bardeen, Press and Teukolsky (1972): the last safe orbit is 6 gravitational radii with no spin, 1 with spin 1 going with the spin, and 9 going against it, and the energy released is about 5.7 percent of the rest-mass energy with no spin and about 42 percent at spin 1. Our check: this page’s values at spins 0, 0.5, 0.9 and 0.99 agree with the review’s formula.
+        </li>
+        <li style={li}>
+          <strong>The limit.</strong> This page calculates for one idealized black hole, a measured spin of a real one is a result with its own assumptions, and the pages used here give no measured spin for M87* or Sagittarius A*.
+        </li>
+      </ul>
+      <p style={paragraphStyle}>
+        <strong>10. Where this goes next.</strong> Black Holes 9 asks where a black hole comes from; Reynolds’ review calls a black hole’s spin “a window into the processes by which a black hole was born and grew”. Black Holes 11 asks why quasars outshine galaxies, which depends on the energy that falling matter gives up (point 6 here).
+      </p>
+    </>
+  )
+}
+
 export function SpinningBlackHoleTutor({ predictedWith, predictedAgainst, predictedHorizon, predictedEnergy, matches, onExplained }: SpinningBlackHoleTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
   const [responseInput, setResponseInput] = useState('')
@@ -215,6 +251,7 @@ export function SpinningBlackHoleTutor({ predictedWith, predictedAgainst, predic
             black holes, and how they do that is not covered here. The equations were given, not derived, and are for a
             spinning black hole with no electric charge. The spin stayed below 1. Nothing inside the horizon was modeled.
           </p>
+          <SpinningBlackHoleRealSpins />
         </div>
       )}
     </div>

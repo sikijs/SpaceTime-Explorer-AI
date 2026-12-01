@@ -378,7 +378,7 @@ const figureCredit = { fontSize: '0.75rem' } as const
 export function RealSpinningBlackHoles() {
   return (
     <div style={{ margin: '1.25rem 0', padding: '0.75rem 1rem', fontSize: '0.875rem', border: '1px solid var(--border-color, #ccc)', borderRadius: '8px' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Real spinning black holes (outside this page’s model)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Real spinning black holes (outside this page’s model), as of December 2026</h4>
       <p style={{ marginTop: 0 }}>
         Everything above was calculated here, for a small probe in a thought experiment. Astronomers also study real black holes. Here are some published results. They are not outputs of this page: the numbers in the tables are calculated here, and these are measured by others, with their own uncertainties.
       </p>
@@ -414,7 +414,7 @@ export function RealSpinningBlackHoles() {
         />
       </Figure>
       <p style={{ marginBottom: '0.25rem' }}>
-        <strong>Three measured spins, each from its own paper:</strong>
+        <strong>Three measured spins, each from its own paper, and one hint:</strong>
       </p>
       <ul style={ul}>
         <li>
@@ -424,7 +424,10 @@ export function RealSpinningBlackHoles() {
           <strong>NGC 1365</strong>, a galaxy with a black hole at its center. NASA’s NuSTAR release says the black hole is “spinning almost as fast as Einstein’s theory of gravity will allow”, and the paper finds that the X-ray light reflected from its disk comes from within 2.5 gravitational radii of the black hole. <em>How sure:</em> the NASA page gives no number; the number is in the paper.
         </li>
         <li>
-          <strong>GW231123</strong>, two black holes that merged, seen in gravitational waves in 2023 and reported in 2025. The paper gives masses of about 137 and 103 Suns and spins of 0.90 (plus 0.10, minus 0.19) and 0.80 (plus 0.20, minus 0.51), where the ranges are the paper’s 90% ranges. <em>How sure:</em> the spin ranges are wide, so the paper says only that both spin fast.
+          <strong>GW231123</strong>, two black holes that merged, seen in gravitational waves in 2023 and reported in 2025. The paper’s latest version (November 2025) gives masses of about 137 and 101 Suns (LIGO’s own summary page gives 103 for the smaller one) and spins of 0.90 (plus 0.10, minus 0.19) and 0.80 (plus 0.20, minus 0.52), where the ranges are the paper’s 90% ranges. <em>How sure:</em> the spin ranges are wide, so the paper says only that both spin fast.
+        </li>
+        <li>
+          <strong>MCG–6-30-15</strong>, a galaxy about 120 million light-years away. In January 2026 the XRISM team of Japan’s space agency reported that its results “suggest that the black hole may be rapidly rotating”, and that further analysis “is expected to yield additional evidence”. <em>How sure:</em> the page gives no number, so this is a hint, not a measurement.
         </li>
       </ul>
       <p style={{ margin: 0, fontSize: '0.8125rem' }}>
@@ -500,5 +503,26 @@ export function GuessNotes({ n }: { n: 1 | 2 | 3 | 4 }) {
     <p style={notesBox} aria-label={`About question ${n}`}>
       {body[n]}
     </p>
+  )
+}
+
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first (as relayed by a fetch tool).
+export function SpinningBlackHoleGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Pages behind the measured spins in point 9 of the tutor’s explanation. All three links open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://ligo.org/science-summaries/GW231123">LIGO, “GW231123: The most massive black hole binary detected through gravitational waves”</Ext> (a science summary of the 2025 announcement): a plain page on the merger of two fast-spinning black holes. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://chandra.harvard.edu/press/19_releases/press_010919bhspin.html">Chandra X-ray Center, “Shredded Star Leads to Important Black Hole Discovery”</Ext> (9 January 2019): a star torn apart near a spinning black hole, and why space itself rotating drags material round. The page was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://www.xrism.jaxa.jp/en/topics/science/1249">XRISM (JAXA), “Probing Spacetime Distortion around a Black Hole”</Ext> (28 January 2026): the iron line and how close the disk’s inner edge can come. The page was read; it is a mission page, not NASA or ESA.
+        </li>
+      </ul>
+    </div>
   )
 }

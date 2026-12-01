@@ -5,10 +5,10 @@ import { PART_ONE_PRESET_ID, PART_ONE_SPIN, runSpinningBlackHoleExperiment } fro
 import type { EdgeAnswer, EnergyAnswer, HorizonAnswer } from '../physics/spinningBlackHoleExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { SpinningBlackHoleExperiment } from './SpinningBlackHoleExperiment'
-import { GuessNotes, RealSpinningBlackHoles, SpinningBlackHoleHeldBackLinks, SpinningBlackHoleIntro, SpinningBlackHoleLinks, spinningBlackHoleWordsEntries } from './SpinningBlackHoleIntro'
+import { GuessNotes, RealSpinningBlackHoles, SpinningBlackHoleGoingFurther, SpinningBlackHoleHeldBackLinks, SpinningBlackHoleIntro, SpinningBlackHoleLinks, spinningBlackHoleWordsEntries } from './SpinningBlackHoleIntro'
 import { EdgesCaption, EdgesGraph, EnergyCaption, EnergyPicture, MapCaption, SafeOrbitMap } from './SpinningBlackHolePictures'
 import { SpinningBlackHoleResults } from './SpinningBlackHoleResults'
-import { SpinningBlackHoleTutor } from './SpinningBlackHoleTutor'
+import { SpinningBlackHoleRealSpins, SpinningBlackHoleTutor } from './SpinningBlackHoleTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -240,5 +240,46 @@ describe('the tutor and the notes', () => {
     const html = render(createElement(SpinningBlackHoleIntro))
     expect(html.toLowerCase()).not.toContain('frame dragging')
     expect(html).not.toContain('NaN')
+  })
+})
+
+describe('Black Holes 8, added detail (2026-12-01)', () => {
+  const points = render(createElement(SpinningBlackHoleRealSpins))
+
+  it('has point 9 (how real spins are found, and how sure) and point 10 (where next), with the review\'s figures and the limit', () => {
+    expect(points.indexOf('9. How are the spins of real black holes found, and how sure are they?')).toBeLessThan(points.indexOf('10. Where this goes next.'))
+    for (const text of ['three times the radius of the event horizon', 'may be rapidly rotating', '−0.94 &lt; a &lt; +0.94', 'about 0.1', 'about 5.7 percent', 'about 42 percent', 'Our check', 'give no measured spin for M87* or Sagittarius A*', 'Black Holes 9', 'Black Holes 11']) expect(points).toContain(text)
+    expect(points).not.toContain('NaN')
+  })
+
+  it('does not teach Black Holes 9 to 11: no formation, Hawking or quasar mechanism in the new points', () => {
+    expect(points).not.toMatch(/Hawking|supernova|collapse of|Blandford/i)
+  })
+
+  it('is part of the tutor explanation, after point 8 and not before the explanation', () => {
+    const start = render(createElement(SpinningBlackHoleTutor, { predictedWith: 'closer', predictedAgainst: 'farther', predictedHorizon: 'smaller', predictedEnergy: 'with', matches: { with: true, against: true, horizon: true, energy: true } }))
+    expect(start).not.toContain('How are the spins of real black holes found')
+  })
+
+  it('"Going further" has three links that open in a new tab, and says XRISM is a mission page', () => {
+    const html = render(createElement(SpinningBlackHoleGoingFurther))
+    expect(count(html, 'target="_blank"')).toBe(3)
+    for (const href of ['ligo.org/science-summaries/GW231123', 'press_010919bhspin', 'xrism.jaxa.jp/en/topics/science/1249']) expect(html).toContain(href)
+    expect(html).toContain('not NASA or ESA')
+  })
+
+  it('the real-black-holes block is dated December 2026, has the corrected GW231123 figures and the MCG–6-30-15 hint', () => {
+    const html = render(createElement(RealSpinningBlackHoles))
+    expect(html).toContain('as of December 2026')
+    expect(html).toContain('about 137 and 101 Suns')
+    expect(html).toContain('minus 0.52')
+    expect(html).not.toContain('minus 0.51')
+    expect(html).toContain('MCG–6-30-15')
+    expect(html).toContain('a hint, not a measurement')
+  })
+
+  it('nothing new appears before the learner has run: no "Going further", no point 9 and no MCG–6-30-15 on the page at rest', () => {
+    const page = render(createElement(SpinningBlackHoleExperiment, {}))
+    for (const text of ['Going further', 'How are the spins of real black holes found', 'MCG–6-30-15']) expect(page).not.toContain(text)
   })
 })
