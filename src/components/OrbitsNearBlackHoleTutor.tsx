@@ -7,12 +7,14 @@ import {
   farGuessIsModelAnswer,
   lastSafeGuessIsModelAnswer,
   lastSafeOrbitRows,
+  modelEdgeAboveExactPercent,
   modelEdgeInHorizonRadii,
   nudgeGuessIsModelAnswer,
   orbitPath,
   realStarRows,
   runFarPair,
   runPartOne,
+  s2DistanceComparedWithEdge,
   speedGapPercent,
   wobblePercent,
 } from '../physics/orbitsNearBlackHoleExperiment'
@@ -84,6 +86,7 @@ export function OrbitsNearBlackHoleExplanation({
   const twoGap = speedGapPercent(PART_ONE_START_IN_HORIZON_RADII)
   const lastSafeKm = lastSafeOrbitRows().map((r) => ({ label: r.preset.label, km: r.lastSafeOrbitKm }))
   const [s2, s301] = realStarRows()
+  const s2VsEdge = s2DistanceComparedWithEdge()
 
   const verdict = (matches: boolean) => (matches ? 'That matches the model' : 'That differs from the model')
 
@@ -139,7 +142,7 @@ export function OrbitsNearBlackHoleExplanation({
           </p>
           <p style={paragraphStyle}>
             <strong>7. Real orbits.</strong> The stars S2 and S301 are real stars that circle Sagittarius A* far outside this edge: S2 comes less than about {roundedTo2(s2.horizonRadiiThisPage)} horizon radii from it at closest, and S301 about{' '}
-            {roundedTo2(s301.horizonRadiiThisPage)}. ESO found that S2’s orbit turns a little each lap, like a rosette, as Einstein’s theory says. So a far-out orbit is not exactly the same as ordinary gravity’s: the difference is small, not
+            {roundedTo2(s301.horizonRadiiThisPage)}. (Black Holes 2 gives S2’s closest distance as about 1,400 to 1,500 horizon radii, from ESO’s and the GRAVITY team’s figures; “less than about {roundedTo2(s2.horizonRadiiThisPage)}” here comes from ESO’s “less than 20 billion kilometres”.) ESO found that S2’s orbit turns a little each lap, like a rosette, as Einstein’s theory says. So a far-out orbit is not exactly the same as ordinary gravity’s: the difference is small, not
             zero. In this model, at {FAR_START_IN_HORIZON_RADII} horizon radii the launch speeds are {fmt(farGap)}% apart, which is small but not zero too. Gas that falls toward a black hole forms a disk, and NASA describes the disk’s inner edge as
             limited by a distance like the one you found. This experiment did not show any of that. It is named only to say where the idea turns up.
           </p>
@@ -147,6 +150,38 @@ export function OrbitsNearBlackHoleExplanation({
             <strong>8. The honest limits.</strong> This was a thought experiment about a small probe, and it did not say how the probe got into orbit. The exact equation was given, not derived, and is for a black hole that does not spin and has
             no electric charge. A spinning black hole’s last safe orbit is somewhere else (NASA’s HEASARC page says it can come closer to the horizon). A real orbit this close would also lose energy as gravitational waves, which was left out.
             Nothing inside the horizon was modeled.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. How sure is the edge?</strong> The edge at {LAST_SAFE_ORBIT_IN_HORIZON_RADII} horizon radii comes from the exact theory. It is a calculation, not a measurement, and here is what is and is not
+            known about it.
+          </p>
+          <ul style={{ ...paragraphStyle, paddingLeft: '1.25rem' }}>
+            <li>
+              This page’s own probe model puts its edge at about {fmt(edge)}, which is {modelEdgeAboveExactPercent().toFixed(2)} percent more than {LAST_SAFE_ORBIT_IN_HORIZON_RADII} (Table 1). The small
+              difference is because the probe is given a small push and the exact theory’s circle is perfect.
+            </li>
+            <li>
+              Nobody has yet measured a last safe orbit directly. What astronomers have seen: NASA’s NICER pages report “the first evidence for the direct detection of gas in the ‘plunging region’”, between
+              the last safe orbit and the horizon, around the black hole MAXI J1820+070. The page gives no number for where the edge was.
+            </li>
+            <li>
+              The exact theory has passed a test far from the edge. In 2020 the GRAVITY team found that the orbit of the star S2 turns by about 12 arcminutes each lap, and that a number f comes out at 1.10
+              ± 0.19, where 0 is the old Newtonian answer and 1 is Einstein’s; their words: “The S2 data are fully consistent with GR.” S2 is about 1,400 to 1,500 horizon radii from the black hole at its
+              closest (Black Holes 2), about {Math.round(s2VsEdge.low / 10) * 10} to {Math.round(s2VsEdge.high / 10) * 10} times farther out than the edge. So the theory is well tested where gravity is
+              weak and untested at the edge itself.
+            </li>
+            <li>
+              Spin moves the edge. NASA’s page says that if the black hole is spinning, “this inner edge can approach the event horizon”. Black Holes 8 takes up spin. ESO says S301 (the fast star in this
+              page’s news) is “the first star known that could be used to directly measure the rotation of a black hole”, and the team hopes to do it “within the next 10 years”. It has not been done.
+            </li>
+          </ul>
+          <p style={paragraphStyle}>
+            Why it matters: the edge at {LAST_SAFE_ORBIT_IN_HORIZON_RADII} is the answer for the simplest black hole, from a theory that has passed every test where it has been tried, and it has not been
+            tried at the edge.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. Where this goes next.</strong> Three questions are waiting: what happens to light near a black hole (Black Holes 4), what falling in feels like (Black Holes 5), and what changes when
+            the black hole spins, including the edge you just found (Black Holes 8).
           </p>
         </div>
   )

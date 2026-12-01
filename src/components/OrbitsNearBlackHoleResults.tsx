@@ -373,7 +373,7 @@ export function OrbitsNearBlackHoleResults({ partOne, farPair, nudgeGuess, lastS
           <strong>Why it matters.</strong> It shows that nobody has watched an orbit at the last safe orbit. What we know of real orbits near black holes comes from farther out, where the exact theory and ordinary gravity are close but not identical.
         </p>
         <p style={{ margin: 0 }}>
-          <strong>How sure we are.</strong> The stars’ distances come from ESO’s releases (the Nature paper on S301 was not read); S2’s is an upper bound. The conversion uses this page’s 4.3 million Suns for Sagittarius A*; ESO’s rounder four million gives
+          <strong>How sure we are.</strong> The stars’ distances come from ESO’s releases (the Nature page on S301 could not be opened; a copy on arXiv was read only in part); S2’s is an upper bound. The conversion uses this page’s 4.3 million Suns for Sagittarius A*; ESO’s rounder four million gives
           a slightly larger number of horizon radii.
         </p>
       </Note>

@@ -16,6 +16,7 @@ import {
   BlackHoleOptionsNote,
   GuessNotes,
   OrbitsNearBlackHoleIntro,
+  OrbitsNearBlackHoleGoingFurther,
   OrbitsNearBlackHoleLinks,
   PART_TWO_START_PRESETS,
   PartTwoGuide,
@@ -142,6 +143,7 @@ export function OrbitsNearBlackHoleExperiment({ onComplete, onTutorComplete }: O
 
   // Start over: clears the guesses, the runs, the results and the tutor, and returns the page to its first state.
   const [tutorKey, setTutorKey] = useState(0)
+  const [tutorExplained, setTutorExplained] = useState(false)
   const handleStartOver = () => {
     setNudgeGuess(null)
     setLastSafeGuess(null)
@@ -153,6 +155,7 @@ export function OrbitsNearBlackHoleExperiment({ onComplete, onTutorComplete }: O
     setStart(DEFAULT_START)
     setLastPartTwo(null)
     setTutorKey((k) => k + 1)
+    setTutorExplained(false)
   }
   const hasAnyGuess = nudgeGuess !== null || lastSafeGuess !== null || farGuess !== null
   const startOverDisabled = (!hasAnyGuess && !locked) || isRunning
@@ -465,8 +468,12 @@ export function OrbitsNearBlackHoleExperiment({ onComplete, onTutorComplete }: O
               predictedNudge={nudgeGuess}
               predictedLastSafe={lastSafeGuess}
               predictedFar={farGuess}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <OrbitsNearBlackHoleGoingFurther />}
           </>
         )}
       </div>

@@ -16,8 +16,7 @@ import {
   OrbitsNearBlackHoleLinks,
   PartTwoGuide,
   RealOrbits,
-  orbitsNearBlackHoleWordsEntries,
-} from './OrbitsNearBlackHoleIntro'
+  orbitsNearBlackHoleWordsEntries, OrbitsNearBlackHoleGoingFurther } from './OrbitsNearBlackHoleIntro'
 import { DistanceGraph, FarGuessStrip, FarPairCaption, GraphCaption, PanelPair, PanelsCaption } from './OrbitsNearBlackHolePictures'
 import { OrbitsNearBlackHoleResults } from './OrbitsNearBlackHoleResults'
 import { OrbitsNearBlackHoleExplanation, OrbitsNearBlackHoleTutor } from './OrbitsNearBlackHoleTutor'
@@ -62,7 +61,7 @@ describe('Black Holes 3 renders (at rest)', () => {
     expect(html).toContain('Part 1: Predict, then watch')
     expect(html).toContain('Words and formulas')
     expect(html.indexOf('Words and formulas: click to open')).toBeLessThan(html.indexOf('Want to know more?'))
-    expect(html.indexOf('Words and formulas: click to open')).toBeGreaterThan(html.indexOf('Real orbits we have seen, and recent news (as of November 2026)'))
+    expect(html.indexOf('Words and formulas: click to open')).toBeGreaterThan(html.indexOf('Real orbits we have seen, and recent news (as of December 2026)'))
     expect(html).toContain('eso.org/public/news/eso2006/')
     expect(html).toContain('eso.org/public/news/eso2612/')
     expect(html).toContain('target="_blank"')
@@ -158,7 +157,7 @@ describe('the introduction, the real orbits and the links', () => {
     expect(real).toContain('less than about 1,600')
     expect(real).toContain('about 140')
     expect(real).toContain('about 150')
-    expect(real).toContain('The paper in <em>Nature</em> was not read')
+    expect(real).toContain('could not be opened here (its page loops on a cookie check)')
   })
 
   it('defines the last safe orbit without giving its distance, and the horizon radius', () => {
@@ -447,7 +446,7 @@ describe('Part 3, the results', () => {
     expect(h).toContain('less than about 1,600')
     expect(h).toContain('about 140')
     expect(h).toContain('about 150')
-    expect(h).toContain('Nature paper on S301 was not read')
+    expect(h).toContain('Nature page on S301 could not be opened; a copy on arXiv was read only in part')
   })
 
   it('says “Not run yet” for Table 3 before a Part 2 run, and shows the learner’s run after one', () => {
@@ -536,5 +535,59 @@ describe('Part 4, the tutor', () => {
     const anywhere = render(createElement(OrbitsNearBlackHoleExplanation, { predictedNudge: 'spirals-in', predictedLastSafe: 'anywhere', predictedFar: 'nearly-same' }))
     expect(anywhere).toContain('That differs from the model')
     expect(anywhere).toContain('in ordinary gravity that a circle is safe anywhere')
+  })
+})
+
+describe('added detail (2026-12-01): tutor points 9 and 10, the links after the tutor, the S301 sentence', () => {
+  const html = render(createElement(OrbitsNearBlackHoleExplanation, { predictedNudge: 'spirals-in', predictedLastSafe: 'three', predictedFar: 'nearly-same' }))
+
+  it('has points 9 and 10 after the honest limits', () => {
+    expect(html.indexOf('8. The honest limits')).toBeLessThan(html.indexOf('9. How sure is the edge?'))
+    expect(html.indexOf('9. How sure is the edge?')).toBeLessThan(html.indexOf('10. Where this goes next'))
+  })
+
+  it("point 9 gives the model's 0.84 percent, NASA's and GRAVITY's own words, and the 470 to 500 times from the module", () => {
+    expect(html).toContain('0.84 percent more than 3')
+    expect(html).toContain('the first evidence for the direct detection of gas in the ‘plunging region’')
+    expect(html).toContain('MAXI J1820+070')
+    expect(html).toContain('about 12 arcminutes each lap')
+    expect(html).toContain('1.10 ± 0.19')
+    expect(html).toContain('The S2 data are fully consistent with GR')
+    expect(html).toContain('about 470 to 500 times farther out than the edge')
+    expect(html).toContain('this inner edge can approach the event horizon')
+    expect(html).toContain('Black Holes 8 takes up spin.')
+    expect(html).toContain('within the next 10 years')
+    expect(html).toContain('It has not been done')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('point 10 names Black Holes 4, 5 and 8, and does not teach them', () => {
+    for (const n of ['Black Holes 4', 'Black Holes 5', 'Black Holes 8']) expect(html).toContain(n)
+  })
+
+  it('point 7 points to Black Holes 2 for S2\'s distance and keeps "less than about 1,600"', () => {
+    expect(html).toContain('Black Holes 2 gives S2’s closest distance as about 1,400 to 1,500 horizon radii')
+    expect(html).toContain('less than about 1,600')
+  })
+
+  it('"Going further" has two links that open in a new tab: the S2 precession paper and the S301 paper', () => {
+    const links = render(createElement(OrbitsNearBlackHoleGoingFurther))
+    expect((links.match(/target="_blank"/g) ?? []).length).toBe(2)
+    for (const u of ['arxiv.org/abs/2004.07187', 'arxiv.org/abs/2607.12664']) expect(links).toContain(u)
+    expect(links).toContain('Only part of the abstract was read')
+  })
+
+  it('the news is dated December 2026 and says the S301 paper could not be opened but an arXiv copy agrees', () => {
+    const page = render(createElement(OrbitsNearBlackHoleExperiment, {}))
+    expect(page).toContain('as of December 2026')
+    expect(page).toContain('could not be opened here')
+    expect(page).toContain('a copy on arXiv (14 July 2026) agrees')
+    expect(page).not.toContain('was not read for this page')
+  })
+
+  it('nothing new appears before the learner has run: the page at rest has no "Going further" and no point 9', () => {
+    const page = render(createElement(OrbitsNearBlackHoleExperiment, {}))
+    expect(page).not.toContain('Going further')
+    expect(page).not.toContain('How sure is the edge?')
   })
 })

@@ -219,14 +219,14 @@ export function OrbitsNearBlackHoleIntro() {
   )
 }
 
-// Real orbits we have seen, and recent news (as of November 2026). Sources: ESO eso2006 (16 April 2020) and eso2612 (19 August 2026), read on
+// Real orbits we have seen, and recent news (as of December 2026). Sources: ESO eso2006 (16 April 2020) and eso2612 (19 August 2026), read on
 // 2026-11-17. The distances in horizon radii are calculated here by the module from ESO's distances. The NASA pages on the disk's inner edge are
 // held back until after the first run (they give the size of the edge); see TimeNear-style held-back links in OrbitsNearBlackHoleResults.
 export function RealOrbits() {
   const [s2, s301] = realStarRows()
   return (
     <div style={{ margin: '1.25rem 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-      <h4 style={{ margin: '0 0 0.5rem' }}>Real orbits we have seen, and recent news (as of November 2026)</h4>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Real orbits we have seen, and recent news (as of December 2026)</h4>
       <p style={paragraph}>
         <strong>A star whose orbit does not close (ESO, 16 April 2020).</strong> The star S2 circles Sagittarius A*, the black hole at the centre of our galaxy, once every{' '}
         {S2_PERIOD_YEARS} years. At its closest it is less than 20 billion km from the black hole, which is {S2_CLOSEST_APPROACH_AU_ESO} times the distance from the Earth to
@@ -256,7 +256,8 @@ export function RealOrbits() {
         {S301_PERIOD_YEARS} years and reaches speeds of {formatNumber(S301_TOP_SPEED_KM_PER_S)} km a second, over 8% of the speed of light ({formatNumber(s301TopSpeedFractionOfLight() * 100)}%
         by this page’s arithmetic). At its closest it is 1.78 billion km from the black hole, about 12 times the distance from the Earth to the Sun: closer than any other star
         observed so far. Its next closest approach is in {S301_NEXT_CLOSEST_PASSAGE_YEAR}. The team hopes to use it to measure how fast Sagittarius A* spins. The paper in{' '}
-        <em>Nature</em> was not read for this page; the figures come from ESO’s release.
+        <em>Nature</em>, “Discovery of a star sensitive to the spin of Sgr A*”, could not be opened here (its page loops on a cookie check), but a copy on arXiv (14 July 2026) agrees on the 8.7-year orbit and the
+        25,000 km/s. Its abstract was read only in part. The figures above are from ESO’s release.
       </p>
       <Figure
         caption={<>Sagittarius A*, the black hole at the heart of our galaxy (12 May 2022). A real observation: a ring of glowing gas around a dark shadow.</>}
@@ -475,5 +476,31 @@ export function BlackHoleOptionsNote() {
         </li>
       ))}
     </ul>
+  )
+}
+
+// Added detail (2026-12-01): links shown after the tutor's explanation, so that they cannot give away the guesses. Each page was
+// fetched by a helper with a summarising tool; the GRAVITY 2020 abstract was read as text, the S301 abstract in part only.
+export function OrbitsNearBlackHoleGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>The two papers behind point 9 of the tutor&rsquo;s explanation. Both links open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2004.07187">
+            GRAVITY Collaboration, &ldquo;Detection of the Schwarzschild precession in the orbit of the star S2 near the Galactic centre massive black
+            hole&rdquo;
+          </Ext>{' '}
+          (2020): the paper behind the test in point 9, with the 12 arcminutes a lap and f = 1.10 ± 0.19. The abstract was read.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/2607.12664">
+            GRAVITY Collaboration and others, &ldquo;Discovery of a star sensitive to the spin of Sgr A*&rdquo;
+          </Ext>{' '}
+          (14 July 2026; accepted by <em>Nature</em>): the paper behind S301. Only part of the abstract was read.
+        </li>
+      </ul>
+    </div>
   )
 }
