@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { outcomeOfFace, outcomeOfShape, runRotatedCube, sphereOutlineRadius } from '../physics/rotatedObject'
+import { MoreOnRotatedObject } from './RotatedObjectMore'
 
 type ShapePrediction = 'squashed' | 'same' | 'stretched' | 'turned'
 type FacePrediction = 'none' | 'leading' | 'trailing'
@@ -171,6 +172,7 @@ export function RotatedObjectTutor({ speed, predictedShape, predictedFace, onExp
             camera very far away, looking straight across the path, with an instant shutter, and only the shape (not color or brightness). The turned look holds for a camera like that. Other cameras are not covered here. The cube has not turned,
             and it has not stopped being contracted. The lab’s ruler and the camera simply answer different questions.
           </p>
+          <MoreOnRotatedObject />
         </div>
       )}
     </div>
