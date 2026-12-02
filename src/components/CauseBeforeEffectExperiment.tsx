@@ -521,6 +521,38 @@ const LINKS = [
   },
 ]
 
+
+// Pages read on 2 December 2026 (draft wording, section 4). Shown only after the tutor's explanation, because they are about the sources in points 8 to 11.
+const GOING_FURTHER = [
+  {
+    href: 'https://www.phys.unsw.edu.au/einsteinlight/jw/module4_time_dilation.htm',
+    label: 'UNSW "Einstein Light": "Time Dilation, Length Contraction and Simultaneity in Relativity" (University of New South Wales physics)',
+    what: 'plain pictures of two observers who disagree about which of two flashes came first, and the 80-year example behind point 8.',
+  },
+  {
+    href: 'https://www.nist.gov/pml/time-and-frequency-division/time-services/one-way-gnss-time-transfer',
+    label: 'NIST: "One Way GNSS Time Transfer"',
+    what: 'how distant clocks are compared, with the delay of at least 3.3 microseconds per kilometer behind point 11. No date is shown on the page.',
+  },
+  {
+    href: 'https://imagine.gsfc.nasa.gov/ask_astro/cosmology.html',
+    label: 'NASA Goddard, "Imagine the Universe! Ask an Astrophysicist: Cosmology" (answers of 1997 and 2003)',
+    what: 'the two answers behind point 10, on galaxies whose distance grows faster than light because space itself is expanding. An archive, not a modern NASA article.',
+  },
+  {
+    href: 'https://van.physics.illinois.edu/ask/listing/16708',
+    label: 'University of Illinois Physics Van: "Why can Nothing Exceed the Speed of Light?" (27 February 2011)',
+    what: 'a plain answer written by volunteer physicists, behind point 9. A volunteer-answered outreach page; it also says that a cause preceding its effect is something "we believe".',
+  },
+  {
+    href: 'https://tf.nist.gov/general/pdf/2444.pdf',
+    label: 'Ashby and Nelson, "The global positioning system, relativity, and extraterrestrial navigation" (IAU Symposium 261, 2009; hosted by NIST)',
+    what: 'a research paper that lists "relativity of simultaneity" among the ideas GPS needs. Technical, not plain language.',
+  },
+]
+
+const EINSTEIN_IMAGE = `${import.meta.env.BASE_URL}images/spacetime-einstein/einstein-1904-05-portrait.jpg`
+
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
@@ -953,6 +985,7 @@ interface CauseBeforeEffectExperimentProps {
 
 export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: CauseBeforeEffectExperimentProps) {
   const [prediction, setPrediction] = useState<Prediction | null>(null)
+  const [explained, setExplained] = useState(false)
   const [eventIndex, setEventIndex] = useState(PART2_DEFAULT_EVENT_INDEX)
   const [passingSpeed, setPassingSpeed] = useState(PART2_DEFAULT_PASSING_SPEED)
   // The event and speed of the Part 2 run being shown (chosen when Run your event is pressed), and every finished Part 2 run.
@@ -995,6 +1028,7 @@ export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: Cau
     part1.reset()
     part2.reset()
     setPrediction(null)
+    setExplained(false)
     setEventIndex(PART2_DEFAULT_EVENT_INDEX)
     setPassingSpeed(PART2_DEFAULT_PASSING_SPEED)
     setPart2Choice({ eventIndex: PART2_DEFAULT_EVENT_INDEX, passingSpeed: PART2_DEFAULT_PASSING_SPEED })
@@ -1109,6 +1143,40 @@ export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: Cau
             every light-second. The tilt shown is for that example speed; the experiment uses other speeds. What to look at: both lines pass through O, and only the
             tilt differs.
           </FigureCaption>
+
+          <p style={paragraph}>
+            <strong>Where the question comes from.</strong> The question of what &ldquo;at the same time&rdquo; means for two events far apart is more than a century old. In 1905 Albert Einstein
+            published his paper on relativity, and began it by asking exactly that. In Section 1 he writes that &ldquo;all our judgments in which time plays a part are always judgments of
+            simultaneous events&rdquo;, and then asks how anyone can say that two events in different places happened at the same time. The experiment you are about to do is built on that
+            question. The paper is in the &ldquo;Want to know more?&rdquo; list below. The photograph shows him at about that time.
+          </p>
+          <figure style={{ margin: '1rem 0', padding: 0 }}>
+            <img
+              src={EINSTEIN_IMAGE}
+              alt="A black-and-white photograph of the young Albert Einstein, with dark wavy hair and a moustache, in a checked jacket and striped collar."
+              width={320}
+              height={418}
+              style={{ width: '100%', maxWidth: '320px', height: 'auto', borderRadius: '6px', display: 'block' }}
+            />
+            <figcaption style={{ ...captionStyle, marginBottom: '1rem' }}>
+              <p style={{ margin: '0.25rem 0' }}>
+                <strong>How to read this picture.</strong> It is a real photograph, not a drawing made for this page. It shows the physicist Albert Einstein as a young man, in 1904 or 1905. It shows
+                nothing about the experiment.
+              </p>
+              <ul style={{ margin: '0.25rem 0', paddingLeft: '1.25rem' }}>
+                <li>
+                  <strong>Look at</strong> the date in the caption. <strong>What it means:</strong> the photograph was taken around the time he wrote the paper quoted above. <strong>Why it matters:</strong>{' '}
+                  the question &ldquo;what does &lsquo;at the same time&rsquo; mean for events far apart?&rdquo; is not new, and it came from a real person at a real moment, in the same year as the paper.
+                </li>
+              </ul>
+              <p style={{ margin: '0.25rem 0 0' }}>
+                <strong>Where the real picture comes from.</strong> <em>A real photograph</em>, not calculated or imagined. Wikimedia Commons credits it to Lucien Chavan (1868&ndash;1942), a friend of
+                Einstein&rsquo;s in Bern, from the Albert Einstein Archives, The Hebrew University of Jerusalem. The copy shown also carries metadata from the ETH-Bibliothek Z&uuml;rich, Bildarchiv, naming the
+                photographer as unknown. The two attributions differ. Wikimedia Commons marks it public domain (the author died in 1942 and it was published before 1931). The licence was read on Commons, not
+                on either archive&rsquo;s page. It carries no guess mark.
+              </p>
+            </figcaption>
+          </figure>
 
           <p style={paragraph}>
             <strong>Some words we will use.</strong> An <strong>event</strong> is something that happens at one place at one moment, such as a flash of light or a
@@ -1490,8 +1558,27 @@ export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: Cau
               event={PRESET_EVENTS[PART1_EVENT_INDEX]}
               passingSpeed={PART1_PASSING_SPEED}
               predicted={prediction}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {explained && (
+              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+                  <strong>Going further.</strong> These pages are about the sources in the tutor&rsquo;s points 8 to 11, so they were held back until now. Read on 2 December 2026 (the quotations in the tutor
+                  were checked against the pages&rsquo; own text). No plain page from NASA, ESA, CERN, NIST or LIGO was found on the relativity of simultaneity or on causality; Fermilab&rsquo;s pages on this
+                  topic could not be fetched. Each link opens in a new tab.
+                </p>
+                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+                  {GOING_FURTHER.map((link) => (
+                    <li key={link.href}>
+                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         )}
       </div>

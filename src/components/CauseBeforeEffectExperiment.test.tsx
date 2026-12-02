@@ -6,7 +6,7 @@ import { runCauseBeforeEffectExperiment } from '../physics/causeBeforeEffect'
 import type { PredictionAnswer } from '../physics/causeBeforeEffect'
 import { BarsCaption, CauseBeforeEffectExperiment, Diagram, DiagramCaption, ResultsBars, StripCaption, referenceEntries } from './CauseBeforeEffectExperiment'
 import { ChainFigure, SameMomentFigure, ScrambledFigure, SeeingFigure, SpeedStrip } from './CauseBeforeEffectFigures'
-import { CauseBeforeEffectTutor } from './CauseBeforeEffectTutor'
+import { CauseBeforeEffectTutor, MoreOnTheLimit } from './CauseBeforeEffectTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess ring appears exactly when a guess is given
 // and the strip is drawn. They do not check how the page looks.
@@ -167,5 +167,83 @@ describe('Spacetime Geometry 3 renders', () => {
     expect(done).toContain(`lab clock: ${r.lab.timeBetween.toFixed(2)} s`)
     expect(done).toContain(`passing clock: ${r.passing.timeBetween.toFixed(2)} s`)
     expect(r.passing.timeBetween).not.toBeCloseTo(r.lab.timeBetween, 1)
+  })
+})
+
+describe('Spacetime Geometry 3 Gravity 7 pass (2 December 2026)', () => {
+  it('the introduction has the Einstein paragraph and the credited portrait, with its caption and source line, and no hint of the answer', () => {
+    const html = renderToStaticMarkup(createElement(CauseBeforeEffectExperiment, {}))
+    expect(html).toContain('Where the question comes from.')
+    expect(html).toContain('all our judgments in which time plays a part are always judgments of')
+    expect(html).toContain('images/spacetime-einstein/einstein-1904-05-portrait.jpg')
+    expect(html).toContain('A black-and-white photograph of the young Albert Einstein')
+    expect(html).toContain('Lucien Chavan')
+    expect(html).toContain('naming the')
+    expect(html).toContain('photographer as unknown')
+    expect(html).toContain('public domain')
+    expect(html).toContain('The licence was read on Commons, not')
+    expect(html.indexOf('Where the question comes from.')).toBeLessThan(html.indexOf('Some words we will use.'))
+    expect(html).not.toContain('Going further')
+    expect(html).not.toContain('8. A sharper test')
+  })
+
+  it('point 8 gives the 80-year example with the module\'s numbers', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    expect(html).toContain('8. A sharper test, with years.')
+    expect(html).toContain('can only be')
+    expect(html).toContain('79 light-years away')
+    expect(html).toContain('exactly 80 light-years')
+    expect(html).toContain('80 ÷ 81 =')
+    expect(html).toContain('0.988')
+    expect(html).toContain('Our arithmetic')
+  })
+
+  it('point 9 quotes the Pittsburgh and Illinois pages, says so far, and points to Spacetime Geometry 2', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    expect(html).toContain('tachyons have never been observed')
+    expect(html).toContain('(not found)')
+    expect(html).toContain('there are no experiments (so far)')
+    expect(html).toContain('27 February 2011')
+    expect(html).toContain('Spacetime Geometry 2 tells that story in its point 8')
+    expect(html).toContain('so the')
+    expect(html).not.toContain('we believe')
+  })
+
+  it('point 10 quotes the NASA Goddard answers, dated, and says they are archive answers', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    expect(html).toContain('space itself is expanding')
+    expect(html).toContain('no matter or information was carried')
+    expect(html).toContain('1997')
+    expect(html).toContain('2003')
+    expect(html).toContain('archive')
+  })
+
+  it('point 11 gives NIST\'s 3.3 microseconds per kilometer, the worked check 3.3 millionths and 3.3 thousandths, and says NIST does not claim the observer point', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    expect(html).toContain('3.3 microseconds per kilometer')
+    expect(html).toContain('as large as')
+    expect(html).toContain('200 ns')
+    expect(html).toContain('1 ÷ 299,792.458 = 0.0000033')
+    expect(html).toContain('3.3 millionths')
+    expect(html).toContain('3.3 thousandths')
+    expect(html).toContain('NIST does not itself say the answer depends on the observer')
+  })
+
+  it('point 12 points to Spacetime Geometry 4 and the source note names what was not read, with entanglement not discussed', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    expect(html).toContain('12. Where next?')
+    expect(html).toContain('What you see is the past')
+    expect(html).toContain('Source note.')
+    expect(html).toContain('entanglement is not discussed')
+    expect(html).toContain('Fermilab')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the new points come in order 8 to 12', () => {
+    const html = renderToStaticMarkup(createElement(MoreOnTheLimit))
+    const marks = ['8. A sharper', '9. How sure', '10. Looks faster', '11. A real place', '12. Where next']
+    const at = marks.map((m) => html.indexOf(m))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
   })
 })

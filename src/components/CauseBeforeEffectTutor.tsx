@@ -1,5 +1,16 @@
 import { useState } from 'react'
-import { guessMatchesStrip, guessRegion, orderStripForEvent, runCauseBeforeEffectExperiment } from '../physics/causeBeforeEffect'
+import {
+  NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE,
+  NIST_SAGNAC_DELAY_MAX_NANOSECONDS,
+  UNSW_LIFETIME_YEARS,
+  guessMatchesStrip,
+  guessRegion,
+  lightDelayMicrosecondsPerKilometre,
+  orderStripForEvent,
+  pathDelayMicroseconds,
+  runCauseBeforeEffectExperiment,
+  simultaneitySpeed,
+} from '../physics/causeBeforeEffect'
 import type { EventOrder, StripRegion } from '../physics/causeBeforeEffect'
 import type { WorldlinePoint } from '../physics/spacetimeDiagramView'
 
@@ -41,6 +52,83 @@ const LIGHT_SPEED_METERS_PER_SECOND = 299_792_458
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+
+// Tutor points 8 to 12 and their source note (added 2 December 2026, docs/audit/spacetime-geometry/03-enrichment-draft-wording.md, section 3).
+// The figures come from the physics module, with their sources in its comments. The pages were checked in their own text on 2 December 2026.
+export function MoreOnTheLimit() {
+  const flipSpeed = simultaneitySpeed({ time: UNSW_LIFETIME_YEARS, position: UNSW_LIFETIME_YEARS + 1 }) ?? 0
+  const perKm = lightDelayMicrosecondsPerKilometre()
+  return (
+    <div>
+      <p style={paragraphStyle}>
+        <strong>8. A sharper test, with years.</strong> Point 4 used a car. Here is a longer example. A person lives {UNSW_LIFETIME_YEARS} years, so their birth and death are two events{' '}
+        {UNSW_LIFETIME_YEARS} years apart. Could some observer find the death before the birth? Only if the two events were more than {UNSW_LIFETIME_YEARS} light-years apart in space, so that they lie
+        outside each other&rsquo;s cone. But the birth and death belong to the same person, who would have had to cross more than {UNSW_LIFETIME_YEARS} light-years in {UNSW_LIFETIME_YEARS} years, which is faster
+        than light. So it cannot happen. (This example is from the University of New South Wales physics outreach pages, &ldquo;Einstein Light&rdquo;, which say the order &ldquo;can only be
+        reversed for some other observer if L is greater than c&Delta;t&rdquo;.)
+      </p>
+      <p style={paragraphStyle}>
+        <strong>A worked check, with this page&rsquo;s rule.</strong> Take B {UNSW_LIFETIME_YEARS} years after O. If B is {UNSW_LIFETIME_YEARS - 1} light-years away, no passing speed below light makes them simultaneous, so no
+        observer finds B first. At exactly {UNSW_LIFETIME_YEARS} light-years (the edge of the cone), none either. At {UNSW_LIFETIME_YEARS + 1} light-years an observer at {UNSW_LIFETIME_YEARS} &divide; {UNSW_LIFETIME_YEARS + 1} ={' '}
+        {flipSpeed.toFixed(3)} of the speed of light finds them at the same moment, and a faster one finds B first. <em>(Our arithmetic, with the page&rsquo;s own rule from point 2.)</em>
+      </p>
+      <p style={paragraphStyle}>
+        <strong>What this means.</strong> An order can flip only for events far enough apart that nothing could connect them. <strong>Why it matters.</strong> It is the reason a life, which keeps its own
+        cause and effect in one place, is never reversed for anyone.
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>9. How sure are we that nothing goes faster than light?</strong> Everything in point 6 rests on this limit. Imagined particles that would always go faster than light are called
+        tachyons, and a University of Pittsburgh course page says &ldquo;tachyons have never been observed&rdquo;, listing them as &ldquo;exotic matter (not found)&rdquo;. A University of Illinois physics outreach
+        page says &ldquo;there are no experiments (so far) where particles are observed to travel faster than the speed of light&rdquo; (answer of 27 February 2011). The best-known recent claim, from the OPERA
+        experiment in 2011, was traced to a timing fault; Spacetime Geometry 2 tells that story in its point 8.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>What this means.</strong> No signal faster than light has been seen. <strong>Why it matters.</strong> A cause staying before its effect, for everyone, rests on that. No test can prove &ldquo;never&rdquo;, so
+        the honest wording is &ldquo;so far&rdquo;.
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>10. Looks faster than light, but is not.</strong> A question people ask: distant galaxies seem to move away faster than light. NASA Goddard&rsquo;s &ldquo;Ask an Astrophysicist&rdquo; answered in 1997:
+        &ldquo;there may be galaxies far enough away from us that the distance to them is increasing faster than the speed of light. This might seem to conflict with Special relativity but it
+        happens because space itself is expanding.&rdquo; A second answer, from 2003, adds that &ldquo;no matter or information was carried between two points at faster than light speed.&rdquo; These are archive
+        answers, not a modern NASA article.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>What this means.</strong> Nothing was sent through space faster than light, so no signal and no cause-and-effect pair was involved. <strong>Why it matters.</strong> The limit is about signals and
+        causes going from one event to another, not about how far apart space itself stretches things. The Cosmology chapter returns to the expansion of the universe.
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>11. A real place where &ldquo;at the same time&rdquo; needs a rule.</strong> Two clocks far apart cannot simply be looked at together. NIST, which explains how its clocks are compared through GPS,
+        says: &ldquo;The delay, d, over a transmission path is at least {NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE} microseconds per kilometer. Therefore, some correction for this delay is required&rdquo;, and &ldquo;the physical
+        locations (coordinates) of the two clocks must be known so that the path delay can be calculated&rdquo;. It adds that the one relativistic effect included is the Sagnac delay, which &ldquo;can be as large as{' '}
+        {NIST_SAGNAC_DELAY_MAX_NANOSECONDS} ns&rdquo;. (NIST, &ldquo;One Way GNSS Time Transfer&rdquo;; no date shown.)
+      </p>
+      <p style={paragraphStyle}>
+        <strong>A worked check.</strong> Light covers 299,792.458 kilometers every second, so one kilometer takes 1 &divide; 299,792.458 = 0.0000033 seconds, {perKm.toFixed(1)} millionths, which is NIST&rsquo;s
+        figure. A path of 1,000 kilometers adds {(pathDelayMicroseconds(1000) / 1000).toFixed(1)} thousandths of a second. <em>(Our arithmetic.)</em>
+      </p>
+      <p style={paragraphStyle}>
+        <strong>What this means.</strong> To say that a far-away clock reads the same as yours, engineers work it out with a rule that uses where the clocks are. <strong>Why it matters.</strong> The now-lines in this
+        page&rsquo;s pictures are that kind of rule drawn on a map. (NIST does not itself say the answer depends on the observer; that part is this page&rsquo;s explanation, from the earlier points.)
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>12. Where next?</strong> Point 7 said that what an observer sees is not what they work out. <strong>Spacetime Geometry 4, &ldquo;What you see is the past&rdquo;</strong>, returns to it: why every picture of
+        the sky shows events as they were. In this chapter you have seen how the order of events can differ, and why it never makes a cause come after its effect.
+      </p>
+
+      <p style={{ ...paragraphStyle, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+        <strong>Source note.</strong> Our own words, not from a page: the flash-and-firecracker example, the car in point 4, the steps of points 2 to 6, the worked checks in points 8 and 11, and the sentences that tie
+        each source to this page. Figures and quotations were checked against the raw text of the pages named on 2 December 2026. Not read: Fermilab&rsquo;s pages on this topic (403), any official page saying
+        entanglement cannot send a message (so entanglement is not discussed), a plain NASA, ESA, CERN, NIST or LIGO page on simultaneity or causality, and the journals&rsquo; own pages. The NASA Goddard answers
+        are from 1997 and 2003.
+      </p>
+    </div>
+  )
+}
 
 export function CauseBeforeEffectTutor({ event, passingSpeed, predicted, onExplained }: CauseBeforeEffectTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
@@ -237,6 +325,7 @@ export function CauseBeforeEffectTutor({ event, passingSpeed, predicted, onExpla
             experiment returns to that. And nothing here showed a signal faster than light. Paragraph 6 says only what would
             follow if there were one.
           </p>
+          <MoreOnTheLimit />
         </div>
       )}
     </div>
