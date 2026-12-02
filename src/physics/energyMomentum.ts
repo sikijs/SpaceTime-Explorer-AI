@@ -30,8 +30,18 @@ export const SPEED_OF_LIGHT_METERS_PER_SECOND = 299_792_458
 // 2026-11-21; it gives 6.8 TeV per beam and 13.6 TeV for collisions, since 2022). The tutor used 6.5 TeV (the 2015 to 2018 figure)
 // until the audit of 2026-11-21; the owner approved the change to 6.8 TeV.
 export const LHC_PROTON_ENERGY_MEV = 6.8e6
-// The nominal solar luminosity (from memory, to be confirmed) and the Sun's mass loss that follows from it.
+// The nominal solar luminosity, 3.828 × 10²⁶ W, and the Sun's mass conversion rate, 4260 × 10⁶ kg/s: both from NASA Goddard NSSDCA's
+// "Sun Fact Sheet" (nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html, last updated 9 May 2024, read 2026-12-02 by a helper).
+// The older Goddard "Cosmicopia" page gave about 4.4 billion kg per second; the two NASA pages differ slightly.
 export const SOLAR_LUMINOSITY_WATTS = 3.828e26
+export const NASA_SUN_MASS_CONVERSION_KG_PER_SECOND = 4260e6
+export const COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND = 4.4e9
+// Brookhaven National Laboratory (news release of 28 July 2021, read 2026-12-02 by a helper): RHIC accelerates gold ions to 99.995% of the speed
+// of light. The STAR paper (arXiv 1910.12400, PRL 127, 052302) reports 6085 exclusive electron-positron pairs in Au+Au collisions at 200 GeV
+// per nucleon pair. Neither source gives the ions' energy in rest energies; the test below shows 100 rest energies gives 99.995%.
+export const RHIC_GOLD_ION_SPEED_FRACTION = 0.99995
+export const STAR_LIGHT_COLLISION_PAIR_COUNT = 6085
+export const STAR_COLLISION_ENERGY_GEV_PER_NUCLEON_PAIR = 200
 
 function assertParticleSpeed(speed: number): void {
   if (!(Number.isFinite(speed) && speed >= 0 && speed < 1)) {

@@ -6,6 +6,11 @@ import {
   ELECTRON_REST_ENERGY_MEV,
   HELIUM4_BINDING_ENERGY_MEV,
   HELIUM4_NUCLEUS_REST_ENERGY_MEV,
+  COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND,
+  NASA_SUN_MASS_CONVERSION_KG_PER_SECOND,
+  RHIC_GOLD_ION_SPEED_FRACTION,
+  STAR_COLLISION_ENERGY_GEV_PER_NUCLEON_PAIR,
+  STAR_LIGHT_COLLISION_PAIR_COUNT,
   LHC_PROTON_ENERGY_MEV,
   NEUTRON_REST_ENERGY_MEV,
   PAIR_CREATION_THRESHOLD,
@@ -819,5 +824,37 @@ describe('Section C audit additions: the guess tick, the check-up and the helium
     passingSystemMassGuessMarker('different', fixed)
     realPassingSystemMassAnswerFor(fixed)
     expect(JSON.stringify(fixed)).toBe(snapshot)
+  })
+})
+
+describe('Added detail (Gravity 7 pass): real-machine and Sun figures (docs/audit/spacetime-geometry/05-enrichment-draft-wording.md)', () => {
+  it('E1. an energy of 100 rest energies is 99.995% of the speed of light, as RHIC\'s gold ions are', () => {
+    // Exactly 5.0001 × 10⁻⁵; the page's worked 1 ÷ (2 × 100²) = 5 × 10⁻⁵ is the same to four figures.
+    expect(speedDeficit(100)).toBeCloseTo(5e-5, 7)
+    expect(speedFromEnergy(100)).toBeCloseTo(RHIC_GOLD_ION_SPEED_FRACTION, 7)
+  })
+
+  it('E2. doubling the energy does not double the speed: 200 rest energies is still 99.99875%', () => {
+    expect(speedFromEnergy(200)).toBeLessThan(1)
+    expect(speedFromEnergy(200) / speedFromEnergy(100)).toBeCloseTo(1, 4)
+    expect(speedDeficit(200)).toBeCloseTo(speedDeficit(100) / 4, 9)
+  })
+
+  it('E3. the luminosity divided by c² gives NASA\'s mass conversion rate to 1 percent', () => {
+    const massLoss = SOLAR_LUMINOSITY_WATTS / SPEED_OF_LIGHT_METERS_PER_SECOND ** 2
+    expect(massLoss / NASA_SUN_MASS_CONVERSION_KG_PER_SECOND).toBeGreaterThan(0.99)
+    expect(massLoss / NASA_SUN_MASS_CONVERSION_KG_PER_SECOND).toBeLessThan(1.01)
+    expect(massLoss).toBeCloseTo(4.259e9, -6)
+  })
+
+  it('E4. the older Cosmicopia figure differs from NASA\'s fact sheet by a few percent, which the tutor says', () => {
+    const ratio = COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND / NASA_SUN_MASS_CONVERSION_KG_PER_SECOND
+    expect(ratio).toBeGreaterThan(1.02)
+    expect(ratio).toBeLessThan(1.05)
+  })
+
+  it('E5. the STAR counts are as the paper states', () => {
+    expect(STAR_LIGHT_COLLISION_PAIR_COUNT).toBe(6085)
+    expect(STAR_COLLISION_ENERGY_GEV_PER_NUCLEON_PAIR).toBe(200)
   })
 })
