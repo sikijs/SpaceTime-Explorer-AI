@@ -168,3 +168,72 @@ export function checkUpRows(direction: Direction, speed: number): CheckUpRow[] {
     row('image-time', run.imageDuration, run.measuredDuration),
   ]
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Numbers for tutor points 7 to 9 (added 2 December 2026; docs/audit/spacetime-geometry/04-enrichment-draft-wording.md). Real jets move at an
+// angle to our line of sight, and what is measured on the sky is the sideways motion. Its formula, from Marshall Cohen's essay on the NASA/IPAC
+// Extragalactic Database ("the apparent transverse velocity ... a maximum value ... when cos θ = β"; the essay's Greek letters are pictures,
+// so its structure was read and the formula checked here), is v/c = β sin θ ÷ (1 − β cos θ). The pages were read on 2 December 2026 in their own
+// text. Nothing here changes the run, and none of the functions above is used or changed.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+// NRAO press release, 31 August 1994 (GRS 1915+105): the approaching blob "apparently moving at 125 percent of the speed of light"; the material
+// "actually is moving at 92 percent of light speed". The release gives no angle.
+export const NRAO_1994 = { apparentC: 1.25, realBeta: 0.92 } as const
+
+// NASA, "Hubble Spots Ultra-Speedy Jet Blasting from Star Crash" (updated 31 March 2025): an apparent velocity of seven times the speed of light
+// (Hubble), later four times (radio); the jet "at least at 99.97% the speed of light".
+export const GW170817_JET = { hubbleApparentC: 7, radioApparentC: 4, leastBeta: 0.9997 } as const
+
+// Apparent speeds of knots in the M87 jet (the same knot, HST-1, appears in several): the sources disagree and the page does not choose.
+//   Biretta, Sparks and Macchetto 1999 (ApJ 520, 621): eight features at 4c to 6c; new features from HST-1 East at 6c.
+//   arXiv 1905.04330 (2019, X-ray): HST-1 at 6.3 ± 0.4c, Knot D at 2.4 ± 0.6c.   arXiv 2404.19272 (2024, Chandra): HST-1 at 6.6 ± 0.9c.
+//   arXiv 2601.18893 (2026, Hubble): HST-1 at 1.04 ± 0.04c in 2002 to 2005 and about 2.1 ± 0.05c in 2005 to 2022.
+export const M87_HST1_MEASUREMENTS = [
+  { source: 'Biretta, Sparks and Macchetto 1999', apparentC: 6, plusMinus: null, note: 'new features from HST-1 East' },
+  { source: 'arXiv 1905.04330 (2019, X-ray)', apparentC: 6.3, plusMinus: 0.4, note: 'HST-1' },
+  { source: 'arXiv 2404.19272 (2024, Chandra)', apparentC: 6.6, plusMinus: 0.9, note: 'HST-1' },
+  { source: 'arXiv 2601.18893 (2026, Hubble), 2002 to 2005', apparentC: 1.04, plusMinus: 0.04, note: 'HST-1' },
+  { source: 'arXiv 2601.18893 (2026, Hubble), 2005 to 2022', apparentC: 2.1, plusMinus: 0.05, note: 'HST-1' },
+] as const
+
+// NASA Glenn, "Seeing the Earth, Moon, and Sun to Scale" (no date shown): the Moon "about 1.3 light-seconds away (240,000 miles)", the Sun
+// "8.3 light-minutes away (93,000,000 miles)". NASA's Hubble pages: Andromeda 2.5 million light-years away.
+export const MOON_MILES = 240_000
+export const SUN_MILES = 93_000_000
+export const ANDROMEDA_LIGHT_YEARS = 2.5e6
+
+// The sideways apparent speed of a blob moving at β (a fraction of c) at an angle θ (degrees) to the line of sight, as a fraction of c. For a
+// blob coming toward us (θ below 90 degrees) it is β sin θ ÷ (1 − β cos θ); for one going away (θ above 90 degrees) the same formula gives the
+// smaller receding value, because cos θ is negative.
+export function sidewaysApparentSpeed(beta: number, thetaDegrees: number): number {
+  const theta = (thetaDegrees * Math.PI) / 180
+  return (beta * Math.sin(theta)) / (1 - beta * Math.cos(theta))
+}
+
+// The greatest sideways apparent speed any angle can give: βγ, reached where cos θ = β.
+export function greatestApparentSpeed(beta: number): number {
+  return beta / Math.sqrt(1 - beta * beta)
+}
+
+// The real speed (a fraction of c) below which no angle can make the sideways apparent speed exceed 1: βγ = 1 gives β = 1 ÷ √2.
+export function leastSpeedForSuperluminal(): number {
+  return 1 / Math.sqrt(2)
+}
+
+// The two angles (degrees) at which a blob moving at β gives the stated apparent speed, one below and one above the angle of the greatest value
+// (cos θ = β), or null when the apparent speed is above the greatest value or not positive.
+export function anglesForApparentSpeed(beta: number, apparent: number): { small: number; large: number } | null {
+  if (apparent <= 0 || apparent > greatestApparentSpeed(beta)) return null
+  const peak = Math.acos(beta)
+  const solve = (low: number, high: number, rising: boolean) => {
+    for (let i = 0; i < 100; i++) {
+      const mid = (low + high) / 2
+      const value = sidewaysApparentSpeed(beta, (mid * 180) / Math.PI)
+      if (value < apparent === rising) low = mid
+      else high = mid
+    }
+    return ((low + high) / 2 * 180) / Math.PI
+  }
+  return { small: solve(0, peak, true), large: solve(peak, Math.PI, false) }
+}

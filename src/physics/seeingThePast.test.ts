@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { classifyEventPair } from './lightCones'
+import { classifyEventPair, lightTimeMinutes, lightTravelSeconds } from './lightCones'
 import {
   PART_ONE_DIRECTION,
   PART_ONE_SPEED,
@@ -14,6 +14,16 @@ import {
   runSeeingExperiment,
   seenAt,
   stripPosition,
+  ANDROMEDA_LIGHT_YEARS,
+  GW170817_JET,
+  M87_HST1_MEASUREMENTS,
+  MOON_MILES,
+  NRAO_1994,
+  SUN_MILES,
+  anglesForApparentSpeed,
+  greatestApparentSpeed,
+  leastSpeedForSuperluminal,
+  sidewaysApparentSpeed,
 } from './seeingThePast'
 import type { Direction, SpeedGuess } from './seeingThePast'
 
@@ -339,5 +349,66 @@ describe('checkUpRows: the page\'s numbers set beside what the same physics give
     const receding = checkUpRows('receding', 0.6)
     expect(receding.find((r) => r.id === 'image-speed')!.reading).toBe('the same')
     expect(receding.find((r) => r.id === 'image-time')!.reading).toBe('more')
+  })
+})
+
+describe('Seeing the past: real jets and real light delays for tutor points 7 to 9 (2 December 2026)', () => {
+  it('the sideways apparent speed is 0 along the line of sight, and 1.25 at β = 0.92 for angles of about 6.7 and 70.6 degrees', () => {
+    expect(sidewaysApparentSpeed(0.92, 0)).toBeCloseTo(0, 12)
+    expect(sidewaysApparentSpeed(0.92, 6.738)).toBeCloseTo(NRAO_1994.apparentC, 3)
+    expect(sidewaysApparentSpeed(0.92, 70.582)).toBeCloseTo(NRAO_1994.apparentC, 3)
+    expect(NRAO_1994.realBeta).toBe(0.92)
+  })
+
+  it('the receding blob at 70.6 degrees is slower, 0.664c, which is below 1', () => {
+    expect(sidewaysApparentSpeed(0.92, 180 - 70.582)).toBeCloseTo(0.6644, 3)
+    expect(sidewaysApparentSpeed(0.92, 180 - 70.582)).toBeLessThan(1)
+  })
+
+  it('no angle beats βγ, and βγ is reached where cos θ = β', () => {
+    for (const beta of [0.5, 0.8, 0.92, 0.9997]) {
+      const best = greatestApparentSpeed(beta)
+      for (let theta = 1; theta < 180; theta += 1) expect(sidewaysApparentSpeed(beta, theta)).toBeLessThanOrEqual(best + 1e-9)
+      const peakAngle = (Math.acos(beta) * 180) / Math.PI
+      expect(sidewaysApparentSpeed(beta, peakAngle)).toBeCloseTo(best, 9)
+    }
+    expect(greatestApparentSpeed(0.92)).toBeCloseTo(2.3474, 4)
+  })
+
+  it('an apparent speed above 1 needs β above 1 ÷ √2 = 0.7071', () => {
+    expect(leastSpeedForSuperluminal()).toBeCloseTo(0.70711, 5)
+    expect(greatestApparentSpeed(leastSpeedForSuperluminal())).toBeCloseTo(1, 9)
+    expect(greatestApparentSpeed(0.70)).toBeLessThan(1)
+    expect(greatestApparentSpeed(0.72)).toBeGreaterThan(1)
+  })
+
+  it('anglesForApparentSpeed finds both angles for (0.92, 1.25), and null above the greatest value', () => {
+    const angles = anglesForApparentSpeed(0.92, 1.25)
+    expect(angles).not.toBeNull()
+    expect(angles!.small).toBeCloseTo(6.738, 2)
+    expect(angles!.large).toBeCloseTo(70.582, 2)
+    expect(anglesForApparentSpeed(0.92, 2.4)).toBeNull()
+    expect(anglesForApparentSpeed(0.92, 0)).toBeNull()
+  })
+
+  it('the Sun is 8.3 minutes away at light speed and the Moon 1.3 seconds, within 1 percent of NASA\'s figures', () => {
+    expect(lightTimeMinutes(SUN_MILES)).toBeCloseTo(8.32, 2)
+    expect(Math.abs(lightTimeMinutes(SUN_MILES) - 8.3) / 8.3).toBeLessThan(0.01)
+    const moonSeconds = lightTravelSeconds(MOON_MILES * 1.609344)
+    expect(moonSeconds).toBeCloseTo(1.288, 3)
+    expect(Math.abs(moonSeconds - 1.3) / 1.3).toBeLessThan(0.01)
+    expect(ANDROMEDA_LIGHT_YEARS).toBe(2.5e6)
+  })
+
+  it('the published jet figures: seven then four times light speed, and the M87 knot measurements that disagree', () => {
+    expect(GW170817_JET.hubbleApparentC).toBeGreaterThan(GW170817_JET.radioApparentC)
+    expect(GW170817_JET.leastBeta).toBeCloseTo(0.9997, 4)
+    const speeds = M87_HST1_MEASUREMENTS.map((m) => m.apparentC)
+    expect(Math.max(...speeds)).toBeGreaterThan(6)
+    expect(Math.min(...speeds)).toBeLessThan(1.1)
+    // the 2026 Hubble values are not within the 2019 X-ray value's uncertainty, so the page says they differ
+    const xray = M87_HST1_MEASUREMENTS[1]
+    const hubble2026 = M87_HST1_MEASUREMENTS[4]
+    expect(Math.abs(xray.apparentC - hubble2026.apparentC)).toBeGreaterThan(xray.plusMinus! + hubble2026.plusMinus!)
   })
 })
