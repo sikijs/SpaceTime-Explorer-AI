@@ -922,6 +922,46 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
             What that means for whether something can get there is the question you will be asked.
           </FigureCaption>
           <p style={paragraph}>
+            <strong>Why do the two edges make a right angle?</strong> You may notice that the two edges of the V in Figure C meet at 90
+            degrees, a square corner, and wonder why. Light can go in any direction, so why that angle and no other? There are two parts to
+            the answer.
+          </p>
+          <p style={paragraph}>
+            <strong>First, the 90 degrees is not an angle in space.</strong> Figure C is a graph, not a photograph. Across the page is{' '}
+            <em>position</em> and up the page is <em>time</em>. In real space the two fronts of the flash do not make any angle with each
+            other: one goes left and one goes right along the same line, in exactly opposite directions. The V appears only because we stack
+            the snapshots upward, one above the other, as time passes. Think of a graph of a car&rsquo;s journey, with distance across and
+            time up. The slope of the line on that graph is not a direction the car is pointing. It only tells you how fast the car goes.
+          </p>
+          <p style={paragraph}>
+            <strong>Second, the size of the angle depends on how we choose to draw the graph.</strong> On a graph we must decide how long to
+            make one unit on each side. In Figure C we made 1 light-second across exactly as long as 1 second up (both 40 pixels on your
+            screen). Light goes 1 light-second in 1 second, so on this drawing it goes one step across for every one step up. A line that
+            goes one across for every one up always sits exactly halfway between straight up and flat. That is 45 degrees from the upright,
+            and two such lines, one leaning each way, make 90 degrees together. We chose this scale because it is the simplest, and it makes
+            the edges easy to recognize.
+          </p>
+          <p style={paragraph}>
+            You can see that the angle is a choice by changing the scale. Suppose each second were drawn twice as tall as each light-second
+            is wide. Light still goes 1 light-second in 1 second, but now that is one step across for every two steps up, so the V is
+            narrower: about 53 degrees between its edges. Draw each second only half as tall and the V is wider: about 127 degrees. In all
+            three drawings the flash behaves in exactly the same way. Only the shape of the drawing has changed, in the way a map looks
+            different if you stretch it. What does <em>not</em> change, whatever scale you draw, is that the edges are straight lines, and
+            that they are the steepest paths along the line that anything can take.
+          </p>
+          <p style={paragraph}>
+            <strong>What about light that goes off at a slant?</strong> Real light goes in every direction at once: up, down, left, right
+            and every slant in between. Every one of those beams travels at the same speed, 1 light-second every second. After 2 seconds,
+            all of them are 2 light-seconds from the start, which is why the flash is a growing ball and not a line. Compare it with ripples
+            on a pond after you drop in a stone: the ripple is a circle that grows, and it goes out in every direction at the same speed.
+            Now keep looking only along the left-right line, as Figure C does. A beam that goes off at a slant spends part of its
+            1 light-second every second moving up, down or sideways across the field, so it covers less than 1 light-second a second
+            along our line. After 2 seconds it is, say, only 1 light-second along the line, not 2. In the drawing it therefore lands
+            inside the V, not on the edge. Only light going exactly along the line makes the edges. So the edges are the farthest that any
+            light can get along the line in a given time. Everything else, light at a slant or anything slower than light, lands inside
+            the V. That is why the V is a dividing line: nothing can get beyond it.
+          </p>
+          <p style={paragraph}>
             <strong>The cone also reaches into the past.</strong> So far the flash has only gone forward in time: it starts at O and
             spreads out, later and later. But we can ask the question the other way round. Which places and moments could a flash have
             set out from, and still got to O in time? Go back to the shout. Suppose a friend 340 meters away shouted exactly 1 second ago.

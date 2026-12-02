@@ -19,6 +19,15 @@ const GUESSES: LightConeGuess[] = ['slower', 'light-only', 'no']
 const SPEEDS = [-0.5, -0.3, 0, 0.3, 0.5]
 
 describe('Spacetime Geometry 2 renders', () => {
+  it('the introduction explains why the edges of the cone make a right angle on Figure C and that the angle depends on the scale', () => {
+    const html = renderToStaticMarkup(createElement(LightConesExperiment, {}))
+    expect(html).toContain('Why do the two edges make a right angle?')
+    expect(html).toContain('the 90 degrees is not an angle in space')
+    expect(html).toContain('about 53 degrees')
+    expect(html).toContain('about 127 degrees')
+    expect(html).toContain('What about light that goes off at a slant?')
+  })
+
   it('the page at rest shows the introduction, three figures, links, words box, Part 1 and Start over, and no later Part, ring or answer', () => {
     const html = renderToStaticMarkup(createElement(LightConesExperiment, {}))
     expect(html).toContain('Part 1: Predict, then watch')
