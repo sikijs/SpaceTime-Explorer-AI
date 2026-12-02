@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { EnergyMomentumSourceNote } from './EnergyMomentumIntro'
 import {
   LHC_PROTON_ENERGY_MEV,
   PROTON_REST_ENERGY_MEV,
+  RHIC_GOLD_ION_SPEED_FRACTION,
   SPEED_OF_LIGHT_METERS_PER_SECOND,
   kineticEnergy,
   lightReading,
@@ -11,6 +13,7 @@ import {
   realAnswerFor,
   runInvariantExperiment,
   speedDeficit,
+  speedFromEnergy,
 } from '../physics/energyMomentum'
 
 type Prediction = 'same' | 'nothing' | 'one-number'
@@ -216,6 +219,21 @@ export function EnergyMomentumTutor({ kind, speed, passingSpeed, predicted, ranL
     </>,
   )
 
+  // Added detail (2 December 2026): a real machine's speed, with this page's own rule as the check.
+  if (isParticle) {
+    paragraphs.push(
+      <>
+        <strong>A real machine's speed.</strong> The paragraph on the Large Hadron Collider gave the energy of a proton beam. Brookhaven National
+        Laboratory's Relativistic Heavy Ion Collider (RHIC) says it accelerates gold ions "to 99.995% of the speed of light". A worked check with
+        this page's rule: an energy of 100 rest energies gives 1 − v/c = 1 ÷ (2 × 100²) = {speedDeficit(100).toFixed(5)}, so v is{' '}
+        {(speedFromEnergy(100) * 100).toFixed(3)}% of c, and Brookhaven's figure is {(RHIC_GOLD_ION_SPEED_FRACTION * 100).toFixed(3)}%. (Our
+        arithmetic; Brookhaven does not say what energy that is.) <strong>What this means.</strong> Doubling the energy does not double the speed: at
+        these energies almost all of the extra energy goes into the energy, not the speed. <strong>Why it matters.</strong> It is the speed limit of
+        Picture 1 seen in a real machine.
+      </>,
+    )
+  }
+
   return (
     <div
       style={{
@@ -287,6 +305,7 @@ export function EnergyMomentumTutor({ kind, speed, passingSpeed, predicted, ranL
               <strong>{index + 1}.</strong> {content}
             </p>
           ))}
+          {isParticle && <EnergyMomentumSourceNote />}
         </div>
       )}
     </div>

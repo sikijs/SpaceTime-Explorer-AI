@@ -6,7 +6,7 @@ import { REFERENCE_ENTRIES } from './EnergyMomentumExperiment'
 // were approved on 2026-10-15 are reused; the two rules that gave away the prediction (the combination E² − (pc)², and the rule
 // that turns the lab's numbers into the passing observer's) moved to `RulesAfterRun`, shown in Part 3 once the first run is over.
 
-function Ext({ href, children }: { href: string; children: ReactNode }) {
+export function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
       {children}
@@ -14,7 +14,7 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-const linkItem = { marginBottom: '0.4rem' } as const
+export const linkItem = { marginBottom: '0.4rem' } as const
 
 export function EnergyMomentumIntro() {
   return (
@@ -295,4 +295,54 @@ export function energyMomentumWordsEntries(afterRun: boolean): { term: string; m
     })
   }
   return entries
+}
+
+// The added detail (2 December 2026, docs/audit/spacetime-geometry/05-enrichment-draft-wording.md, approved by the owner the same day):
+// the source note and the "Going further" lists that follow each section's tutor explanation. Pages were read on 2 December 2026
+// (by helpers; Durr and others only as the arXiv abstract).
+export function EnergyMomentumSourceNote() {
+  return (
+    <p style={{ margin: '1rem 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+      <strong>Source note.</strong> Our own words, not from a page: the worked checks, the sentences that tie each source to this page, the 1.022 MeV
+      threshold (2 × 0.511 MeV), the skater and coin comparisons and the tea cup figures in the earlier points. Quotations and figures from NASA,
+      Brookhaven, CERN and the papers are marked and were read on 2 December 2026 (for D&uuml;rr and others, the abstract only).
+    </p>
+  )
+}
+
+export function GoingFurtherB() {
+  return (
+    <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <ul style={{ marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/0906.3599">D&uuml;rr and others, "Ab-initio Determination of Light Hadron Masses"</Ext> (<em>Science</em> 322, 2008;
+          this is the arXiv copy, read on 2 December 2026): the abstract of the calculation of the proton's and neutron's masses from the strong force. It is
+          written for physicists, so it is hard to read.
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+export function GoingFurtherC() {
+  return (
+    <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <ul style={{ marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={linkItem}>
+          <Ext href="https://www.bnl.gov/newsroom/news.php?a=119023">Brookhaven National Laboratory, "Collisions of Light Produce Matter/Antimatter from Pure Energy"</Ext>{' '}
+          (28 July 2021): the STAR experiment's result in plain language, with what the scientists say about it.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://arxiv.org/abs/1910.12400">STAR Collaboration, "Measurement of e+e- Momentum and Angular Distributions from Linearly Polarized Photon Collisions"</Ext>{' '}
+          (<em>Physical Review Letters</em> 127, 052302, 2021; the arXiv abstract): the paper behind it, with the 6,085 pairs. It is written for physicists.
+        </li>
+        <li style={linkItem}>
+          <Ext href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html">NASA Goddard, "Sun Fact Sheet"</Ext> (last updated 9 May 2024): a table of numbers
+          for the Sun, with its power and its mass conversion rate.
+        </li>
+      </ul>
+    </div>
+  )
 }

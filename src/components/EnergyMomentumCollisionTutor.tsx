@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { EnergyMomentumSourceNote, GoingFurtherB } from './EnergyMomentumIntro'
 import { everydayCollisionExtraMassKg, realCollisionAnswerFor, realEverydayTotalAnswerFor, runCollisionExperiment, totalsOf } from '../physics/energyMomentum'
 import type { EverydayTotalGuess } from '../physics/energyMomentum'
 
@@ -168,6 +169,18 @@ export function EnergyMomentumCollisionTutor({ speed, passingSpeed, predicted, e
     </>,
   )
 
+  // Added detail (2 December 2026): a real lump, the proton.
+  paragraphs.push(
+    <>
+      <strong>A real lump: the proton.</strong> A proton is a bit like this section's lump. A 2008 calculation by D&uuml;rr and others, published
+      in <em>Science</em>, begins: "More than 99% of the mass of the visible universe is made up of protons and neutrons. Both particles are much
+      heavier than their quark and gluon constituents". Their computer calculation of the strong force reproduced the measured masses.{' '}
+      <strong>What this means.</strong> What a proton weighs is far more than what its parts would weigh alone, as the lump weighed more than two
+      separate lumps. <strong>Why it matters.</strong> It shows that a thing's mass includes the energy inside it, not only the stuff it is made
+      of. (The paper's abstract was read; the full text was not.)
+    </>,
+  )
+
   return (
     <div
       style={{
@@ -237,6 +250,8 @@ export function EnergyMomentumCollisionTutor({ speed, passingSpeed, predicted, e
               <strong>{index + 1}.</strong> {content}
             </p>
           ))}
+          <GoingFurtherB />
+          <EnergyMomentumSourceNote />
         </div>
       )}
     </div>

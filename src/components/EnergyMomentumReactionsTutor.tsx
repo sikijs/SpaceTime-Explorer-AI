@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { EnergyMomentumSourceNote, GoingFurtherC } from './EnergyMomentumIntro'
 import {
   CODATA_ELECTRON_MEV,
+  COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND,
+  NASA_SUN_MASS_CONVERSION_KG_PER_SECOND,
+  RHIC_GOLD_ION_SPEED_FRACTION,
+  STAR_LIGHT_COLLISION_PAIR_COUNT,
   PAIR_CREATION_THRESHOLD,
   SOLAR_LUMINOSITY_WATTS,
   SPEED_OF_LIGHT_METERS_PER_SECOND,
@@ -262,6 +267,38 @@ export function EnergyMomentumReactionsTutor({ kind, setting, passingSpeed, pred
     </>,
   )
 
+  // Added detail (2 December 2026): four points after the explanation. The Sun's number is this page's division, set beside NASA's two pages.
+  const sunMassLoss = SOLAR_LUMINOSITY_WATTS / (SPEED_OF_LIGHT_METERS_PER_SECOND * SPEED_OF_LIGHT_METERS_PER_SECOND)
+  paragraphs.push(
+    <>
+      <strong>A real version: light colliding with light.</strong> In 2021 Brookhaven's STAR experiment reported "more than 6,000 pairs of electrons and positrons" made in collisions at RHIC (the paper counts{' '}
+      {STAR_LIGHT_COLLISION_PAIR_COUNT.toLocaleString('en-US')}), and Brookhaven calls the result "clear evidence of direct, one-step creation of matter-antimatter pairs ... from
+      collisions of light as originally predicted by Breit and Wheeler" in 1934. <strong>This is not quite the page's two-beam picture:</strong> the
+      light came from the fields around gold ions moving at {(RHIC_GOLD_ION_SPEED_FRACTION * 100).toFixed(3)}% of the speed of light, not from two beams, and the energies were far
+      above this page's threshold. <strong>What this means.</strong> Light really can be turned into a particle and its antiparticle.{' '}
+      <strong>Why it matters.</strong> It is the real counterpart of the "two beams of light meet" run.
+    </>,
+    <>
+      <strong>The Sun, with NASA's numbers.</strong> NASA's Sun Fact Sheet gives the Sun's power as {f(SOLAR_LUMINOSITY_WATTS / 1e26, 3)} × 10²⁶ watts and a mass conversion of{' '}
+      {(NASA_SUN_MASS_CONVERSION_KG_PER_SECOND / 1e6).toLocaleString('en-US')} million kilograms a second. Dividing as this page does: {f(SOLAR_LUMINOSITY_WATTS / 1e26, 3)} × 10²⁶ ÷ (
+      {SPEED_OF_LIGHT_METERS_PER_SECOND.toLocaleString('en-US')})² = {f(sunMassLoss / 1e9, 2)} × 10⁹ kg, the same to within 0.1 percent. NASA's older Goddard page said "about{' '}
+      {f(COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND / 1e9, 1)} billion"; the two NASA pages differ a little. <strong>What this means.</strong> The Sun loses about 4.3 million
+      tonnes of mass every second. <strong>Why it matters.</strong> It is this section's helium run on a huge scale.
+    </>,
+    <>
+      <strong>How sure are we, and what is still open.</strong> What is firm: light colliding with light makes pairs (Brookhaven, the STAR paper). What is our
+      own arithmetic: the 1.022 MeV threshold (2 × 0.511 MeV). Brookhaven says laser beams "don't have enough energy yet" for single photons to do it, and
+      SLAC's E144 in the 1990s used a more complicated route (as the link in Part 2 says). <strong>Not read:</strong> Anderson's 1932 discovery of the
+      positron, Dirac's 1928 prediction, a 2005 test of E = mc² and a 2023 antimatter-gravity experiment (their pages were blocked or not found), so none
+      is described. <strong>What this means.</strong> The idea is firm; some figures are ours. <strong>Why it matters.</strong> A careful reader says which
+      are which.
+    </>,
+    <>
+      <strong>Where next?</strong> Spacetime Geometry 6, "Making new particles", asks how much energy a collision needs to make a particle, which is this
+      section's threshold idea with real numbers.
+    </>,
+  )
+
   return (
     <div
       style={{
@@ -331,6 +368,8 @@ export function EnergyMomentumReactionsTutor({ kind, setting, passingSpeed, pred
               <strong>{index + 1}.</strong> {content}
             </p>
           ))}
+          <GoingFurtherC />
+          <EnergyMomentumSourceNote />
         </div>
       )}
     </div>
