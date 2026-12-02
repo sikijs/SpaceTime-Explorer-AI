@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DEFAULT_SOURCE_NM, colorSideOf, everydayFrequencyFactorOf, frequencyFactorFromTravelerAngle, predictionMatches, runDoppler } from '../physics/dopplerShift'
 import type { ColorSide, DopplerStar } from '../physics/dopplerShift'
+import { MoreOnDoppler } from './DopplerShiftMore'
 import { ClockBarsDrawing, CrossingDrawing, SirenDrawing } from './DopplerShiftTutorDrawings'
 
 type Prediction = ColorSide
@@ -198,6 +199,7 @@ export function DopplerShiftTutor({ speed, predictedAhead, predictedSideways, on
             <strong>8. What was shown, and what was not.</strong> You saw colors only, on a flat slice of the sky, with every star sending out one
             pure color. Real stars send out a mixture of colors, and the brightness of their light changes too. You did not see brightness.
           </p>
+          <MoreOnDoppler />
         </div>
       )}
     </div>
