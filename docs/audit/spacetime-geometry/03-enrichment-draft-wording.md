@@ -1,0 +1,82 @@
+# Draft wording: Spacetime Geometry Experiment 3 (Cause before effect), added detail (Gravity 7 standard)
+Date: 2026-12-02 | Status: **BUILT on 2026-12-02 after the owner's "all defaults" to questions A to E and "wordings approved" on the built page; documents next, commits only at the owner's request.** Differences from this draft, as built: (1) the quotations in the Illinois Physics Van page and in Einstein's 1905 Section 1 were re-checked in the pages' own text before the build and held; (2) the "Going further" lead says the quotations were checked against the pages' own text; (3) the portrait is shown at 320 pixels wide from the 960-pixel copy. *Was:* DRAFT, nothing built. Answers received: "all defaults" to the nine decisions of `03-enrichment-gap-report.md`. Defaults applied: the lighter pass (tutor points, links, one image; no field guide); the 1904–05 portrait of Einstein after I have viewed it (done: see the picture description below); tutor additions; expanding space included and **entanglement left out** (gap recorded); the UNSW 80-year bound added; "Going further" list; unsourced items kept flagged; paperwork in the docs step.
+
+**Numbering.** The gap report listed points 8, 10 and 11 and left room for the others. This draft makes them five: **8** a sharper test (the 80-year bound), **9** how sure we are (tachyons never observed), **10** things that look faster than light but are not (expanding space), **11** a real place where "at the same time" needs a rule (NIST), **12** where next.
+
+## What this change would do (and leave alone)
+- **Adds** one short introduction paragraph with a credited portrait; five tutor points after point 7; a "Going further" list after the explanation; a source note; small tested constants and functions in the physics module.
+- **Leaves alone:** the prediction, Parts 1 to 3, the five pictures A to E, the guess ring, the words box, tutor points 1 to 7 and the existing 7 links. Everything that says what the order does, or what has and has not been seen, comes after the tutor's explanation (§12). The portrait is neutral: it says nothing about the prediction.
+
+## Findings from the source reading (please read first)
+**Raw text.** Every figure below was re-checked on 2 December 2026 against the page's own text, fetched with `curl` and stripped of tags, not through a summarising tool.
+1. **NIST, "One Way GNSS Time Transfer"** (no date shown): "The delay, d, over a transmission path is at least 3.3 microseconds per kilometer. Therefore, some correction for this delay is required", "the physical locations (coordinates) of the two clocks must be known so that the path delay can be calculated", and the one relativistic effect included, the Sagnac delay, "can be as large as 200 ns". **My check:** 1 ÷ 299,792.458 = 3.3356 microseconds per kilometer, which agrees.
+2. **UNSW "Einstein Light"** (University of New South Wales physics outreach; no date shown): "their time order can only be reversed for some other observer if L is greater than cΔt", the 80-year cosmonaut ("80 light years"), and "relative simultaneity can only be noticeable for events that are well separated in space, but close in time".
+3. **NASA Goddard, "Ask an Astrophysicist" (Cosmology)**: answers of 1997 and 2003: galaxies whose distance "is increasing faster than the speed of light ... happens because space itself is expanding" and "no matter or information was carried between two points at faster than light speed". **An archive, not a modern NASA explainer; the draft dates it.**
+4. **Norton, University of Pittsburgh, "Spacetime, Tachyon, Twins and Clocks"** (revised 22 September 2024): "tachyons have never been observed"; its table lists "exotic matter (not found)". **It cites no experimental search and no numerical bound.**
+5. **The portrait.** Wikimedia Commons `File:Einstein_patentoffice.jpg`: "Public domain", "life plus 80 years", published "before January 1, 1931"; credit "Lucien Chavan (1868–1942), a friend of Einstein's when he was living in Berne"; source "The Albert Einstein Archives, The Hebrew University of Jerusalem"; date "1904 or 1905". **The attributions differ:** the file that Commons serves carries embedded metadata reading "ETH-Bibliothek Zürich, Bildarchiv / Fotograf: Unbekannt (photographer unknown) / Public Domain Mark". The credit line gives both. The licence was read on Commons, not on either archive's page. **I viewed the picture:** a black-and-white head-and-shoulders photograph of a young man with dark wavy hair and a moustache, looking to one side, in a checked jacket with a striped collar and dark tie, against a plain light background.
+6. **Not used:** any sentence on entanglement (no official page says it cannot send a message; the Nobel 2022 page says only that no signal seems to be needed); the Baez FAQ (personal page); the Illinois "Physics Van" sentence "we believe" a cause precedes its effect (it is philosophical, not evidence).
+7. **Not read:** Fermilab's "Inquiring Minds" pages on this topic (403), CERN pages guessed at (404), any plain NASA, ESA, CERN, NIST or LIGO page on simultaneity or causality (§29 rule 3(c) gap stays).
+
+## 1. Physics module additions (tested before the interface, §9, §10)
+Constants, each with its source in a comment: NIST's 3.3 microseconds per kilometer and the Sagnac "as large as 200 ns"; the UNSW 80-year example (80 years).
+Functions in `src/physics/causeBeforeEffect.ts` (the module uses c = 1, seconds and light-seconds; the new ones use real units where they must):
+- `lightDelayMicrosecondsPerKilometre()` = 10⁶ ÷ 299,792.458. **Test:** equals 3.3356, within 1 percent of NIST's 3.3.
+- `pathDelayMicroseconds(kilometres)`. **Test:** proportional to distance; 1,000 km gives 3.34 ms.
+- `orderCanFlip(timeSeconds, distanceLightSeconds)` = whether a passing speed below c makes the two events simultaneous (built on the module's existing `simultaneitySpeed`). **Tests (the UNSW case):** 80 years apart in time and 79 light-years apart: **cannot** flip; 80 years and exactly 80 light-years (the edge of the cone): **cannot**; 80 years and 81 light-years: **can**, at 80 ÷ 81 = 0.988c.
+Deliberate breaks on the new functions (§10); no existing function changes.
+
+## 2. Introduction: one new paragraph and a portrait (before "Some words we will use")
+> **Where the question comes from.** The question of what "at the same time" means for two events far apart is more than a century old. In 1905 Albert Einstein published his paper on relativity, and began it by asking exactly that. In Section 1 he writes that "all our judgments in which time plays a part are always judgments of simultaneous events", and then asks how anyone can say that two events in different places happened at the same time. The experiment you are about to do is built on that question. The paper is in the "Want to know more?" list below. The photograph shows him at about that time.
+
+**Picture (new):** the 1904–05 portrait described above, shown at about 320 pixels wide, with alt text "A black-and-white photograph of the young Albert Einstein, with dark wavy hair and a moustache, in a checked jacket and striped collar."
+
+> **How to read this picture.** It is a real photograph, not a drawing made for this page. It shows the physicist Albert Einstein as a young man, in 1904 or 1905. It shows nothing about the experiment.
+> - **Look at** the date in the caption. **What it means:** the photograph was taken around the time he wrote the paper quoted above. **Why it matters:** the question "what does 'at the same time' mean for events far apart?" is not new, and it came from a real person at a real moment, in the same year as the paper.
+> **Where the real picture comes from.** *A real photograph*, not calculated or imagined. Wikimedia Commons credits it to Lucien Chavan (1868–1942), a friend of Einstein's in Bern, from the Albert Einstein Archives, The Hebrew University of Jerusalem. The copy shown also carries metadata from the ETH-Bibliothek Zürich, Bildarchiv, naming the photographer as unknown. The two attributions differ. Wikimedia Commons marks it public domain (the author died in 1942 and it was published before 1931). The licence was read on Commons, not on either archive's page. It carries no guess mark.
+
+## 3. Tutor: five new points after point 7
+
+### Point 8, "A sharper test, with years"
+> **8. A sharper test, with years.** Point 4 used a car. Here is a longer example. A person lives 80 years, so their birth and death are two events 80 years apart. Could some observer find the death before the birth? Only if the two events were more than 80 light-years apart in space, so that they lie outside each other's cone. But the birth and death belong to the same person, who would have had to cross more than 80 light-years in 80 years, which is faster than light. So it cannot happen. (This example is from the University of New South Wales physics outreach pages, "Einstein Light", which say the order "can only be reversed for some other observer if L is greater than cΔt".)
+> **A worked check, with this page's rule.** Take B 80 years after O. If B is 79 light-years away, no passing speed below light makes them simultaneous, so no observer finds B first. At exactly 80 light-years (the edge of the cone), none either. At 81 light-years an observer at 80 ÷ 81 = 0.988 of the speed of light finds them at the same moment, and a faster one finds B first. *(Our arithmetic, with the page's own rule from point 2.)*
+> **What this means.** An order can flip only for events far enough apart that nothing could connect them. **Why it matters.** It is the reason a life, which keeps its own cause and effect in one place, is never reversed for anyone.
+
+### Point 9, "How sure are we that nothing goes faster than light?"
+> **9. How sure are we that nothing goes faster than light?** Everything in point 6 rests on this limit. Imagined particles that would always go faster than light are called tachyons, and a University of Pittsburgh course page says "tachyons have never been observed", listing them as "exotic matter (not found)". A University of Illinois physics outreach page says "there are no experiments (so far) where particles are observed to travel faster than the speed of light" (answer of 27 February 2011). The best-known recent claim, from the OPERA experiment in 2011, was traced to a timing fault; Spacetime Geometry 2 tells that story in its point 8.
+> **What this means.** No signal faster than light has been seen. **Why it matters.** A cause staying before its effect, for everyone, rests on that. No test can prove "never", so the honest wording is "so far".
+
+### Point 10, "Looks faster than light, but is not"
+> **10. Looks faster than light, but is not.** A question people ask: distant galaxies seem to move away faster than light. NASA Goddard's "Ask an Astrophysicist" answered in 1997: "there may be galaxies far enough away from us that the distance to them is increasing faster than the speed of light. This might seem to conflict with Special relativity but it happens because space itself is expanding." A second answer, from 2003, adds that "no matter or information was carried between two points at faster than light speed." These are archive answers, not a modern NASA article.
+> **What this means.** Nothing was sent through space faster than light, so no signal and no cause-and-effect pair was involved. **Why it matters.** The limit is about signals and causes going from one event to another, not about how far apart space itself stretches things. The Cosmology chapter returns to the expansion of the universe.
+
+### Point 11, "A real place where 'at the same time' needs a rule"
+> **11. A real place where "at the same time" needs a rule.** Two clocks far apart cannot simply be looked at together. NIST, which explains how its clocks are compared through GPS, says: "The delay, d, over a transmission path is at least 3.3 microseconds per kilometer. Therefore, some correction for this delay is required", and "the physical locations (coordinates) of the two clocks must be known so that the path delay can be calculated". It adds that the one relativistic effect included is the Sagnac delay, which "can be as large as 200 ns". (NIST, "One Way GNSS Time Transfer"; no date shown.)
+> **A worked check.** Light covers 299,792.458 kilometers every second, so one kilometer takes 1 ÷ 299,792.458 = 0.0000033 seconds, 3.3 millionths, which is NIST's figure. A path of 1,000 kilometers adds 3.3 thousandths of a second. *(Our arithmetic.)*
+> **What this means.** To say that a far-away clock reads the same as yours, engineers work it out with a rule that uses where the clocks are. **Why it matters.** The now-lines in this page's pictures are that kind of rule drawn on a map. (NIST does not itself say the answer depends on the observer; that part is this page's explanation, from the earlier points.)
+
+### Point 12, "Where next?"
+> **12. Where next?** Point 7 said that what an observer sees is not what they work out. **Spacetime Geometry 4, "What you see is the past"**, returns to it: why every picture of the sky shows events as they were. In this chapter you have seen how the order of events can differ, and why it never makes a cause come after its effect.
+
+### Source note (under point 12)
+> **Source note.** Our own words, not from a page: the flash-and-firecracker example, the car in point 4, the steps of points 2 to 6, the worked checks in points 8 and 11, and the sentences that tie each source to this page. **Figures and quotations were checked against the raw text of the pages named on 2 December 2026.** **Not read:** Fermilab's pages on this topic (403), any official page saying entanglement cannot send a message (so entanglement is not discussed), a plain NASA, ESA, CERN, NIST or LIGO page on simultaneity or causality, and the journals' own pages. The NASA Goddard answers are from 1997 and 2003.
+
+## 4. Links: "Going further" list after the explanation (read in raw text on 2 December 2026; each opens in a new tab)
+| Link | What the learner finds |
+|---|---|
+| UNSW "Einstein Light", "Time Dilation, Length Contraction and Simultaneity in Relativity" (University of New South Wales physics) | Plain pictures of two observers who disagree about which of two flashes came first, and the 80-year bound |
+| NIST, "One Way GNSS Time Transfer" | How distant clocks are compared, with the 3.3 microseconds per kilometer |
+| NASA Goddard, "Imagine the Universe! Ask an Astrophysicist: Cosmology" (answers of 1997 and 2003) | The two answers on galaxies and the speed of light |
+| University of Illinois Physics Van, "Why can Nothing Exceed the Speed of Light?" (27 February 2011) | A plain answer from volunteer physicists. *Marked as a volunteer-answered outreach page* |
+| Ashby and Nelson, "The global positioning system, relativity, and extraterrestrial navigation" (IAU Symposium 261, 2009; hosted by NIST) | The research paper that lists "relativity of simultaneity" among the ideas GPS needs. *Marked technical* |
+
+**§29 rule 3(c) gap (kept).** No plain page from NASA, ESA, CERN, NIST or LIGO on the relativity of simultaneity or causality was found (searched 20 November and 2 December). Fermilab is a candidate that could not be fetched. The page says so and suggests no page it has not read. The existing "Want to know more?" paragraph is **not** changed.
+
+## Questions for the owner
+A. **Wording.** Approve the introduction paragraph, the portrait and its caption, points 8 to 12, the source note and the list, or tell me what to change.
+B. **The 1905 quotation** ("all our judgments in which time plays a part are always judgments of simultaneous events") comes from the 1923 English translation on Norton's course site. Keep it (*default*), or leave the quotation out and say only that Einstein began by asking the question.
+C. **Credit line.** Name both attributions (Chavan; the unknown photographer in ETH's records) as drafted (*default*), or name only the Commons credit.
+D. **Entanglement.** Left out and recorded as a gap (*default*).
+E. **Point 12's pointer.** Spacetime Geometry 4 only (*default*); I have not confirmed any other later experiment by number.
+
+## Not checked
+No browser view; no code written; no tests run. The portrait's licence was read on Commons only. The worked checks are my arithmetic and need their tests (§10) before the interface is built.
