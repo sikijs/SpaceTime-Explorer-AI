@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
+  HORNOF_CUBE_SIDE_METRES,
+  HORNOF_CUBE_SPEED_FRACTION,
+  HORNOF_EFFECTIVE_LIGHT_SPEED_METRES_PER_SECOND,
+  HORNOF_FAR_CAMERA_METRES,
+  HORNOF_GATING_TIME_PICOSECONDS,
+  HORNOF_NEAR_CAMERA_METRES,
+  HORNOF_SPHERE_SPEED_FRACTION,
   apparentTurnDegrees,
   faceGuessMarker,
   frontFaceWidth,
@@ -327,6 +334,54 @@ describe('what the run shows (audit)', () => {
       const result = runRotatedCube(speed)
       expect(outcomeOfShape(result) === 'turned').toBe(result.trailingFaceWidth > 0)
     }
+  })
+})
+
+describe('added detail (Gravity 7 pass): the laboratory paper and its numbers (docs/audit/spacetime-geometry/10-enrichment-draft-wording.md)', () => {
+  it('H1. at 0.6c the turn is 36.87 degrees: arcsin of the speed, and arccos of the contraction (the paper\'s "so beta = alpha")', () => {
+    expect(apparentTurnDegrees(0.6)).toBeCloseTo(36.87, 2)
+    expect(apparentTurnDegrees(0.6)).toBeCloseTo((Math.asin(0.6) * 180) / Math.PI, 12)
+    expect(apparentTurnDegrees(0.6)).toBeCloseTo((Math.acos(dilation(0.6)) * 180) / Math.PI, 9)
+  })
+
+  it('H2. arcsin of the speed equals arccos of the contraction at every speed', () => {
+    for (const speed of [0.1, 0.3, 0.6, 0.8, 0.9, 0.99, 0.999]) {
+      expect(apparentTurnDegrees(speed)).toBeCloseTo((Math.acos(dilation(speed)) * 180) / Math.PI, 7)
+    }
+  })
+
+  it('H3. for the paper\'s cube at 0.8c the front face is 0.60, the trailing face 0.80, the photograph 1.40 wide, and the turn 53.13 degrees', () => {
+    const speed = HORNOF_CUBE_SPEED_FRACTION
+    expect(frontFaceWidth(speed)).toBeCloseTo(0.6, 12)
+    expect(trailingFaceWidth(speed)).toBeCloseTo(0.8, 12)
+    expect(photographWidth(speed)).toBeCloseTo(1.4, 12)
+    expect(apparentTurnDegrees(speed)).toBeCloseTo(53.13, 2)
+  })
+
+  it('H4. a 1 m cube at 0.8c has a front face of 60 cm and a trailing face of 80 cm', () => {
+    expect(frontFaceWidth(HORNOF_CUBE_SPEED_FRACTION, HORNOF_CUBE_SIDE_METRES)).toBeCloseTo(0.6, 12)
+    expect(trailingFaceWidth(HORNOF_CUBE_SPEED_FRACTION, HORNOF_CUBE_SIDE_METRES)).toBeCloseTo(0.8, 12)
+  })
+
+  it('H5. at 0.999c the contraction is 0.0447, so a metre of the sphere\'s width is about 4.5 cm ("virtually flat")', () => {
+    const d = frontFaceWidth(HORNOF_SPHERE_SPEED_FRACTION)
+    expect(d).toBeCloseTo(0.0447, 4)
+    expect(d * 100).toBeLessThan(5)
+    expect(d * 100).toBeGreaterThan(4)
+    expect(apparentTurnDegrees(HORNOF_SPHERE_SPEED_FRACTION)).toBeCloseTo(87.44, 2)
+  })
+
+  it('H6. the sphere\'s outline stays round at the paper\'s two speeds', () => {
+    expect(sphereOutlineRadius(HORNOF_CUBE_SPEED_FRACTION)).toBeCloseTo(1, 9)
+    expect(sphereOutlineRadius(HORNOF_SPHERE_SPEED_FRACTION)).toBeCloseTo(1, 9)
+  })
+
+  it('H7. the paper\'s figures are as stated: 5 m and 100 m, under 2 m/s, 300 ps', () => {
+    expect(HORNOF_NEAR_CAMERA_METRES).toBe(5)
+    expect(HORNOF_FAR_CAMERA_METRES).toBe(100)
+    expect(HORNOF_NEAR_CAMERA_METRES).toBeLessThan(HORNOF_FAR_CAMERA_METRES)
+    expect(HORNOF_EFFECTIVE_LIGHT_SPEED_METRES_PER_SECOND).toBe(2)
+    expect(HORNOF_GATING_TIME_PICOSECONDS).toBe(300)
   })
 })
 

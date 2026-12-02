@@ -171,3 +171,16 @@ export function outcomeOfShape(result: RotatedCubeResult): ShapeGuess {
 export function outcomeOfFace(result: RotatedCubeResult): FaceGuess {
   return result.leadingFaceVisible ? 'leading' : result.trailingFaceWidth > FACE_TOLERANCE ? 'trailing' : 'none'
 }
+
+// ---- Added detail (2 December 2026, docs/audit/spacetime-geometry/10-enrichment-draft-wording.md, approved by the owner the same day).
+// Source: D. Hornof, V. Helm, E. de Dios Rodriguez, T. Juffmann, P. Haslinger and P. Schattschneider, "A Snapshot of Relativistic Motion: Visualizing the Terrell
+// Effect" (arXiv 2409.04296, 6 September 2024, CC BY 4.0; published in Communications Physics, 2025, per TU Wien; the abstract and the arXiv text were read on
+// 2 December 2026). The objects in their experiment were built already Lorentz-contracted and the light was slowed: nothing moved near the speed of light.
+export const HORNOF_CUBE_SPEED_FRACTION = 0.8 // "a cube moving from left to right at 0.8 c"
+export const HORNOF_SPHERE_SPEED_FRACTION = 0.999 // "Lorentz contraction at 0.999 c, the sphere has to be virtually flat"
+export const HORNOF_CUBE_SIDE_METRES = 1 // "the cube of 1 m side length" (in the paper's simulation)
+export const HORNOF_NEAR_CAMERA_METRES = 5 // "at 5 m distance ... the distorted vertical edges are hyperbolae"
+export const HORNOF_FAR_CAMERA_METRES = 100 // "at a distance of 100 m (almost parallel illumination)"
+export const HORNOF_EFFECTIVE_LIGHT_SPEED_METRES_PER_SECOND = 2 // "a virtual reduction of the speed of light to less than 2 m/s"
+export const HORNOF_GATING_TIME_PICOSECONDS = 300 // "gating times as short as 300 ps"
+
