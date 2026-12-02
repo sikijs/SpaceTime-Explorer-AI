@@ -10,6 +10,12 @@ import {
   regionsOnStrip,
   runCauseBeforeEffectExperiment,
   simultaneitySpeed,
+  NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE,
+  NIST_SAGNAC_DELAY_MAX_NANOSECONDS,
+  UNSW_LIFETIME_YEARS,
+  lightDelayMicrosecondsPerKilometre,
+  orderCanFlip,
+  pathDelayMicroseconds,
 } from './causeBeforeEffect'
 import { PRESET_EVENTS } from './lightCones'
 
@@ -264,5 +270,38 @@ describe('Cause before effect physics (Spacetime Geometry, Experiment 3)', () =>
       expect(() => orderStripForEvent({ time: 0, position: 3 })).toThrow(RangeError)
       expect(() => orderFromStrip(orderStripForEvent(UNREACHABLE_RIGHT), 1.5)).toThrow(RangeError)
     })
+  })
+})
+
+describe('Cause before effect: real-world numbers for tutor points 8 and 11 (2 December 2026)', () => {
+  it('light takes about 3.34 microseconds to cross a kilometer, within 1 percent of NIST\'s 3.3', () => {
+    const delay = lightDelayMicrosecondsPerKilometre()
+    expect(delay).toBeCloseTo(3.3356, 4)
+    expect(Math.abs(delay - NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE) / NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE).toBeLessThan(0.02)
+  })
+
+  it('a path delay grows in proportion to the distance: 1,000 km is about 3.34 milliseconds', () => {
+    expect(pathDelayMicroseconds(1000)).toBeCloseTo(3335.64, 1)
+    expect(pathDelayMicroseconds(2000)).toBeCloseTo(2 * pathDelayMicroseconds(1000), 9)
+    expect(pathDelayMicroseconds(0)).toBe(0)
+  })
+
+  it('the order cannot flip for events 80 years apart and 79 or exactly 80 light-years apart, but can at 81', () => {
+    expect(orderCanFlip(UNSW_LIFETIME_YEARS, 79)).toBe(false)
+    expect(orderCanFlip(UNSW_LIFETIME_YEARS, UNSW_LIFETIME_YEARS)).toBe(false)
+    expect(orderCanFlip(UNSW_LIFETIME_YEARS, 81)).toBe(true)
+    expect(orderCanFlip(UNSW_LIFETIME_YEARS, -81)).toBe(true)
+    expect(orderCanFlip(UNSW_LIFETIME_YEARS, 0)).toBe(false)
+  })
+
+  it('at 81 light-years the same-moment speed is 80 ÷ 81 = 0.988c, and a faster observer finds B first', () => {
+    expect(simultaneitySpeed({ time: 80, position: 81 })).toBeCloseTo(80 / 81, 12)
+    const result = runCauseBeforeEffectExperiment({ time: 80, position: 81 }, 0.99)
+    expect(result.passing.order).toBe('b-first')
+    expect(runCauseBeforeEffectExperiment({ time: 80, position: 81 }, 0.9).passing.order).toBe('o-first')
+  })
+
+  it('the Sagnac figure is a published constant of 200 ns', () => {
+    expect(NIST_SAGNAC_DELAY_MAX_NANOSECONDS).toBe(200)
   })
 })

@@ -1,7 +1,7 @@
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 import { lorentzTransform } from './lorentzTransform'
 import { intervalSquared } from './spacetimeInterval'
-import { classifyEventPair, EVENT_O, INTERVAL_ZERO_TOLERANCE } from './lightCones'
+import { classifyEventPair, EVENT_O, INTERVAL_ZERO_TOLERANCE, SPEED_OF_LIGHT_KM_PER_SECOND } from './lightCones'
 import type { EventRelation } from './lightCones'
 import type { WorldlinePoint } from './spacetimeDiagramView'
 
@@ -209,4 +209,34 @@ export function checkUpRows(result: CauseBeforeEffectResult): CheckUpRow[] {
       same: expectedOrder === result.passing.order,
     },
   ]
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Numbers for tutor points 8 and 11 (added 2 December 2026; docs/audit/spacetime-geometry/03-enrichment-draft-wording.md). The sources were
+// read in their own text on 2 December 2026. Nothing here changes the run.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+// NIST, "One Way GNSS Time Transfer": the delay over a path "is at least 3.3 microseconds per kilometer"; the Sagnac delay "can be as large
+// as 200 ns" (no date shown on the page).
+export const NIST_PATH_DELAY_MICROSECONDS_PER_KILOMETRE = 3.3
+export const NIST_SAGNAC_DELAY_MAX_NANOSECONDS = 200
+
+// UNSW "Einstein Light" (University of New South Wales physics outreach): a cosmonaut who dies 80 years after his birth; the order of the
+// two events could be reversed for another observer only if they were separated in space by more than cΔt, here 80 light-years.
+export const UNSW_LIFETIME_YEARS = 80
+
+// Whether any passing speed below the speed of light makes two events at the same moment, so that a faster one finds the second event first.
+// Both arguments are in one consistent pair of units (seconds and light-seconds, or years and light-years); only their ratio matters.
+export function orderCanFlip(timeBetween: number, distanceBetween: number): boolean {
+  return simultaneitySpeed({ time: timeBetween, position: distanceBetween }) !== null
+}
+
+// The time light takes to cross one kilometer, in microseconds: 10⁶ ÷ 299,792.458, about 3.34.
+export function lightDelayMicrosecondsPerKilometre(): number {
+  return 1e6 / SPEED_OF_LIGHT_KM_PER_SECOND
+}
+
+// The delay over a path of the given length, in microseconds.
+export function pathDelayMicroseconds(kilometres: number): number {
+  return kilometres * lightDelayMicrosecondsPerKilometre()
 }
