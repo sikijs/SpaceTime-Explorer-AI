@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { HiggsGoingFurtherA, HiggsSourceNote, ProtonMassPanel } from './MakingNewParticlesAddedDetail'
 import {
+  HIGGS_MASS_PDG_GEV,
   LHC_BEAM_ENERGY_GEV,
+  LHC_RUN3_BEAM_ENERGY_GEV,
+  higgsProductionThresholdGeV,
   PROTON_REST_ENERGY_MEV,
   ownObserverSystemMassOf,
   realOwnObserverMassAnswerFor,
@@ -71,6 +75,11 @@ export function MakingNewParticlesTutor({ energyOfMotion, newMass, predicted, ow
   const lhcCollisionGeV = 2 * LHC_BEAM_ENERGY_GEV
   const lhcTargetMassGeV = stationaryTargetSystemMass(LHC_BEAM_ENERGY_GEV, protonGeV)
   const lhcTargetBeamGeV = stationaryTargetBeamEnergyFor(lhcCollisionGeV, protonGeV)
+  // Added detail (2 December 2026): the Higgs boson, with this page's simplified threshold (2m + M).
+  const higgsThresholdGeV = higgsProductionThresholdGeV()
+  const higgsTargetMassGeV = stationaryTargetSystemMass(LHC_RUN3_BEAM_ENERGY_GEV, protonGeV)
+  const higgsTargetBeamGeV = stationaryTargetBeamEnergyFor(higgsThresholdGeV, protonGeV)
+  const higgsHeadOnRatio = (2 * LHC_RUN3_BEAM_ENERGY_GEV) / higgsThresholdGeV
 
   const paragraphs: ReactNode[] = []
 
@@ -147,7 +156,7 @@ export function MakingNewParticlesTutor({ energyOfMotion, newMass, predicted, ow
 
   paragraphs.push(
     <>
-      <strong>How big is this in the real world?</strong> CERN says that colliders give a higher collision energy because the energies of the two particles are added. At the Large Hadron Collider,
+      <strong>How big is this in the real world?</strong> When two beams meet head-on, their energies add, and the experiment's own formula shows how much more that gives. At the Large Hadron Collider,
       two {f(LHC_BEAM_ENERGY_GEV / 1000, 1)} TeV beams meeting head-on give a system's mass of {f(lhcCollisionGeV / 1000, 0)} TeV (its 2015 to 2018 running; CERN's page now gives 6.8 TeV per beam and
       13.6 TeV). With this experiment's own formula, M² = 2m² + 2mE, a {f(LHC_BEAM_ENERGY_GEV / 1000, 1)} TeV proton hitting a stationary proton would give only about {f(lhcTargetMassGeV, 0)} GeV, and to
       match {f(lhcCollisionGeV / 1000, 0)} TeV with a stationary target the beam would need about {rough(lhcTargetBeamGeV / 1000)} TeV, about {rough(lhcTargetBeamGeV / LHC_BEAM_ENERGY_GEV)} times more.
@@ -168,6 +177,29 @@ export function MakingNewParticlesTutor({ energyOfMotion, newMass, predicted, ow
       <strong>What was shown, and what was not.</strong> You saw two identical particles along one line, and a neutral new particle. How the
       leftover energy is shared among the pieces when K is above the threshold was not shown, because energy and momentum alone do not fix
       it. The formulas were used, not derived.
+    </>,
+  )
+
+  // Added detail (2 December 2026, docs/audit/spacetime-geometry/06-enrichment-draft-wording.md, Part 2): two points after the explanation.
+  paragraphs.push(
+    <>
+      <strong>A real new particle: the Higgs boson.</strong> On 4 July 2012 the ATLAS and CMS teams at CERN announced "the discovery of a new particle", the Higgs boson (the ripple in the Higgs field
+      in the particle guide above Part 1). It was made in the Large Hadron Collider's proton collisions, and CERN says it "only appears in about one in a billion LHC collisions". Its mass is "more
+      than 120 times that of the proton": ATLAS measured 126.0 ± 0.4 (statistical) ± 0.4 (systematic) GeV and CMS 125.3 ± 0.4 (statistical) ± 0.5 (systematic) GeV, and the Particle Data Group's 2026
+      listing gives {f(HIGGS_MASS_PDG_GEV, 2)} ± 0.11 GeV.{' '}
+      <strong>A worked check with this experiment's rule.</strong> Two protons must be left over, so the system's mass must reach 2 × {f(protonGeV, 3)} + {f(HIGGS_MASS_PDG_GEV, 2)} ={' '}
+      <strong>{f(higgsThresholdGeV, 1)} GeV</strong>. A {f(LHC_RUN3_BEAM_ENERGY_GEV / 1000, 1)} TeV proton on a stationary proton gives only M = √(2m² + 2mE) = <strong>{f(higgsTargetMassGeV, 1)} GeV</strong>, not
+      enough; a stationary target would need a beam of about <strong>{f(higgsTargetBeamGeV / 1000, 1)} TeV</strong>. Two {f(LHC_RUN3_BEAM_ENERGY_GEV / 1000, 1)} TeV beams meeting head-on give{' '}
+      {f((2 * LHC_RUN3_BEAM_ENERGY_GEV) / 1000, 1)} TeV, about <strong>{f(higgsHeadOnRatio, 0)} times</strong> what is needed. (Our arithmetic. Real Higgs production happens between the pieces inside the
+      protons, so {f(higgsThresholdGeV, 1)} GeV is this page's simplified threshold, not CERN's.) <strong>What this means.</strong> The new particle is heavy enough that the energy has to be gathered in one
+      place, which is why a collider is used. <strong>Why it matters.</strong> It is the threshold of this experiment, with a real particle's mass.
+    </>,
+    <>
+      <strong>How sure are we, and what is still open.</strong> What is firm: the Higgs was found by two teams, at 5.9 and 5.0 standard deviations (the usual "discovery" bar is 5), and their masses agree with
+      the 2026 listing to within a gigaelectronvolt. What is our own arithmetic: the {f(higgsThresholdGeV, 1)} GeV and {f(higgsTargetBeamGeV / 1000, 1)} TeV. <strong>What a standard deviation is:</strong> a
+      measure of how unlikely a fluke is; CERN says 5 corresponds to "about 1 in three and a half million". <strong>Not read:</strong> the 1955 discovery of the antiproton (the classic case of a particle
+      made on a stationary target; its pages were blocked), the masses of the W and Z, and any plain page that explains why head-on beams give more. <strong>What this means.</strong> The finding is firm; the
+      page's threshold is a simplification. <strong>Why it matters.</strong> A careful reader says which is which.
     </>,
   )
 
@@ -238,6 +270,9 @@ export function MakingNewParticlesTutor({ energyOfMotion, newMass, predicted, ow
               <strong>{index + 1}.</strong> {content}
             </p>
           ))}
+          <ProtonMassPanel />
+          <HiggsGoingFurtherA />
+          <HiggsSourceNote />
         </div>
       )}
     </div>

@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import {
+  HIGGS_WIDTH_PDG_LOWER_ERROR_MEV,
+  HIGGS_WIDTH_PDG_MEV,
+  HIGGS_WIDTH_PDG_UPPER_ERROR_MEV,
   NEUTRAL_PION_REST_ENERGY_MEV,
+  meanLifeFromWidthSeconds,
   realDecayMassAnswerFor,
   realPassingObserverMassAnswerFor,
   runDecay,
 } from '../physics/makingNewParticles'
 import type { PassingObserverMassGuess } from '../physics/makingNewParticles'
 import { MakingNewParticlesDecayTutorLinks } from './MakingNewParticlesDecayIntro'
+import { HiggsGoingFurtherB, HiggsSourceNote, NeutronDecayPanel } from './MakingNewParticlesAddedDetail'
 
 type Prediction = 'less' | 'same' | 'more'
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -230,6 +235,26 @@ export function MakingNewParticlesDecayTutor({ pieceMass, passingSpeed, predicte
     </>,
   )
 
+  // Added detail (2 December 2026, docs/audit/spacetime-geometry/06-enrichment-draft-wording.md, Part 2): two points after the explanation.
+  const higgsLifeSeconds = meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV)
+  const higgsLifeLow = meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV + HIGGS_WIDTH_PDG_UPPER_ERROR_MEV)
+  const higgsLifeHigh = meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV - HIGGS_WIDTH_PDG_LOWER_ERROR_MEV)
+  const tenToMinus22 = (seconds: number) => (seconds / 1e-22).toFixed(1)
+  paragraphs.push(
+    <>
+      <strong>A real decay: the Higgs boson.</strong> The Higgs does not last long enough to be seen directly. CERN says it has an "extremely short lifetime (10-22 seconds)". What is seen are its pieces:
+      CERN names a pair of photons and four muons, and the CMS paper searched five kinds of decay (two photons, ZZ, WW, tau pairs and b quark pairs). The Particle Data Group gives a{' '}
+      <strong>decay width</strong> of {HIGGS_WIDTH_PDG_MEV.toFixed(1)} million electron-volts (with an uncertainty of +{HIGGS_WIDTH_PDG_UPPER_ERROR_MEV.toFixed(1)} and −{HIGGS_WIDTH_PDG_LOWER_ERROR_MEV.toFixed(1)}).{' '}
+      <strong>A worked check.</strong> A short-lived particle's mean life is ħ ÷ its width, where ħ is 6.582 × 10⁻²² MeV·s: 6.582 × 10⁻²² ÷ {HIGGS_WIDTH_PDG_MEV.toFixed(1)} ={' '}
+      <strong>{tenToMinus22(higgsLifeSeconds)} × 10⁻²² seconds</strong>. (Our arithmetic; the relation and ħ are standard physics, not from a page read. The width's range gives about{' '}
+      {tenToMinus22(higgsLifeLow)} to {tenToMinus22(higgsLifeHigh)} × 10⁻²².) <strong>What this means.</strong> The wider a particle's energy "blur", the shorter it lives. <strong>Why it matters.</strong> It is
+      the neutral pion's decay (also to two photons) at a much shorter time, and it is why a detector records the pieces and never the parent.
+    </>,
+    <>
+      <strong>Where next?</strong> Spacetime Geometry 7, "Aberration", asks what a fast traveller sees of the sky: the next idea after energy and mass.
+    </>,
+  )
+
   return (
     <div
       style={{
@@ -301,7 +326,10 @@ export function MakingNewParticlesDecayTutor({ pieceMass, passingSpeed, predicte
               <strong>{index + 1}.</strong> {content}
             </p>
           ))}
+          <NeutronDecayPanel />
           <MakingNewParticlesDecayTutorLinks />
+          <HiggsGoingFurtherB />
+          <HiggsSourceNote />
         </div>
       )}
     </div>

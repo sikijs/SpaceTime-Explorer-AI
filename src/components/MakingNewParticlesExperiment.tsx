@@ -16,6 +16,7 @@ import { PartHeader } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
 import { WhereFrom } from './TidalEffectExperiment'
 import { MakingNewParticlesLinks, SECTION_A_REFERENCE_ENTRIES, SectionAIntroduction } from './MakingNewParticlesIntro'
+import { PARTICLE_GUIDE_WORDS, ParticleGuide } from './ParticleGuide'
 import { MakingResults } from './MakingNewParticlesResults'
 
 // Spacetime Geometry 6, Section A (making a new particle; the experiment's "Part 1" until the audit of 2026-11-22). Audit update of 2026-11-22 (wording in
@@ -926,7 +927,9 @@ export function MakingNewParticlesExperiment({ onComplete, onTutorComplete }: Ma
 
         <SectionAIntroduction partOneK={K1} partOneX={X1} />
 
-        <ReferencePanel entries={SECTION_A_REFERENCE_ENTRIES} />
+        <ReferencePanel entries={[...SECTION_A_REFERENCE_ENTRIES, ...PARTICLE_GUIDE_WORDS]} />
+
+        <ParticleGuide />
 
         <MakingNewParticlesLinks />
 
