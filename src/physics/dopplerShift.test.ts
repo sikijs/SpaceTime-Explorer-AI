@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import {
+  BOTERMANN_FREQUENCY_ACCURACY_PPB,
+  BOTERMANN_ION_SPEED_FRACTION,
+  BOTERMANN_TIME_DILATION_PRECISION_PPB,
+  SS433_JET_SPEED_FRACTION,
+  SS433_JET_SPEED_RANGE_FRACTION,
+  aheadBehindFactorProduct,
+  crossingShiftFraction,
+  crossingShiftSpeedKmPerS,
+  smallSpeedSidewaysShift,
   colorSideOf,
   dopplerCheckUpRows,
   einsteinFrequencyFactor,
@@ -342,3 +351,59 @@ describe('factorCurve', () => {
     expect(() => factorCurve(0.6, 2.5)).toThrow(RangeError)
   })
 })
+
+describe('added detail (Gravity 7 pass): a laboratory test, SS 433 and small speeds (docs/audit/spacetime-geometry/08-enrichment-draft-wording.md)', () => {
+  it('L1. at the Botermann speed the factors ahead and behind are 1.4217 and 0.7034, and their product is 1', () => {
+    const beta = BOTERMANN_ION_SPEED_FRACTION
+    expect(frequencyFactorOf(0, beta)).toBeCloseTo(1.4217, 4)
+    expect(frequencyFactorOf(180, beta)).toBeCloseTo(0.7034, 4)
+    expect(aheadBehindFactorProduct(beta)).toBeCloseTo(1, 12)
+  })
+
+  it('L2. without time dilation the product is 1 − β², 0.886 at the Botermann speed, 11 percent short of 1', () => {
+    const beta = BOTERMANN_ION_SPEED_FRACTION
+    expect(aheadBehindFactorProduct(beta, false)).toBeCloseTo(0.8858, 4)
+    expect(aheadBehindFactorProduct(beta, false)).toBeCloseTo(1 - beta * beta, 12)
+    expect(1 - aheadBehindFactorProduct(beta, false)).toBeGreaterThan(0.11)
+  })
+
+  it('L3. the product is exactly 1 with time dilation at every speed, and below 1 without it for every speed above 0', () => {
+    for (const speed of [0.1, 0.3, 0.6, 0.9, 0.99]) {
+      expect(aheadBehindFactorProduct(speed)).toBeCloseTo(1, 12)
+      expect(aheadBehindFactorProduct(speed, false)).toBeLessThan(1)
+    }
+    expect(aheadBehindFactorProduct(0, false)).toBe(1)
+    expect(() => aheadBehindFactorProduct(1)).toThrow(RangeError)
+  })
+
+  it('L4. the Botermann figures are as the abstract states', () => {
+    expect(BOTERMANN_ION_SPEED_FRACTION).toBe(0.338)
+    expect(BOTERMANN_FREQUENCY_ACCURACY_PPB).toBe(4)
+    expect(BOTERMANN_TIME_DILATION_PRECISION_PPB).toBe(2.3)
+  })
+
+  it('L5. at the SS 433 speed the crossing shift is γ − 1 = 0.0370, about 11,100 km/s', () => {
+    expect(crossingShiftFraction(SS433_JET_SPEED_FRACTION)).toBeCloseTo(0.0370, 4)
+    expect(crossingShiftSpeedKmPerS(SS433_JET_SPEED_FRACTION)).toBeCloseTo(11089, -1)
+    expect(SS433_JET_SPEED_RANGE_FRACTION[0]).toBeLessThan(SS433_JET_SPEED_FRACTION)
+    expect(SS433_JET_SPEED_RANGE_FRACTION[1]).toBeGreaterThan(SS433_JET_SPEED_FRACTION)
+  })
+
+  it('L6. the crossing shift is the page\'s own sideways-star result: 1 ÷ D − 1 equals frequencyFactorOf(90) − 1 at every speed', () => {
+    for (const speed of [0.1, 0.3, 0.6, 0.9, 0.99]) {
+      expect(crossingShiftFraction(speed)).toBeCloseTo(frequencyFactorOf(90, speed) - 1, 12)
+    }
+    expect(crossingShiftFraction(0.6)).toBeCloseTo(0.25, 12)
+    expect(crossingShiftFraction(0)).toBe(0)
+  })
+
+  it('L7. for 29.78 km/s the sideways shift is about 4.9 × 10⁻⁹, within 0.1 percent of γ − 1', () => {
+    const small = smallSpeedSidewaysShift(29.78)
+    expect(small / 4.93e-9).toBeCloseTo(1, 2)
+    const exact = crossingShiftFraction(29.78 / 299792.458)
+    expect(Math.abs(small / exact - 1)).toBeLessThan(0.001)
+    expect(() => smallSpeedSidewaysShift(-1)).toThrow(RangeError)
+    expect(() => smallSpeedSidewaysShift(299792.458)).toThrow(RangeError)
+  })
+})
+

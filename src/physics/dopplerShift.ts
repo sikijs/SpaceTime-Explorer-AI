@@ -219,3 +219,50 @@ export function factorCurve(speed: number, steps = 90): FactorCurvePoint[] {
     return { labAngle, factor: frequencyFactorOf(labAngle, speed), everydayFactor: everydayFrequencyFactorOf(labAngle, speed) }
   })
 }
+
+// ---- Added detail (2 December 2026, docs/audit/spacetime-geometry/08-enrichment-draft-wording.md, approved by the owner the same day).
+// Sources read the same day (abstracts or single sections only, as the draft says):
+// Botermann and others, "Test of Time Dilation Using Stored Li+ Ions as Clocks at Relativistic Speed" (Phys. Rev. Lett. 113, 120405, 2014; arXiv 1409.7951,
+// abstract): 7Li+ ions "at a velocity of beta = v/c = 0.338 in the storage ring ESR at Darmstadt", frequencies "measured with an accuracy of < 4 ppb", and
+// the relation between the time dilation factor and the velocity verified "to within 2.3 ppb". It is an Ives-Stilwell-type test, with lasers parallel and
+// antiparallel to the ions, not a sideways one.
+export const BOTERMANN_ION_SPEED_FRACTION = 0.338
+export const BOTERMANN_FREQUENCY_ACCURACY_PPB = 4
+export const BOTERMANN_TIME_DILATION_PRECISION_PPB = 2.3
+// SS 433: beta = 0.2647 ± 0.0008 (Eikenberry and others 2001, as given by Fabrika, "The jets and supercritical accretion disk in SS433", Astrophys. Space
+// Phys. Rev. 12, 2004; arXiv astro-ph/0603390, section 2.2); NRAO's release of 26 October 2004: "the actual speed varies between 24 percent to 28 percent
+// of light speed".
+export const SS433_JET_SPEED_FRACTION = 0.2647
+export const SS433_JET_SPEED_RANGE_FRACTION = [0.24, 0.28] as const
+const SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER = 299792.458
+
+// The product of the factors for a laser straight ahead (angle 0) and one straight behind (angle 180), for an observer moving at `speed`. With time dilation it is
+// (1 + β)(1 − β) ÷ D² = 1 for every speed; with the everyday rule alone it is (1 + β)(1 − β) = 1 − β², which falls short of 1.
+export function aheadBehindFactorProduct(speed: number, withTimeDilation = true): number {
+  assertTravelerSpeed(speed)
+  return withTimeDilation
+    ? frequencyFactorOf(0, speed) * frequencyFactorOf(180, speed)
+    : everydayFrequencyFactorOf(0, speed) * everydayFrequencyFactorOf(180, speed)
+}
+
+// The shift left when a source moving at `speed` crosses the line of sight (or, for this page's traveler, the star the lab sees sideways): γ − 1 = 1 ÷ D − 1, as a
+// fraction of the source's frequency. Computed here; the published review gives the formula (the jets' radial velocity at the crossovers is γ − 1, in units of c).
+export function crossingShiftFraction(speed: number): number {
+  assertTravelerSpeed(speed)
+  return 1 / timeDilationFactorFor(speed) - 1
+}
+
+// The same shift as the speed of a source that would be moving straight away to give it (km/s), for the tutor's comparison.
+export function crossingShiftSpeedKmPerS(speed: number): number {
+  return crossingShiftFraction(speed) * SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER
+}
+
+// For a speed far below c, γ − 1 is about (speed ÷ c)² ÷ 2. Computed here, not a published value.
+export function smallSpeedSidewaysShift(speedKmPerS: number): number {
+  if (!(Number.isFinite(speedKmPerS) && speedKmPerS >= 0 && speedKmPerS < SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER)) {
+    throw new RangeError(`the speed must be from 0 up to, but not including, c, got ${speedKmPerS} km/s`)
+  }
+  const ratio = speedKmPerS / SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER
+  return (ratio * ratio) / 2
+}
+
