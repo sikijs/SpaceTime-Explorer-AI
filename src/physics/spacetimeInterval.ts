@@ -131,3 +131,36 @@ export function checkUpRows(result: IntervalExperimentResult): CheckUpRow[] {
     row('passing', result.passing.intervalSquared),
   ]
 }
+
+// ---- Added detail (2026-12-01): real tests of the speed of light being the same for every observer (tutor point 7) ----
+// The interval is the same for every observer because the speed of light is. Published tests, read on 2026-12-01 from the pages named. Nothing here is a
+// measurement of the interval itself.
+const SECONDS_PER_YEAR = 365.25 * 86_400
+
+// NASA, Imagine the Universe, "Fermi Telescope Caps Its First Year With A Glimpse of Space-Time" (28 October 2009): the short gamma-ray burst GRB 090510,
+// "7.3 billion light-years away"; two photons whose energies "differing by a million times" "arrived just nine-tenths of a second apart"; "To one part in 100
+// million billion, these two photons traveled at the same speed."
+export const FERMI_GRB_090510 = {
+  distanceLightYears: 7.3e9,
+  energyRatio: 1e6,
+  arrivalGapSeconds: 0.9,
+  nasaFraction: 1e-17, // one part in 100 million billion
+} as const
+
+// LIGO Scientific Collaboration, "Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A": "over a hundred million
+// light years"; gamma rays "only 1.7 seconds after the gravitational-wave signal"; the fractional difference between the two speeds "between
+// -0.000000000000003 and 0.0000000000000007".
+export const LIGO_GW170817 = {
+  distanceLightYears: 1e8, // "over a hundred million": a lower bound
+  gapSeconds: 1.7,
+  fractionLow: -3e-15,
+  fractionHigh: 7e-16,
+} as const
+
+// How big the arrival gap is as a fraction of the whole travel time: gap ÷ (distance in light-years × seconds in a year). Our own arithmetic for the page's
+// "about 4 parts in a billion billion" (Fermi) and about 5.4 × 10⁻¹⁶ (LIGO, which uses the distance's lower bound).
+export function gapOverTravelTime(gapSeconds: number, distanceLightYears: number): number {
+  if (!(gapSeconds >= 0) || !Number.isFinite(gapSeconds)) throw new RangeError('The gap must be a non-negative number of seconds.')
+  if (!(distanceLightYears > 0) || !Number.isFinite(distanceLightYears)) throw new RangeError('The distance must be a positive number of light-years.')
+  return gapSeconds / (distanceLightYears * SECONDS_PER_YEAR)
+}

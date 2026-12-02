@@ -6,6 +6,9 @@ import {
   intervalFractionOnScale,
   checkUpRows,
   INTERVAL_SCALE_END,
+  FERMI_GRB_090510,
+  LIGO_GW170817,
+  gapOverTravelTime,
 } from './spacetimeInterval'
 import type { IntervalGuess } from './spacetimeInterval'
 import { timeDilationFactorFor } from './movingClockExperiment'
@@ -160,5 +163,38 @@ describe('Guess mark and check-up numbers (Spacetime Geometry 1, audit update)',
 
   it('refuses an unknown guess', () => {
     expect(() => guessMarkerOnScale(part1, 'larger' as IntervalGuess)).toThrow(RangeError)
+  })
+})
+
+describe('real tests of the speed of light (added detail)', () => {
+  it('the published figures are as the pages give them', () => {
+    expect(FERMI_GRB_090510).toEqual({ distanceLightYears: 7.3e9, energyRatio: 1e6, arrivalGapSeconds: 0.9, nasaFraction: 1e-17 })
+    expect(LIGO_GW170817).toEqual({ distanceLightYears: 1e8, gapSeconds: 1.7, fractionLow: -3e-15, fractionHigh: 7e-16 })
+  })
+  it('Fermi: 0.9 s out of 7.3 billion years is about 3.9 × 10⁻¹⁸, inside NASA\'s one part in 100 million billion', () => {
+    const f = gapOverTravelTime(FERMI_GRB_090510.arrivalGapSeconds, FERMI_GRB_090510.distanceLightYears)
+    expect(f).toBeGreaterThan(3.8e-18)
+    expect(f).toBeLessThan(4.0e-18)
+    expect(f).toBeLessThan(FERMI_GRB_090510.nasaFraction)
+  })
+  it('LIGO: 1.7 s over at least 100 million years is about 5.4 × 10⁻¹⁶, inside the published range', () => {
+    const f = gapOverTravelTime(LIGO_GW170817.gapSeconds, LIGO_GW170817.distanceLightYears)
+    expect(f).toBeGreaterThan(5.3e-16)
+    expect(f).toBeLessThan(5.5e-16)
+    expect(f).toBeGreaterThan(LIGO_GW170817.fractionLow)
+    expect(f).toBeLessThan(LIGO_GW170817.fractionHigh) // 5.4e-16 < 7e-16
+  })
+  it('the fraction is the gap divided by the travel time: doubling the gap doubles it, doubling the distance halves it', () => {
+    const base = gapOverTravelTime(1, 1e9)
+    expect(gapOverTravelTime(2, 1e9) / base).toBeCloseTo(2, 12)
+    expect(gapOverTravelTime(1, 2e9) / base).toBeCloseTo(0.5, 12)
+    expect(gapOverTravelTime(0, 1e9)).toBe(0)
+  })
+  it('refuses a negative gap and a zero, negative or infinite distance', () => {
+    expect(() => gapOverTravelTime(-1, 1e9)).toThrow(RangeError)
+    expect(() => gapOverTravelTime(1, 0)).toThrow(RangeError)
+    expect(() => gapOverTravelTime(1, -5)).toThrow(RangeError)
+    expect(() => gapOverTravelTime(1, Infinity)).toThrow(RangeError)
+    expect(() => gapOverTravelTime(NaN, 1e9)).toThrow(RangeError)
   })
 })
