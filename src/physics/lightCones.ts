@@ -170,3 +170,54 @@ export function checkUpRows(result: LightConeExperimentResult): CheckUpRow[] {
     },
   ]
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Numbers for tutor points 8 and 9 (added 2 December 2026; docs/audit/spacetime-geometry/02-enrichment-draft-wording.md). Real units
+// here, unlike the rest of this file (where c = 1). Each published figure is a constant with its source; every source was read on
+// 2 December 2026 through a summarising tool, not word for word. Nothing here changes the run.
+// ---------------------------------------------------------------------------------------------------------------------------------
+export const SPEED_OF_LIGHT_KM_PER_SECOND = 299_792.458
+const KM_PER_MILE = 1.609344
+
+// OPERA, arXiv 1109.4897 version 1 (22 September 2011): neutrinos arrived (60.7 ± 6.9 stat ± 7.4 sys) ns earlier than light would have, a
+// velocity difference of (2.48 ± 0.28 stat ± 0.30 sys) × 10⁻⁵, over 730 km (CERN's release of 23 September 2011). CERN's release says
+// "20 parts per million"; the page quotes the paper. The un-versioned arXiv page shows a later version's different figure, so version 1 is used.
+export const OPERA_BASELINE_KM = 730
+export const OPERA_2011 = { earlyNanoseconds: 60.7, stat: 6.9, sys: 7.4, velocityDifference: 2.48e-5 } as const
+
+// OPERA, arXiv 1212.1276 (December 2012), a dedicated beam: δt = 0.6 ± 0.4 stat ± 3.0 syst ns; −1.8 × 10⁻⁶ < (v − c)/c < 2.3 × 10⁻⁶ at 90% C.L.
+export const OPERA_2012 = { delayNanoseconds: 0.6, stat: 0.4, sys: 3.0, lowerBound: -1.8e-6, upperBound: 2.3e-6 } as const
+
+// ICARUS, arXiv 1208.2629: tof_c − tof_ν = 0.10 ± 0.67 stat ± 2.39 syst ns.
+export const ICARUS_2012 = { delayNanoseconds: 0.1, stat: 0.67, sys: 2.39 } as const
+
+// NASA, "Space Communications: 7 Things You Need to Know" (6 October 2020): Mars about 35 million miles away at its closest and about
+// 250 million at its farthest. NASA, "Speaking Percy's Language" (14 September 2021): commands take between 3 and 22 minutes.
+export const MARS_CLOSEST_MILES = 35e6
+export const MARS_FARTHEST_MILES = 250e6
+export const NASA_PERSEVERANCE_DELAY_MINUTES = { min: 3, max: 22 } as const
+
+// Time light takes to cover a distance, in seconds.
+export function lightTravelSeconds(kilometres: number): number {
+  return kilometres / SPEED_OF_LIGHT_KM_PER_SECOND
+}
+
+// The same for a distance given in miles, in minutes (NASA gives its Mars distances in miles).
+export function lightTimeMinutes(miles: number): number {
+  return lightTravelSeconds(miles * KM_PER_MILE) / 60
+}
+
+// An early arrival as a fraction of the light-travel time over the same distance: 60.7 ns over 730 km is about 2.49 × 10⁻⁵.
+export function earlyArrivalFraction(nanoseconds: number, kilometres: number): number {
+  return (nanoseconds * 1e-9) / lightTravelSeconds(kilometres)
+}
+
+// Whether a measured delay is consistent with zero: within the statistical and systematic uncertainties added in quadrature.
+export function consistentWithLightSpeed(delayNanoseconds: number, stat: number, sys: number): boolean {
+  return Math.abs(delayNanoseconds) <= Math.hypot(stat, sys)
+}
+
+// How many times larger the 2011 velocity difference was than the 2012 upper bound (about 11). This page's arithmetic.
+export function claimToBoundRatio(): number {
+  return OPERA_2011.velocityDifference / OPERA_2012.upperBound
+}

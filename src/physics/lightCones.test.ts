@@ -10,6 +10,18 @@ import {
   guessMarkerPosition,
   runLightConeExperiment,
   speedNeeded,
+  OPERA_BASELINE_KM,
+  OPERA_2011,
+  OPERA_2012,
+  ICARUS_2012,
+  MARS_CLOSEST_MILES,
+  MARS_FARTHEST_MILES,
+  NASA_PERSEVERANCE_DELAY_MINUTES,
+  lightTravelSeconds,
+  lightTimeMinutes,
+  earlyArrivalFraction,
+  consistentWithLightSpeed,
+  claimToBoundRatio,
 } from './lightCones'
 import type { EventRelation, LightConeGuess } from './lightCones'
 
@@ -220,5 +232,48 @@ describe('Light cone physics (Spacetime Geometry, Experiment 2)', () => {
       expect(rows[1].reading).toBe('different')
       expect(rows[2].reading).toBe('different sides of 1')
     })
+  })
+})
+
+describe('Light cones: real-world numbers for tutor points 8 and 9 (2 December 2026)', () => {
+  it('light needs about 2.4 milliseconds to cover the 730 km from CERN to Gran Sasso', () => {
+    expect(lightTravelSeconds(OPERA_BASELINE_KM) * 1000).toBeCloseTo(2.435, 3)
+  })
+
+  it('60.7 ns over 730 km is about 2.49e-5 of the light-travel time, within 1 percent of the paper\'s 2.48e-5', () => {
+    const fraction = earlyArrivalFraction(OPERA_2011.earlyNanoseconds, OPERA_BASELINE_KM)
+    expect(fraction).toBeCloseTo(2.49e-5, 7)
+    expect(Math.abs(fraction - OPERA_2011.velocityDifference) / OPERA_2011.velocityDifference).toBeLessThan(0.01)
+  })
+
+  it('the 2011 claim is not consistent with light speed, while OPERA 2012 and ICARUS are', () => {
+    expect(consistentWithLightSpeed(OPERA_2011.earlyNanoseconds, OPERA_2011.stat, OPERA_2011.sys)).toBe(false)
+    expect(consistentWithLightSpeed(OPERA_2012.delayNanoseconds, OPERA_2012.stat, OPERA_2012.sys)).toBe(true)
+    expect(consistentWithLightSpeed(ICARUS_2012.delayNanoseconds, ICARUS_2012.stat, ICARUS_2012.sys)).toBe(true)
+    // sign does not matter, and a result just outside the quadrature sum is not consistent
+    expect(consistentWithLightSpeed(-0.6, 0.4, 3.0)).toBe(true)
+    expect(consistentWithLightSpeed(3.1, 0.4, 3.0)).toBe(false)
+  })
+
+  it('the 2011 claim was about 11 times larger than the 2012 upper bound, and the 2012 bounds straddle zero', () => {
+    expect(claimToBoundRatio()).toBeCloseTo(10.8, 1)
+    expect(OPERA_2012.lowerBound).toBeLessThan(0)
+    expect(OPERA_2012.upperBound).toBeGreaterThan(0)
+  })
+
+  it('Mars is about 3.1 minutes away at light speed when closest and 22.4 when farthest, both inside NASA\'s 3 to 22', () => {
+    const closest = lightTimeMinutes(MARS_CLOSEST_MILES)
+    const farthest = lightTimeMinutes(MARS_FARTHEST_MILES)
+    expect(closest).toBeCloseTo(3.13, 2)
+    expect(farthest).toBeCloseTo(22.4, 1)
+    expect(Math.round(closest)).toBeGreaterThanOrEqual(NASA_PERSEVERANCE_DELAY_MINUTES.min)
+    expect(farthest).toBeLessThan(NASA_PERSEVERANCE_DELAY_MINUTES.max + 1)
+    // 35 million miles is about 56 million kilometers, and 188 seconds
+    expect(lightTravelSeconds(MARS_CLOSEST_MILES * 1.609344)).toBeCloseTo(188, 0)
+  })
+
+  it('light time grows in proportion to distance', () => {
+    expect(lightTimeMinutes(2e7)).toBeCloseTo(2 * lightTimeMinutes(1e7), 12)
+    expect(lightTimeMinutes(0)).toBe(0)
   })
 })
