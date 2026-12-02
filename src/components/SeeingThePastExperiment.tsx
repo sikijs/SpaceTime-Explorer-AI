@@ -883,10 +883,71 @@ function GraphCaption({ direction, speed, complete, withGuess }: { direction: Di
 }
 
 // Changing the direction or the speed in Part 2 clears only Part 2's drawings; Part 1, the results and the tutor stay as they were.
+
+// Pages read on 2 December 2026 (draft wording, section 3). Shown only after the tutor's explanation, because they are about the real jets and delays in points 7 to 9.
+const GOING_FURTHER = [
+  {
+    href: 'https://public.nrao.edu/news/superluminal-motion-found-in-milky-way/',
+    label: 'NRAO: "Superluminal Motion Found In Milky Way" (31 August 1994)',
+    what: 'the 1994 discovery in GRS 1915+105: a blob that seemed to move at 125 percent of the speed of light and was really moving at 92 percent.',
+  },
+  {
+    href: 'https://www.nrao.edu/pr/2000/vla20/background/superlum',
+    label: 'NRAO: "Microquasars in the Milky Way"',
+    what: 'a plain account of jets from stellar black holes in our own Galaxy, and why their apparent speeds can exceed that of light. No date is shown.',
+  },
+  {
+    href: 'https://ned.ipac.caltech.edu/level5/ESSAYS/Cohen/cohen.html',
+    label: 'Marshall Cohen: "Active Galaxies and Quasistellar Objects, Superluminal Motion" (NASA/IPAC Extragalactic Database)',
+    what: 'the formula for the sideways apparent speed. Textbook-level, and its Greek letters are small pictures. Last modified 26 February 1999.',
+  },
+  {
+    href: 'https://iopscience.iop.org/article/10.1086/307499',
+    label: 'Biretta, Sparks and Macchetto: "Hubble Space Telescope Observations of Superluminal Motion in the M87 Jet" (Astrophysical Journal, August 1999)',
+    what: 'the 4 to 6 times measurements for features of the M87 jet. A free article.',
+  },
+  {
+    href: 'https://www.nature.com/articles/371046a0',
+    label: 'Mirabel and Rodriguez: "A superluminal source in the Galaxy" (Nature, 1 September 1994)',
+    what: 'the original paper on GRS 1915+105. Only the abstract is free, and it gives no speeds.',
+  },
+  {
+    href: 'https://arxiv.org/abs/1905.04330',
+    label: 'arXiv 1905.04330 (2019): superluminal motion in the X-ray jet of M87',
+    what: 'the X-ray measurement of the knot HST-1 at 6.3 ± 0.4 times the speed of light. Free.',
+  },
+  {
+    href: 'https://arxiv.org/abs/2404.19272',
+    label: 'arXiv 2404.19272 (2024): "Chandra Study of the Proper Motion of HST-1 in the Jet of M87"',
+    what: 'a 2024 measurement of the same knot at 6.6 ± 0.9 times the speed of light. Free.',
+  },
+  {
+    href: 'https://arxiv.org/abs/2601.18893',
+    label: 'arXiv 2601.18893 (2026): "Hubble Study of the Proper Motion of HST-1 in the Jet of M87"',
+    what: 'a 2026 measurement of the same knot with much lower speeds, 1.04 and about 2.1 times the speed of light. It disagrees with the earlier papers; see the tutor\u2019s point 9. Free.',
+  },
+  {
+    href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/seeing_the_earth_moon.htm',
+    label: 'NASA Glenn: "Seeing the Earth, Moon, and Sun to Scale"',
+    what: 'the Moon at 1.3 light-seconds and the Sun at 8.3 light-minutes, and why we see them as they were. No date is shown.',
+  },
+  {
+    href: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/',
+    label: 'NASA Hubble: "Messier 31" (updated 10 November 2026)',
+    what: 'the Andromeda galaxy, 2.5 million light-years away.',
+  },
+  {
+    href: 'https://esahubble.org/images/opo0916h/',
+    label: 'ESA/Hubble: "Compass and scale image of M87 jet" (opo0916h)',
+    what: 'the picture in the tutor\u2019s point 8, with its caption and credit.',
+  },
+]
+
 export function SeeingThePastExperiment({ onComplete, onTutorComplete }: SeeingThePastExperimentProps) {
   // ---- Part 1: one guess, one fixed run (a spaceship coming toward the lab at 0.6c) ----
   const [prediction, setPrediction] = useState<Prediction | null>(null)
   const [locked, setLocked] = useState(false)
+  const [explained, setExplained] = useState(false)
   const [status, setStatus] = useState<PlayStatus>('idle')
   const [progress, setProgress] = useState(0)
   // Counts the Start overs, so the tutor starts again at its first question.
@@ -918,6 +979,7 @@ export function SeeingThePastExperiment({ onComplete, onTutorComplete }: SeeingT
   const handleStartOver = () => {
     if (playing) return
     setPrediction(null)
+    setExplained(false)
     setLocked(false)
     setStatus('idle')
     setProgress(0)
@@ -1159,8 +1221,29 @@ export function SeeingThePastExperiment({ onComplete, onTutorComplete }: SeeingT
           direction={PART_ONE_DIRECTION}
           speed={PART_ONE_SPEED}
           predicted={prediction}
-          onExplained={() => onTutorComplete?.()}
+          onExplained={() => {
+            setExplained(true)
+            onTutorComplete?.()
+          }}
         />
+      )}
+      {partOneDone && prediction !== null && explained && (
+        <div style={{ margin: '1.5rem 0 0', padding: '0 2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+            <strong>Going further.</strong> These pages are about the real jets and the light delays in the tutor&rsquo;s points 7 to 9, so they were held back until now. Read on 2 December 2026 (the figures and
+            quotations in the tutor were checked against the pages&rsquo; own text). No plain page with the formula for a real jet was found. Each link opens in a new tab.
+          </p>
+          <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+            {GOING_FURTHER.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} target="_blank" rel="noreferrer">
+                  {link.label}
+                </a>{' '}
+                &mdash; {link.what}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { PART_ONE_DIRECTION, PART_ONE_SPEED, checkUpRows, runSeeingExperiment } from '../physics/seeingThePast'
 import type { SpeedGuess } from '../physics/seeingThePast'
 import { SeeingThePastJetLinks, SeeingThePastResultsTables } from './SeeingThePastResults'
-import { SeeingThePastTutor } from './SeeingThePastTutor'
+import { MoreOnWhatYouSee, SeeingThePastTutor } from './SeeingThePastTutor'
+import { SeeingThePastExperiment } from './SeeingThePastExperiment'
 import { SeeingThePastIntro, SeeingThePastLinks, seeingThePastWordsEntries } from './SeeingThePastIntro'
 
 // Render checks only (no browser): Part 3 shows the physics module's numbers and the learner's guess beside them, never marked right or wrong; the tutor marks the
@@ -127,5 +128,86 @@ describe('Part 4: the tutor', () => {
 
   it('shows no explanation before the three questions are answered', () => {
     expect(html).not.toContain('What the drawings show, in your own numbers')
+  })
+})
+
+describe('Spacetime Geometry 4 Gravity 7 pass: tutor points 7 to 10 and the Going further list (2 December 2026)', () => {
+  const html = () => renderToStaticMarkup(createElement(MoreOnWhatYouSee))
+
+  it('point 7 gives NASA\'s Sun, Moon and Andromeda figures and the module\'s worked check', () => {
+    const h = html()
+    expect(h).toContain('7. You already see the past.')
+    expect(h).toContain('1.3 seconds and 8.3 minutes ago')
+    expect(h).toContain('2.5 million light-years')
+    expect(h).toContain('93,000,000 ÷ 186,000 = 500 seconds')
+    expect(h).toContain('8.32 minutes and 1.29 seconds')
+  })
+
+  it('point 8 gives the jet quotations, the NRAO figures, the formula, and the worked check with both angles from the module', () => {
+    const h = html()
+    expect(h).toContain('8. A real jet.')
+    expect(h).toContain('seven times the speed of light')
+    expect(h).toContain('motion is an illusion')
+    expect(h).toContain('125 percent')
+    expect(h).toContain('92 percent')
+    expect(h).toContain('70.6 degrees')
+    expect(h).toContain('6.7 degrees')
+    expect(h).toContain('1.25')
+    expect(h).toContain('2.35')
+    expect(h).toContain('0.707')
+    expect(h).toContain('release gives only the two percentages')
+    expect(h).toContain('Our arithmetic')
+  })
+
+  it('the M87 picture has its alt text, labels, credit, licence and source line', () => {
+    const h = html()
+    expect(h).toContain('images/spacetime-m87/m87-jet-hst1-esahubble-opo0916h.jpg')
+    expect(h).toContain('A blue-toned close-up from Hubble')
+    expect(h).toContain('17 July 2002')
+    expect(h).toContain('153 parsecs')
+    expect(h).toContain('NASA, ESA and J. Madrid')
+    expect(h).toContain('Creative Commons Attribution 4.0')
+    expect(h).toContain('read on esahubble.org/copyright')
+    expect(h).toContain('our inference')
+  })
+
+  it('point 9 shows the HST-1 numbers from the module, including the 2026 values that disagree, and says the page does not choose', () => {
+    const h = html()
+    expect(h).toContain('9. How sure are we, and what is still open.')
+    expect(h).toContain('6.3 ± 0.4')
+    expect(h).toContain('6.6 ± 0.9')
+    expect(h).toContain('1.04 ± 0.04')
+    expect(h).toContain('2.1 ± 0.05')
+    expect(h).toContain('This page does not choose')
+    expect(h).toContain('wave or a shock')
+    expect(h).toContain('Greek letters are shown as small pictures')
+  })
+
+  it('point 10 names experiments 7 to 10 by title, and the source note says what was not read', () => {
+    const h = html()
+    expect(h).toContain('10. Where next?')
+    expect(h).toContain('Where is the star?')
+    expect(h).toContain('Does the color change?')
+    expect(h).toContain('The traveler')
+    expect(h).toContain('What does a fast cube look like?')
+    expect(h).toContain('Source note.')
+    expect(h).toContain('Not')
+    expect(h).toContain('Whitney and others 1971')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('the points come in order 7, 8, 9, 10, and the explanation includes them after point 6', () => {
+    const h = html()
+    const marks = ['7. You already', '8. A real jet', '9. How sure', '10. Where next']
+    const at = marks.map((m) => h.indexOf(m))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  it('the page at rest does not show Going further or the new points', () => {
+    const h = renderToStaticMarkup(createElement(SeeingThePastExperiment, {}))
+    expect(h).not.toContain('Going further')
+    expect(h).not.toContain('8. A real jet.')
+    expect(h).not.toContain('esahubble.org/images/opo0916h')
   })
 })
