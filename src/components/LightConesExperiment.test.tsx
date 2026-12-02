@@ -11,6 +11,7 @@ import {
   ResultsBars,
   referenceEntries,
 } from './LightConesExperiment'
+import { RealTestsOfTheEdge } from './LightConesTutor'
 import { ConeFigure, ShoutFigure, SnapshotsFigure } from './LightConesFigures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess ring appears exactly when a guess is given
@@ -19,6 +20,13 @@ const GUESSES: LightConeGuess[] = ['slower', 'light-only', 'no']
 const SPEEDS = [-0.5, -0.3, 0, 0.3, 0.5]
 
 describe('Spacetime Geometry 2 renders', () => {
+  it('the links paragraph mentions the tutor\'s real tests, and Going further stays hidden until the explanation', () => {
+    const html = renderToStaticMarkup(createElement(LightConesExperiment, {}))
+    expect(html).toContain('after your run the tutor points to real tests of it')
+    expect(html).not.toContain('Going further')
+    expect(html).not.toContain('OPERA')
+  })
+
   it('the introduction explains why the edges of the cone make a right angle on Figure C and that the angle depends on the scale', () => {
     const html = renderToStaticMarkup(createElement(LightConesExperiment, {}))
     expect(html).toContain('Why do the two edges make a right angle?')
@@ -178,5 +186,59 @@ describe('Spacetime Geometry 2 renders', () => {
       expect(html).not.toContain('#fb7185')
       expect(html).not.toContain('B: the other event')
     })
+  })
+})
+
+describe('Spacetime Geometry 2 tutor points 8 to 10 (2 December 2026)', () => {
+  const html = () => renderToStaticMarkup(createElement(RealTestsOfTheEdge))
+
+  it('point 8 gives the OPERA claim, the check and the worked check from the module, quoting the paper, not CERN\'s 20 ppm, as the figure', () => {
+    const h = html()
+    expect(h).toContain('8. How sure are we that nothing outruns light?')
+    expect(h).toContain('60.7 billionths of a second')
+    expect(h).toContain('2.48 × 10⁻⁵')
+    expect(h).toContain('730 kilometers')
+    expect(h).toContain('2.4 milliseconds')
+    expect(h).toContain('0.000025')
+    expect(h).toContain('not found any instrumental effect that could explain the result')
+    expect(h).toContain('Borexino, ICARUS, LVD and OPERA')
+    expect(h).toContain('0.6 ± 0.4 ± 3.0')
+    expect(h).toContain('0.10 ± 0.67 ± 2.39')
+    expect(h).toContain('Our arithmetic')
+    expect(h).toContain('20 parts per million')
+  })
+
+  it('point 8 does not claim that CERN found two faults, and names no size or direction for them', () => {
+    const h = html()
+    expect(h).toContain('two possible problems')
+    expect(h).toContain('can be attributed to a faulty element')
+    expect(h).not.toContain('found two faults')
+    expect(h).not.toMatch(/73 (ns|billionths)/)
+  })
+
+  it('point 9 gives the Mars range and the module\'s minutes, and says the shout comparison is ours', () => {
+    const h = html()
+    expect(h).toContain('9. A cone engineers use.')
+    expect(h).toContain('between 3 and 22 minutes')
+    expect(h).toContain('3.1 minutes')
+    expect(h).toContain('22.4 minutes')
+    expect(h).toContain('The shout comparison is ours')
+    expect(h).toContain('56 million kilometers')
+  })
+
+  it('point 10 points to Spacetime Geometry 3 and 4, and the source note names what was not read', () => {
+    const h = html()
+    expect(h).toContain('10. Where next?')
+    expect(h).toContain('Cause before effect')
+    expect(h).toContain('What you see is the past')
+    expect(h).toContain('Source note.')
+    expect(h).toContain('Not read:')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('the new points come in order, 8 then 9 then 10', () => {
+    const h = html()
+    expect(h.indexOf('8. How sure')).toBeLessThan(h.indexOf('9. A cone engineers use'))
+    expect(h.indexOf('9. A cone engineers use')).toBeLessThan(h.indexOf('10. Where next?'))
   })
 })

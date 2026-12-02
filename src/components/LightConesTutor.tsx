@@ -1,5 +1,17 @@
 import { useState } from 'react'
-import { answerRegion, runLightConeExperiment } from '../physics/lightCones'
+import {
+  ICARUS_2012,
+  MARS_CLOSEST_MILES,
+  MARS_FARTHEST_MILES,
+  OPERA_2011,
+  OPERA_2012,
+  OPERA_BASELINE_KM,
+  answerRegion,
+  earlyArrivalFraction,
+  lightTimeMinutes,
+  lightTravelSeconds,
+  runLightConeExperiment,
+} from '../physics/lightCones'
 import type { EventRelation, LightConeGuess } from '../physics/lightCones'
 import type { WorldlinePoint } from '../physics/spacetimeDiagramView'
 
@@ -38,6 +50,92 @@ const regionMeaning: Record<EventRelation, string> = {
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+
+// Tutor points 8 to 10 and their source note (added 2 December 2026, docs/audit/spacetime-geometry/02-enrichment-draft-wording.md, section 2).
+// Every figure is a constant or a function in src/physics/lightCones.ts, with its source there. The pages were read on 2 December 2026
+// through a summarising tool, so a quotation may not be word for word.
+const sup = (n: number) =>
+  String(Math.abs(n))
+    .split('')
+    .map((d) => '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[Number(d)])
+    .join('')
+const sci = (value: number, digits = 2) => {
+  const [mantissa, exponent] = value.toExponential(digits).split('e')
+  return `${mantissa} \u00d7 10${Number(exponent) < 0 ? '\u207b' : ''}${sup(Number(exponent))}`
+}
+
+export function RealTestsOfTheEdge() {
+  const travelMs = lightTravelSeconds(OPERA_BASELINE_KM) * 1000
+  const fraction = earlyArrivalFraction(OPERA_2011.earlyNanoseconds, OPERA_BASELINE_KM)
+  const marsKmClosest = Math.round(MARS_CLOSEST_MILES * 1.609344)
+  const marsSecondsClosest = lightTravelSeconds(MARS_CLOSEST_MILES * 1.609344)
+  return (
+    <div>
+      <p style={paragraphStyle}>
+        <strong>8. How sure are we that nothing outruns light?</strong> The edges of the cone are the paths of light, and the whole cone rests on one claim: nothing can
+        carry an effect faster than light. Has anyone checked? Yes, and one check made the news.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>The claim.</strong> In September 2011 a team called OPERA fired tiny particles called neutrinos from CERN, near Geneva, to a detector under the Gran Sasso
+        mountain in Italy, {OPERA_BASELINE_KM} kilometers away. The neutrinos seemed to arrive about {OPERA_2011.earlyNanoseconds} billionths of a second earlier than light would have.
+        That is early by about 2.5 parts in 100,000 ({sci(OPERA_2011.velocityDifference)}, from the team&rsquo;s paper). If it were true, the neutrinos would have gone outside the
+        edge of the cone. CERN&rsquo;s release said the team had &ldquo;not found any instrumental effect that could explain the result&rdquo; and asked other scientists to check.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>The check.</strong> They were checked. CERN says the OPERA team found two possible problems in its timing equipment: an oscillator that provided the time stamps from GPS, and
+        the optical-fiber connector that brought the GPS signal to the master clock. CERN&rsquo;s update of 8 June 2012 says the original result can be attributed to a faulty element of the
+        timing system that uses optical fibers. In 2012 OPERA measured again, with a better beam: the neutrinos arrived{' '}
+        {OPERA_2012.delayNanoseconds} billionths of a second from the light-speed time, with an uncertainty of about 3 billionths ({OPERA_2012.delayNanoseconds} &plusmn; {OPERA_2012.stat} &plusmn;{' '}
+        {OPERA_2012.sys.toFixed(1)}). A different detector, ICARUS, found {ICARUS_2012.delayNanoseconds.toFixed(2)} &plusmn; {ICARUS_2012.stat} &plusmn; {ICARUS_2012.sys}. CERN says four experiments
+        (Borexino, ICARUS, LVD and OPERA) all found a flight time consistent with the speed of light.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>A worked check.</strong> Light needs {(OPERA_BASELINE_KM * 1000).toLocaleString('en-US')} meters &divide; 299,792,458 meters per second = {travelMs.toFixed(1)} milliseconds to
+        cover {OPERA_BASELINE_KM} kilometers. An early arrival of {OPERA_2011.earlyNanoseconds} billionths of a second is {OPERA_2011.earlyNanoseconds} &times; 10&#8315;&#8313; &divide;{' '}
+        {(travelMs / 1000).toFixed(4)} = about {fraction.toFixed(6)} of that time, which is the paper&rsquo;s 2.5 parts in 100,000. <em>(Our arithmetic.)</em>
+      </p>
+      <p style={paragraphStyle}>
+        <strong>What this means.</strong> The early arrival was a timing fault. With the fault fixed, the neutrinos&rsquo; trip agrees with light&rsquo;s to within a few billionths of a second
+        over {OPERA_BASELINE_KM} kilometers. <strong>Why it matters.</strong> The rule behind the cone has been tested, and when a result seemed to break it, labs around the world checked it
+        and found the cause. A rule that survives a test like that is more believable, though no test can prove it for all time.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>Gravity respects the same edge.</strong> In 2017 a gravitational wave and a flash of gamma rays from one collision of two neutron stars, 130 million light-years away,
+        arrived only 1.7 seconds apart (NASA; LIGO). &ldquo;The Interval&rdquo; tells that story.
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>9. A cone engineers use.</strong> The cone is not only a drawing. Mission teams plan with it. NASA says it takes between 3 and 22 minutes for a command to reach the
+        Perseverance rover on Mars, depending on where Earth and Mars are in their orbits. Radio waves travel at the speed of light, so a command sent from Earth right now is outside the
+        rover&rsquo;s cone for those minutes: nothing the team does now can be the cause of anything the rover does before the command arrives. It is the shout across the field again, with
+        the sound replaced by radio. <em>(The shout comparison is ours.)</em>
+      </p>
+      <p style={paragraphStyle}>
+        <strong>A worked check.</strong> NASA says Mars is about {MARS_CLOSEST_MILES / 1e6} million miles away at its closest and about {MARS_FARTHEST_MILES / 1e6} million at its farthest.{' '}
+        {MARS_CLOSEST_MILES / 1e6} million miles is about {(marsKmClosest / 1e6).toFixed(0)} million kilometers. Light covers that in {marsKmClosest.toLocaleString('en-US')} &divide; 299,792 ={' '}
+        {marsSecondsClosest.toFixed(0)} seconds, about {lightTimeMinutes(MARS_CLOSEST_MILES).toFixed(1)} minutes. At {MARS_FARTHEST_MILES / 1e6} million miles it is about{' '}
+        {lightTimeMinutes(MARS_FARTHEST_MILES).toFixed(1)} minutes. Both fit NASA&rsquo;s &ldquo;3 to 22&rdquo;. <em>(Our arithmetic; NASA&rsquo;s other page rounds these to &ldquo;about
+        four&rdquo; and &ldquo;about 24&rdquo;.)</em>
+      </p>
+
+      <p style={paragraphStyle}>
+        <strong>10. Where next?</strong> In this experiment you saw which events a flash can reach. In <strong>Spacetime Geometry 3, &ldquo;Cause before effect&rdquo;</strong>, the same cone
+        is used to ask whether two observers could disagree about which of two events came first. In <strong>Spacetime Geometry 4, &ldquo;What you see is the past&rdquo;</strong>, it explains
+        why every picture of the sky shows the past. This experiment drew only one direction of space, so the cone was a flat V; in three directions of space it is a growing ball of light,
+        and the later experiments use that picture.
+      </p>
+
+      <p style={{ ...paragraphStyle, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+        <strong>Source note.</strong> Our own words, not from a page: the shout comparison in point 9, the worked checks in points 8 and 9 (our arithmetic on the paper&rsquo;s and NASA&rsquo;s
+        numbers) and the plain-words glosses. The figures and quotations were checked against the raw text of the pages named. CERN&rsquo;s release says
+        &ldquo;20 parts per million&rdquo; for the early arrival; the paper (version 1) gives 2.48 &times; 10&#8315;&#8309;, which is the figure used. Read in raw text on 2 December 2026: CERN&rsquo;s 2011 page with its updates (including the 8 June 2012 one), the arXiv pages for the three papers, LIGO&rsquo;s summary and the two NASA
+        pages. Not read: CERN&rsquo;s separate 8 June 2012 press release, the March 2012 ICARUS paper, any official page giving the size of the timing fault, and the journals&rsquo; own pages. The lamp comparison and the shout&rsquo;s timings in the
+        introduction and in point 2 still have no source.
+      </p>
+    </div>
+  )
+}
 
 export function LightConesTutor({ event, passingSpeed, predicted, onExplained }: LightConesTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
@@ -222,6 +320,7 @@ export function LightConesTutor({ event, passingSpeed, predicted, onExplained }:
             means for the order of events, or for cause and effect: a later experiment returns to that. And you did not see the
             cone in three dimensions, where it is a growing ball of light.
           </p>
+          <RealTestsOfTheEdge />
         </div>
       )}
     </div>

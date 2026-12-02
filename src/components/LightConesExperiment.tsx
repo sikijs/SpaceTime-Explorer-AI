@@ -467,6 +467,51 @@ const LINKS = [
   },
 ]
 
+
+// Pages read on 2 December 2026 (draft wording, section 3). Shown only after the tutor's explanation, because they are about the tests in points 8 and 9.
+const GOING_FURTHER = [
+  {
+    href: 'https://home.cern/opera-experiment-reports-anomaly-in-flight-time-of-neutrinos-from-cern-to-gran-sasso/',
+    label: 'CERN: "OPERA experiment reports anomaly in flight time of neutrinos from CERN to Gran Sasso" (23 September 2011)',
+    what: 'the announcement, the 730-kilometer distance and the cross-checks; its update records how the result was resolved in 2012.',
+  },
+  {
+    href: 'https://arxiv.org/abs/1109.4897v1',
+    label: 'OPERA collaboration, "Measurement of the neutrino velocity with the OPERA detector in the CNGS beam" (arXiv, version 1, 22 September 2011)',
+    what: 'the original measurement: neutrinos 60.7 billionths of a second early. (Use version 1; the un-versioned page shows a later version\u2019s figure.)',
+  },
+  {
+    href: 'https://arxiv.org/abs/1212.1276',
+    label: 'OPERA collaboration, "Measurement of the neutrino velocity with the OPERA detector in the CNGS beam using the 2012 dedicated data" (arXiv, December 2012)',
+    what: 'the re-measurement with a dedicated beam, consistent with the speed of light.',
+  },
+  {
+    href: 'https://arxiv.org/abs/1208.2629',
+    label: 'ICARUS collaboration, "Precision measurement of the neutrino velocity with the ICARUS detector in the CNGS beam" (arXiv, 2012)',
+    what: 'an independent detector on the same beam, also consistent with the speed of light.',
+  },
+  {
+    href: 'https://ligo.org/science-summaries/GW170817GRB/',
+    label: 'LIGO: "Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A"',
+    what: 'the 1.7 seconds between the gravitational wave and the gamma rays, and how close gravity\u2019s speed is to light\u2019s. A science summary, somewhat technical.',
+  },
+  {
+    href: 'https://science.nasa.gov/?p=354728',
+    label: 'NASA: "Speaking Percy\u2019s Language: How to Talk so Perseverance Will Listen" (14 September 2021)',
+    what: 'why commands to the Mars rover take between 3 and 22 minutes to arrive.',
+  },
+  {
+    href: 'https://www.nasa.gov/solar-system/space-communications-7-things-you-need-to-know/',
+    label: 'NASA: "Space Communications: 7 Things You Need to Know" (6 October 2020)',
+    what: 'the delay when Mars is closest and farthest (it rounds them to about four and about 24 minutes).',
+  },
+  {
+    href: 'https://www.energy.gov/node/4857262',
+    label: 'US Department of Energy: "DOE Explains...Spacetime" (updated 6 November 2026)',
+    what: 'a plain page on the speed of light as a speed limit and on never seeing causally connected events in the wrong order. It does not discuss light cones.',
+  },
+]
+
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
@@ -794,6 +839,7 @@ interface LightConesExperimentProps {
 
 export function LightConesExperiment({ onComplete, onTutorComplete }: LightConesExperimentProps) {
   const [prediction, setPrediction] = useState<Prediction | null>(null)
+  const [explained, setExplained] = useState(false)
   const [eventIndex, setEventIndex] = useState(PART2_DEFAULT_EVENT_INDEX)
   const [passingSpeed, setPassingSpeed] = useState(PART2_DEFAULT_PASSING_SPEED)
   // The event and speed of the Part 2 run being shown (chosen when Run your event is pressed), and every finished Part 2 run.
@@ -836,6 +882,7 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
     part1.reset()
     part2.reset()
     setPrediction(null)
+    setExplained(false)
     setEventIndex(PART2_DEFAULT_EVENT_INDEX)
     setPassingSpeed(PART2_DEFAULT_PASSING_SPEED)
     setPart2Choice({ eventIndex: PART2_DEFAULT_EVENT_INDEX, passingSpeed: PART2_DEFAULT_PASSING_SPEED })
@@ -1022,7 +1069,7 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>Want to know more?</strong> Checked on 19 November 2026. Each link opens in a new tab. This page has no real experimental
-            result; the first link is the original lecture behind the idea. No plain page from NASA, ESA or a similar official source was found
+            result; the first link is the original lecture behind the idea, and after your run the tutor points to real tests of it. No plain page from NASA, ESA or a similar official source was found
             for the light cone itself, so the nearest, a university course for non-specialists, is listed second.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
@@ -1349,8 +1396,26 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
               event={PRESET_EVENTS[PART1_EVENT_INDEX]}
               passingSpeed={PART1_PASSING_SPEED}
               predicted={prediction}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {explained && (
+              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+                  <strong>Going further.</strong> These pages are about the real tests in the tutor&rsquo;s points 8 and 9, so they were held back until now. Read on 2 December 2026
+                  (the figures and quotations in the tutor were checked against the pages&rsquo; own text). No plain official page on the light cone itself was found. Each link opens in a new tab.
+                </p>
+                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
+                  {GOING_FURTHER.map((link) => (
+                    <li key={link.href}>
+                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         )}
       </div>
