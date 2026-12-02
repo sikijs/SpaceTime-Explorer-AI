@@ -251,7 +251,7 @@ export function MakingNewParticlesDecayTutor({ pieceMass, passingSpeed, predicte
       the neutral pion's decay (also to two photons) at a much shorter time, and it is why a detector records the pieces and never the parent.
     </>,
     <>
-      <strong>Where next?</strong> Spacetime Geometry 7, "Aberration", asks what a fast traveller sees of the sky: the next idea after energy and mass.
+      <strong>Where next?</strong> Spacetime Geometry 7, "Where is the star?", asks what a fast traveller sees of the sky: the next idea after energy and mass.
     </>,
   )
 

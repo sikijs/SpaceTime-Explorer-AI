@@ -151,9 +151,10 @@ describe('The tutor points (source and first step)', () => {
 
   it('Section B: the Higgs decay point works the lifetime from the width with the module and claims it as our arithmetic; no neutron lifetime anywhere', () => {
     const text = source('MakingNewParticlesDecayTutor.tsx')
-    for (const piece of ['A real decay: the Higgs boson.', 'meanLifeFromWidthSeconds', 'Our arithmetic', 'Where next?', 'Aberration', '<NeutronDecayPanel />', '<HiggsGoingFurtherB />']) {
+    for (const piece of ['A real decay: the Higgs boson.', 'meanLifeFromWidthSeconds', 'Our arithmetic', 'Where next?', 'Where is the star?', '<NeutronDecayPanel />', '<HiggsGoingFurtherB />']) {
       expect(text).toContain(piece)
     }
+    expect(text).not.toContain('"Aberration"') // the old title gave Spacetime Geometry 7's answer away (§12)
     const all = text + source('MakingNewParticlesAddedDetail.tsx') + source('ParticleGuide.tsx')
     expect(all).not.toMatch(/880 s|15 minutes/)
   })
