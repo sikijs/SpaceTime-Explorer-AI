@@ -1,5 +1,6 @@
 import { DEFAULT_SOURCE_NM, everydayFrequencyFactorOf, frequencyFactorFromTravelerAngle, frequencyFactorOf, runDoppler } from './dopplerShift'
 import type { DopplerStar } from './dopplerShift'
+import { SPEED_OF_LIGHT_KM_PER_S } from './aberration'
 
 // Spacetime Geometry, Experiment 9: the traveler's whole sky (docs/experiments/spacetime-geometry/09-the-travelers-whole-sky.md).
 // Units: c = 1, so a speed is a fraction of the speed of light (written β in the specification). Angles are in degrees, measured from
@@ -115,3 +116,31 @@ export function checkUpRows(speed: number): CheckUpRow[] {
     return { star, labAngle, expected, found, reading }
   })
 }
+
+// ---- Added detail (2 December 2026, docs/audit/spacetime-geometry/09-enrichment-draft-wording.md, approved by the owner the same day).
+// Sources (abstracts only, read the same day): van Kerkwijk and others, "Observations of Doppler Boosting in Kepler Lightcurves" (Astrophys. J. 715, 51, 2010; arXiv
+// 1001.4539): the brightness of KOI 74 changes as its star orbits, "due to Doppler boosting", giving a radial velocity "accurate to 1 km/s". Faigler and Mazeh,
+// "Photometric detection of non-transiting short-period low-mass companions through the beaming, ellipsoidal and reflection effects in Kepler and CoRoT lightcurves"
+// (arXiv 1106.2713): amplitudes "as small as one part in 10,000 of the stellar flux". Loeb and Gaudi (Astrophys. J. Letters, 2003; arXiv astro-ph/0303212): "an
+// amplitude of (3-alpha)K/c", where K is the reflex radial velocity amplitude and alpha is the logarithmic slope of the source's spectral flux.
+export const VAN_KERKWIJK_RADIAL_VELOCITY_ACCURACY_KM_PER_S = 1
+export const FAIGLER_MAZEH_SMALLEST_AMPLITUDE = 1e-4
+// An assumption of the tutor's worked check, not a published value: (3 − α) taken as 3, that is, a flat spectrum (α = 0).
+export const ASSUMED_SPECTRAL_SLOPE = 0
+
+// The size of the brightness change of a star that moves toward and away from us along the line of sight at `speedKmPerS` (Loeb and Gaudi's amplitude): (3 − α) K ÷ c.
+// It is for a moving source; this page's traveler is a moving observer, so the formulas differ (see travelerSmallSpeedBrightnessChange).
+export function movingStarBrightnessChange(speedKmPerS: number, spectralSlope: number): number {
+  if (!(Number.isFinite(speedKmPerS) && speedKmPerS >= 0 && speedKmPerS < SPEED_OF_LIGHT_KM_PER_S)) {
+    throw new RangeError(`the speed must be from 0 up to, but not including, c, got ${speedKmPerS} km/s`)
+  }
+  if (!Number.isFinite(spectralSlope)) throw new RangeError(`the spectral slope must be a finite number, got ${spectralSlope}`)
+  return ((3 - spectralSlope) * speedKmPerS) / SPEED_OF_LIGHT_KM_PER_S
+}
+
+// This page's rule at a small speed, for a star straight ahead: ((1 + β) ÷ D)² − 1 is about 2β. Computed here, not a published value.
+export function travelerSmallSpeedBrightnessChange(speed: number): number {
+  if (!(Number.isFinite(speed) && speed >= 0 && speed < 1)) throw new RangeError(`the speed must be from 0 up to, but not including, c, got ${speed}`)
+  return 2 * speed
+}
+

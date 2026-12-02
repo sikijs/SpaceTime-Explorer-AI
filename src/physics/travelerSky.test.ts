@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { brightnessFactorFromTravelerAngle, brightnessFactorOf, everydayBrightnessFactorOf, runTravelerSky } from './travelerSky'
+import {
+  brightnessFactorFromTravelerAngle,
+  brightnessFactorOf,
+  everydayBrightnessFactorOf,
+  runTravelerSky,
+  ASSUMED_SPECTRAL_SLOPE,
+  FAIGLER_MAZEH_SMALLEST_AMPLITUDE,
+  VAN_KERKWIJK_RADIAL_VELOCITY_ACCURACY_KM_PER_S,
+  movingStarBrightnessChange,
+  travelerSmallSpeedBrightnessChange,
+} from './travelerSky'
 import { frequencyFactorOf, labCrossingAngle, runDoppler } from './dopplerShift'
 import { rayAsMeasuredByTraveler, travelerAngleOf } from './aberration'
 
@@ -259,3 +269,58 @@ describe('the check-up rows', () => {
     expect(rows[2].found).toBeCloseTo(0.25, 9)
   })
 })
+
+describe('added detail (Gravity 7 pass): Einstein\'s statements, Kepler stars and the small-speed rule (docs/audit/spacetime-geometry/09-enrichment-draft-wording.md)', () => {
+  it('M1. at 0.6c straight ahead the factor is 4.00, equal to (1 + β) ÷ (1 − β), and straight behind it is 0.25', () => {
+    expect(brightnessFactorOf(0, 0.6)).toBeCloseTo(4, 12)
+    expect(brightnessFactorOf(0, 0.6)).toBeCloseTo((1 + 0.6) / (1 - 0.6), 12)
+    expect(brightnessFactorOf(180, 0.6)).toBeCloseTo(0.25, 12)
+  })
+
+  it('M2. for every speed the factor ahead equals (1 + β) ÷ (1 − β) and the factor behind equals (1 − β) ÷ (1 + β)', () => {
+    for (const speed of [0.1, 0.3, 0.6, 0.9, 0.99]) {
+      expect(brightnessFactorOf(0, speed)).toBeCloseTo((1 + speed) / (1 - speed), 9)
+      expect(brightnessFactorOf(180, speed)).toBeCloseTo((1 - speed) / (1 + speed), 9)
+    }
+  })
+
+  it('M3. the factor ahead grows without limit as the speed approaches c: 199 at 0.99c and above 100,000 at 0.99999c', () => {
+    expect(brightnessFactorOf(0, 0.99)).toBeCloseTo(199, 6)
+    expect(brightnessFactorOf(0, 0.99999)).toBeGreaterThan(1e5)
+    expect(brightnessFactorOf(0, 0.999)).toBeGreaterThan(brightnessFactorOf(0, 0.99))
+  })
+
+  it('M4. a star moving at 10 km/s with (3 − α) = 3 changes by 1.0 × 10⁻⁴, one part in 10,000', () => {
+    const change = movingStarBrightnessChange(10, ASSUMED_SPECTRAL_SLOPE)
+    expect(change).toBeCloseTo(1.0e-4, 6)
+    expect(change / FAIGLER_MAZEH_SMALLEST_AMPLITUDE).toBeGreaterThan(0.99)
+    expect(change / FAIGLER_MAZEH_SMALLEST_AMPLITUDE).toBeLessThan(1.04)
+  })
+
+  it('M5. the change is proportional to the speed and falls as α rises, and the speed of 1 km/s that Kepler could infer gives one tenth of that', () => {
+    expect(movingStarBrightnessChange(20, 0)).toBeCloseTo(2 * movingStarBrightnessChange(10, 0), 15)
+    expect(movingStarBrightnessChange(10, 1)).toBeLessThan(movingStarBrightnessChange(10, 0))
+    expect(movingStarBrightnessChange(VAN_KERKWIJK_RADIAL_VELOCITY_ACCURACY_KM_PER_S, 0)).toBeCloseTo(movingStarBrightnessChange(10, 0) / 10, 15)
+  })
+
+  it('M6. the moving-star and moving-traveler small-speed forms agree only when (3 − α) = 2, that is α = 1', () => {
+    const speedKmPerS = 10
+    const beta = speedKmPerS / 299792.458
+    expect(movingStarBrightnessChange(speedKmPerS, 1)).toBeCloseTo(travelerSmallSpeedBrightnessChange(beta), 15)
+    expect(movingStarBrightnessChange(speedKmPerS, 0)).not.toBeCloseTo(travelerSmallSpeedBrightnessChange(beta), 8)
+  })
+
+  it('M7. this page\'s factor straight ahead at a small speed is about 1 + 2β, within 0.1 percent of the change at β = 0.001', () => {
+    const beta = 0.001
+    expect((brightnessFactorOf(0, beta) - 1) / travelerSmallSpeedBrightnessChange(beta)).toBeCloseTo(1, 2)
+    expect(travelerSmallSpeedBrightnessChange(0)).toBe(0)
+  })
+
+  it('M8. bad inputs are refused', () => {
+    expect(() => movingStarBrightnessChange(-1, 0)).toThrow(RangeError)
+    expect(() => movingStarBrightnessChange(299792.458, 0)).toThrow(RangeError)
+    expect(() => movingStarBrightnessChange(10, NaN)).toThrow(RangeError)
+    expect(() => travelerSmallSpeedBrightnessChange(1)).toThrow(RangeError)
+  })
+})
+
