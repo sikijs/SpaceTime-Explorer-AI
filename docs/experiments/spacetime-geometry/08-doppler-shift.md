@@ -398,3 +398,33 @@ Written after the owner's approval of `docs/audit/spacetime-geometry/08-draft-wo
 * **No source read** for the four rows marked above, and no plain official page for the sideways shift.
 * **Not rechecked:** the group recap and Experiment 9's "What's next" against the new title.
 * **Wording approval:** the owner approved the draft and the additions on 2026-11-23. Differences from the draft: see `08-gap-report.md`, "Progress log".
+
+## Added detail: a laboratory test, SS 433 and the shift as a tool (Gravity 7 pass, 2026-12-02)
+
+Built to `docs/audit/spacetime-geometry/08-enrichment-draft-wording.md` after the owner's "all defaults" to the questions of `08-enrichment-gap-report.md`, "approved" on the draft wording, "go ahead" for the interface and "update and commit" after the interface step. **The owner's "all defaults" also answered gap-report Question A, so the wording of 2026-11-23 is recorded as approved.** The owner was given the dev-server address for a browser review; no separate review of the built page is recorded. The owner's "approved" also settled the draft's questions B (the composite picture, with the artist's drawing labelled) and C (point 9 says "with lasers ahead and behind, not sideways"). No field guide.
+
+**What changed** (all after the tutor's explanation; the title, introduction, the two predictions, Parts 1 to 3, the white guess marks, tutor points 0 to 8, the five earlier links and the words box are unchanged; `DopplerShiftMore.tsx`).
+- **Point 9, "A laboratory test of the extra factor":** Botermann and others (*Phys. Rev. Lett.* 113, 120405, 2014): 7Li+ ions at beta = 0.338 in the storage ring ESR at Darmstadt, two lasers ahead and behind, frequencies "measured with an accuracy of < 4 ppb", the time-dilation relation verified "to within 2.3 ppb"; "Ives-Stilwell-type" (Ives and Stilwell's 1938 paper was not read). A worked check with the page's rule: the factors ahead and behind are 1.4217 and 0.7034, their product is exactly 1.0000, and without D the everyday rule gives 0.886, 11 percent away (**our arithmetic**).
+- **Point 10, "A real object with both: SS 433":** NASA HEASARC (blueshifted emission from the jet toward us, redshifted from the jet away), NRAO (about a quarter of light speed, 24 to 28 percent; a corkscrew every 162 days), Fabrika's 2004 review (beta = 0.2647; "This is due to the well known transverse Doppler effect, or time dilation"; "Vr+-/c = gamma - 1"); a worked check: gamma = 1.0370, gamma - 1 = 0.0370, about 11,100 km/s (**our arithmetic; the review gives the formula, not the number**). With the **Chandra / HEASARC composite picture** (an X-ray inset and an artist's drawing).
+- **Point 11, "The same shift as a tool":** NASA's Deep Space Network and exoplanet pages (no speeds stated); a worked check: for Earth's 29.78 km/s the traveler's extra factor differs from 1 by (v/c)^2 / 2 = 4.9 x 10^-9 (**our arithmetic**).
+- **Point 12, "How sure are we":** what is firm, what is our arithmetic, what was not read. **Point 13, "Where next?":** Spacetime Geometry 9, "The traveler's whole sky".
+- **Picture** (`public/images/spacetime-doppler/ss433-chandra-composite-heasarc.jpg`, 650 x 620 pixels, unaltered; downloaded and viewed): top left a real Chandra X-ray image of two lobes of hot gas (10 December 2001, 3 hours, 6.5 arcseconds on a side); below, an artist's picture of the system (a star, a disk, two jets, the wobble, an arrow "To Earth"). Credit "NASA/CXC/U.Amsterdam/S.Migliari et al."; Chandra's image-use page: "no claim to copyright is being asserted and the material may be used in accordance with NASA guidelines. It is requested that use of this work by NASA/SAO be given all appropriate acknowledgement." The caption separates measured (the X-ray inset), calculated (nothing) and imagined (the drawing) and has two three-part look-fors.
+- **Links and note:** a "Going further" list of seven (Botermann's arXiv abstract; HEASARC "Coming and Going in X-rays"; Chandra's "SS 433" photo page; NRAO's corkscrew release; Fabrika's review on arXiv; NASA's Deep Space Network page; NASA's exoplanet page) and a source note.
+- **Physics module (`dopplerShift.ts`, 7 new tests L1 to L7, 44 in the file):** sourced constants (Botermann; SS 433), `aheadBehindFactorProduct`, `crossingShiftFraction`, `crossingShiftSpeedKmPerS` and `smallSpeedSidewaysShift`. Two deliberate breaks (gamma - 1 written as D - 1; the small-speed formula without its 2) failed 3 tests and 1 and were restored. Render tests: `DopplerShiftMore.test.tsx` (11 tests). The full suite (5,282 tests), `npm run build` and the type check passed.
+- **Closed:** the open item "the group recap and Experiment 9's 'What's next' against the new title" (2026-11-23): Experiment 8's `next` says "The stars' brightness changes too, which the next experiment shows" and Experiment 9's title is "The traveler's whole sky"; no summary uses the old title. Also the stale "not read" for Einstein's section 7 in `07-aberration.md` (above).
+
+**Source status (read 2026-12-02 by helpers, except where stated).**
+| Idea | Source | Status |
+|---|---|---|
+| 7Li+ at beta = 0.338; < 4 ppb; 2.3 ppb; an Ives-Stilwell-type test | Botermann and others, arXiv 1409.7951 | **Abstract only** |
+| Blueshift from the jet toward us, redshift from the jet away; the jets precess | NASA HEASARC, "Coming and Going in X-rays" (last modified 26 February 2024) | Read (by a helper; I also read it myself) |
+| About a quarter of light speed, 24 to 28 percent; a corkscrew every 162 days | NRAO release, 26 October 2004 | Read |
+| beta = 0.2647; "the well known transverse Doppler effect, or time dilation"; "gamma - 1" | Fabrika 2004, arXiv astro-ph/0603390 | **Section 2.2 only** (the rest of the review and the PDF were not read) |
+| Spacecraft speed from the Doppler shift of the radio signal; the wobble method | NASA Deep Space Network page (15 October 2026); NASA exoplanet page (14 September 2026) | Read; **no speeds on either page** |
+| The picture's credit, X-ray details and terms | Chandra photo page "SS 433" (11 December 2002) and image-use page | Read by me; **NASA's guidelines page not read** |
+
+**Still open (added to the list above):**
+- **No plain official page found** for the sideways (transverse) Doppler shift in simple words or for the cosmic microwave background's dipole (which stays out).
+- **Not read:** Ives and Stilwell 1938 (the fetch was refused), a Mossbauer test, Margon 1979 and 1984, ESA's Planck pages, NASA's brand guidelines, the full text of Botermann and of Fabrika.
+- **Not checked:** a browser view by the agent (the owner was given the address), narrow widths, dark mode, a real learner; the five older links were not read again.
+

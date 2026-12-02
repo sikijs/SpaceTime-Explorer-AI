@@ -405,7 +405,7 @@ The owner chose the new title on 2026-11-23 (option 1), answered "all defaults" 
 | Stellar aberration was discovered by James Bradley in 1727 | ESA Gaia news item, 3 December 2020 | Read 2026-11-23 (MacTutor, a secondary source, says he observed from August 1727 and the letter was read to the Royal Society in January 1729) |
 | The constant of aberration is 20.49552 arcseconds (IAU 1976 system) | Wikipedia's table of astronomical constants, which cites the IAU 1976 resolution | Read through a secondary source only; **not used on the page** |
 | Bradley's paper, *Phil. Trans.* vol. 35 | The Royal Society's site returned 403 | **Not read**; not linked |
-| Einstein 1905, section 7, the aberration formula | fourmilab.ch copy truncated before section 7; the Pitt copy stops at section 2 | **Not read**; not linked |
+| Einstein 1905, section 7, the aberration formula | fourmilab.ch copy truncated before section 7 on 2026-11-23; the Pitt copy stops at section 2 | **Read since** (the Doppler audit read it on 2026-11-23, and on 2026-12-02 I read it in raw text: section 7 is "Theory of Doppler's Principle and of Aberration"; its formulas are pictures). **Linked** in the 2026-12-02 "Going further" list. The 2026-11-23 "not read" is out of date |
 | Britannica, "constant of aberration" | 403 | **Not read** |
 | "For light the energy equals the size of the push" | Standard physics; checked numerically by the module's tests | No external source read |
 
