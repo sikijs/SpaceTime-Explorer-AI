@@ -1,7 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import { lightReading, makeReading, readingFor, systemMassOf, totalsOf } from './energyMomentum'
 import {
+  HIGGS_MASS_ATLAS_2012_GEV,
+  HIGGS_MASS_CMS_2012_GEV,
+  HIGGS_MASS_PDG_GEV,
+  HIGGS_WIDTH_PDG_LOWER_ERROR_MEV,
+  HIGGS_WIDTH_PDG_MEV,
+  HIGGS_WIDTH_PDG_UPPER_ERROR_MEV,
   LHC_BEAM_ENERGY_GEV,
+  LHC_RUN3_BEAM_ENERGY_GEV,
+  higgsProductionThresholdGeV,
+  meanLifeFromWidthSeconds,
   NEUTRAL_PION_REST_ENERGY_MEV,
   PROTON_REST_ENERGY_MEV,
   SECTION_A_ENERGY_OF_MOTION,
@@ -597,5 +606,56 @@ describe('Section B: the fixed case, the guess markers and the check-up', () => 
     passingObserverMassGuessMarker('different', r)
     decayCheckUpRows(r)
     expect(JSON.stringify(r)).toBe(snapshot)
+  })
+})
+
+describe('Added detail (Gravity 7 pass): the Higgs boson as a real new particle and a real decay (docs/audit/spacetime-geometry/06-enrichment-draft-wording.md)', () => {
+  const protonGeV = PROTON_REST_ENERGY_MEV / 1000
+
+  it('H1. two protons and a Higgs need a system mass of 127.0 GeV', () => {
+    expect(higgsProductionThresholdGeV()).toBeCloseTo(127.0065, 3)
+  })
+
+  it('H2. a 6.5 TeV or 6.8 TeV proton on a stationary proton falls short of that; 6.8 TeV gives 112.97 GeV', () => {
+    const at65 = stationaryTargetSystemMass(LHC_BEAM_ENERGY_GEV, protonGeV)
+    const at68 = stationaryTargetSystemMass(LHC_RUN3_BEAM_ENERGY_GEV, protonGeV)
+    expect(at65).toBeCloseTo(110.45, 2)
+    expect(at68).toBeCloseTo(112.97, 2)
+    expect(at68).toBeLessThan(higgsProductionThresholdGeV())
+  })
+
+  it('H3. a stationary target would need a beam of about 8,595 GeV, and that beam gives back exactly the threshold', () => {
+    const beam = stationaryTargetBeamEnergyFor(higgsProductionThresholdGeV(), protonGeV)
+    expect(beam).toBeCloseTo(8595.0, 0)
+    expect(stationaryTargetSystemMass(beam, protonGeV)).toBeCloseTo(higgsProductionThresholdGeV(), 6)
+  })
+
+  it('H4. two 6.8 TeV beams head-on give 13.6 TeV, about 107 times the threshold', () => {
+    expect((2 * LHC_RUN3_BEAM_ENERGY_GEV) / higgsProductionThresholdGeV()).toBeCloseTo(107.08, 1)
+  })
+
+  it('H5. the 2012 ATLAS and CMS masses agree with the 2026 listing to within 1 GeV (and with each other to 1 GeV)', () => {
+    expect(Math.abs(HIGGS_MASS_ATLAS_2012_GEV - HIGGS_MASS_PDG_GEV)).toBeLessThan(1)
+    expect(Math.abs(HIGGS_MASS_CMS_2012_GEV - HIGGS_MASS_PDG_GEV)).toBeLessThan(1)
+    expect(Math.abs(HIGGS_MASS_ATLAS_2012_GEV - HIGGS_MASS_CMS_2012_GEV)).toBeLessThan(1)
+  })
+
+  it('H6. the Higgs is more than 120 times a proton, as CERN says', () => {
+    expect(HIGGS_MASS_PDG_GEV / protonGeV).toBeGreaterThan(120)
+  })
+
+  it('H7. the mean life from the width is 2.2 × 10⁻²² s, within a factor of 3 of CERN\'s 10⁻²² s, and 1.5 to 2.9 × 10⁻²² over the width\'s range', () => {
+    const life = meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV)
+    expect(life / 2.2e-22).toBeCloseTo(1, 1)
+    expect(life / 1e-22).toBeLessThan(3)
+    expect(life / 1e-22).toBeGreaterThan(1 / 3)
+    expect(meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV + HIGGS_WIDTH_PDG_UPPER_ERROR_MEV)).toBeCloseTo(1.46e-22, 24)
+    expect(meanLifeFromWidthSeconds(HIGGS_WIDTH_PDG_MEV - HIGGS_WIDTH_PDG_LOWER_ERROR_MEV)).toBeCloseTo(2.86e-22, 24)
+  })
+
+  it('H8. a wider particle lives for a shorter time, and a zero or negative width is refused', () => {
+    expect(meanLifeFromWidthSeconds(6)).toBeCloseTo(meanLifeFromWidthSeconds(3) / 2, 28)
+    expect(() => meanLifeFromWidthSeconds(0)).toThrow()
+    expect(() => meanLifeFromWidthSeconds(-1)).toThrow()
   })
 })

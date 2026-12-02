@@ -140,6 +140,34 @@ export const NEUTRAL_PION_REST_ENERGY_MEV = 134.9768
 export const LHC_BEAM_ENERGY_GEV = 6500 // 6.5 TeV per beam, so a collision energy of 13 TeV
 export { PROTON_REST_ENERGY_MEV }
 
+// Added detail (2 December 2026, docs/audit/spacetime-geometry/06-enrichment-draft-wording.md, Part 2; sources read the same day by helpers).
+// The Higgs boson: CERN, "The Higgs boson" and "How did we find it" (announced 4 July 2012; "about one in a billion LHC collisions";
+// "extremely short lifetime (10-22 seconds)"); the ATLAS paper (arXiv 1207.7214: 126.0 ± 0.4 (stat) ± 0.4 (sys) GeV, 5.9 standard deviations)
+// and the CMS paper (arXiv 1207.7235: 125.3 ± 0.4 (stat) ± 0.5 (syst) GeV, 5.0 standard deviations), both abstracts only; and the Particle
+// Data Group's 2026 listing (mass 125.13 ± 0.11 GeV; decay width 3.0 +1.5 −0.7 MeV).
+export const HIGGS_MASS_PDG_GEV = 125.13
+export const HIGGS_MASS_ATLAS_2012_GEV = 126.0
+export const HIGGS_MASS_CMS_2012_GEV = 125.3
+export const HIGGS_WIDTH_PDG_MEV = 3.0
+export const HIGGS_WIDTH_PDG_UPPER_ERROR_MEV = 1.5
+export const HIGGS_WIDTH_PDG_LOWER_ERROR_MEV = 0.7
+// CERN's current figure for each Large Hadron Collider proton beam (its "Large Hadron Collider" page): 6.8 TeV, 13.6 TeV for collisions.
+export const LHC_RUN3_BEAM_ENERGY_GEV = 6800
+// The reduced Planck constant in MeV·s (a standard value; not from a page read).
+export const HBAR_MEV_SECONDS = 6.582119569e-22
+
+// This page's simplified threshold for making a Higgs boson from two protons: the two protons must be left over, so the system's mass must
+// reach 2m + M. (Real production happens between the pieces inside the protons; the tutor says so.)
+export function higgsProductionThresholdGeV(): number {
+  return 2 * (PROTON_REST_ENERGY_MEV / 1000) + HIGGS_MASS_PDG_GEV
+}
+
+// A short-lived particle's mean life is ħ ÷ its decay width (a standard relation; not from a page read), in seconds, for a width in MeV.
+export function meanLifeFromWidthSeconds(widthMeV: number): number {
+  assertPositive(widthMeV, 'the width')
+  return HBAR_MEV_SECONDS / widthMeV
+}
+
 // ---- Part 2: decay
 
 export interface DecayPiece {
