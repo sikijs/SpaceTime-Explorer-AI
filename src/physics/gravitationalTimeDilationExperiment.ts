@@ -217,3 +217,91 @@ export function towerNumbers(): TowerNumbers {
     },
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Numbers for the field guide and tutor points 5 and 6 (added 2 December 2026, the Gravity 7 pass; draft wording in
+// docs/audit/gravity-and-curved-spacetime/02-gravity7-draft-wording.md). Each published figure is a constant with its source, and
+// the functions beside it recompute what can be recomputed, so the page's arithmetic is tested against the published value. All the
+// sources were read on 2 December 2026 through a summarising tool, not word for word. Nothing here changes the run.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const SECONDS_PER_YEAR = 365.25 * SECONDS_PER_DAY
+
+// Pound and Rebka, Harvard tower, 1959-60. Physics Today obituary of Pound (AIP, 2010): "2.5 × 10⁻¹⁵ fractional shift over the 23-meter
+// height" and "1.09 × 10⁻¹⁶ per vertical meter". No percent precision was read, so none is given.
+export const POUND_REBKA_TOWER_METRES = 23
+export const POUND_REBKA_FRACTIONAL_SHIFT = 2.5e-15
+export const POUND_REBKA_PER_METRE = 1.09e-16
+
+// NIST aluminium-ion clocks, Science 329 (2010) and the NIST release of 23 September 2010: one clock one-third of a metre higher, about
+// 90 billionths of a second over a 79-year lifetime; one clock keeps time to within 1 second in about 3.7 billion years.
+export const NIST_2010_HEIGHT_METRES = 0.33
+export const NIST_2010_GAIN_NANOSECONDS = 90
+export const NIST_2010_LIFETIME_YEARS = 79
+export const NIST_ALUMINIUM_CLOCK_YEARS_TO_LOSE_ONE_SECOND = 3.7e9
+
+// JILA strontium clock, Bothwell and others, Nature 602 (2022), abstract on arXiv 2109.12238: fractional frequency uncertainty 7.6 × 10⁻²¹.
+export const JILA_2022_FRACTIONAL_UNCERTAINTY = 7.6e-21
+
+// Hafele and Keating, as given by the US Naval Observatory (22 October 2021): predicted and measured clock differences in nanoseconds
+// (value, uncertainty). The flights test speed and height together, not height alone.
+export const HAFELE_KEATING = {
+  east: { predicted: { value: -40, plusMinus: 23 }, measured: { value: -59, plusMinus: 10 } },
+  west: { predicted: { value: 275, plusMinus: 21 }, measured: { value: 273, plusMinus: 7 } },
+} as const
+
+// Gravity Probe A, 1976. ESA (4 December 2018): "to within 140 parts per million". The NASA NTRS abstract summary reads
+// "70 × 10⁻⁶ level". The two disagree and are not resolved; the page quotes ESA's and says NASA's reads 70.
+export const GRAVITY_PROBE_A_PPM_ESA = 140
+export const GRAVITY_PROBE_A_PPM_NASA_ABSTRACT = 70
+
+// Galileo satellites 5 and 6, Delva and others, PRL (7 December 2018), arXiv 1812.03711: deviation from the prediction (+0.19 ± 2.48) × 10⁻⁵.
+export const GALILEO_DEVIATION = 0.19e-5
+export const GALILEO_UNCERTAINTY = 2.48e-5
+
+// GPS satellite clocks, NIST "Putting Einstein to the Test" (updated 17 April 2025), in microseconds a day.
+export const GPS_MOTION_LOSS_MICROSECONDS_PER_DAY = 7
+export const GPS_GRAVITY_GAIN_MICROSECONDS_PER_DAY = 45
+export const GPS_NET_MICROSECONDS_PER_DAY = 38
+
+// Seconds the upper clock gains over a given number of years.
+export function gainOverYearsSeconds(heightMetres: number, years: number): number {
+  return towerFractionalGain(heightMetres) * years * SECONDS_PER_YEAR
+}
+
+// Years for the upper clock to be one second ahead.
+export function yearsToGainOneSecond(heightMetres: number): number {
+  return 1 / (towerFractionalGain(heightMetres) * SECONDS_PER_YEAR)
+}
+
+// A clock's fractional uncertainty f is as good as a height difference of f × c² ÷ g. This page's arithmetic, not a claim of any paper.
+export function heightForFractionalShift(fractionalShift: number): number {
+  return (fractionalShift * SPEED_OF_LIGHT_METRES_PER_SECOND ** 2) / GRAVITY_FOR_TOWER_METRES_PER_SECOND_SQUARED
+}
+
+// The aluminium clock's "1 second in 3.7 billion years" as a fractional uncertainty.
+export function nistAluminiumClockFractionalUncertainty(): number {
+  return 1 / (NIST_ALUMINIUM_CLOCK_YEARS_TO_LOSE_ONE_SECOND * SECONDS_PER_YEAR)
+}
+
+// Whether a measured value agrees with the prediction within the two uncertainties added in quadrature.
+export function agreesWithinUncertainty(
+  predicted: { value: number; plusMinus: number },
+  measured: { value: number; plusMinus: number },
+): boolean {
+  return Math.abs(measured.value - predicted.value) <= Math.hypot(predicted.plusMinus, measured.plusMinus)
+}
+
+// Galileo's uncertainty as a percent (about 0.0025).
+export function galileoUncertaintyPercent(): number {
+  return GALILEO_UNCERTAINTY * 100
+}
+
+// How many times closer Galileo is than Gravity Probe A, using ESA's 140 parts per million (Delva and others state 5.6).
+export function gravityProbeToGalileoRatio(): number {
+  return (GRAVITY_PROBE_A_PPM_ESA * 1e-6) / GALILEO_UNCERTAINTY
+}
+
+// The net GPS effect: gravity's gain minus motion's loss.
+export function gpsNetMicrosecondsPerDay(): number {
+  return GPS_GRAVITY_GAIN_MICROSECONDS_PER_DAY - GPS_MOTION_LOSS_MICROSECONDS_PER_DAY
+}

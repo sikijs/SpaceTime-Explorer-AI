@@ -10,6 +10,25 @@ import {
   workedNumbers,
   towerNumbers,
   towerFractionalGain,
+  gainOverYearsSeconds,
+  yearsToGainOneSecond,
+  heightForFractionalShift,
+  nistAluminiumClockFractionalUncertainty,
+  agreesWithinUncertainty,
+  galileoUncertaintyPercent,
+  gravityProbeToGalileoRatio,
+  gpsNetMicrosecondsPerDay,
+  HAFELE_KEATING,
+  POUND_REBKA_TOWER_METRES,
+  POUND_REBKA_FRACTIONAL_SHIFT,
+  POUND_REBKA_PER_METRE,
+  NIST_2010_HEIGHT_METRES,
+  NIST_2010_GAIN_NANOSECONDS,
+  NIST_2010_LIFETIME_YEARS,
+  JILA_2022_FRACTIONAL_UNCERTAINTY,
+  GPS_NET_MICROSECONDS_PER_DAY,
+  GALILEO_DEVIATION,
+  GALILEO_UNCERTAINTY,
   RUN_DURATION_FLOOR_SECONDS,
 } from './gravitationalTimeDilationExperiment'
 import type { PredictionChoice } from './gravitationalTimeDilationExperiment'
@@ -194,5 +213,55 @@ describe('Audit update: outcome, guess marker, marking, axis and worked numbers'
   it('towerFractionalGain grows in proportion to the height', () => {
     expect(towerFractionalGain(200)).toBeCloseTo(2 * towerFractionalGain(100), 25)
     expect(towerFractionalGain(0)).toBe(0)
+  })
+
+  describe('field guide numbers (2 December 2026)', () => {
+    it('the page\'s formula reproduces Pound and Rebka\'s published shift over 23 m and per metre', () => {
+      expect(towerFractionalGain(POUND_REBKA_TOWER_METRES)).toBeCloseTo(POUND_REBKA_FRACTIONAL_SHIFT, 16)
+      expect(towerFractionalGain(1).toPrecision(3)).toBe(POUND_REBKA_PER_METRE.toExponential(2))
+      // the per-metre figure is one tenth of the page's 10 m cabin value of 1.09e-15
+      expect(towerFractionalGain(10) / 10).toBeCloseTo(POUND_REBKA_PER_METRE, 18)
+    })
+
+    it('a 33 cm height difference gains about 90 billionths of a second in 79 years (NIST, 2010)', () => {
+      const ns = gainOverYearsSeconds(NIST_2010_HEIGHT_METRES, NIST_2010_LIFETIME_YEARS) * 1e9
+      expect(ns).toBeCloseTo(NIST_2010_GAIN_NANOSECONDS, -1)
+      expect(Math.abs(ns - NIST_2010_GAIN_NANOSECONDS)).toBeLessThan(1)
+    })
+
+    it('yearsToGainOneSecond falls as the height grows and matches gainOverYearsSeconds', () => {
+      expect(yearsToGainOneSecond(100)).toBeLessThan(yearsToGainOneSecond(10))
+      expect(gainOverYearsSeconds(100, yearsToGainOneSecond(100))).toBeCloseTo(1, 9)
+      // 100 m: about 0.94 ns a day, so about 3 million years to gain a second
+      expect(yearsToGainOneSecond(100)).toBeGreaterThan(2.9e6)
+      expect(yearsToGainOneSecond(100)).toBeLessThan(3.1e6)
+    })
+
+    it('heightForFractionalShift inverts towerFractionalGain', () => {
+      expect(heightForFractionalShift(towerFractionalGain(37))).toBeCloseTo(37, 9)
+    })
+
+    it('the aluminium clock could tell apart about 8 cm, and the JILA clock about 0.07 mm', () => {
+      expect(nistAluminiumClockFractionalUncertainty()).toBeCloseTo(8.56e-18, 20)
+      expect(heightForFractionalShift(nistAluminiumClockFractionalUncertainty())).toBeCloseTo(0.0784, 3)
+      expect(heightForFractionalShift(JILA_2022_FRACTIONAL_UNCERTAINTY) * 1000).toBeCloseTo(0.0696, 3)
+    })
+
+    it('Hafele and Keating agree with the prediction within their uncertainties, east and west', () => {
+      expect(agreesWithinUncertainty(HAFELE_KEATING.east.predicted, HAFELE_KEATING.east.measured)).toBe(true)
+      expect(agreesWithinUncertainty(HAFELE_KEATING.west.predicted, HAFELE_KEATING.west.measured)).toBe(true)
+      // a result far outside its uncertainties is not counted as agreeing
+      expect(agreesWithinUncertainty({ value: 275, plusMinus: 21 }, { value: 100, plusMinus: 7 })).toBe(false)
+    })
+
+    it('Galileo is within one sigma of the prediction, 0.0025 percent, and 5.6 times closer than Gravity Probe A', () => {
+      expect(Math.abs(GALILEO_DEVIATION)).toBeLessThan(GALILEO_UNCERTAINTY)
+      expect(galileoUncertaintyPercent()).toBeCloseTo(0.00248, 6)
+      expect(gravityProbeToGalileoRatio()).toBeCloseTo(5.6, 1)
+    })
+
+    it('GPS: gravity gains 45, motion loses 7, net 38 microseconds a day (NIST)', () => {
+      expect(gpsNetMicrosecondsPerDay()).toBe(GPS_NET_MICROSECONDS_PER_DAY)
+    })
   })
 })
