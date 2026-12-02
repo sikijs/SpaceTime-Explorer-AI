@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Ext, linkItem } from './EnergyMomentumIntro'
 
 // Spacetime Geometry 6: "A guide to the particles" (added 2 December 2026 at the owner's request, from
-// fundamental-particles-quarks-at-the-centre.md; wording: docs/audit/spacetime-geometry/06-enrichment-draft-wording.md, Part 1, approved by
+// docs/owner-source-text/fundamental-particles-quarks-at-the-centre.md; wording: docs/audit/spacetime-geometry/06-enrichment-draft-wording.md, Part 1, approved by
 // the owner on 2026-12-02 with "all defaults"). It sits above Part 1 of Section A, collapsed, and says nothing about either section's guesses (§12):
 // the neutron's decay and the proton's mass come in the panels after the tutors' explanations (MakingNewParticlesAddedDetail.tsx).
 // Pages read on 2 December 2026 (by a helper): CERN "The Standard Model", "The Higgs boson", "Antimatter"; DOE Office of Science "DOE Explains... Quarks
