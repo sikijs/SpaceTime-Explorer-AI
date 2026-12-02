@@ -12,6 +12,11 @@ import {
 } from '../physics/gravitationalTimeDilationExperiment'
 import type { GravitationalTimeDilationExperimentResult, PredictionChoice } from '../physics/gravitationalTimeDilationExperiment'
 import { GravitationalTimeDilationTutor } from './GravitationalTimeDilationTutor'
+import {
+  FIELD_GUIDE_AFTER_TUTOR_LINK_IDS,
+  GravitationalTimeDilationFieldGuide,
+  GuideLinkList,
+} from './GravitationalTimeDilationFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
@@ -215,6 +220,37 @@ function referenceEntries(): { term: string; meaning: string }[] {
         'a wave arriving stretched out, spread over a little more time than it was sent in. The name comes from visible light, where a stretched light wave shifts toward red. The tutor explains it after your run.',
     },
     { term: 'Gravitational time dilation', meaning: 'the name for what the tutor explains after your run.' },
+    {
+      term: 'Worldline',
+      meaning:
+        'the path a thing traces through space and time together. A clock sitting still on a shelf is not going anywhere in space, but its worldline still runs on through time.',
+    },
+    {
+      term: 'Proper time',
+      meaning: 'the time a clock itself counts along its own worldline: what its own ticks add up to, however anyone else sees it.',
+    },
+    {
+      term: 'Geodesic',
+      meaning: 'the straightest possible path through curved spacetime. Something falling freely, with nothing pushing it, follows one.',
+    },
+    {
+      term: 'Metric',
+      meaning: 'the rule that turns a path through spacetime into the time a clock would count along it.',
+    },
+    {
+      term: 'Gravitational potential',
+      meaning:
+        'a measure of how high a place is in a gravity field. Near the Earth’s surface, going up by h meters raises it by g × h, where g is the pull of gravity (about 9.8 meters per second per second).',
+    },
+    {
+      term: 'Optical clock',
+      meaning: 'an atomic clock that counts the extremely fast ticks of visible light from atoms, rather than slower microwaves. The tutor and the field guide use real ones.',
+    },
+    {
+      term: 'Fractional uncertainty',
+      meaning:
+        'how far a clock’s rate might be off, as a fraction. A clock with a fractional uncertainty of 1 part in 10¹⁷ might gain or lose about 1 second in 3 billion years.',
+    },
     {
       term: 'Graph (curve, line)',
       meaning: 'a picture of how one number changes as another does. Here each line shows one clock’s tick count at each moment.',
@@ -900,7 +936,7 @@ export function GravitationalTimeDilationExperiment({
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one with a short plain meaning:
             tick, strength, frequency ratio, floor clock, ceiling clock, rocket cabin, first-order, redshift, gravitational time
-            dilation, graph.
+            dilation, graph, worldline, proper time, geodesic, metric, gravitational potential, optical clock, fractional uncertainty.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -1210,8 +1246,15 @@ export function GravitationalTimeDilationExperiment({
                     </li>
                   ))}
                 </ul>
+                <p style={{ marginTop: '1rem', marginBottom: '0.25rem' }}>
+                  <strong>The original papers, official pages and histories behind the tutor&rsquo;s points 5 and 6.</strong> Read on 2 December 2026
+                  through a tool that summarises the page, so a quotation may not be word for word. Pages that could not be read (Science, Nature, Physical
+                  Review Letters, the 1960 and 1972 papers) are not linked. Each link opens in a new tab.
+                </p>
+                <GuideLinkList ids={FIELD_GUIDE_AFTER_TUTOR_LINK_IDS} />
               </div>
             )}
+            {explained && <GravitationalTimeDilationFieldGuide />}
           </>
         )}
       </div>

@@ -13,6 +13,15 @@ import {
   SetupSketch,
   SetupSketchCaption,
 } from './GravitationalTimeDilationExperiment'
+import {
+  GravitationalTimeDilationFieldGuide,
+  GUIDE_LINKS,
+  FIELD_GUIDE_AFTER_TUTOR_LINK_IDS,
+  HeightSlider,
+  TestsChart,
+  lengthText,
+  yearsText,
+} from './GravitationalTimeDilationFieldGuide'
 import { GravitationalTimeDilationExplanation, StairStepPicture, GravitationalTimeDilationTutor } from './GravitationalTimeDilationTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marker appears exactly when a guess is given and
@@ -172,7 +181,7 @@ describe('Gravity 2 renders', () => {
       expect(html).toContain('1.09×10⁻¹⁵')
       expect(html).toContain('In this simplified model')
       expect(html).toContain('Relativity Experiment 3, the moving clock')
-      expect(html).not.toContain('Experiment 4')
+      expect(html).not.toContain('Relativity Experiment 4')
       expect(html).not.toContain('NaN')
     }
   })
@@ -216,5 +225,109 @@ describe('Gravity 2 renders', () => {
     for (const text of ['700 metres', '500 metres', '0.94 nanoseconds', '9.4 picoseconds', '94 picoseconds', '9.4 nanoseconds', '0.003% smaller', '8 seconds', '9 seconds', 'Schwarzschild', 'geodesic', 'The idea to take away']) {
       expect(full).toContain(text)
     }
+  })
+})
+
+describe('Gravity 2 Gravity 7 pass (2 December 2026)', () => {
+  const explanation = () =>
+    renderToStaticMarkup(createElement(GravitationalTimeDilationExplanation, { predictionChoice: 'sameRate', result: at(0.3) }))
+
+  it('the tutor has points 5 and 6 with the published figures and the unresolved Gravity Probe A difference', () => {
+    const html = explanation()
+    expect(html).toContain('5. How sure are we?')
+    expect(html).toContain('6. Where next?')
+    expect(html).toContain('2.50 × 10⁻¹⁵'.replace('2.50', '2.5'))
+    expect(html).toContain('1.09 × 10⁻¹⁶')
+    expect(html).toContain('140 parts per million')
+    expect(html).toContain('We have not resolved the')
+    expect(html).toContain('5.6 is this page')
+    expect(html).toContain('0.0025 percent')
+    expect(html).toContain('59 ± 10')
+    expect(html).toContain('test both effects together, not height alone')
+    expect(html).toContain('2030')
+    expect(html).toContain('Cosmic Horizons 9')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('points 5 and 6 come after point 4 and before the Going deeper box', () => {
+    const html = explanation()
+    expect(html.indexOf('4. A real test')).toBeLessThan(html.indexOf('5. How sure are we?'))
+    expect(html.indexOf('5. How sure are we?')).toBeLessThan(html.indexOf('6. Where next?'))
+    expect(html.indexOf('6. Where next?')).toBeLessThan(html.indexOf('Going deeper'))
+  })
+
+  it('the field guide has nine sections, source labels, the picture credit and the source note', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationFieldGuide))
+    expect(html).toContain('The gravitational time-dilation field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      '1959 to 1976: the first tests',
+      'Try it: how high before the clocks disagree?',
+      'A staircase of tests',
+      'Clocks you can carry',
+      'Clocks as a height ruler',
+      'GPS in one paragraph',
+      'Still being tested',
+      'Where to go next',
+    ]) {
+      expect(html).toContain(title)
+    }
+    expect(html).toContain('Our own explanation or arithmetic')
+    expect(html).toContain('Still open')
+    expect(html).toContain('images/gravity-time/gps-block-iif-nasa-art.jpg')
+    expect(html).toContain('not protected by copyright unless noted')
+    expect(html).toContain('Source note.')
+    expect(html).toContain('Pound-Rebka and Hafele-Keating are described through an obituary')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('every guide link is https, opens in a new tab and has a label and a description', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationFieldGuide))
+    for (const link of Object.values(GUIDE_LINKS)) {
+      expect(link.href.startsWith('https://')).toBe(true)
+      expect(link.label.length).toBeGreaterThan(10)
+      expect(link.what.length).toBeGreaterThan(20)
+    }
+    expect(html).toContain('target="_blank"')
+    expect(html).toContain('rel="noopener noreferrer"')
+    for (const id of FIELD_GUIDE_AFTER_TUTOR_LINK_IDS) expect(GUIDE_LINKS[id]).toBeDefined()
+  })
+
+  it('the height slider opens at 1 m and reads the module numbers, with the NIST and JILA buttons', () => {
+    const html = renderToStaticMarkup(createElement(HeightSlider))
+    expect(html).toContain('1.00 m')
+    expect(html).toContain('1.09 × 10⁻¹⁶')
+    expect(html).toContain('9.43 ps')
+    expect(html).toContain('NIST aluminium clock')
+    expect(html).toContain('JILA strontium clock')
+    expect(lengthText(0.0784)).toBe('7.84 cm')
+    expect(yearsText(3.0e6)).toBe('3.00 million years')
+  })
+
+  it('the tests chart names both panels, all four bars and says the panels must not be compared', () => {
+    const html = renderToStaticMarkup(createElement(TestsChart))
+    expect(html).toContain('Panel A')
+    expect(html).toContain('Panel B')
+    expect(html).toContain('Gravity Probe A, 1976 (ESA)')
+    expect(html).toContain('(not resolved)')
+    expect(html).toContain('Galileo 5 and 6, 2018')
+    expect(html).toContain('NIST aluminium clock')
+    expect(html).toContain('JILA strontium clock, 2022')
+    expect(html).toContain('must not be compared with each other')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the page does not show the field guide or the new links before the tutor has explained', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationExperiment, {}))
+    expect(html).not.toContain('The gravitational time-dilation field guide')
+    expect(html).not.toContain('Optical Clocks and Relativity')
+  })
+
+  it('the words box has the new entries, none of which says which clock runs faster', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalTimeDilationExperiment, {}))
+    for (const term of ['Worldline', 'Proper time', 'Geodesic', 'Metric', 'Gravitational potential', 'Optical clock', 'Fractional uncertainty']) {
+      expect(html).toContain(term)
+    }
+    expect(html).toContain('worldline, proper time, geodesic, metric, gravitational potential, optical clock, fractional uncertainty')
   })
 })

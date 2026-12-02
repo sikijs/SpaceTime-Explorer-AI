@@ -1,5 +1,21 @@
 import { useState } from 'react'
-import { markGuess, ceilingTicksPerFloorTick, worked1g10mStrength } from '../physics/gravitationalTimeDilationExperiment'
+import {
+  markGuess,
+  ceilingTicksPerFloorTick,
+  worked1g10mStrength,
+  towerFractionalGain,
+  POUND_REBKA_TOWER_METRES,
+  POUND_REBKA_FRACTIONAL_SHIFT,
+  POUND_REBKA_PER_METRE,
+  HAFELE_KEATING,
+  GRAVITY_PROBE_A_PPM_ESA,
+  GRAVITY_PROBE_A_PPM_NASA_ABSTRACT,
+  GALILEO_DEVIATION,
+  GALILEO_UNCERTAINTY,
+  galileoUncertaintyPercent,
+  gravityProbeToGalileoRatio,
+} from '../physics/gravitationalTimeDilationExperiment'
+import { sci } from './GravitationalTimeDilationFieldGuide'
 import { TimeAtDifferentHeights } from './TimeAtDifferentHeights'
 import { MUTED_COLOR, TEXT_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import type { GravitationalTimeDilationExperimentResult, PredictionChoice } from '../physics/gravitationalTimeDilationExperiment'
@@ -76,6 +92,76 @@ export function StairStepPicture() {
         are this page&rsquo;s own drawing and are not to scale. It carries no guess mark.
       </figcaption>
     </figure>
+  )
+}
+
+
+const tutorParagraph = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+// Tutor point 5 (added 2 December 2026, docs/audit/gravity-and-curved-spacetime/02-gravity7-draft-wording.md, section 2). Every figure is
+// a constant or a function in the physics module, with its source there. The pages were read on 2 December 2026 through a summarising tool.
+export function HowSureAreWe() {
+  const hk = HAFELE_KEATING
+  return (
+    <div>
+      <p style={tutorParagraph}>
+        <strong>5. How sure are we?</strong> Three questions matter: has it been tested, how closely, and in how many different ways?
+      </p>
+      <ul style={{ ...tutorParagraph, paddingLeft: '1.5rem' }}>
+        <li>
+          <strong>On the ground.</strong> In 1959 and 1960 Robert Pound and Glen Rebka sent light up and down a {POUND_REBKA_TOWER_METRES}-meter tower at Harvard. The size of the effect for
+          that height is about {sci(POUND_REBKA_FRACTIONAL_SHIFT, 1)}, which is {sci(POUND_REBKA_PER_METRE)} for every meter of height. <em>That per-meter figure is the one the
+          page&rsquo;s own formula gives: {sci(towerFractionalGain(1))}, and one tenth of the 1.09×10⁻¹⁵ for your 10-meter cabin.</em> (Source: the <em>Physics Today</em> obituary of
+          Pound, 2010. We could not read the 1960 paper, so we give no precision for it.)
+        </li>
+        <li>
+          <strong>In the air.</strong> In 1971 Joseph Hafele and Richard Keating flew atomic clocks round the world on airliners. The clocks that flew east differed from the clocks left
+          on the ground by {hk.east.measured.value} ± {hk.east.measured.plusMinus} billionths of a second, where {hk.east.predicted.value} ± {hk.east.predicted.plusMinus} was predicted. The
+          ones that flew west differed by +{hk.west.measured.value} ± {hk.west.measured.plusMinus}, where +{hk.west.predicted.value} ± {hk.west.predicted.plusMinus} was predicted. (US Naval
+          Observatory.) <em>These flights mixed speed with height, so they test both effects together, not height alone.</em>
+        </li>
+        <li>
+          <strong>In a rocket.</strong> In 1976 Gravity Probe A carried a hydrogen maser clock 10,000 kilometers up. ESA says it confirmed the prediction &ldquo;to within{' '}
+          {GRAVITY_PROBE_A_PPM_ESA} parts per million&rdquo;. (NASA&rsquo;s record of the paper has a summary of its abstract that reads {GRAVITY_PROBE_A_PPM_NASA_ABSTRACT}. We have not resolved the
+          difference.)
+        </li>
+        <li>
+          <strong>In orbit round the Earth.</strong> In 2018 two Galileo navigation satellites in stretched-out orbits gave a result within (+{(GALILEO_DEVIATION * 1e5).toFixed(2)} ±{' '}
+          {(GALILEO_UNCERTAINTY * 1e5).toFixed(2)}) × 10⁻⁵ of the prediction. That is {galileoUncertaintyPercent().toFixed(4)} percent, about {gravityProbeToGalileoRatio().toFixed(1)} times
+          closer than Gravity Probe A. (ESA; Delva and others. <em>The {gravityProbeToGalileoRatio().toFixed(1)} is this page&rsquo;s arithmetic on ESA&rsquo;s {GRAVITY_PROBE_A_PPM_ESA} parts per
+          million, and it matches the paper&rsquo;s own figure.</em>)
+        </li>
+        <li>
+          <strong>On a bench.</strong> NIST (2010, 33 centimeters) and JILA (2022, about a millimeter) tested it with clocks only a short step apart, as in point 4.
+        </li>
+      </ul>
+      <p style={tutorParagraph}>
+        <strong>What this means.</strong> The effect has been checked on a tower, in aeroplanes, in a rocket, in satellites and on a laboratory bench, and every result agrees with the
+        prediction within its uncertainty. <strong>Why it matters.</strong> Each method has different weak points. When all of them agree, a mistake in one of them is unlikely to be the reason.
+      </p>
+      <p style={tutorParagraph}>
+        <strong>What we do not know.</strong> This page&rsquo;s figure of 1.09×10⁻¹⁵ is for its own made-up cabin, not a measurement. And these are figures from pages we read, not from
+        the original papers in every case: the Science, Nature and Physical Review Letters pages could not be read.
+      </p>
+    </div>
+  )
+}
+
+// Tutor point 6 (added 2 December 2026): where next, with forward pointers (no teaching of the later experiments here).
+export function WhereNext() {
+  return (
+    <div>
+      <p style={tutorParagraph}>
+        <strong>6. Where next?</strong> Clocks are still getting better. In 2025 the European Space Agency put an atomic-clock ensemble, ACES, on the International Space Station.
+        ESA says it was switched on on 28 April 2025, runs for a two-year science mission and will compare clocks &ldquo;to one part in 10¹⁷&rdquo;. We found no results page as of 2 December
+        2026. The second may also be redefined: the standards body BIPM says a decision on a new definition, based on optical clocks, is planned for 2030 &ldquo;provided there is consensus
+        and the mandatory criteria are met&rdquo; (page last updated 13 October 2026).
+      </p>
+      <p style={tutorParagraph}>
+        <strong>On this page&rsquo;s journey:</strong> Experiment 3 (tidal effects: why gravity is not just a push), Experiment 4 (curved spacetime) and Experiment 9 (real clocks in orbit:
+        GPS). <strong>Further on:</strong> Cosmic Horizons 9 (can a clock tell its height?), 10 (does time tick faster on the Moon?) and 11 (the fastest spacecraft).
+      </p>
+    </div>
   )
 }
 
@@ -214,6 +300,8 @@ export function GravitationalTimeDilationExplanation({
             (JILA release, 16 February 2022.)
           </p>
           <StairStepPicture />
+          <HowSureAreWe />
+          <WhereNext />
           <TimeAtDifferentHeights />
           <p style={{ marginBottom: '0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             Try other strengths in Part 2 to see the same thing: the bigger the strength, the
