@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { runIntervalExperiment } from '../physics/spacetimeInterval'
+import { FERMI_GRB_090510, LIGO_GW170817, gapOverTravelTime, runIntervalExperiment } from '../physics/spacetimeInterval'
 
 type Prediction = 'bigger' | 'same' | 'smaller'
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -25,6 +25,45 @@ const predictionSummary: Record<Prediction, string> = {
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
+
+// Points 7 and 8 of the explanation (added detail, 2026-12-01; wording approved by the owner as "all defaults" on the draft of the same day): how sure we are that
+// light has the same speed for every observer, the fact the interval rests on, and where the group goes next. Exported so that it can be checked without clicking
+// through the tutor. Every number comes from the physics module.
+export function SpacetimeIntervalMoreSure() {
+  const fermi = FERMI_GRB_090510
+  const fermiFraction = gapOverTravelTime(fermi.arrivalGapSeconds, fermi.distanceLightYears)
+  return (
+    <>
+      <p style={{ ...paragraphStyle, marginBottom: '0.5rem' }}>
+        <strong>7. How sure are we that this is how nature works?</strong> The interval is the same for everyone because of one starting fact: light travels at the same speed
+        for every observer, however they move. If that failed, the interval would not stay the same. So the question is how well that fact has been tested. Here are two real
+        tests, with very different kinds of light.
+      </p>
+      <ul style={{ ...paragraphStyle, marginTop: 0, paddingLeft: '1.25rem' }}>
+        <li style={{ marginBottom: '0.5rem' }}>
+          <strong>A gamma-ray burst, 2009.</strong> NASA’s Fermi space telescope saw a short burst of gamma rays, called GRB 090510, in a galaxy about{' '}
+          {Number((fermi.distanceLightYears / 1e9).toPrecision(3))} billion light-years away. Two of its particles of light carried energies that differed by a million times. After about
+          seven billion years of travel they arrived about nine-tenths of a second apart. The scientist who led the telescope’s main instrument said that, to one part in 100 million
+          billion, the two traveled at the same speed. Our own arithmetic: {fermi.arrivalGapSeconds} seconds out of {Number((fermi.distanceLightYears / 1e9).toPrecision(3))} billion years
+          is about {Math.round(fermiFraction / 1e-18)} parts in a billion billion.
+        </li>
+        <li>
+          <strong>Two neutron stars, 2017.</strong> When two neutron stars merged, more than a hundred million light-years away, the detectors saw gravitational waves, and the gamma
+          rays arrived {LIGO_GW170817.gapSeconds} seconds later. The LIGO summary puts the difference between the two speeds at most a few parts in a thousand trillion.
+        </li>
+      </ul>
+      <p style={paragraphStyle}>
+        A daily-life comparison: it is like two runners who race for seven billion years, one of them carrying a million times as much energy, and finish less than a second apart.
+        Neither test found a difference. These tests are about the speed of light, the fact the interval rests on. They did not measure the interval itself, and the numbers you
+        worked with on this page are calculations, not measurements. The tests also cannot rule out a difference smaller than they could measure.
+      </p>
+      <p style={paragraphStyle}>
+        <strong>8. Where next.</strong> You saw the interval for one pair of events: two ticks of one clock, positive for everyone. Spacetime Geometry 2 asks what it means when the
+        number is zero or negative, and whether anything could travel from one event to the other.
+      </p>
+    </>
+  )
+}
 
 export function SpacetimeIntervalTutor({ clockSpeed, passingSpeed, predicted, onExplained }: SpacetimeIntervalTutorProps) {
   const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
@@ -177,6 +216,7 @@ export function SpacetimeIntervalExplanation({ clockSpeed, passingSpeed, predict
             itself and time by itself would fade into shadows, and only a union of the two would stay. The interval is the first piece
             of that union you have met.
           </p>
+          <SpacetimeIntervalMoreSure />
         </div>
   )
 }

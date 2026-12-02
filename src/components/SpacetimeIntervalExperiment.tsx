@@ -625,6 +625,33 @@ interface SpacetimeIntervalExperimentProps {
   onTutorComplete?: () => void
 }
 
+// Going further: shown only once the tutor's explanation is shown (added detail, 2026-12-01). Each page was read first.
+export function SpacetimeIntervalGoingFurther() {
+  return (
+    <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      <h4 style={{ margin: '0 0 0.5rem' }}>Going further</h4>
+      <p style={{ margin: '0 0 0.5rem' }}>Pages behind points 7 and 8 of the tutor&rsquo;s explanation. All three links open in a new tab.</p>
+      <ul style={{ marginTop: 0, marginBottom: '0.5rem', paddingLeft: '1.25rem' }}>
+        <li style={{ marginBottom: '0.4rem' }}>
+          <ExternalLink href="https://imagine.gsfc.nasa.gov/news/28oct09.html">NASA, Imagine the Universe, &ldquo;Fermi Telescope Caps Its First Year With A Glimpse of Space-Time&rdquo;</ExternalLink>{' '}
+          (28 October 2009): a plain NASA page on the gamma-ray burst in point 7, with the scientist&rsquo;s own words. The page was read.
+        </li>
+        <li style={{ marginBottom: '0.4rem' }}>
+          <ExternalLink href="https://www.ligo.org/science-summaries/GW170817GRB/">LIGO, &ldquo;Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A&rdquo;</ExternalLink>:
+          LIGO&rsquo;s own public summary of the merger in point 7. It is a science summary, a little more technical than the NASA page. The page was read.
+        </li>
+        <li>
+          <ExternalLink href="https://mathshistory.st-andrews.ac.uk/Biographies/Minkowski/">MacTutor, &ldquo;Hermann Minkowski&rdquo;</ExternalLink> (University of St Andrews, updated 2015): a
+          biography of the man behind &ldquo;space and time as one thing&rdquo;. A university history archive, not an agency page. The page was read.
+        </li>
+      </ul>
+      <p style={{ margin: 0, fontSize: '0.75rem' }}>
+        No plain page from NASA, ESA, CERN or an observatory was found on the spacetime interval itself, so none is linked. The page&rsquo;s link to Minkowski&rsquo;s lecture is in the list above Part 1.
+      </p>
+    </div>
+  )
+}
+
 export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: SpacetimeIntervalExperimentProps) {
   const [prediction, setPrediction] = useState<Prediction | null>(null)
   const [clockSpeed, setClockSpeed] = useState(PART2_DEFAULT_CLOCK_SPEED)
@@ -632,6 +659,7 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
   // The speeds of the Part 2 run being shown (chosen when Run your speeds is pressed), and every finished Part 2 run.
   const [part2Speeds, setPart2Speeds] = useState<RunRecord>({ clockSpeed: PART2_DEFAULT_CLOCK_SPEED, passingSpeed: PART2_DEFAULT_PASSING_SPEED })
   const [part2Runs, setPart2Runs] = useState<RunRecord[]>([])
+  const [tutorExplained, setTutorExplained] = useState(false)
   const part1 = useRun(onComplete)
   const part2 = useRun()
 
@@ -673,6 +701,7 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
     setPassingSpeed(PART2_DEFAULT_PASSING_SPEED)
     setPart2Speeds({ clockSpeed: PART2_DEFAULT_CLOCK_SPEED, passingSpeed: PART2_DEFAULT_PASSING_SPEED })
     setPart2Runs([])
+    setTutorExplained(false)
   }
 
   const observers1 = observersOf(part1Result)
@@ -768,8 +797,9 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>Want to know more?</strong> Checked on 19 November 2026. Each link opens in a new tab. This page has no real
-            experimental result; the first link is the original lecture behind the idea. No plain page from NASA, ESA or a similar
-            official source was found for the spacetime interval itself, so none is listed.
+            experimental result of its own, and the first link is the original lecture behind the idea. After your run, the tutor&rsquo;s last points
+            name two real tests of the idea behind it, and a short list of pages about them appears after the explanation. No plain page from NASA, ESA
+            or a similar official source was found for the spacetime interval itself, so none is listed.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {LINKS.map((link) => (
@@ -1108,8 +1138,12 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
               clockSpeed={PART1_CLOCK_SPEED}
               passingSpeed={PART1_PASSING_SPEED}
               predicted={prediction}
-              onExplained={() => onTutorComplete?.()}
+              onExplained={() => {
+                setTutorExplained(true)
+                onTutorComplete?.()
+              }}
             />
+            {tutorExplained && <SpacetimeIntervalGoingFurther />}
           </>
         )}
       </div>
