@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { everydayFrequencyFactorOf, DEFAULT_SOURCE_NM } from '../physics/dopplerShift'
 import { everydayBrightnessFactorOf, outcomeOfFactor, runTravelerSky } from '../physics/travelerSky'
 import type { TravelerSkyStar } from '../physics/travelerSky'
+import { MoreOnTravelerSky } from './TravelerSkyMore'
 
 type Prediction = 'brighter' | 'same' | 'dimmer'
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -267,6 +268,7 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
             brightness of anything with a size, which change differently. The stars themselves have not changed. Neither the lab’s sky nor
             the traveler’s is the real sky: each observer measures the light that reaches them.
           </p>
+          <MoreOnTravelerSky />
         </div>
       )}
     </div>
