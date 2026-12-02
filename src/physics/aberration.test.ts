@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
+  GAIA_SOLAR_ACCELERATION_KM_PER_S_PER_MYR,
+  GAIA_SOLAR_ACCELERATION_M_PER_S2,
+  PLANCK_CMB_SPEED_FRACTION,
+  PLANCK_CMB_SPEED_KM_PER_S,
+  SECONDS_PER_YEAR,
+  SPEED_OF_LIGHT_KM_PER_S,
+  accelerationKmPerSPerMillionYears,
+  sidewaysLightFromFastSourceDegrees,
   aberrationCheckUp,
   angleFromAhead,
   guessMarkFor,
@@ -398,3 +406,55 @@ describe('the push of the sideways star\u2019s ray, for the tutor\u2019s explana
     expect(() => sidewaysRayPush(-0.5)).toThrow(RangeError)
   })
 })
+
+describe('added detail (Gravity 7 pass): the microwave background, Gaia and a fast source (docs/audit/spacetime-geometry/07-enrichment-draft-wording.md)', () => {
+  it('K1. the Planck speed of 369 km/s shifts a sideways star by about 254 arcseconds, 12.4 times the Earth\'s 20.49', () => {
+    const planck = smallSpeedShiftArcseconds(PLANCK_CMB_SPEED_KM_PER_S)
+    expect(planck).toBeCloseTo(253.9, 1)
+    expect(planck / smallSpeedShiftArcseconds(29.78)).toBeCloseTo(12.4, 1)
+    expect(planck / 60).toBeCloseTo(4.23, 2) // arcminutes
+  })
+
+  it('K2. Planck\'s 369 km/s and its 0.00123 c agree to 0.2 percent', () => {
+    expect(PLANCK_CMB_SPEED_KM_PER_S / SPEED_OF_LIGHT_KM_PER_S / PLANCK_CMB_SPEED_FRACTION).toBeGreaterThan(0.998)
+    expect(PLANCK_CMB_SPEED_KM_PER_S / SPEED_OF_LIGHT_KM_PER_S / PLANCK_CMB_SPEED_FRACTION).toBeLessThan(1.002)
+  })
+
+  it('K3. Gaia\'s acceleration is about 7.3 mm/s more each year and 7.32 km/s per million years, within 1 percent of the paper\'s 7.33', () => {
+    expect(GAIA_SOLAR_ACCELERATION_M_PER_S2 * SECONDS_PER_YEAR * 1000).toBeCloseTo(7.32, 2) // millimetres per second a year
+    const perMyr = accelerationKmPerSPerMillionYears(GAIA_SOLAR_ACCELERATION_M_PER_S2)
+    expect(perMyr).toBeCloseTo(7.32, 2)
+    expect(Math.abs(perMyr / GAIA_SOLAR_ACCELERATION_KM_PER_S_PER_MYR - 1)).toBeLessThan(0.01)
+  })
+
+  it('K4. no acceleration gives no change, a larger one gives a larger change, and a bad value is refused', () => {
+    expect(accelerationKmPerSPerMillionYears(0)).toBe(0)
+    expect(accelerationKmPerSPerMillionYears(2e-10)).toBeLessThan(accelerationKmPerSPerMillionYears(4e-10))
+    expect(() => accelerationKmPerSPerMillionYears(-1)).toThrow(RangeError)
+    expect(() => accelerationKmPerSPerMillionYears(NaN)).toThrow(RangeError)
+  })
+
+  it('K5. light a fast source sends sideways leaves at 53.13, 25.84, 8.11 and 2.56 degrees from its motion at 0.6c, 0.9c, 0.99c and 0.999c', () => {
+    expect(sidewaysLightFromFastSourceDegrees(0.6)).toBeCloseTo(53.13, 2)
+    expect(sidewaysLightFromFastSourceDegrees(0.9)).toBeCloseTo(25.84, 2)
+    expect(sidewaysLightFromFastSourceDegrees(0.99)).toBeCloseTo(8.11, 2)
+    expect(sidewaysLightFromFastSourceDegrees(0.999)).toBeCloseTo(2.56, 2)
+  })
+
+  it('K6. it agrees with this page\'s own sideways-star result and with the closed form', () => {
+    for (const speed of [0.3, 0.6, 0.9, 0.99]) {
+      expect(sidewaysLightFromFastSourceDegrees(speed)).toBeCloseTo(travelerAngleOf(90, speed), 6)
+      expect(closedForm(90, speed)).toBeCloseTo(sidewaysLightFromFastSourceDegrees(speed), 6) // cos θ' = β, written independently
+    }
+  })
+
+  it('K7. it is 90 degrees at rest, shrinks as the speed grows, and is close to 1 ÷ γ (in radians) for large speeds', () => {
+    expect(sidewaysLightFromFastSourceDegrees(0)).toBeCloseTo(90, 9)
+    expect(sidewaysLightFromFastSourceDegrees(0.9)).toBeLessThan(sidewaysLightFromFastSourceDegrees(0.6))
+    const speed = 0.999
+    const oneOverGamma = Math.sqrt(1 - speed * speed)
+    expect(Math.abs(radians(sidewaysLightFromFastSourceDegrees(speed)) / oneOverGamma - 1)).toBeLessThan(0.02)
+    expect(() => sidewaysLightFromFastSourceDegrees(1)).toThrow(RangeError)
+  })
+})
+

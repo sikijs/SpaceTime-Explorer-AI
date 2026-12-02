@@ -266,3 +266,36 @@ export function sidewaysRayPush(speed: number): SidewaysRayPush {
     rainRuleAngle: rainRuleSidewaysAngle(speed),
   }
 }
+
+// ---- Added detail (2 December 2026, docs/audit/spacetime-geometry/07-enrichment-draft-wording.md, approved by the owner the same day).
+// Sources read the same day (the papers as abstracts only):
+// Planck Collaboration, "Planck 2013 results. XXVII. Doppler boosting of the CMB: Eppur si muove" (arXiv 1303.5087, A&A 571, A27, 2014): an accepted
+// amplitude v/c = 0.00123, or v = 369 km/s; measured 384 ± 78 (stat.) ± 115 (syst.) km/s; "an order 0.1% effect".
+export const PLANCK_CMB_SPEED_FRACTION = 0.00123
+export const PLANCK_CMB_SPEED_KM_PER_S = 369
+export const PLANCK_MEASURED_SPEED_KM_PER_S = 384
+export const PLANCK_MEASURED_SPEED_STAT_ERROR_KM_PER_S = 78
+export const PLANCK_MEASURED_SPEED_SYST_ERROR_KM_PER_S = 115
+// Gaia Collaboration, Klioner and others, "Gaia EDR3: Acceleration of the Solar System from Gaia astrometry" (arXiv 2012.02036, A&A 649, A9, 2021):
+// (2.32 ± 0.16) × 10⁻¹⁰ m/s², or 7.33 ± 0.51 km/s per million years; a proper-motion amplitude of 5.05 ± 0.35 microarcseconds a year.
+export const GAIA_SOLAR_ACCELERATION_M_PER_S2 = 2.32e-10
+export const GAIA_SOLAR_ACCELERATION_KM_PER_S_PER_MYR = 7.33
+export const GAIA_SOLAR_ACCELERATION_PROPER_MOTION_MICROARCSEC_PER_YEAR = 5.05
+// A year in seconds (365.25 days).
+export const SECONDS_PER_YEAR = 31_557_600
+
+// An acceleration in metres per second each second, as a change of speed in kilometres per second in a million years (× seconds in a year × 10⁶ ÷ 1,000).
+export function accelerationKmPerSPerMillionYears(metresPerSecondSquared: number): number {
+  if (!(Number.isFinite(metresPerSecondSquared) && metresPerSecondSquared >= 0)) {
+    throw new RangeError(`the acceleration must be 0 or more, got ${metresPerSecondSquared}`)
+  }
+  return (metresPerSecondSquared * SECONDS_PER_YEAR * 1e6) / 1000
+}
+
+// Light that a source moving at `speed` (a fraction of c) emits at right angles to its motion, as the source itself measures, leaves at
+// cos θ = speed from the line of motion, as the lab measures it. Computed here with this experiment's rule, not a published value.
+export function sidewaysLightFromFastSourceDegrees(speed: number): number {
+  assertTravelerSpeed(speed)
+  return toDegrees(Math.acos(speed))
+}
+
