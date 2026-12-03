@@ -9,6 +9,10 @@ import {
   PUBLISHED_TENSION_AT_10_M_DYN_CM2,
   PUBLISHED_NEUTRON_STAR_MATCH_RADIUS_M,
   CASIMIR_MEASURED_WITHIN_PERCENT,
+  FIELD_GUIDE_FIGURES,
+  FIELD_GUIDE_SLIDER,
+  planckMassKg,
+  maedaTotalMassGrams,
   secondaryNegativeMassKg,
   shapeFunction,
   shapeSlope,
@@ -510,5 +514,41 @@ describe('the numbers for Pictures 1 to 3', () => {
     expect(p.tensionPa / 4.8155e42).toBeCloseTo(1, 3)
     expect(p.secondaryJupiters).toBeCloseTo(0.709, 2)
     expect(p.worked.kg).toBeCloseTo(Math.PI * p.worked.radiusM * p.worked.c * p.worked.c / (2 * p.worked.g), -20)
+  })
+})
+
+describe('the field guide’s sourced figures (audit, Stage 3)', () => {
+  it('the Planck mass from this module’s constants is 2.176e-8 kg', () => {
+    expect(planckMassKg() / 2.176434e-8).toBeCloseTo(1, 3)
+  })
+  it('Maeda’s two stated figures agree: -26.5 Planck mass energies is about -5.77e-4 g (within 0.5 percent)', () => {
+    const grams = maedaTotalMassGrams()
+    expect(grams).toBeLessThan(0)
+    expect(Math.abs(grams / FIELD_GUIDE_FIGURES.maeda2022.statedMassGrams - 1)).toBeLessThan(0.005)
+  })
+  it('the quantum experiment’s qubits add up: 7 + 2 = 9', () => {
+    const q = FIELD_GUIDE_FIGURES.quantumExperiment
+    expect(q.learnedQubits + q.extraQubits).toBe(q.totalQubits)
+    expect(q.totalQubits).toBe(9)
+  })
+  it('Lamoreaux’s range is 0.6 to 6 micrometres and its agreement is the one the module already holds (5 percent)', () => {
+    expect(FIELD_GUIDE_FIGURES.lamoreaux1997.minGapM * 1e6).toBeCloseTo(0.6, 10)
+    expect(FIELD_GUIDE_FIGURES.lamoreaux1997.maxGapM * 1e6).toBeCloseTo(6, 10)
+    expect(FIELD_GUIDE_FIGURES.lamoreaux1997.agreementPercent).toBe(CASIMIR_MEASURED_WITHIN_PERCENT)
+  })
+  it('the echo search’s Bayes factor matches the table’s data', () => {
+    expect(FIELD_GUIDE_FIGURES.laiLogBayesFactor).toBe(ECHO_SEARCHES.find((e) => e.id === 'lai')!.bayesFactor)
+  })
+  it('the slider’s range stays inside the throat’s open period and ends before it is shut, with the throat’s size falling the whole way', () => {
+    expect(FIELD_GUIDE_SLIDER.minT).toBe(0)
+    expect(FIELD_GUIDE_SLIDER.maxT).toBeLessThan(1)
+    let previous = throatRadiusFraction(FIELD_GUIDE_SLIDER.minT)
+    expect(previous).toBeCloseTo(1, 6)
+    for (let T = FIELD_GUIDE_SLIDER.step; T <= FIELD_GUIDE_SLIDER.maxT + 1e-9; T += FIELD_GUIDE_SLIDER.step) {
+      const f = throatRadiusFraction(Math.min(T, FIELD_GUIDE_SLIDER.maxT))
+      expect(f).toBeLessThan(previous)
+      expect(f).toBeGreaterThan(0)
+      previous = f
+    }
   })
 })

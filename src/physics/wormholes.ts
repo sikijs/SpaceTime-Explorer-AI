@@ -267,6 +267,28 @@ export const ECHO_SEARCHES: readonly EchoSearch[] = [
   },
 ]
 
+// ---- The field guide's sourced figures (audit, Gravity 7 pass; each read in an abstract or page on 2026-12-03; docs/audit/evidence-and-imagination/01-draft-wording.md, Stage 3) ----
+// The Planck mass from the module's own constants: sqrt(hbar c / G). Used only to check Maeda's two stated figures against each other.
+export function planckMassKg(): number {
+  return Math.sqrt((HBAR * C) / G)
+}
+export const FIELD_GUIDE_FIGURES = {
+  /** Caltech INQNET "Wormhole2022" page: 7 qubits carry the learned system, plus a reference and a probe qubit */
+  quantumExperiment: { learnedQubits: 7, extraQubits: 2, totalQubits: 9, noiseThatHidesSignalFactor: 1.5, year: 2022 },
+  /** Lamoreaux, Phys. Rev. Lett. 78, 5 (1997): torsion pendulum, 0.6 to 6 micrometres, "agreement with theory at the level of 5%" (reported) */
+  lamoreaux1997: { minGapM: 0.6e-6, maxGapM: 6e-6, agreementPercent: CASIMIR_MEASURED_WITHIN_PERCENT },
+  /** Maeda, Class. Quantum Grav. 39, 075027 (2022): at l = 10 Planck lengths the total negative energy is about -26.5 m_P c^2, "about -5.77e-4 g" */
+  maeda2022: { throatInPlanckLengths: 10, totalEnergyInPlanckMassEnergies: -26.5, statedMassGrams: -5.77e-4 },
+  /** Lai and others, arXiv:2602.01615: ln B(Echo/BBH) = 1.87 */
+  laiLogBayesFactor: 1.87,
+} as const
+/** Maeda's total negative energy, converted from Planck mass energies to grams with this module's constants */
+export function maedaTotalMassGrams(): number {
+  return FIELD_GUIDE_FIGURES.maeda2022.totalEnergyInPlanckMassEnergies * planckMassKg() * 1000
+}
+/** The slider's range for T in the field guide: from 0 (widest) to 0.99 (almost shut); at T = 1 the throat is shut */
+export const FIELD_GUIDE_SLIDER = { minT: 0, maxT: 0.99, step: 0.01 } as const
+
 // ---- The predictions ----
 export function nearestOnLogScale<T>(choices: readonly T[], value: number, valueOf: (c: T) => number): T {
   checkPositive(value, 'The value')
