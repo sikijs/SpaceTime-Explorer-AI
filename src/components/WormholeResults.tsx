@@ -255,7 +255,13 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
             <ExternalLink href="https://arxiv.org/abs/2308.00697">a 2023 paper debating it</ExternalLink>: the quantum-processor “wormhole” and the debate over what it shows.
           </li>
           <li>
-            <strong>Not linked</strong> (the publisher’s page could not be checked here): Einstein and Rosen, <em>Physical Review</em> 48, 73 (1935); Fuller and Wheeler, <em>Physical Review</em> 128, 919 (1962); Morris and Thorne, <em>American Journal of Physics</em> 56, 395 (1988).
+            <ExternalLink href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.128.919">Fuller and Wheeler, “Causality and Multiply Connected Space-Time”, <em>Physical Review</em> 128, 919 (1962)</ExternalLink>: the paper whose abstract says the Schwarzschild throat “pinches off in a finite time”. Only the abstract is free; the full paper needs a subscription.
+          </li>
+          <li>
+            <ExternalLink href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.48.73">Einstein and Rosen, “The Particle Problem in the General Theory of Relativity”, <em>Physical Review</em> 48, 73 (1935)</ExternalLink>: the paper that first described a “bridge” joining two sheets of space, as a model of a particle. The abstract page is free; the scanned paper is free to download but is an image, not text.
+          </li>
+          <li>
+            <strong>Not linked:</strong> Morris and Thorne, <em>American Journal of Physics</em> 56, 395 (1988). The full text could not be read for this page.
           </li>
         </ul>
       </div>

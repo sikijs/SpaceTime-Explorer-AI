@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CROSS_CHOICES, MASS_CHOICES, PREDICTION_THROAT_RADIUS_M, crossAnswer, crossGuessResult, exampleSteps, massAnswer, massGuessResult, resultsCheckUp, tutorFigures } from '../physics/wormholes'
 import type { CrossChoiceId, MassChoiceId } from '../physics/wormholes'
+import { WormholeFieldGuide } from './WormholeFieldGuide'
 
 // Evidence and Imagination, Experiment 1: Part 4, the tutor. Wording approved by the owner (CLAUDE.md §28.1) from the Step 7 draft. Observe, compare with the predictions, one conceptual question,
 // then the explanation. Every number comes from the physics module (wormholes.ts), never typed in by hand (CLAUDE.md §9), except the everyday comparisons (a magnifying glass, a bridge that collapses).
@@ -149,10 +150,11 @@ export function WormholeTutor({ crossPrediction, massPrediction, onExplained }: 
             <strong>6. About the question you were asked.</strong> A throat twice as wide needs {n2(t.massRatio)} times the negative mass, {sci(t.doubledMassKg)} kg ({n2(t.doubledJupiters)} Jupiters), because b₀ appears once in the formula. Its tension is {n2(t.tensionRatio)} times as much,{' '}
             {sci(t.doubledTensionPa)} Pa, because b₀ is squared in the denominator. So a bigger tunnel costs more mass but pulls less hard per square metre.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+          <p style={paragraphStyle}>
             <strong>7. What is not settled, and how sure we are.</strong> The mathematics allows wormholes, and the simplest one closes. Holding one open needs negative energy that we have only in traces. No wormhole has been seen, and two searches for echoes found nothing significant. Whether a larger
-            source of negative energy can exist is open. I am not saying wormholes exist, and I am not saying they cannot. The mass formula and the throat’s shape were not checked against Morris and Thorne’s paper, and no paper was read in full.
+            source of negative energy can exist is open. I am not saying wormholes exist, and I am not saying they cannot. I read the abstracts of the Fuller–Wheeler and Einstein–Rosen papers. I could not read the text of Morris and Thorne’s paper, so the throat’s shape, the tension formula and the “about one Jupiter per metre” figure come from this page’s own calculation and from secondary summaries, not from that paper. No paper was read in full. If you want to go further, the field guide below covers each of these ideas.
           </p>
+          <WormholeFieldGuide />
         </div>
       )}
     </div>

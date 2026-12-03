@@ -4,6 +4,9 @@ import { CROSS_CHOICES, MASS_CHOICES, PREDICTION_THROAT_RADIUS_M, TRIAL_DEFAULT_
 import type { CrossChoiceId, MassChoiceId } from '../physics/wormholes'
 import { WormholeResults } from './WormholeResults'
 import { WormholeTutor } from './WormholeTutor'
+import { WormholeFoldedSheetFigure } from './WormholeImages'
+import { ReferencePanel } from './EnergyMomentumExperiment'
+import { wormholeReferenceEntries } from './WormholeWordsBox'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './WormholePictures'
 
 // Evidence and Imagination, Experiment 1 (docs/experiments/evidence-and-imagination/01-can-a-wormhole-exist.md).
@@ -126,6 +129,8 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
             shorter than any route outside it. You met curved space in the Gravity and Curved Spacetime chapter: mass bends space, and the bending is what we feel as gravity. A wormhole is a bend so strong that space forms a tunnel.
           </p>
 
+          <WormholeFoldedSheetFigure />
+
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>Words you will need.</strong>
           </p>
@@ -157,6 +162,9 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
               <strong>Echo:</strong> a faint repeat of a signal, a little later, in gravitational-wave data. Some ideas say a wormhole, unlike a black hole, would leave one.
             </li>
           </ul>
+          <p style={paragraph}>
+            <strong>Some new words</strong> (each also has a short meaning in the “Words and formulas” box below): spacetime, wormhole, mouth, throat, flare-out, Einstein–Rosen bridge, negative energy, exotic matter, null energy condition, tension, pascal, Casimir effect, echo, Bayes factor.
+          </p>
 
           <p style={paragraph}>
             <strong>Where the idea comes from.</strong> The first tunnel-like shape was found in 1935 by Albert Einstein and Nathan Rosen, who were trying to model a particle, not a tunnel. In 1962 Robert Fuller and John Wheeler studied whether such a shape
@@ -197,11 +205,19 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
             <li>
               <ExternalLink href="https://spaceplace.nasa.gov/what-is-gravity/en/">NASA Space Place: What Is Gravity?</ExternalLink>: gravity described as a curve in space, Einstein’s idea.
             </li>
+            <li>
+              <ExternalLink href="https://www.ligo.caltech.edu/page/what-are-gw">LIGO Lab: What are gravitational waves?</ExternalLink>: a plain account of what gravitational waves are, for the idea of an “echo”.
+            </li>
+            <li>
+              <ExternalLink href="https://ntrs.nasa.gov/citations/20200000366">NASA Glenn, Landis: Negative Mass in Contemporary Physics and its Application to Propulsion</ExternalLink>: a NASA scientist’s technical review of negative mass (“exotic matter”) and whether it could be made. More technical than the other links.
+            </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain NASA or ESA page was found for negative energy, exotic matter or the Casimir effect, so this page explains them in its own words.
+            No plain NASA or ESA page was found for negative energy, exotic matter, the Casimir effect or gravitational-wave echoes (as of 3 December 2026), so this page explains them in its own words. The NASA Glenn link above is a technical abstract.
           </p>
         </div>
+
+        <ReferencePanel entries={wormholeReferenceEntries(done)} />
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
           <h3 style={{ margin: '0 0 0.5rem', color: '#d97706' }}>Part 1: Predict, then watch</h3>
@@ -238,11 +254,16 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (!recorded && crossGuess === null && massGuess === null)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your prediction is locked while you try other settings. To change it, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
