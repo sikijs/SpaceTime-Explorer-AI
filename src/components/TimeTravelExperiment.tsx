@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { CLOCK_CHOICES, BEFORE_CHOICES, largestSeparationLy, PRESET_SPEED, PRESET_TRIP_YEARS, PRESET_SEPARATION_LY, SEPARATION_CHOICES_LY, SPEED_CHOICES, TRIAL_DEFAULT_SEPARATION_LY, TRIAL_DEFAULT_SPEED, friendlyDuration, trialPicture } from '../physics/timeTravel'
 import { TimeTravelResults } from './TimeTravelResults'
 import { TimeTravelTutor } from './TimeTravelTutor'
+import { TimeTravelFoldedSheetFigure, TimeTravelGpsFigure } from './TimeTravelImages'
+import { TimeTravelWordsBox } from './TimeTravelWordsBox'
+import { TimeTravelOpeningBlock, TimeTravelRealClocksBlock, TimeTravelStoriesBlock } from './TimeTravelIntroBlocks'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './TimeTravelPictures'
 
 // Evidence and Imagination, Experiment 2 (docs/experiments/evidence-and-imagination/02-can-you-travel-back-in-time.md).
@@ -116,6 +119,8 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <TimeTravelOpeningBlock />
+
           <p style={paragraph}>
             <strong>The question.</strong> In films, a time traveller steps into a machine and steps out in the past. Could that really happen? This experiment keeps two questions apart. Travelling to the <em>future</em> is not a dream: you met it in the
             twin paradox, where the twin who travels fast comes home having lived less time than the twin who stayed. Travelling to the <em>past</em> is a different kind of question, and this experiment asks whether the equations of general relativity allow
@@ -159,6 +164,9 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
               <strong>Light cone:</strong> the set of events that light, or anything slower than light, could reach from a chosen event (Spacetime Geometry chapter). Anything outside the cone cannot be reached from that event.
             </li>
           </ul>
+          <p style={paragraph}>
+            <strong>Some new words</strong> in the introduction and in the box below: time dilation, atomic clock, microsecond, nanosecond, spacetime diagram, worldline, Gödel’s universe, grandfather paradox, model.
+          </p>
 
           <p style={paragraph}>
             <strong>Where the idea comes from.</strong> Einstein’s equations have no rule that says time must run in one direction round every loop. In 1949 the mathematician Kurt Gödel found a model of a rotating universe that contains paths which return to
@@ -166,10 +174,18 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
             thought experiment from the mathematics, not a design.
           </p>
 
+          <TimeTravelFoldedSheetFigure />
+
+          <TimeTravelStoriesBlock />
+
           <p style={paragraph}>
             <strong>What is known today.</strong> Travel to the future has been measured: NASA’s Space Place page says that clocks on airplanes and satellites run at a different speed from clocks on the ground, and that this is why GPS has to allow for it. The same
-            page says that humans cannot hop into a time machine and go back in time. No path back in time has ever been seen, and no wormhole has been seen either.
+            page says that humans cannot hop into a time machine and go back in time. No path back in time has ever been seen, and no wormhole has been seen either. Seeing none does not prove none can exist: what we can observe tells us very little about the shape of spacetime as a whole (Stanford Encyclopedia of Philosophy).
           </p>
+
+          <TimeTravelGpsFigure />
+
+          <TimeTravelRealClocksBlock />
 
           <p style={paragraph}>
             <strong>What you will do.</strong> Make two predictions. Then run the experiment in five stages: a clock only goes forward, the trip of one mouth and the gap it makes between the two clocks, the link that the tunnel makes between the mouths,
@@ -198,10 +214,44 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
               <ExternalLink href="https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html">NASA Cosmicopia: Wormholes, Time Travel, and Faster-Than-Speed-of-Light Theories</ExternalLink>: NASA’s short answers: the mathematics of general relativity allows wormholes, and some paths that may point to a possibility of time travel, but no one knows how
               to make a wormhole, there is no evidence that one exists, and there is no known way to travel in time. It also says a wormhole by itself is a shortcut through space, not a way back in time. It is a 2005 page, now kept in NASA’s archive.
             </li>
+            <li>
+              <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2019/02/Timing_is_everything">ESA: Timing is everything</ExternalLink>: a picture and a short text from the European Space Agency: astronauts on the International Space Station come home 0.007 seconds younger after six months.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test">NIST: Putting Einstein to the Test</ExternalLink>: the US standards institute explains why GPS satellite clocks run 38 millionths of a second a day fast, from the two effects of speed and height.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks">NIST Taking Measure: Putting Einstein to the Test With the World’s Most Accurate Clocks</ExternalLink>: the airliner clock flights of 1971 and how today’s clocks test relativity (a 2026 blog post).
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/news-events/news/2010/09/nist-pair-aluminum-atomic-clocks-reveal-einsteins-relativity-personal-scale">NIST, 2010: two aluminium clocks reveal relativity at a personal scale</ExternalLink>: two clocks one foot apart in height ran at different rates.
+            </li>
+            <li>
+              <ExternalLink href="https://www.dvidshub.net/news/printable/407785">US Navy / US Naval Observatory: 50 years since the Hafele and Keating experiment</ExternalLink>: the numbers the 1971 airliner clocks gave, a 2021 article.
+            </li>
+            <li>
+              <ExternalLink href="https://physicstoday.aip.org/features/relativity-and-the-global-positioning-system">Physics Today, Neil Ashby: Relativity and the Global Positioning System</ExternalLink>: how GPS handles relativity, and the error of more than 11 km a day it would otherwise have. A longer article for a reader who wants detail.
+            </li>
+            <li>
+              <ExternalLink href="https://paw.princeton.edu/article/physicist-hollywood">Princeton Alumni Weekly: A Physicist in Hollywood</ExternalLink>: a profile of Kip Thorne, including how Carl Sagan came to him about the novel <em>Contact</em> and a wormhole.
+            </li>
+            <li>
+              <ExternalLink href="https://www.lindahall.org/about/news/scientist-of-the-day/kip-thorne/">Linda Hall Library: Kip Thorne, Scientist of the Day</ExternalLink>: a short biography, with Sagan’s letter about <em>Contact</em> and Thorne’s answer.
+            </li>
+            <li>
+              <ExternalLink href="https://plato.stanford.edu/entries/Time-travel-phys/">Stanford Encyclopedia of Philosophy: Time Travel and Modern Physics</ExternalLink>: a long, careful article for a reader who wants more: closed timelike curves, Gödel’s universe, the grandfather paradox and what physicists say about it. It is not a plain-language page, and we read its last section only in summary.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-second">NIST: How Do You Measure a Second?</ExternalLink>: how an atomic clock uses caesium atoms, and why 9,192,631,770 cycles of their microwave signal make one second. A plain page.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/solar-system/10-things-einstein-got-right/">NASA Science: 10 Things Einstein Got Right</ExternalLink>: a short list that includes why a fast clock runs slow and a higher clock runs fast, and how GPS clocks end up ahead by millionths of a second a day. Plain to technical (a high-school level page).
+            </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            NASA’s Cosmicopia page touches on time travel and wormholes, but no plain NASA or ESA page was found that explains closed timelike curves or a wormhole used as a time machine, so this page explains those in its own words.
+            NASA’s Cosmicopia page touches on time travel and wormholes, but we found no plain NASA or ESA page that explains closed timelike curves, a wormhole used as a time machine, light cones and spacetime diagrams, or the twin paradox, so this page explains those in its own words. We also found no plain official page that defines a microsecond or a nanosecond, so the box below defines them. (Searched on 3 December 2026.)
           </p>
+          <TimeTravelWordsBox afterRun={done} />
         </div>
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
@@ -239,11 +289,16 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (!recorded && clockGuess === null && beforeGuess === null)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your prediction is locked while you try other settings. To change it, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>

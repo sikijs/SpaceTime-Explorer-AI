@@ -64,7 +64,7 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
           <li>
             <strong>Open:</strong> whether a path back in time can exist. In this page’s model one does, but the model needs a wormhole that no one has seen. No path back in time has been seen, and nobody has proved whether nature allows or forbids one.
           </li>
-          <li>The numbers come from this page’s own calculation and from search results and summaries. NASA’s Space Place page was read. No paper was read in full.</li>
+          <li>The numbers in the tables come from this page’s own calculation. The real measurements in the introduction come from the pages linked there (ESA, NIST, the US Navy and NASA), which were read by a helper and not by the author in full detail. NASA’s Space Place page was read. <strong>No paper was read in full.</strong></li>
         </ul>
       </div>
 
@@ -215,7 +215,7 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
       />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers behind these numbers.</strong> They are listed here, after the run, because some of them give the answers to your predictions. Links open in a new tab. Only the abstracts (the short summaries at the top) were read for this page, not the full papers.
+          <strong>The papers behind these numbers.</strong> They are listed here, after the run, because some of them give the answers to your predictions. Links open in a new tab. Only the abstracts (the short summaries at the top), where a page shows one, were read for this page, not the full papers.
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
@@ -234,7 +234,13 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
             <ExternalLink href="https://arxiv.org/abs/2607.27473">Morapakula and Ikeda, “Closed timelike curve decoding on quantum hardware” (2026)</ExternalLink>: the quantum-computer simulation in Table 3.
           </li>
           <li>
-            <strong>Not linked</strong> (the publisher’s page could not be checked here): Hawking, “Chronology protection conjecture”, <em>Physical Review D</em> 46, 603 (1992), and the publisher’s own page for the 1988 paper.
+            <ExternalLink href="https://inspirehep.net/literature/319817">Hawking, “The chronology protection conjecture”, Physical Review D 46, 603 (1992)</ExternalLink>: the record in INSPIRE, the high-energy-physics database, with the abstract. The full paper is not on that page, and we read only the abstract.
+          </li>
+          <li>
+            <ExternalLink href="https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.21.447">Gödel, “An example of a new type of cosmological solutions of Einstein’s field equations of gravitation”, Reviews of Modern Physics 21, 447 (1949)</ExternalLink>: the journal’s record page for the rotating-universe model. It shows the title and date and is marked free to read; it shows no abstract, and we did not read the paper.
+          </li>
+          <li>
+            <strong>Not linked:</strong> Hafele and Keating, <em>Science</em> 177, 166 and 168 (1972), the airliner-clock experiment: the journal’s pages refused our check on 3 December 2026, so the figures in the introduction come from the US Navy’s article and NIST. The publisher’s own page for the 1988 paper is not linked either.
           </li>
         </ul>
       </div>

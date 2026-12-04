@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TimeTravelFieldGuide } from './TimeTravelFieldGuide'
 import { BEFORE_CHOICES, CLOCK_CHOICES, beforeGuessResult, clockGuessResult, exampleSteps, friendlyDuration, pictureTwo, predictionOneAnswerId, predictionTwoAnswerId, tutorFigures } from '../physics/timeTravel'
 
 // Evidence and Imagination, Experiment 2: Part 4, the tutor. The wording is approved by the owner (2026-10-30) (CLAUDE.md §28.1). Observe, compare with the
@@ -140,7 +141,7 @@ export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained
           </p>
           <p style={paragraphStyle}>
             <strong>5. Why it could not go back before the machine existed.</strong> In this model the two clocks agree at the start, and the gap builds up only while B is travelling. Before the trip there is no gap to use, so the tunnel cannot lead to a moment earlier than that. The earliest
-            moment a traveller could reach is set by when the gap first grew longer than the light-travel time. (This is this page’s own reading of the model; it was not checked at a source.)
+            moment a traveller could reach is set by when the gap first grew longer than the light-travel time. (This is this page’s own reading of the model. The 1988 paper says only that the region with paths back in time is separated from the rest by a boundary called a Cauchy horizon; it does not give this argument in these words.)
           </p>
           <p style={paragraphStyle}>
             <strong>6. The puzzle the model does not answer.</strong> Suppose a traveller used such a path to go back and stop themselves from leaving. Then they would not have left, so they could not have gone back to stop themselves. This is called the grandfather paradox. This page’s model does
@@ -150,10 +151,22 @@ export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained
             <strong>7. What “chronology protection” is, and is not.</strong> In 1992 Stephen Hawking suggested that the energy building up as a path back formed would stop it forming. This is called the chronology protection conjecture. A conjecture is an idea that has been argued for but not
             proved. Papers from 2024 and 2025 found that it holds in the two particular black-hole models they studied, and a 2021 survey says that no general mechanism of protection is currently known. So it is neither proved nor disproved.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+          <p style={paragraphStyle}>
             <strong>8. What is not settled, and how sure we are.</strong> Travel to the future has been measured with real clocks. Travel to the past exists in the mathematics of some models and has never been seen. Making the tunnel needs negative energy (the experiment before this one), and no
-            wormhole has been seen. I am not saying that travel to the past is possible, and I am not saying that it is impossible. The numbers here are exact for the model, but the model is this page’s reading of summaries of the 1988 paper and its abstract, and no paper was read in full.
+            wormhole has been seen. I am not saying that travel to the past is possible, and I am not saying that it is impossible. The numbers here are exact for the model. The 1988 paper describes the same set-up: one mouth is sent out to near the speed of light and brought back, so that it ages less, and going through from that mouth to the other would be a path back in time. <strong>The paper does not give the rule this page uses, that the gap between the clocks must be longer than the light-travel time outside; that rule is this page’s own working.</strong> The papers and pages in the lists were read in part, as the lists say.
           </p>
+          <p style={paragraphStyle}>
+            <strong>9. What the 1988 paper says, step by step.</strong> (1) Take a wormhole whose two mouths start side by side. (2) Leave the left mouth at rest. Send the right mouth out to near the speed of light, turn it round and bring it back. (3) “This motion causes the right
+            mouth to ‘age’ less than the left.” That is the twins again. (4) “Consequently, at late times by traversing the wormhole from right mouth to left, one can travel backward in time.” That is this page’s mouth B and mouth A: going through from the mouth that moved leads to the other
+            mouth’s earlier time. The paper adds that the energy of its wormhole would have to break a condition called the averaged weak energy condition, and it leaves open whether quantum physics forbids that. <strong>What the paper does not do:</strong> it gives no formula for how long
+            the trip must be, and it does not give the rule that the gap must beat the light-travel time. (Source: Morris, Thorne and Yurtsever, Physical Review Letters 61, 1446 (1988), read on 3 December 2026 from the four scanned pages; its two figures could not be read.)
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. What is left of the grandfather paradox.</strong> The Stanford Encyclopedia of Philosophy sums it up this way. In some model worlds the equations give a consistent story: something always stops you. Whether realistic models are like that is “as yet unclear”. None of
+            this rules time travel in or out: it “does not follow that time travel is physically possible”, and “the only serious proof of the possibility of time travel would be a demonstration of its actuality”. So the puzzle shows only that a story with a path back can be told without
+            contradiction in some models. It says nothing about whether nature allows one.
+          </p>
+          <TimeTravelFieldGuide />
         </div>
       )}
     </div>
