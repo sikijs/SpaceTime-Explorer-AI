@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
+  BUILD_UP_SLIDER,
+  buildUpTimeFigures,
+  gpsClockFigures,
+  lightDistanceKm,
   PRESET_SPEED,
   PRESET_TRIP_YEARS,
   PRESET_SEPARATION_LY,
@@ -345,5 +349,55 @@ describe('how far apart a 10-year trip can leave the mouths', () => {
     }
     expect(over).toEqual(['0.1/3 light-years', '0.1/5 light-years'])
     expect(oneWay).toEqual(['0.1/1 light-year', '0.5/5 light-years'])
+  })
+})
+
+describe('the real forward-time figures stated in the introduction and the Words box (audit, Stage 2)', () => {
+  it('GPS: 45 - 7 = 38 microseconds a day, which light covers in about 11.4 km, and about 0.0139 s a year', () => {
+    const g = gpsClockFigures()
+    expect(g.netMicrosecondsPerDay).toBe(38)
+    expect(g.positionErrorKmAfterOneDay).toBeCloseTo(11.3921, 3)
+    expect(Math.round(g.positionErrorKmAfterOneDay)).toBe(11)
+    expect(g.aheadAfterOneYearSeconds).toBeCloseTo(0.01387, 5)
+    expect(Number(g.aheadAfterOneYearSeconds.toFixed(3))).toBe(0.014)
+  })
+  it('light covers about 300 m in a microsecond and about 0.3 m in a nanosecond', () => {
+    const g = gpsClockFigures()
+    expect(g.lightMetresInOneMicrosecond).toBeCloseTo(299.792458, 6)
+    expect(g.lightMetresInOneNanosecond).toBeCloseTo(0.299792458, 9)
+  })
+  it('light distance scales with time and rejects a non-positive time', () => {
+    expect(lightDistanceKm(2) / lightDistanceKm(1)).toBeCloseTo(2, 12)
+    expect(() => lightDistanceKm(0)).toThrow()
+    expect(() => lightDistanceKm(-1)).toThrow()
+  })
+})
+
+describe('the field guide slider: how long the moving mouth must travel (audit, Stage 3)', () => {
+  it('needs 2.5 years at 0.8 c, about 7.46 at 0.5 c, about 199.5 at 0.1 c and about 1.164 at 0.99 c, for mouths 1 light-year apart', () => {
+    expect(buildUpTimeFigures(0.8).yearsNeeded).toBeCloseTo(2.5, 9)
+    expect(buildUpTimeFigures(0.5).yearsNeeded).toBeCloseTo(1 / (1 - Math.sqrt(0.75)), 9)
+    expect(buildUpTimeFigures(0.5).yearsNeeded).toBeCloseTo(7.4641, 3)
+    expect(buildUpTimeFigures(0.1).yearsNeeded).toBeCloseTo(199.5, 0)
+    expect(buildUpTimeFigures(0.99).yearsNeeded).toBeCloseTo(1.1642, 3)
+  })
+  it('after that many years the offset is exactly 1 year, the light-travel time (the boundary, not yet a closed path)', () => {
+    for (const b of [0.1, 0.5, 0.8, 0.99]) {
+      const f = buildUpTimeFigures(b)
+      expect(clockOffsetYears(b, f.yearsNeeded)).toBeCloseTo(1, 9)
+      expect(f.offsetPerYear * f.yearsNeeded).toBeCloseTo(1, 9)
+      expect(closedPathExists(clockOffsetYears(b, f.yearsNeeded * 1.01), 1)).toBe(true)
+      expect(closedPathExists(clockOffsetYears(b, f.yearsNeeded * 0.99), 1)).toBe(false)
+    }
+  })
+  it('falls as the speed rises, covers the slider range, and rejects speeds of 0 and 1', () => {
+    let last = Infinity
+    for (let b = BUILD_UP_SLIDER.minBeta; b <= BUILD_UP_SLIDER.maxBeta + 1e-9; b += BUILD_UP_SLIDER.step) {
+      const y = buildUpTimeFigures(Number(b.toFixed(2))).yearsNeeded
+      expect(y).toBeLessThan(last)
+      last = y
+    }
+    expect(() => buildUpTimeFigures(0)).toThrow(RangeError)
+    expect(() => buildUpTimeFigures(1)).toThrow(RangeError)
   })
 })

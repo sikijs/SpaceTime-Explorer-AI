@@ -389,3 +389,43 @@ export function tutorFigures() {
     presetOffsetOverLight: preset.offsetOverLight,
   }
 }
+
+// ---- Evidence 2 audit, Stage 2: the real forward-time figures that the introduction and the Words box state. The interface only displays them (CLAUDE.md §9). ----
+// NIST ("Putting Einstein to the Test", read 2026-12-03): GPS clocks fall behind by 7 microseconds a day from their speed and run fast by 45 microseconds a day from weaker gravity, a net of 38 microseconds a day.
+// The speed of light is the SI value. The distance light covers in a time, and a year's worth of the net, are worked here (Ashby, Physics Today 2002, gives "more than 11 km" in a day).
+export const LIGHT_SPEED_KM_PER_S = 299792.458
+export function lightDistanceKm(seconds: number): number {
+  checkPositive(seconds, 'The time')
+  return LIGHT_SPEED_KM_PER_S * seconds
+}
+export function gpsClockFigures() {
+  const speedMicrosecondsPerDay = 7
+  const gravityMicrosecondsPerDay = 45
+  const netMicrosecondsPerDay = gravityMicrosecondsPerDay - speedMicrosecondsPerDay
+  const netSecondsPerDay = netMicrosecondsPerDay * 1e-6
+  return {
+    speedMicrosecondsPerDay,
+    gravityMicrosecondsPerDay,
+    netMicrosecondsPerDay,
+    positionErrorKmAfterOneDay: lightDistanceKm(netSecondsPerDay),
+    aheadAfterOneYearSeconds: netSecondsPerDay * 365,
+    // For the Words box: how far light goes in a microsecond (in metres) and in a nanosecond (in metres).
+    lightMetresInOneMicrosecond: lightDistanceKm(1e-6) * 1000,
+    lightMetresInOneNanosecond: lightDistanceKm(1e-9) * 1000,
+  }
+}
+
+// ---- Evidence 2 audit, Stage 3: the field guide's slider, "How long must the moving mouth travel?" ----
+// With the mouths 1 light-year apart (the page's preset separation), the gap between the clocks must reach 1 year of light-travel time before a path back exists. At a steady speed the gap builds up at the
+// rate 1 - sqrt(1 - beta^2) per year, so the trip needs 1 / (1 - sqrt(1 - beta^2)) years. This is this page's own arithmetic from the twin formula, with the turn-around left out; the 1988 paper
+// (Morris, Thorne and Yurtsever, read 2026-12-03) gives no such formula and no rule comparing the gap with the light-travel time.
+export const BUILD_UP_SLIDER = { minBeta: 0.1, maxBeta: 0.99, step: 0.01 } as const
+export function buildUpTimeFigures(beta: number) {
+  const years = timeForOffsetToReach(beta, PRESET_SEPARATION_LY)
+  return {
+    beta,
+    separationLy: PRESET_SEPARATION_LY,
+    yearsNeeded: years,
+    offsetPerYear: 1 - Math.sqrt(1 - beta * beta),
+  }
+}
