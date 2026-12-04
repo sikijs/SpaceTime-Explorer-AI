@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { fizeauWorked, flashGuess, pionWorked, pictureOne, pictureThree, pictureTwo, speedGuessValue } from '../physics/addingSpeeds'
+import { fizeau1851, fizeauWorked, flashGuess, pionWorked, pictureOne, pictureThree, pictureTwo, speedGuessValue } from '../physics/addingSpeeds'
 import type { TrialPicture } from '../physics/addingSpeeds'
 import { CaptionBlock } from './BlackHoleGrowthPictures'
 import type { LookFor } from './WideBinariesExperiment'
@@ -218,6 +218,7 @@ const P2_H = 400
 
 export function PictureTwo() {
   const pic = pictureTwo()
+  const fz = fizeau1851()
   const sx = (share: number) => 120 + 480 * share
   return (
     <svg viewBox={`0 0 ${P2_W} ${P2_H}`} width="100%" style={svgStyle} role="img" aria-label="Picture 2: light in flowing water, and how much of the water's speed is added to the light">
@@ -256,8 +257,19 @@ export function PictureTwo() {
         </g>
       ))}
       <SvgLines x={sx(1) + 14} y={296} lines={['of v']} fill={MUTED_COLOR} size={10} />
-      <rect x={120} y={328} width={480} height={52} rx={6} fill="none" stroke={GREEN} strokeWidth={2} />
-      <SvgLines x={132} y={348} lines={['Fizeau first measured this in 1851: the light is dragged along by only a fraction', 'of the water’s speed, less than all of it. No number from his paper is drawn here.']} fill={GREEN} size={11} bold />
+      <rect x={120} y={324} width={620} height={66} rx={6} fill="none" stroke={GREEN} strokeWidth={2} />
+      <SvgLines
+        x={132}
+        y={342}
+        lines={[
+          `Fizeau, 1851, from his own paper: water at ${fz.waterSpeedMPerS} m/s in glass tubes ${fz.tubeLengthM} m long.`,
+          `The stripes moved ${fz.observedShift.toFixed(2)} of a stripe’s width; complete carrying would give ${fz.fullDragShift.toFixed(2)} (twice that).`,
+          `Fresnel’s rule gave ${fz.fresnelShift.toFixed(2)}. Divided by ${fz.fullDragShift.toFixed(2)}: observed ${fz.observedFraction.toFixed(2)}, Fresnel ${fz.fresnelFraction.toFixed(3)} (our own division).`,
+        ]}
+        fill={GREEN}
+        size={11}
+        bold
+      />
     </svg>
   )
 }
@@ -265,6 +277,7 @@ export function PictureTwo() {
 export function pictureTwoCaption(): ReactNode {
   const pic = pictureTwo()
   const w = fizeauWorked()
+  const fz = fizeau1851()
   const lookFor: LookFor[] = [
     {
       look: 'the two cyan bars in panel B, and the dashed gap between their ends.',
@@ -289,7 +302,7 @@ export function pictureTwoCaption(): ReactNode {
           <strong>The two cyan bars</strong> are calculated here. The upper one is the everyday sum, which adds all of v to the light’s speed. The lower, darker one is the rule, which adds the fraction {n3(pic.ruleShare)} of v. For example, for water flowing at {w.exampleWaterMPerS} metres per second, the everyday sum adds all {w.exampleWaterMPerS} metres per second to the light’s speed, while the rule adds {n3(pic.ruleShare)} × {w.exampleWaterMPerS} = {(pic.ruleShare * w.exampleWaterMPerS).toFixed(2)} metres per second. <strong>The dashed outline</strong> is the part that the rule does not add.
         </>,
         <>
-          <strong>The green dot and line</strong> are the measurement by Michelson and Morley in 1886: the dot is their value, {n3(pic.measured)} of v, and the short line is their “possible error”, ±{num(pic.measuredGiveOrTake)}, the range in which they thought the true value could lie. <strong>The green box</strong> is Fizeau’s first finding in 1851, in words only.
+          <strong>The green dot and line</strong> are the measurement by Michelson and Morley in 1886: the dot is their value, {n3(pic.measured)} of v, and the short line is their “possible error”, ±{num(pic.measuredGiveOrTake)}, the range in which they thought the true value could lie. <strong>The green box</strong> gives the numbers from Fizeau’s own 1851 paper: how far the stripes of light moved ({fz.observedShift.toFixed(2)} of a stripe’s width), how far they would have moved if the water carried the light completely ({fz.fullDragShift.toFixed(2)}), and what Fresnel’s partial drag predicted ({fz.fresnelShift.toFixed(2)}). The last line divides each by {fz.fullDragShift.toFixed(2)} to turn them into fractions of the water’s speed: that division is ours, not his.
         </>,
       ]}
       worked={
@@ -314,7 +327,7 @@ export function pictureTwoCaption(): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Measured:</strong> Michelson and Morley, 1886, measured the fraction as {n3(pic.measured)} of v with a possible error of ±{num(pic.measuredGiveOrTake)} (read in a typed copy of their paper, whose figures and typeset equations were not seen). Fizeau, 1851, first found that the drag is only a fraction (read in a Wikipedia account; his own paper was not opened). <strong>Calculated here:</strong> the fraction {n3(pic.ruleShare)} of v, from the rule, using n² = 1.78, the value Michelson and Morley used (they print Fresnel’s value as 0.437, a rounding that differs from this page’s {n3(pic.ruleShare)} by 0.001), and von Laue’s 1907 derivation of the same fraction from the rule. <strong>Imagined for the question:</strong> the tube and the arrows, as a sketch.
+          <strong>Measured:</strong> Michelson and Morley, 1886, measured the fraction as {n3(pic.measured)} of v with a possible error of ±{num(pic.measuredGiveOrTake)} (read in a typed copy of their paper, whose figures and typeset equations were not seen). Fizeau, 1851: the stripes moved {fz.observedShift.toFixed(2)} of a stripe’s width, against {fz.fullDragShift.toFixed(2)} for complete carrying and {fz.fresnelShift.toFixed(2)} by Fresnel’s rule (read as page images of the Académie des sciences’ scan of his paper, in French, four of its eight pages; his paper does not print a fraction). <strong>Calculated here:</strong> the fraction {n3(pic.ruleShare)} of v, from the rule, using n² = 1.78, the value Michelson and Morley used (they print Fresnel’s value as 0.437, a rounding that differs from this page’s {n3(pic.ruleShare)} by 0.001), and von Laue’s 1907 derivation of the same fraction from the rule. <strong>Imagined for the question:</strong> the tube and the arrows, as a sketch.
         </>
       }
     />
@@ -455,7 +468,7 @@ export function pictureThreeCaption(stage: number): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Measured:</strong> the green dot is from Alväger, Farley, Kjellman and Wallin, 1964 (a scan of the paper, machine-read: the figures are still to be checked against its pages). <strong>Calculated here:</strong> the two cyan bars in both panels. <strong>Imagined for the question:</strong> the ships of panel B.
+          <strong>Measured:</strong> the green dot is from Alväger, Farley, Kjellman and Wallin, 1964 (a scan of the paper, read as page images on 4 December 2026, so its figures are checked against the page; the pions’ speed is the authors’ own value “according to special relativity”, worked out from the pions’ energy, not timed separately). <strong>Calculated here:</strong> the two cyan bars in both panels. <strong>Imagined for the question:</strong> the ships of panel B.
         </>
       }
     />

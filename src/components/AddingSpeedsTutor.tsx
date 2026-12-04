@@ -1,8 +1,14 @@
 import { useState } from 'react'
+import { AddingSpeedsFieldGuide } from './AddingSpeedsFieldGuide'
 import {
   FLASH_ANSWER_CHOICES,
   SPEED_ANSWER_CHOICES,
+  fermiGrb090510,
+  fizeau1851,
   flashGuessResult,
+  lightTimeNs,
+  paperExtras,
+  paperTiming,
   pionWorked,
   predictionOneAnswerId,
   predictionTwoAnswerId,
@@ -13,7 +19,9 @@ import {
 // Evidence and Imagination, Experiment 3: Part 4, the tutor. The wording is Claude's DRAFT of 2026-10-30, for the owner's approval (CLAUDE.md §28.1). Observe, compare with the predictions, one
 // conceptual question, then the explanation. Every number comes from the physics module (addingSpeeds.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked only in the
 // explanation (CLAUDE.md §12, §13). The tutor does not say that a speed limit "cannot be broken" beyond what the two tests show, and gives no verdict on theories beyond special relativity.
-// Unsourced here: the daily-life comparisons and the reading of the 1964 paper's remark about the material the gamma rays passed through (from a machine-read scan, to be checked).
+// Audit (Gravity 7 pass), Stage 3, owner-approved 2026-12-04 (docs/audit/evidence-and-imagination/03-draft-wording.md, sections 3.1 and 3.2): points 4, 5 and 7 now say what was read (the 1964 paper as page images,
+// Fizeau's paper in part as page images); points 8 to 10 are new (what the 1964 authors say about their own test, from the page images; and NASA's account of the Fermi test, from a helper's reading); the field guide follows.
+// Unsourced here: the daily-life comparisons.
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
 
@@ -21,6 +29,8 @@ interface AddingSpeedsTutorProps {
   shipPrediction: string
   flashPrediction: string
   onExplained?: () => void
+  // For render tests only: start at a later step so that the explanation can be checked without clicking through the questions.
+  initialStep?: TutorStep
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
@@ -33,8 +43,8 @@ const n3 = (x: number) => x.toFixed(3)
 const num = (x: number) => String(Number(x.toFixed(3)))
 const spaced = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
-export function AddingSpeedsTutor({ shipPrediction, flashPrediction, onExplained }: AddingSpeedsTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+export function AddingSpeedsTutor({ shipPrediction, flashPrediction, onExplained, initialStep = 'observe' }: AddingSpeedsTutorProps) {
+  const [tutorStep, setTutorStep] = useState<TutorStep>(initialStep)
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
@@ -51,6 +61,10 @@ export function AddingSpeedsTutor({ shipPrediction, flashPrediction, onExplained
 
   const t = tutorFigures()
   const w = pionWorked()
+  const fz = fizeau1851()
+  const ex = paperExtras()
+  const tm = paperTiming()
+  const fm = fermiGrb090510()
   const shipGuessLabel = SPEED_ANSWER_CHOICES.find((x) => x.id === shipPrediction)!.label
   const shipAnswerLabel = SPEED_ANSWER_CHOICES.find((x) => x.id === predictionOneAnswerId())!.label
   const flashGuessLabel = FLASH_ANSWER_CHOICES.find((x) => x.id === flashPrediction)!.label
@@ -149,20 +163,32 @@ export function AddingSpeedsTutor({ shipPrediction, flashPrediction, onExplained
             <strong>4. What Fizeau’s water tells us.</strong> The everyday sum says that flowing water should carry all of its own speed to the light going through it. In 1851 Fizeau measured that it carries only a fraction. For water, with a refractive index of {num(t.water.n)} (Michelson and Morley used its square, 1.78), the rule gives the
             fraction {n3(t.water.ruleShare)}: the light in still water goes at 1 ÷ {num(t.water.n)} = {n3(t.water.stillWaterSpeed)} c, and the rule adds {n3(t.water.ruleShare)} of the water’s speed to that. In 1886 Michelson and Morley repeated the experiment with longer tubes and measured the fraction as{' '}
             {n3(t.water.measured)}, with a possible error of ±{num(t.water.measuredGiveOrTake)}. The rule’s {n3(t.water.ruleShare)} lies inside that range, and the everyday sum’s 1 does not, so the measurement sides with the rule. Von Laue showed in 1907 that the rule gives this fraction, after the rule had been
-            worked out. Their “possible error” is their own estimate, and I read their paper only as a typed copy.
+            worked out. Their “possible error” is their own estimate, and I read their paper only as a typed copy. Fizeau’s own paper, which I also read in part, prints a shift of {fz.observedShift.toFixed(2)} for water at {fz.waterSpeedMPerS} metres a second, where complete carrying of the light would give {fz.fullDragShift.toFixed(2)}.
           </p>
           <p style={paragraphStyle}>
             <strong>5. What the 1964 test adds.</strong> The pions were moving at {w.a} c. If the gamma ray had been given that speed on top of its own, as the everyday sum says, it would have gone at about {spaced(w.everydayKmPerS)} kilometres per second. It was measured at {spaced(w.measuredKmPerS)} kilometres per second, with a give-or-take of
             {' '}{spaced(w.giveOrTakeKmPerS)}, and light’s speed in the paper is {spaced(w.lightKmPerS)}. The measured speed is {spaced(w.differenceFromLightKmPerS)} kilometres per second from c, less than the give-or-take, so it agrees with c. A source that was almost as fast as its own light did not give the light a head start. The authors also discuss whether the
-            material the gamma rays passed through could have disturbed the result, and argue it could not here (from a machine-read scan, to be checked). One old test never settles everything, which is why this page also uses Fizeau’s.
+            material the gamma rays passed through could have disturbed the result, and argue it could not here (read from the page images of the 1964 paper). One old test never settles everything, which is why this page also uses Fizeau’s.
           </p>
           <p style={paragraphStyle}>
             <strong>6. About the question you were asked.</strong> The everyday sum would give {fmt(t.fastest.everyday)} c, almost twice c. The rule gives {fmt(t.fastest.rule)} c, a little below c, by {fmt(t.fastestBelowC)} c. The two tests above are the evidence that nature follows the rule, not the everyday sum, in the cases that were measured.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-            <strong>7. What is settled, and what the tests do not show.</strong> The rule is part of special relativity, whose other results, like moving clocks counting less time, were tested in the earlier chapters. These two tests are old, they cover a flash of light and a slow stream of water, and the page read them through a Wikipedia account and
-            a machine-read scan. They do not cover speeds that are not along one line. I am not saying more than the tests show. They show that adding speeds follows the rule in these two cases. By themselves they do not say anything about other ways of trying to go faster than light.
+          <p style={paragraphStyle}>
+            <strong>7. What is settled, and what the tests do not show.</strong> The rule is part of special relativity, whose other results, like moving clocks counting less time, were tested in the earlier chapters. These two tests are old, they cover a flash of light and a slow stream of water, and the page read Fizeau’s paper and the 1964 paper as scans, and Michelson and Morley’s as a typed copy. They do not cover speeds that are not along one line. I am not saying more than the tests show. They show that adding speeds follows the rule in these two cases. By themselves they do not say anything about other ways of trying to go faster than light.
           </p>
+          <p style={paragraphStyle}>
+            <strong>8. Why they ran the 1964 test.</strong> The authors say in the first lines of the paper that earlier tests were either not very accurate or open to doubt. They write the source’s effect on the light’s speed as c′ = c + k × v, where v is the source’s speed. The value k = 0 means the source adds nothing, which
+            is what the paper says special relativity requires. On Earth, the best earlier result only showed that k was below about {ex.earthKLimit}, so the source could have added up to a tenth of its own speed. Arguments from the orbits of close double stars gave a far smaller limit, below about a millionth, but the authors say
+            such arguments were open to “different theoretical doubts”. So they made a fast source of gamma rays in the laboratory and timed them. Their result was k = {ex.kInHundredThousandths} ± {ex.kGiveOrTakeInHundredThousandths} in a hundred thousand: zero, within the give-or-take. (Source: the paper, read as page images on 4 December 2026.)
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. What they checked, and a worry they raised themselves.</strong> They timed the gamma rays between two detectors {tm.separationM.toFixed(2)} metres apart, which is the distance light covers in about {Math.round(lightTimeNs(tm.separationM))} billionths of a second. To check the timing they also recorded at two other positions, {ex.checkOffsetM} metres from the first two, and the expected shift of
+            {' '}{Math.round(ex.checkShiftNs)} billionths of a second “is well verified” (they say). The gamma rays also passed through some beryllium, a thin window and about {ex.airPathM} metres of air. The authors note that light passing through material can, in principle, be absorbed and replaced by light re-sent from the material itself, which would spoil a test like this. They worked out that this matters only after about {ex.airLimitKm} kilometres of air, and {ex.airPathM} metres is {(ex.airShareOfLimit * 100).toFixed(1)} percent of that, so they conclude it is a negligible effect here. Other tests of the same principle use different designs; the field guide lists one.
+          </p>
+          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+            <strong>10. Today’s check on the same idea.</strong> A very different test, from space: a gamma-ray burst in a galaxy {fm.distanceBillionLightYears} billion light-years away sent two photons whose energies differ by {fm.energyFactor.toLocaleString('en-US')} times. They arrived about {fm.arrivalGapSeconds} of a second apart, after about {fm.travelBillionYears} billion years of travel (NASA). That tests whether light’s speed depends on its <em>energy</em>, not on its source’s speed, but it is a modern check of the same principle. (Figures from NASA’s page, read by a helper; the paper’s own delay figures were not read.)
+          </p>
+          <AddingSpeedsFieldGuide />
         </div>
       )}
     </div>

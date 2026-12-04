@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
-import { FLASH_ANSWER_CHOICES, SPEED_ANSWER_CHOICES, TESTED, pictureThree, resultsCheckUp, stepsTable } from '../physics/addingSpeeds'
+import { FLASH_ANSWER_CHOICES, SPEED_ANSWER_CHOICES, TESTED, fizeau1851, pictureThree, resultsCheckUp, stepsTable } from '../physics/addingSpeeds'
 import type { Comparison } from '../physics/addingSpeeds'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 3: Part 3, the results (CLAUDE.md §14, "Reading the Results" and "Predictions and the Real Results").
 // Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording is
 // Claude's DRAFT of 2026-10-30, for the owner's approval line by line (CLAUDE.md §28.1). Why the rule has the form it has beyond the short account in Picture 1, and what the two tests show about the
-// speed of light, are left to the tutor (CLAUDE.md §12, §13). The papers behind the numbers are listed at the end (Step 8), after the run: each link was opened on 2026-10-30; the 1964 paper and the 1886 paper were read, NASA's page in part, and Fizeau's and von Laue's papers could not be opened (not linked).
+// speed of light, are left to the tutor (CLAUDE.md §12, §13). The papers behind the numbers are listed at the end (Step 8), after the run: each older link was opened on 2026-10-30. Audit Stage 2 (owner-approved 2026-12-04): the 1964 paper was read as page images, Fizeau's 1851 paper in part as page images, and the new links were opened by a helper on 2026-12-04; von Laue's paper is still not linked.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -46,6 +46,7 @@ function Note({ items }: { items: { label: string; text: ReactNode }[] }) {
 
 export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: string | null; flashGuess: string | null }) {
   const c = resultsCheckUp()
+  const fz = fizeau1851()
   const s = stepsTable()
   const p3 = pictureThree()
   const shipLabel = shipGuess !== null ? (SPEED_ANSWER_CHOICES.find((x) => x.id === shipGuess)?.label ?? '') : ''
@@ -67,9 +68,7 @@ export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: stri
             <strong>Settled:</strong> the rule for adding speeds has been tested, in water in 1851 and with a flash of light from fast particles in 1964. Both tests are old, and this page reports them. It does not report a new result.
           </li>
           <li>
-            <strong>What was read:</strong> a typed copy of Michelson and Morley’s 1886 paper, whose figures and typeset equations were not seen; a Wikipedia account of Fizeau’s experiment (the first part of it); and a scan of the 1964 paper that a computer turned into text, so its figures still need
-            checking against the pages. No other paper was read, and no number from Fizeau’s own paper was read, so none is used.
-          </li>
+            <strong>What was read:</strong> the three pages of the 1964 paper, read as pictures, so its figures are checked against the page; four of the eight pages of Fizeau’s own 1851 paper (the Académie des sciences’ scan, in French), read as pictures; a typed copy of Michelson and Morley’s 1886 paper, whose figures and typeset equations were not seen; and the first part of a Wikipedia account of Fizeau’s experiment. No other paper was read in full.</li>
           <li>
             <strong>Not checked here:</strong> whether the rule has been tested in other ways was not looked up, and the rule itself was checked only against a short account in a Wikipedia article, not a textbook.
           </li>
@@ -156,7 +155,7 @@ export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: stri
             text: (
               <>
                 For the spaceship and its probe, the lab measures {fmt(c.rule)} c, which is {num(c.ruleOverEveryday)} times the everyday sum of {fmt(c.everyday)} c. Run the rule backwards and it returns {fmt(c.probeWorkedBack)} c, the probe’s own speed, so the rule is consistent with itself. In water, the
-                rule adds {num(c.waterRuleShare)} of the water’s speed to the light’s, where the everyday sum would add all of it, and Michelson and Morley measured {num(c.waterMeasured)} (possible error ±{num(c.waterMeasuredGiveOrTake)}), which agrees with the rule and not with the everyday sum. In 1964 the gamma ray was measured at {fmt(c.pionMeasured)} c, give-or-take {fmt(c.pionGiveOrTake)} c, so it sits on c (within that give-or-take) and about
+                rule adds {num(c.waterRuleShare)} of the water’s speed to the light’s, where the everyday sum would add all of it, and Michelson and Morley measured {num(c.waterMeasured)} (possible error ±{num(c.waterMeasuredGiveOrTake)}), which agrees with the rule and not with the everyday sum. Fizeau’s own 1851 paper, read in part, prints a shift of {fz.observedShift.toFixed(2)} against {fz.fullDragShift.toFixed(2)} for complete carrying, about half ({fz.observedFraction.toFixed(2)}; our division), and {fz.fresnelShift.toFixed(2)} by Fresnel’s rule. The table’s numbers are Michelson and Morley’s. In 1964 the gamma ray was measured at {fmt(c.pionMeasured)} c, give-or-take {fmt(c.pionGiveOrTake)} c, so it sits on c (within that give-or-take) and about
                 half of the everyday sum, {fmt(c.pionEveryday)} c. The rule gives c for a flash from every ship in Picture 3, panel B.
               </>
             ),
@@ -167,7 +166,7 @@ export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: stri
           },
           {
             label: 'How sure the numbers are',
-            text: 'the rule’s numbers are exact arithmetic. The 1964 figures are from a scan that a computer turned into text, and still need checking against its pages. The 1886 figures are from a typed copy, and their “possible error” is the authors’ own estimate, not a standard statistical error bar. Fizeau’s own number was not read. The rule itself has been checked here only against a short account in a Wikipedia article, not a textbook.',
+            text: 'the rule’s numbers are exact arithmetic. The 1964 figures were read from the page images of the paper’s scan, so they are checked against the page, but the pions’ speed in it is the authors’ own value “according to special relativity”, worked out from the pions’ energy and not timed separately. The 1886 figures are from a typed copy, and their “possible error” is the authors’ own estimate, not a standard statistical error bar. Fizeau’s own 1851 paper was read in part, as page images, and the water numbers on this page are Michelson and Morley’s. The rule itself has been checked here only against a short account in a Wikipedia article, not a textbook.',
           },
         ]}
       />
@@ -230,20 +229,23 @@ export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: stri
           },
           {
             label: 'How sure the numbers are',
-            text: 'the first row rests on the first part of a Wikipedia article, not on Fizeau’s papers. The second rests on a scan of the 1964 paper that a computer turned into text, whose figures still need checking against its pages. No paper was read in full.',
+            text: 'the first row rests on Michelson and Morley’s 1886 paper (a typed copy, whose figures and equations were not seen) and on Fizeau’s own 1851 paper (the Académie des sciences’ scan, which the author read in French on four of its eight pages). The second row rests on the 1964 paper, whose three pages were read as pictures, so its figures are checked against the page. No specialist has checked the author’s reading, and the 1964 figure for the pions’ speed is the authors’ own value “according to special relativity”, not a separate measurement.',
           },
         ]}
       />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. Each link was opened on 30 October 2026. Only the 1964 paper (a scan) and the 1886 paper (a
-          typed copy) were read for this page. NASA’s page was read in part.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. The links that were here before December 2026 were opened on 30 October 2026. The ones added in December 2026 were opened on 4 December 2026 by a helper, whose summaries have not been checked word for word.
+          The author read the 1964 paper (as page images), part of Fizeau’s paper (as page images, in French) and Michelson and Morley’s paper (a typed copy).
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
             <ExternalLink href="https://doi.org/10.1016/0031-9163(64)91095-9">Alväger, Farley, Kjellman and Wallin, “Test of the second postulate of special relativity in the GeV region”, Physics Letters 12, 260 (1964)</ExternalLink>: the CERN test in Picture 3. This link goes to
             the publisher’s record of the paper.{' '}
             <ExternalLink href="https://docente.unife.it/guido.zavattini/allegati/alvaeger-pl1964.pdf">A scan of the paper</ExternalLink> is kept by a university lecturer; it is the copy read for this page.
+          </li>
+          <li>
+            <ExternalLink href="https://www.academie-sciences.fr/pdf/dossiers/Fizeau/Fizeau_pdf/CR1851_p349.pdf">Fizeau, “Sur les hypothèses relatives à l’éther lumineux…”, Comptes Rendus 33, 349 (1851)</ExternalLink>: Fizeau’s own paper on light in moving water, in Picture 2. It is the Académie des sciences’ scan, <strong>in French</strong>.
           </li>
           <li>
             <ExternalLink href="https://en.wikisource.org/wiki/Influence_of_Motion_of_the_Medium_on_the_Velocity_of_Light">Michelson and Morley, “Influence of motion of the medium on the velocity of light”, American Journal of Science (1886)</ExternalLink>: the repeat of Fizeau’s
@@ -254,7 +256,16 @@ export function AddingSpeedsResults({ shipGuess, flashGuess }: { shipGuess: stri
             cover adding speeds.
           </li>
           <li>
-            <strong>Not linked</strong> (no readable copy could be opened here): Fizeau’s own paper of 1851 (<em>Comptes Rendus</em> 33, 349), and von Laue’s paper of 1907 (<em>Annalen der Physik</em> 328, 989), whose publisher’s page was refused.
+            <ExternalLink href="https://arxiv.org/abs/0908.1832">Fermi GBM/LAT Collaborations, “Testing Einstein’s special relativity with Fermi’s short hard gamma-ray burst GRB090510”, Nature 462, 331 (2009)</ExternalLink> (the abstract page), and{' '}
+            <ExternalLink href="https://www.nasa.gov/universe/fermi-telescope-caps-first-year-with-glimpse-of-space-time">NASA’s “Fermi Telescope Caps First Year With Glimpse of Space-Time”</ExternalLink>: a different test of the same family of ideas. It asks whether light’s speed depends on its energy, not on its source’s speed. Only the abstract page was read, not the paper.
+          </li>
+          <li>
+            <ExternalLink href="https://www.nasa.gov/solar-system/three-ways-to-travel-at-nearly-the-speed-of-light">NASA, “Three Ways to Travel at (Nearly) the Speed of Light”</ExternalLink> and{' '}
+            <ExternalLink href="https://www.energy.gov/science/doe-explainsrelativity">US Department of Energy, “DOE Explains…Relativity”</ExternalLink>: plain pages that say the speed of light in a vacuum cannot be passed and is the same for any observer. Neither explains how to add speeds.{' '}
+            <ExternalLink href="https://bipm.org/en/si-base-units/metre">BIPM, “SI base unit: metre”</ExternalLink> gives the official definition of the metre from the speed of light.
+          </li>
+          <li>
+            <strong>Not linked:</strong> von Laue’s paper of 1907 (<em>Annalen der Physik</em> 328, 989), whose publisher’s page was refused on 30 October 2026 and was not tried again; and Mattingly’s review of tests of the same principles (<em>Living Reviews in Relativity</em> 8, 5, 2005), which turned up in a search and was never opened.
           </li>
         </ul>
       </div>

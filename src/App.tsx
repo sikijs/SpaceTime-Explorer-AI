@@ -351,7 +351,7 @@ function wormholeSummary(): string {
   )
 }
 
-// The chapter summary of Evidence and Imagination Experiment 2 (wording approved by the owner, 2026-10-30). Every number is read from the experiment's physics module, so the text cannot drift from the page.
+// The chapter summary of Evidence and Imagination Experiment 3 (wording approved by the owner, 2026-10-30). Every number is read from the experiment's physics module, so the text cannot drift from the page.
 function addingSpeedsSummary(): string {
   const p1 = asPictureOne()
   const c = asCheckUp()

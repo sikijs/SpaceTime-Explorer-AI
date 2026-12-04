@@ -11,14 +11,21 @@ import {
   TRIAL_DEFAULT_PROBE_SPEED,
   trialPicture,
 } from '../physics/addingSpeeds'
+import { AddingSpeedsFermiFigure } from './AddingSpeedsImages'
 import { AddingSpeedsResults } from './AddingSpeedsResults'
+import { AddingSpeedsWordsBox } from './AddingSpeedsWordsBox'
 import { AddingSpeedsTutor } from './AddingSpeedsTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, probeLabel, trialCaption } from './AddingSpeedsPictures'
 
 // Evidence and Imagination, Experiment 3 (docs/experiments/evidence-and-imagination/03-adding-speeds.md).
-// Steps 2 to 5: the title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 3 and their captions, and (Step 5) the "Now try it yourself" part with its two controls and Drawing A (all in `AddingSpeedsPictures.tsx`), (Step 6) the results (`AddingSpeedsResults.tsx`), and (Step 7) the tutor as Part 4 (`AddingSpeedsTutor.tsx`). The papers list and the chapter summary come in later steps.
-// The introduction's wording and the wording of the two predictions are approved (2026-10-30). The stage lines and the Picture 1 to 3 captions are approved too (2026-10-30). The Part 2 wording and the Drawing A caption are approved too (2026-10-30). The Part 3 results wording is approved too (2026-10-30). The Part 4 tutor wording is Claude's DRAFT of 2026-10-30, for the owner's approval (CLAUDE.md §28.1). Nothing here gives the result of adding 0.5 c and 0.5 c, says what happens when one of the speeds is
-// the speed of light, or gives either test's result, because the predictions and the results ask for them (CLAUDE.md §12). The papers, and NASA's page on the speed of light, are listed only after the run.
+// The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 3 and their captions, "Now try it yourself" with its two controls and
+// Drawing A (all in `AddingSpeedsPictures.tsx`), the results (`AddingSpeedsResults.tsx`, which also holds the papers list) and the tutor as Part 4 (`AddingSpeedsTutor.tsx`). The wording of all of these was approved by the owner on 2026-10-30.
+// Audit (Gravity 7 pass), Stage 1, owner-approved 2026-12-04 (docs/audit/evidence-and-imagination/03-draft-wording.md): Start over from the first screen, the locked-prediction note, the Fermi all-sky picture
+// (`AddingSpeedsImages.tsx`), and Prediction 2's step 2 reworded (the pions' speed is worked out from their energy, as the 1964 paper says "according to special relativity", not measured separately).
+// Stage 2 (owner-approved 2026-12-04): the collapsed "Words and formulas" box (`AddingSpeedsWordsBox.tsx`, its after-run part shown only when the run is complete), four more plain links before Part 1,
+// the "Some new words" line, and the extended rule 3(c) note (searched again on 4 December 2026).
+// Nothing here gives the result of adding 0.5 c and 0.5 c, says what happens when one of the speeds is the speed of light, or gives either test's result, because the predictions and the results ask for them
+// (CLAUDE.md §12). The papers, and NASA's page on the speed of light, are listed only after the run.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -107,7 +114,7 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
           <ol style={{ margin: '0.5rem 0', paddingLeft: '1.25rem' }}>
             <li>In a particle accelerator, very fast particles hit a target. The collisions make neutral pions.</li>
             <li>
-              The pions fly out of the target. The lab measures their speed as {PION_SOURCE_SPEED} c, which is {(PION_SOURCE_SPEED * 100).toFixed(3)} percent of the speed of light: almost as fast as light itself.
+              The pions fly out of the target. From their energy, their speed works out to be {PION_SOURCE_SPEED} c, which is {(PION_SOURCE_SPEED * 100).toFixed(3)} percent of the speed of light: almost as fast as light itself.
             </li>
             <li>
               Each pion falls apart almost at once. One gamma ray (a flash of very energetic light) flies off straight ahead, in the same direction the pion was moving. So the gamma ray is sent out by something that is itself already moving forward
@@ -177,6 +184,12 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
           </ul>
 
           <p style={paragraph}>
+            <strong>Some new words</strong> in the list above and in the “Words and formulas” box below: fraction of c, accelerator, proton synchrotron, detector, GeV. More words appear in the box after the run.
+          </p>
+
+          <AddingSpeedsFermiFigure />
+
+          <p style={paragraph}>
             <strong>Where the question comes from.</strong> The earlier experiments of this site used one idea again and again: how time, length and speed look to observers who move. Speeds are the next thing to look at. Two real tests are on this page: an
             experiment by Hippolyte Fizeau in 1851 on light that passes through flowing water, and an experiment at CERN in 1964 that timed gamma rays from very fast particles. Neither is a new result. They are here because they let you compare the everyday sum
             with what was measured. This page does not give the results until you have made your predictions.
@@ -198,17 +211,30 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and a NASA page about the speed of light, are listed after the run, because
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and plain pages that say what the speed of light does, are listed after the run, because
             they give away the answers to the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
               <ExternalLink href="https://science.nasa.gov/ems/12_gammarays/">NASA Science: Gamma Rays</ExternalLink>: a plain account of what gamma rays are, how they differ from other kinds of light, and where they come from.
             </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/pml/owm/si-units-length">NIST: SI Units – Length</ExternalLink>: why the metre is defined from the speed of light, and what 299,792,458 metres a second means. A plain page.
+            </li>
+            <li>
+              <ExternalLink href="https://home.cern/science/accelerators/how-accelerator-works">CERN: How an accelerator works</ExternalLink>: how electric fields speed particles up and magnets steer them. A plain page.
+            </li>
+            <li>
+              <ExternalLink href="https://home.cern/science/accelerators/proton-synchrotron">CERN: The Proton Synchrotron</ExternalLink>: the machine used for the 1964 test (first run in 1959, a ring of magnets 628 metres round). A short, plain page.
+            </li>
+            <li>
+              <ExternalLink href="https://www.energy.gov/science/henp/articles/precise-measurement-pions-confirms-understanding-fundamental-symmetry">US Department of Energy: Precise Measurement of Pions Confirms Understanding of Fundamental Symmetry</ExternalLink>: says that a neutral pion falls apart into two photons. It is about how long the pion lasts, not about its speed.
+            </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA, CERN or another official source was found for adding speeds, for neutral pions or for how a particle accelerator works, so this page explains them in its own words.
+            We found no plain NASA, ESA, CERN, NIST or Department of Energy page that explains how to add speeds near the speed of light, that explains Fizeau’s water experiment, that explains refractive index in text, or that explains a neutral pion falling apart while it is moving, so this page explains those in its own words. (Searched again on 4 December 2026. The Fizeau and 1964 papers themselves are linked after the run.)
           </p>
+          <AddingSpeedsWordsBox afterRun={done} />
         </div>
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
@@ -248,11 +274,16 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (!recorded && shipGuess === null && flashGuess === null)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your prediction is locked while you try other settings. To change it, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
