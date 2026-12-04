@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import {
+  paperExtras,
+  lightTimeNs,
+  acceleratorHeadOn,
+  ACCELERATOR_FRACTION_OF_C,
+  fermiGrb090510,
+  fizeauAir1851,
+  SPEED_SLIDERS,
+  paperTiming,
+  fizeau1851,
+  MEASURED_GAMMA_SPEED_CM_PER_S,
+  WATER_REFRACTIVE_INDEX,
   combineSpeeds,
   everydaySum,
   gapFromEveryday,
@@ -366,5 +377,110 @@ describe('the tutor', () => {
     expect(t.fastest.rule).toBeCloseTo(0.99995, 5)
     expect(t.fastestBelowC).toBeCloseTo(5.05e-5, 7)
     expect(t.water.ruleShare).toBeCloseTo(0.4382, 4)
+  })
+})
+
+describe('the 1964 paper\u2019s timing (read from the page images, audit Stage 2)', () => {
+  it('the radio-frequency period is 1 / 9.53220 MHz, about 104.908 ns', () => {
+    const t = paperTiming()
+    expect(t.frequencyMHz).toBe(9.5322)
+    expect(t.periodNs).toBeCloseTo(1000 / 9.5322, 9)
+    expect(t.periodNs).toBeCloseTo(104.9076, 3)
+  })
+  it('31.450 m over (period + 0.005 ns) gives the paper\u2019s (2.9977 +/- 0.0004) x 10^10 cm/s', () => {
+    const t = paperTiming()
+    expect(Math.round(t.speedCmPerS / 1e6) / 1e4).toBe(2.9977)
+    expect(Math.round(t.giveOrTakeCmPerS / 1e6) / 1e4).toBe(0.0004)
+    expect(Math.abs(t.speedCmPerS - MEASURED_GAMMA_SPEED_CM_PER_S)).toBeLessThan(0.00005e10)
+  })
+  it('with no shift at all the same distance and period give c, 2.9979 x 10^10 cm/s, so the 0.005 ns shift is what moves the result', () => {
+    const t = paperTiming()
+    expect(Math.round(t.speedIfNoShiftCmPerS / 1e6) / 1e4).toBe(2.9979)
+    expect(t.speedIfNoShiftCmPerS).toBeGreaterThan(t.speedCmPerS)
+  })
+  it('the give-or-take of 0.013 ns on a 104.9 ns interval is about 0.012 percent', () => {
+    const t = paperTiming()
+    expect((t.giveOrTakeCmPerS / t.speedCmPerS) * 100).toBeCloseTo((0.013 / 104.912) * 100, 4)
+  })
+})
+
+describe('Fizeau\u2019s own printed shifts (1851, audit Stage 2)', () => {
+  it('the observed shift is exactly half of the full-drag shift: 0.46 / 0.92 = 0.50', () => {
+    const f = fizeau1851()
+    expect(f.observedShift).toBe(0.46)
+    expect(f.fullDragShift).toBe(0.92)
+    expect(f.observedFraction).toBeCloseTo(0.5, 12)
+  })
+  it('Fresnel\u2019s shift of 0.40 is 0.4348 of the full drag, within 0.005 of the rule\u2019s 0.438 for n squared = 1.78', () => {
+    const f = fizeau1851()
+    expect(f.fresnelFraction).toBeCloseTo(0.4348, 4)
+    expect(Math.abs(f.fresnelFraction - fresnelDragCoefficient(WATER_REFRACTIVE_INDEX))).toBeLessThan(0.005)
+    expect(f.fresnelFraction).not.toBeCloseTo(fresnelDragCoefficient(WATER_REFRACTIVE_INDEX), 4)
+  })
+})
+
+describe('Stage 3 figures: light time, the 1964 paper\u2019s extras, Fizeau\u2019s tubes and air, accelerators, Fermi and the sliders', () => {
+  it('light crosses 1 m in 3.3356 ns, 4.5 m in 15.01 ns (the paper\u2019s \u00b115 ns check) and 31.45 m in about 104.9 ns (its 1/f)', () => {
+    expect(lightTimeNs(1)).toBeCloseTo(1e9 / 299792458, 9)
+    expect(lightTimeNs(1)).toBeCloseTo(3.3356, 4)
+    expect(lightTimeNs(4.5)).toBeCloseTo(15.01, 2)
+    expect(lightTimeNs(31.45)).toBeCloseTo(104.9, 1)
+    expect(Math.abs(lightTimeNs(31.45) - paperTiming().periodNs)).toBeLessThan(0.1)
+  })
+  it('the paper\u2019s extras: earlier limits 0.1 and 10^-6, k = -3 +/- 13 in a hundred thousand, 60 m of air against a 5 km limit (1.2 percent)', () => {
+    const e = paperExtras()
+    expect(e.earthKLimit).toBe(0.1)
+    expect(e.doubleStarKLimit).toBe(1e-6)
+    expect(e.kInHundredThousandths).toBe(-3) // exact, because the page prints it as it is
+    expect(e.kGiveOrTakeInHundredThousandths).toBe(13)
+    expect(e.airPathM).toBe(60)
+    expect(e.airLimitKm).toBe(5)
+    expect(e.airShareOfLimit).toBeCloseTo(0.012, 12)
+    expect(e.checkOffsetM).toBe(4.5)
+    expect(e.checkShiftNs).toBeCloseTo(15.01, 2)
+  })
+  it('Fizeau\u2019s tubes, water speed and counts as printed, the double shift is twice the one-way shift, and the air test saw no shift', () => {
+    const f = fizeau1851()
+    expect(f.tubeLengthM).toBe(1.487)
+    expect(f.tubeDiameterMm).toBe(5.3)
+    expect(f.waterSpeedMPerS).toBe(7.069)
+    expect(f.observations).toBe(19)
+    expect(f.oneWayShift).toBe(0.23)
+    expect(2 * f.oneWayShift).toBeCloseTo(f.observedShift, 12)
+    const a = fizeauAir1851()
+    expect(a).toEqual({ airSpeedMPerS: 25, fullDragShift: 0.82, fresnelShift: 0.000465, observed: 'no noticeable shift' })
+  })
+  it('head-on at 99.99999896 percent of c each: the shortfall from c is 5.4e-17 (exact form), not lost to rounding, and the everyday sum is almost 2 c', () => {
+    const h = acceleratorHeadOn()
+    expect(ACCELERATOR_FRACTION_OF_C).toBe(0.9999999896)
+    expect(h.percentOfC).toBeCloseTo(99.99999896, 8)
+    expect(h.oneMinusBeta).toBeCloseTo(1.04e-8, 12)
+    expect(h.shortfall).toBeCloseTo(5.4e-17, 18)
+    expect(h.oneMinusBetaSquared).toBeCloseTo(1.08e-16, 18)
+    expect(h.onePlusBetaSquared).toBeCloseTo(2, 6)
+    expect(h.shortfall).toBeCloseTo(h.oneMinusBetaSquared / h.onePlusBetaSquared, 25)
+    expect(h.shortfall).toBeGreaterThan(0)
+    // the direct arithmetic agrees to within its own rounding (about 1e-16), but cannot show the shortfall itself
+    expect(Math.abs(combineSpeeds(h.beta, h.beta) - h.relative)).toBeLessThan(1e-15)
+    expect(h.everyday).toBeCloseTo(1.9999999792, 9)
+  })
+  it('the head-on shortfall equals (1 - b)^2 / (1 + b^2) for a speed that rounding can show: b = 0.9 gives 0.01 / 1.81', () => {
+    expect(1 - combineSpeeds(0.9, 0.9)).toBeCloseTo(0.01 / 1.81, 12)
+  })
+  it('the Fermi figures are NASA\u2019s: 7.3 billion light-years, a factor of a million in energy, 0.9 s apart, about 7 billion years', () => {
+    expect(fermiGrb090510()).toEqual({ distanceBillionLightYears: 7.3, energyFactor: 1e6, arrivalGapSeconds: 0.9, travelBillionYears: 7 })
+  })
+  it('the sliders stop the ship short of c and let the probe reach it, and every slider setting gives the rule\u2019s result, below c unless the probe is light', () => {
+    expect(SPEED_SLIDERS.ship.max).toBeLessThan(1)
+    expect(SPEED_SLIDERS.probe.max).toBe(1)
+    for (const ship of [0, 0.37, 0.5, 0.99]) {
+      for (const probe of [0, 0.62, 0.99, 1]) {
+        const t = trialPicture(ship, probe)
+        expect(t.rule).toBeCloseTo((ship + probe) / (1 + ship * probe), 12)
+        expect(t.top).toBeCloseTo(ship + probe, 12)
+        if (probe < 1) expect(t.rule).toBeLessThan(1)
+        else expect(t.rule).toBeCloseTo(1, 12)
+      }
+    }
   })
 })
