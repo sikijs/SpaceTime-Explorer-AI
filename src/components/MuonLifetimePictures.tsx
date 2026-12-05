@@ -2,7 +2,11 @@ import type { ReactNode } from 'react'
 import {
   HEIGHT_CHOICES,
   MOUNT_BETA,
+  MOUNT_BACKGROUND_SEA_PER_HOUR,
+  MOUNT_BACKGROUND_TOP_PER_HOUR,
+  MOUNT_COUNT_SEA_GIVE_OR_TAKE,
   MOUNT_COUNT_SEA_PER_HOUR,
+  MOUNT_COUNT_TOP_GIVE_OR_TAKE,
   MOUNT_COUNT_TOP_PER_HOUR,
   MOUNT_HEIGHT_M,
   REST_LIFETIME_US,
@@ -14,8 +18,11 @@ import {
   flightTimeUs,
   lifetimeGuessValueUs,
   mountCountedShare,
+  mountCountedShareGiveOrTake,
   mountModelEverydayShare,
   mountModelSlowClockShare,
+  mountNetCountSea,
+  mountNetCountTop,
   mountPictureThree,
   ringBeta,
   ringPredictedLifetimeUs,
@@ -27,7 +34,7 @@ import { CaptionBlock } from './BlackHoleGrowthPictures'
 import type { LookFor } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 4: Picture 1 (the decay clock at rest, and the fall from Mount Washington), Picture 2 (the ring) and Picture 3 (the same fall as a muon would describe it),
-// with their captions. The wording is Claude's DRAFT of 2026-10-31, for the owner's approval (CLAUDE.md §28.1). Every number drawn or written here is read from the physics module (CLAUDE.md §9);
+// with their captions. The wording was approved by the owner on 2026-10-31 (CLAUDE.md §28.1). Every number drawn or written here is read from the physics module (CLAUDE.md §9);
 // this file only draws it (the pixel positions on the rulers are the only arithmetic done here). Colours: cyan is calculated here, green is measured, pink is imagined for the question, and white is
 // always the learner's guess (CLAUDE.md §14). Nothing here names the factor by which a moving muon's lifetime is lengthened, or says why the numbers differ (CLAUDE.md §12): that is the tutor's.
 
@@ -91,6 +98,7 @@ export function PictureOne({ stage, shareGuessId }: { stage: number; shareGuessI
   const everyday = mountModelEverydayShare()
   const slow = mountModelSlowClockShare()
   const counted = mountCountedShare()
+  const countedGiveOrTake = mountCountedShareGiveOrTake()
   const guess = shareGuessId === null ? null : shareGuessValue(shareGuessId)
   const guessX = guess === null ? 0 : bx(guess)
   const boxW = 230
@@ -138,7 +146,11 @@ export function PictureOne({ stage, shareGuessId }: { stage: number; shareGuessI
               <line x1={bx(slow * 100)} y1={238} x2={bx(slow * 100)} y2={300} stroke={CYAN} strokeWidth={3} />
               <SvgLines x={bx(slow * 100) + 4} y={228} lines={['calculated, lifetime as special', `relativity gives it: ${n1(slow * 100)} of every 100`]} fill={CYAN} size={10} bold anchor="end" />
               <line x1={bx(counted * 100)} y1={300} x2={bx(counted * 100)} y2={332} stroke={GREEN} strokeWidth={3} />
-              <SvgLines x={bx(counted * 100) + 4} y={352} lines={['measured (Frisch and Smith, 1962):', `${MOUNT_COUNT_SEA_PER_HOUR} of ${MOUNT_COUNT_TOP_PER_HOUR} counted = ${n1(counted * 100)} of every 100`]} fill={GREEN} size={10} bold anchor="end" />
+              {/* The paper's own give-or-take, as a short bar through the green mark. */}
+              <line x1={bx((counted - countedGiveOrTake) * 100)} y1={316} x2={bx((counted + countedGiveOrTake) * 100)} y2={316} stroke={GREEN} strokeWidth={2} />
+              <line x1={bx((counted - countedGiveOrTake) * 100)} y1={311} x2={bx((counted - countedGiveOrTake) * 100)} y2={321} stroke={GREEN} strokeWidth={2} />
+              <line x1={bx((counted + countedGiveOrTake) * 100)} y1={311} x2={bx((counted + countedGiveOrTake) * 100)} y2={321} stroke={GREEN} strokeWidth={2} />
+              <SvgLines x={bx(counted * 100) + 4} y={352} lines={['measured (Frisch and Smith, 1963 paper):', `${n1(counted * 100)} of every 100, give-or-take ${n1(countedGiveOrTake * 100)}`]} fill={GREEN} size={10} bold anchor="end" />
             </g>
           )}
           {guess !== null && <GuessBox x={boxX} y={392} w={boxW} lines={['YOUR GUESS (Prediction 1):', `${guess} of every 100 still alive`]} fromX={guessX} fromY={338} />}
@@ -171,7 +183,7 @@ export function pictureOneCaption(stage: number): ReactNode {
             ? [
                 {
                   look: 'the green mark below the ruler, labelled “measured”.',
-                  means: `Frisch and Smith counted ${MOUNT_COUNT_TOP_PER_HOUR} muons an hour on the mountain top and ${MOUNT_COUNT_SEA_PER_HOUR} an hour at sea level. That is ${MOUNT_COUNT_SEA_PER_HOUR} ÷ ${MOUNT_COUNT_TOP_PER_HOUR} = ${n2(counted)}, so about ${n1(counted * 100)} muons out of every 100.`,
+                  means: `Frisch and Smith averaged ${MOUNT_COUNT_TOP_PER_HOUR} muons an hour on the mountain top (the “give-or-take” of ${MOUNT_COUNT_TOP_GIVE_OR_TAKE} means the true average could be about that much higher or lower) and ${MOUNT_COUNT_SEA_PER_HOUR} (give-or-take ${MOUNT_COUNT_SEA_GIVE_OR_TAKE}) an hour at sea level. Some of each count was not from the muons they wanted, so they took off ${MOUNT_BACKGROUND_TOP_PER_HOUR} and ${MOUNT_BACKGROUND_SEA_PER_HOUR} an hour. That leaves ${mountNetCountSea()} ÷ ${mountNetCountTop()} = ${n2(counted)}, so about ${n1(counted * 100)} muons out of every 100, give-or-take ${n1(mountCountedShareGiveOrTake() * 100)}. The short bar through the green mark shows that give-or-take.`,
                   matters: 'this is the only mark that comes from real counting. The cyan marks are calculations. The green mark tells you what nature actually did.',
                 },
                 {
@@ -240,7 +252,7 @@ export function pictureOneCaption(stage: number): ReactNode {
           {stage >= 3 && (
             <>
               {' '}
-              <strong>Measured:</strong> the counts of {MOUNT_COUNT_TOP_PER_HOUR} and {MOUNT_COUNT_SEA_PER_HOUR} muons an hour, by Frisch and Smith in 1962. The page has these figures from a published account of the paper, not from the paper itself. <strong>Imagined for the question:</strong> the steady fall of one muon at {MOUNT_BETA} c.
+              <strong>Measured:</strong> the counts of {MOUNT_COUNT_TOP_PER_HOUR} and {MOUNT_COUNT_SEA_PER_HOUR} muons an hour, by Frisch and Smith in 1962, with the background counts taken off as the paper does. The page has these figures from the paper itself (published in 1963), read from a scan. <strong>Imagined for the question:</strong> the steady fall of one muon at {MOUNT_BETA} c.
             </>
           )}
           {stage < 3 && (
@@ -473,7 +485,7 @@ export function pictureThreeCaption(): ReactNode {
 }
 
 // ---- Drawing A: the learner's trial values (Part 2). No guess marks: the guesses never change it. ----
-// Wording: Claude's DRAFT of 2026-10-31, for the owner's approval (CLAUDE.md §28.1). Every number comes from `trialTrip` in the physics module.
+// Wording approved by the owner on 2026-10-31 (CLAUDE.md §28.1). Every number comes from `trialTrip` in the physics module.
 export type TrialTrip = ReturnType<typeof trialTrip>
 const A_W = 760
 const A_H = 440

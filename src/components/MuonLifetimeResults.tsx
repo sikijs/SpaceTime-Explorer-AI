@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { LIFETIME_ANSWER_CHOICES, MOUNT_BETA, MOUNT_COUNT_SEA_PER_HOUR, MOUNT_COUNT_TOP_PER_HOUR, MOUNT_HEIGHT_M, SHARE_ANSWER_CHOICES, TESTED, resultsCheckUp, shareAfterLifetimes, stepsTable } from '../physics/muonLifetime'
+import { LIFETIME_ANSWER_CHOICES, MOUNT_BETA, MOUNT_BETA_IN_FLIGHT_AVERAGE, MOUNT_COUNT_SEA_GIVE_OR_TAKE, MOUNT_COUNT_SEA_PER_HOUR, MOUNT_COUNT_TOP_GIVE_OR_TAKE, MOUNT_COUNT_TOP_PER_HOUR, MOUNT_HEIGHT_M, SHARE_ANSWER_CHOICES, TESTED, mountNetCountSea, mountNetCountTop, resultsCheckUp, shareAfterLifetimes, stepsTable } from '../physics/muonLifetime'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 4: Part 3, the results (CLAUDE.md §14, "Reading the Results" and "Predictions and the Real Results").
 // Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording is
-// Claude's DRAFT of 2026-10-31, for the owner's approval line by line (CLAUDE.md §28.1). Why a moving muon's lifetime is longer, and what the two tests show about it, are left to the tutor
+// Wording approved by the owner line by line on 2026-10-31 (CLAUDE.md §28.1). Why a moving muon's lifetime is longer, and what the two tests show about it, are left to the tutor
 // (CLAUDE.md §12, §13). The papers behind the numbers are listed at the end (Step 8), after the run: each link was opened on 2026-10-31; the Frisch and Smith page was refused and is not linked.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -65,10 +65,10 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
             <strong>Settled:</strong> muons that are moving have been timed in two old tests, one on a mountain in 1962 and one in a storage ring at CERN in 1977, and the results agree with special relativity. These tests are old. This page reports them. It does not report a new result.
           </li>
           <li>
-            <strong>What was read:</strong> the Particle Data Group’s page for the muon’s lifetime at rest, the abstract of the CERN paper, and Wikipedia’s account of the mountain test. Neither original paper was read in full. The mountain test’s figures are from Wikipedia’s account, not from the paper.
+            <strong>What was read:</strong> the Particle Data Group’s page for the muon’s lifetime at rest, the abstract of the CERN ring paper, Frisch and Smith’s 1963 paper on the mountain test (its text read from a scan on 5 December 2026, with the key figures checked on the page images), the abstract of Rossi and Hall’s 1941 paper, and the plain pages listed below. Earlier versions of this page took the mountain figures from Wikipedia’s account of the paper, which differs from the paper in places (it gave 1,917 m and 412 muons an hour at sea level, where the paper gives 1,907 m and an average of 408). The CERN ring paper and Rossi and Hall’s paper were read only as abstracts.
           </li>
           <li>
-            <strong>Not checked here:</strong> how muons are made and how high up, beyond one educational page; and other tests of the same idea, which were not looked up.
+            <strong>Not checked here:</strong> how muons are made and how high up, beyond the plain pages from CERN and the Department of Energy and one educational page; the full text of the CERN ring paper and of Rossi and Hall’s paper; and whether the scan of the mountain paper matches the printed journal.
           </li>
         </ul>
       </div>
@@ -99,14 +99,14 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           [
             'Mountain: muons alive at sea level, lifetime unchanged (calculated here)',
             `${n1(c.mount.everyday * 100)} of every 100`,
-            `counted at sea level: ${n1(c.mount.counted * 100)} of every 100 (${MOUNT_COUNT_SEA_PER_HOUR} ÷ ${MOUNT_COUNT_TOP_PER_HOUR})`,
+            `counted at sea level: ${n1(c.mount.counted * 100)} of every 100, give-or-take ${n1(c.mount.countedGiveOrTake * 100)} (${mountNetCountSea()} ÷ ${mountNetCountTop()}, the paper’s figure)`,
             `${cap(c.mount.everydayVersusCounted)}: the count is ${n1(c.mount.countedOverEveryday)} times as large.`,
           ],
           [
             `Mountain: muons alive at sea level, longer lifetime (calculated here)${tag1}`,
             `${n1(c.mount.slow * 100)} of every 100`,
-            `counted at sea level: ${n1(c.mount.counted * 100)} of every 100`,
-            `${cap(c.mount.slowVersusCounted)}, by ${n1(Math.abs(c.mount.slowMinusCountedPer100))} of every 100. The calculation is simpler than the real test (it ignores muons slowing down on the way), so the page does not say how big a difference to expect.`,
+            `counted at sea level: ${n1(c.mount.counted * 100)} of every 100, give-or-take ${n1(c.mount.countedGiveOrTake * 100)}`,
+            `${cap(c.mount.slowVersusCounted)}, by ${n1(Math.abs(c.mount.slowMinusCountedPer100))} of every 100, which is about ${n1(Math.abs(c.mount.slowMinusCountedInGiveOrTakes))} times the paper’s give-or-take. The calculation is simpler than the real test (it ignores muons slowing down on the way), so the page does not say how big a difference to expect.`,
           ],
           [
             'Mountain: the paper’s factor for how much longer a moving muon lasts',
@@ -169,7 +169,7 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           },
           {
             label: 'How sure the numbers are',
-            text: `the calculated numbers are exact arithmetic for the page’s simple model. The count of ${MOUNT_COUNT_TOP_PER_HOUR} and ${MOUNT_COUNT_SEA_PER_HOUR} muons an hour is from Wikipedia’s account of the mountain test, not from the paper. The ring’s figures are from the CERN paper’s abstract. The model is simpler than the real mountain test, so its ${n1(c.mount.slow * 100)} is not meant to match the count exactly.`,
+            text: `the calculated numbers are exact arithmetic for the page’s simple model. The counts of ${MOUNT_COUNT_TOP_PER_HOUR} (give-or-take ${MOUNT_COUNT_TOP_GIVE_OR_TAKE}) and ${MOUNT_COUNT_SEA_PER_HOUR} (give-or-take ${MOUNT_COUNT_SEA_GIVE_OR_TAKE}) muons an hour are the averages in Frisch and Smith’s paper, read from a scan. The paper’s own “statistical” give-or-take covers chance only, and the authors add that their overall error is probably somewhat greater. The ring’s figures are from the CERN paper’s abstract. The model is simpler than the real mountain test: it uses one steady speed, ${MOUNT_BETA} c, which is the speed of the muons at the top, while the paper gives an average of about ${MOUNT_BETA_IN_FLIGHT_AVERAGE} c once the slowing in the air is allowed for (this model would give ${n1(c.mount.slowAtInFlightSpeed * 100)} of every 100 at that speed). So its ${n1(c.mount.slow * 100)} is not meant to match the count exactly.`,
           },
         ]}
       />
@@ -233,19 +233,32 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           },
           {
             label: 'How sure the numbers are',
-            text: 'the rest lifetime is from the Particle Data Group’s listing. The mountain count is second-hand, from Wikipedia’s account. The ring figures are from the CERN paper’s abstract. No paper was read in full.',
+            text: 'the rest lifetime is from the Particle Data Group’s listing. The mountain count is from Frisch and Smith’s paper, read from a scan. The ring figures are from the CERN paper’s abstract only.',
           },
         ]}
       />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. Each link was opened on 31 October 2026. Only the abstracts of the CERN and MuLan papers, and the Particle Data Group’s
-          listing, were read for this page. No paper was read in full.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. The links marked “read in a browser” were opened and read in full on 5 December 2026. The others were opened on 31 October 2026, and
+          of those only the abstracts of the CERN ring and MuLan papers, and the Particle Data Group’s listing, were read. Frisch and Smith’s paper was read from a scan.
         </p>
+        <p style={{ margin: '0.5rem 0 0.25rem', fontWeight: 'bold' }}>The tests and the numbers</p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+          <li>
+            <ExternalLink href="https://web.archive.org/web/2023/https://web.mit.edu/8.13/8.13c/references-fall/muons/frisch-smith-1963.pdf">Frisch and Smith, “Measurement of the Relativistic Time Dilation Using μ-Mesons”, American Journal of Physics 31, 342 (1963)</ExternalLink>: the mountain test in Picture 1 and Table 1. This link goes to a scan of the whole paper on the Internet Archive (a copy of a teaching file kept by a university), because the journal’s own page refuses automatic requests. It is a scan, so some figures are hard to read. The mountain figures on this page were read from it on 5 December 2026.
+          </li>
+          <li>
+            <ExternalLink href="https://archive.org/details/TimeDilation">“Time Dilation: An Experiment with Mu-Mesons” (film, 1963, Internet Archive)</ExternalLink>: a 36-minute teaching film in which Frisch and Smith run the mountain experiment, on top of Mount Washington and at MIT in Cambridge, Massachusetts. Its page (read in a browser) says the rights are held by the Education Development Center. The film itself was not played for this page.
+          </li>
+          <li>
+            <ExternalLink href="http://web.archive.org/web/20260919024254/https://journals.aps.org/pr/abstract/10.1103/PhysRev.59.223">Rossi and Hall, “Variation of the Rate of Decay of Mesotrons with Momentum”, Physical Review 59, 223 (1941)</ExternalLink>: the first test. This link goes to a copy on the Internet Archive of the publisher’s abstract page (read in a browser). The abstract says that the softer group of mesotrons (the old name for muons) fell apart about three times faster than the more penetrating group, as the change in rate of a moving clock predicts, and gives a lifetime of 2.4 ± 0.3 millionths of a second. The full text is behind a subscription and was not read.
+          </li>
           <li>
             <ExternalLink href="https://www.nature.com/articles/268301a0">Bailey, Borer, Combley and others, “Measurements of relativistic time dilatation for positive and negative muons in a circular orbit”, Nature 268, 301 (1977)</ExternalLink>: the CERN ring test in Picture 2 and Table 1. This link goes to the
             publisher’s page, which shows the abstract. The rest of the paper is behind a subscription and was not read.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2406.05150">Lobo, Pfeifer and Morais, “Experimental Bounds on Deformed Muon Lifetime Dilation”, Physics Letters B 866 (2025), arXiv:2406.05150</ExternalLink>: a recent paper that uses the lifetimes measured in the CERN ring to ask whether the effect changes at the very highest energies. Its abstract (read in a browser) says it sets a first limit of this kind. Only the abstract was read in a browser; the journal’s own page was not opened.
           </li>
           <li>
             <ExternalLink href="https://pdglive.lbl.gov/view/S004T">Particle Data Group, the muon’s mean life</ExternalLink>: the listing that gives the average lifetime of a muon at rest, {n4(c.rest.us)} µs, used throughout this page. The group collects published measurements, and each entry names the experiment it comes from.
@@ -253,14 +266,29 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           <li>
             <ExternalLink href="https://arxiv.org/abs/2108.09182">The MuLan collaboration, “Mulan: a part-per-million measurement of the muon lifetime and determination of the Fermi constant” (arXiv, 2021)</ExternalLink>: the experiment that gives most of the weight to the lifetime at rest. This link goes to the abstract. The paper was not read.
           </li>
+        </ul>
+        <p style={{ margin: '0.75rem 0 0.25rem', fontWeight: 'bold' }}>Plainer pages from official sources (all read in a browser)</p>
+        <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
-            <ExternalLink href="https://hyperphysics.gsu.edu/hbase/Particles/muonatm.html">HyperPhysics, “Atmospheric Muons” (Georgia State University)</ExternalLink>: an educational page that says most muons are thought to be made at about 15,000 metres. It is not an official source and gives no measurement, so this page calls 15 km “typical”.
+            <ExternalLink href="https://www.energy.gov/science/doe-explainsmuons">U.S. Department of Energy: DOE Explains…Muons</ExternalLink> (updated 16 March 2026): a plain page on muons. It says muons weigh more than 207 times as much as electrons, that they exist for only 2.2 microseconds before they decay, and that muons made in the air “constantly hit every inch of the Earth’s surface”.
           </li>
           <li>
-            <strong>Not linked</strong> (no readable copy could be opened here): Frisch and Smith’s paper on the mountain test, “Measurement of the Relativistic Time Dilation Using μ-Mesons”, American Journal of Physics 31, 342 (1963), whose publisher’s page was refused on 31 October 2026. The counts of {MOUNT_COUNT_TOP_PER_HOUR} and {MOUNT_COUNT_SEA_PER_HOUR} muons an hour on this page come
-            from Wikipedia’s account of the test, not from the paper.
+            <ExternalLink href="https://home.cern/science/physics/cosmic-rays-particles-outer-space">CERN: Cosmic rays, particles from outer space</ExternalLink>: how cosmic rays hit the upper air and make pions, and how the charged pions “can swiftly decay, emitting particles called muons”. It also says that about one muon a second passes through a volume the size of a person’s head.
+          </li>
+          <li>
+            <ExternalLink href="https://www.energy.gov/science/doe-explainsrelativity">U.S. Department of Energy: DOE Explains…Relativity</ExternalLink> (updated 6 November 2026): a plain page on relativity that works through the muon puzzle with the same idea as this page, with figures of its own (a muon “should travel only 0.4 miles”, and about 16 miles with time dilation). It uses a factor of about 40, where the mountain muons on this page have a factor of 10, so its numbers do not match the tables here.
+          </li>
+          <li>
+            <ExternalLink href="https://news.fnal.gov/2025/06/muon-g-2-most-precise-measurement-of-muon-magnetic-anomaly/">Fermilab: Muon g-2 announces most precise measurement of the magnetic anomaly of the muon</ExternalLink> (3 June 2025): the final result of a muon experiment in a storage ring, to 127 parts per billion. It measures the muon’s tiny wobble, not its lifetime, and does not mention time dilation, so it is not a test of what this page is about.
+          </li>
+          <li>
+            <ExternalLink href="https://hyperphysics.gsu.edu/hbase/Particles/muonatm.html">HyperPhysics, “Atmospheric Muons” (Georgia State University)</ExternalLink>: an educational page that says most muons are thought to be made at about 15,000 metres. It is not an official source and gives no measurement, so this page calls 15 km “typical”. (Opened 31 October 2026.)
           </li>
         </ul>
+        <p style={{ margin: '0.75rem 0 0', fontSize: '0.875rem' }}>
+          <strong>Not linked, and why.</strong> The journal’s own pages for Frisch and Smith and for Rossi and Hall refused automatic requests on 5 December 2026 (the page for the mountain paper also on 31 October), so copies are linked instead. No plain page from an official source was found that explains
+          a storage ring or the ring’s lifetime of about 64 millionths of a second, so the introduction explains the ring in its own words.
+        </p>
       </div>
     </div>
   )

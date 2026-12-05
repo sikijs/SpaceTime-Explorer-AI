@@ -1,9 +1,23 @@
 import { useState } from 'react'
+import { MuonLifetimeFieldGuide } from './MuonLifetimeFieldGuide'
 import {
   LIFETIME_ANSWER_CHOICES,
+  MOUNT_BACKGROUND_SEA_PER_HOUR,
+  MOUNT_BACKGROUND_TOP_PER_HOUR,
   MOUNT_BETA,
+  MOUNT_COUNT_SEA_GIVE_OR_TAKE,
+  MOUNT_COUNT_SEA_PER_HOUR,
+  MOUNT_COUNT_TOP_GIVE_OR_TAKE,
+  MOUNT_COUNT_TOP_PER_HOUR,
   MOUNT_HEIGHT_M,
+  MOUNT_HOURS_SEA,
+  MOUNT_HOURS_TOP,
   REST_LIFETIME_US,
+  ROSSI_HALL_LIFETIME_GIVE_OR_TAKE_US,
+  ROSSI_HALL_LIFETIME_US,
+  mountCountedShareGiveOrTake,
+  mountNetCountSea,
+  mountNetCountTop,
   SHARE_ANSWER_CHOICES,
   lifetimeGuessResult,
   predictionOneAnswerId,
@@ -12,7 +26,7 @@ import {
   tutorFigures,
 } from '../physics/muonLifetime'
 
-// Evidence and Imagination, Experiment 4: Part 4, the tutor. The wording is Claude's DRAFT of 2026-10-31, for the owner's approval (CLAUDE.md §28.1). Observe, compare with the predictions, one
+// Evidence and Imagination, Experiment 4: Part 4, the tutor. The wording was approved by the owner on 2026-10-31 (CLAUDE.md §28.1). Observe, compare with the predictions, one
 // conceptual question, then the explanation. Every number comes from the physics module (muonLifetime.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked only in the explanation
 // (CLAUDE.md §12, §13). The tutor does not claim more than the two old tests show, and says plainly that the page's model is simpler than the real tests.
 // Unsourced here: the "timed directly, not counted at two heights" remark about the ring, and the daily-life comparisons.
@@ -158,10 +172,25 @@ export function MuonLifetimeTutor({ shareGuess, lifetimeGuess, onExplained }: Mu
             <strong>6. About the question you were asked.</strong> At {t.half.beta} c the fall takes {n2(t.half.tripUs)} µs and the lifetime is {n2(t.half.slowClockLifetimeUs)} µs, so the trip is {n2(t.half.tripUs / t.half.slowClockLifetimeUs)} lifetimes and {n2(t.half.slowClockShare * 100)} of every 100 arrive. At {MOUNT_BETA} c the trip takes {n2(t.fast.tripUs)} µs and the lifetime is {n1(t.fast.slowClockLifetimeUs)} µs,
             so the trip is {n2(t.fast.tripUs / t.fast.slowClockLifetimeUs)} lifetimes and {n1(t.fast.slowClockShare * 100)} of every 100 arrive. Two things help the faster group. Its trip is about {n1(t.tripShorterBy)} times shorter, and its lifetime is about {n1(t.lifetimeLongerBy)} times longer. Of the two, the longer lifetime does more.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-            <strong>7. What is settled, and what the tests do not show.</strong> Both tests are old, from 1962 and 1977, and the page read them through Wikipedia’s account and the CERN paper’s abstract. They show that moving muons last longer by the factor that special relativity gives. In the ring the measurements are within about {n2(Math.abs(t.ringMinus.differencePercent))} percent of the calculation, and the paper’s own stated limit is {n1(t.ringPaperLimitPercent)} percent. On the mountain, the paper’s factors, {t.factorMeasured} and {t.factorPredicted}, have overlapping ranges. I am not saying more than that. They do not say what happens to other
+          <p style={paragraphStyle}>
+            <strong>7. What is settled, and what the tests do not show.</strong> Both tests are old, from 1962 and 1977. The page read the mountain paper from a scan and the CERN paper only as an abstract. They show that moving muons last longer by the factor that special relativity gives. In the ring the measurements are within about {n2(Math.abs(t.ringMinus.differencePercent))} percent of the calculation, and the paper’s own stated limit is {n1(t.ringPaperLimitPercent)} percent. On the mountain, the paper’s factors, {t.factorMeasured} and {t.factorPredicted}, have overlapping ranges. I am not saying more than that. They do not say what happens to other
             kinds of clock, or to muons under other conditions. Those are separate tests.
           </p>
+          <p style={paragraphStyle}>
+            <strong>8. What the paper itself did.</strong> Frisch and Smith did not count for one hour. They ran the counter for {MOUNT_HOURS_TOP} separate hours on Mount Washington and {MOUNT_HOURS_SEA} at sea level, in Cambridge, Massachusetts, and averaged {MOUNT_COUNT_TOP_PER_HOUR} (give-or-take {MOUNT_COUNT_TOP_GIVE_OR_TAKE}) decays an hour on the mountain and{' '}
+            {MOUNT_COUNT_SEA_PER_HOUR} (give-or-take {MOUNT_COUNT_SEA_GIVE_OR_TAKE}) at sea level. Some of each count was not from the muons they wanted, {MOUNT_BACKGROUND_TOP_PER_HOUR} an hour on the mountain and {MOUNT_BACKGROUND_SEA_PER_HOUR} at sea level, so they took those off: {mountNetCountSea()} ÷ {mountNetCountTop()} = {n3(t.counted)}, which is {n1(t.counted * 100)} of every 100, give-or-take{' '}
+            {n1(mountCountedShareGiveOrTake() * 100)}. Their own calculation, which allows for the muons slowing down in the air, gave a factor of {t.factorPredicted} (give-or-take {t.factorPredictedGiveOrTake}), and they measured {t.factorMeasured} (give-or-take {t.factorMeasuredGiveOrTake}). They call this “eminently satisfactory agreement”. They also say that the give-or-take they quote counts only chance, and that their overall error is probably somewhat greater than the {t.factorMeasuredGiveOrTake} quoted.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. The first test, in 1941.</strong> Rossi and Hall compared two groups of muons (then called mesotrons) that could pass through different amounts of lead. They found that the group that was easier to stop fell apart about three times faster, as the change in rate of a moving clock predicts, and they worked out a lifetime of {ROSSI_HALL_LIFETIME_US} ± {ROSSI_HALL_LIFETIME_GIVE_OR_TAKE_US} µs. The modern {n3(REST_LIFETIME_US)} µs is inside that give-or-take. This page read only the paper’s abstract, so it does not say more about how they did it.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. A ring today.</strong> Muons are still kept going round rings. Fermilab’s Muon g-2 experiment announced its final result on 3 June 2025. It measured something else: the size of a tiny wobble in the muon, to 127 parts in a billion. That is not a lifetime test. The page on which this was read does not mention time dilation, so this page does not say that the experiment tested it.
+          </p>
+          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+            <strong>11. How sure we are, and where next.</strong> Settled: moving muons last longer, by the factor special relativity gives, in the tests listed. The tests are old. One recent paper (Lobo and others, 2025) uses the CERN ring’s lifetimes to look for a change to time dilation at very high energy; its abstract says it sets a first limit of that kind. This page’s model is simpler than the mountain paper, and the mountain paper itself says its error is probably a little larger than it quotes. The next experiment turns from motion to gravity: does a radio signal that passes close to the Sun arrive late? The field guide below goes further on each of these.
+          </p>
+          <MuonLifetimeFieldGuide />
         </div>
       )}
     </div>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { MuonLifetimeCloudChamberFigure, MuonLifetimeMountWashingtonFigure } from './MuonLifetimeImages'
 import { MuonLifetimeResults } from './MuonLifetimeResults'
+import { MuonLifetimeWordsBox } from './MuonLifetimeWordsBox'
 import { MuonLifetimeTutor } from './MuonLifetimeTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './MuonLifetimePictures'
 import {
@@ -21,9 +23,10 @@ import {
 } from '../physics/muonLifetime'
 
 // Evidence and Imagination, Experiment 4 (docs/experiments/evidence-and-imagination/04-do-fast-muons-live-longer.md).
-// Steps 2 to 5: the title, the status line, the introduction, the "Want to know more?" links, the predictions, the run with Pictures 1 to 3, and (Step 5) the "Now try it yourself" part with its two controls and Drawing A, (Step 6) the results (`MuonLifetimeResults.tsx`), and (Step 7) the tutor as Part 4 (`MuonLifetimeTutor.tsx`). The papers list and the chapter summary come in later steps.
-// The wording below is Claude's DRAFT of 2026-10-31, for the owner's approval (CLAUDE.md §28.1). Nothing here says whether a moving muon lasts longer or shorter than a muon at rest, gives the factor
-// by which a moving clock is slowed, or gives either test's result, because the two predictions and the results ask for them (CLAUDE.md §12). The papers are listed only after the run.
+// The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the run with Pictures 1 to 3, the "Now try it yourself" part with its two controls and Drawing A,
+// the results (`MuonLifetimeResults.tsx`) and the tutor as Part 4 (`MuonLifetimeTutor.tsx`). Wording approved by the owner on 2026-10-31; the Gravity 7 pass of 2026-12-05 is recorded in
+// docs/audit/evidence-and-imagination/04-draft-wording.md. Nothing here says whether a moving muon lasts longer or shorter than a muon at rest, gives the factor by which a moving clock is slowed,
+// or gives either test's result, because the two predictions and the results ask for them (CLAUDE.md §12). The papers are listed only after the run.
 // Every number comes from the physics module (CLAUDE.md §9).
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -90,9 +93,13 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
   const startOver = () => {
     setShareGuess(null)
     setLifetimeGuess(null)
+    setSpeedId(PRESET_SPEED_ID)
+    setHeightId(PRESET_HEIGHT_ID)
     setStatus('idle')
     setStage(0)
   }
+  // Start over is always visible (owner's rule of 2026-11-07); it is greyed out until there is something to clear and while a run plays.
+  const somethingToClear = shareGuess !== null || lifetimeGuess !== null || recorded
   const questions = [
     {
       title: 'Prediction 1: how many muons are still alive at sea level?',
@@ -137,11 +144,15 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
             experiment is about one such particle, the muon. A muon at rest lasts, on average, only about {REST_LIFETIME_US.toFixed(1)} millionths of a second. The question is how long a muon really lasts when it is moving, and what has actually been measured.
           </p>
 
+          <MuonLifetimeMountWashingtonFigure />
+
           <p style={paragraph}>
             <strong>How a muon is made.</strong> Space is full of fast particles, called cosmic rays, that come from far away. When one hits the air, it smashes into an air molecule, a bit like a fast snooker ball scattering a tight rack of balls. Many new particles fly out.
             Some of these are unstable and fall apart almost at once, and when they do, a muon is one of the things they turn into. This can happen anywhere in the air. But a cosmic ray usually hits something soon after it reaches the top of the air, so most muons are made
             high up, and 15 km is a typical height. The muons then travel on downwards.
           </p>
+
+          <MuonLifetimeCloudChamberFigure />
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>Why muons look like a puzzle.</strong> Here are the numbers, in steps.
@@ -210,6 +221,10 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
             </li>
           </ul>
 
+          <p style={{ ...paragraph, fontSize: '0.875rem' }}>
+            <strong>Some new words</strong> are explained in the list above and in the “Words and formulas” box below: half-life, background, give-or-take and storage ring. More words, and the formulas that would give away your predictions, appear in the box after the run.
+          </p>
+
           <p style={paragraph}>
             <strong>A puzzle in the numbers.</strong> Light is the fastest thing there is. In one average muon lifetime, even light goes only about {(lightMetres / 1000).toFixed(2)} kilometres, less than a mile. A muon can go no faster than light. Yet muons are
             made around 15 kilometres up. This page asks how many of them are still alive when they get down, and checks the answer against two real experiments.
@@ -238,17 +253,25 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests are listed after the run, because they give away the answers to the
-            predictions.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026 and its links were opened and read between 31 October and 5 December 2026. The papers behind the tests, and the pages that say
+            how cosmic rays make muons and what muons do on the way down, are listed after the run, because they give away the answers to the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
-              <ExternalLink href="https://www.fnal.gov/pub/science/particle-physics/experiments/muons.html">Fermilab: Muons</ExternalLink>: a short, plain account of what muons are and why physicists use them.
+              <ExternalLink href="https://www.fnal.gov/pub/science/particle-physics/experiments/muons.html">Fermilab: Muons</ExternalLink>: a short, plain account of what muons are and why physicists use them. It says muons are “heavy, ephemeral cousins of the electron, living for two millionths of a second before decaying”.
+            </li>
+            <li>
+              <ExternalLink href="https://auger.org/index.php/outreach/cosmic-rays/cosmic-ray-mystery">Pierre Auger Observatory: The Mystery of High-Energy Cosmic Rays</ExternalLink>: what cosmic rays are, where they may come from, and what an “air shower” is: one fast particle hits an air molecule high up and the pieces fly out and hit more air molecules.
+            </li>
+            <li>
+              <ExternalLink href="https://www2.lbl.gov/abc/wallchart/chapters/03/0.html">Berkeley Lab: Radioactivity (Nuclear Science Wall Chart)</ExternalLink>: why a crowd of unstable particles shrinks in a regular way, and how the half-life and the average lifetime are related (half-life = 0.693 × average lifetime). The page is dated 2000.
             </li>
           </ul>
-          <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA, CERN, Fermilab or another official source was found that explains a decaying particle as a clock, or how cosmic rays make muons high in the air, so this page explains them in its own words.
+          <p style={{ marginTop: 0, marginBottom: '0.5rem', fontSize: '0.875rem' }}>
+            <strong>Searched again on 5 December 2026.</strong> No plain page from NASA, ESA, CERN, Fermilab or another official source was found that explains a decaying particle as a clock, or that explains a storage ring. Where a page was found but would give away an answer, it is held back until
+            after the run. The introduction explains the decaying clock and the storage ring in its own words.
           </p>
+          <MuonLifetimeWordsBox afterRun={done} />
         </div>
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
@@ -285,11 +308,10 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button type="button" className="secondary-button" onClick={startOver} disabled={!somethingToClear || status === 'running'} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your prediction is locked while you try other settings. To change it, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>

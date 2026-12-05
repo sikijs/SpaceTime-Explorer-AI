@@ -374,7 +374,7 @@ function addingSpeedsSummary(): string {
   )
 }
 
-// The chapter summary of Evidence and Imagination Experiment 4. Claude's DRAFT of 2026-10-31, for the owner's approval (CLAUDE.md §28.1). Every number is read from the experiment's physics module, so the text cannot drift from the page.
+// The chapter summary of Evidence and Imagination Experiment 4 (wording approved 2026-10-31; the mountain figures were changed to the paper's own on 2026-12-05 at the owner's decision). Every number is read from the experiment's physics module, so the text cannot drift from the page.
 function muonLifetimeSummary(): string {
   const c = mlCheckUp()
   const t = mlTutorFigures()
@@ -388,7 +388,7 @@ function muonLifetimeSummary(): string {
     `In the storage ring at CERN in 1977, muons going round at ${t.ringWorked.beta.toFixed(5)} c lasted ${n3(c.ring.plus.measuredUs)} and ${n3(c.ring.minus.measuredUs)} µs, against a calculated ${n2(c.ring.predictedUs)} µs, which is ${n2(c.ring.predictedOverRest)} times the lifetime at rest, to within ${n2(Math.abs(c.ring.minus.differencePercent))} percent. ` +
     `A muon's own description gives the same count: its road is ${n1(t.view.roadM)} metres and the trip is ${n2(t.view.tripUs / t.view.lifetimeUs)} of a lifetime, so ${n1(t.view.share * 100)} of every 100 arrive, and the ground says the clock runs slow where the muon says the road is short. ` +
     `That a moving clock runs slow, by a factor that depends only on its speed, is settled, and these two tests are old. This page's model is simpler than the real tests: one steady speed gives a factor of ${n2(t.simpleModelFactor)}, where the mountain paper's own calculation gave ${t.factorPredicted} (give-or-take ${t.factorPredictedGiveOrTake}) and its measurement ${t.factorMeasured} (give-or-take ${t.factorMeasuredGiveOrTake}). ` +
-    `The numbers come from this page's own calculation, Wikipedia's account of the mountain test (the paper's page was refused and the paper was not read), the abstract of the CERN paper and the Particle Data Group's listing. No paper was read in full.`
+    `The numbers come from this page's own calculation, Frisch and Smith's paper on the mountain test (read from a scan), the abstract of the CERN paper and the Particle Data Group's listing. The CERN paper was read only as an abstract.`
   )
 }
 
@@ -1253,7 +1253,7 @@ const chapters: Chapter[] = [
     title: 'How long does a muon live?',
     group: 'Evidence and Imagination: What Has Been Tested, What Has Not',
     Component: MuonLifetimeExperiment,
-    // Chapter summary and "What's next": Claude's DRAFT of 2026-10-31, for the owner's approval. "What's next" is a planned direction only: Experiment 5 has no specification yet.
+    // Chapter summary and "What's next": wording approved 2026-10-31; "What's next" points to Experiment 5 (the Sun's delay of a radio signal) in plain words.
     learned: muonLifetimeSummary(),
     next: 'The next experiment in this group turns from motion to gravity: whether a radio signal that passes close to the Sun arrives late, and by how much.',
   },
