@@ -3,8 +3,17 @@ import {
   COMPARE_RELATIVE_TOLERANCE,
   HEIGHT_CHOICES,
   LIFETIME_ANSWER_CHOICES,
+  MOUNT_BACKGROUND_SEA_PER_HOUR,
+  MOUNT_BACKGROUND_TOP_PER_HOUR,
   MOUNT_BETA,
+  MOUNT_BETA_IN_FLIGHT_AVERAGE,
+  MOUNT_COUNT_SEA_FIRST_HOUR,
+  MOUNT_COUNT_SEA_PER_HOUR,
+  MOUNT_COUNT_TOP_PER_HOUR,
   MOUNT_HEIGHT_M,
+  MOUNT_HOURS_SEA,
+  MOUNT_HOURS_TOP,
+  MOUNT_PAPER_SHARE,
   MOUNT_MEASURED_FACTOR,
   MOUNT_PREDICTED_FACTOR_AVERAGE,
   REST_LIFETIME_US,
@@ -27,6 +36,23 @@ import {
   mountPictureThree,
   lorentzFactor,
   mountCountedShare,
+  mountCountedShareGiveOrTake,
+  mountModelMinusCountedInGiveOrTakes,
+  mountModelSlowClockShareAtInFlightSpeed,
+  mountNetCountSea,
+  mountNetCountTop,
+  mountPlainCountedShare,
+  meanDecayLengthM,
+  halfLifeUs,
+  GUIDE_BIRTH_HEIGHT_M,
+  GUIDE_SPEEDS,
+  MOUNT_IRON_FEET,
+  MOUNT_RUN_COUNTS_SEA,
+  MOUNT_RUN_COUNTS_TOP,
+  ROSSI_HALL_LIFETIME_US,
+  ROSSI_HALL_RATE_RATIO_ABOUT,
+  guideFigures,
+  mountRunAverage,
   mountFactorsOverlap,
   mountModelEverydayShare,
   mountModelSlowClockShare,
@@ -91,19 +117,19 @@ describe('the clock at rest (test 2)', () => {
   })
 })
 
-describe('the mountain trip at 0.995 c over 1,917 m (test 3)', () => {
-  it('takes 6.427 us, 2.925 lifetimes', () => {
-    expect(flightTimeUs(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(6.427, 3)
-    expect(flightTimeInLifetimes(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(2.925, 3)
+describe('the mountain trip at 0.995 c over 1,907 m (test 3)', () => {
+  it('takes 6.393 us, 2.910 lifetimes', () => {
+    expect(flightTimeUs(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(6.393, 3)
+    expect(flightTimeInLifetimes(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(2.91, 3)
   })
-  it('leaves 5.37 percent without the slow clock and 74.67 percent with it', () => {
-    expect(shareAliveEveryday(MOUNT_HEIGHT_M, MOUNT_BETA) * 100).toBeCloseTo(5.37, 2)
-    expect(shareAliveSlowClock(MOUNT_HEIGHT_M, MOUNT_BETA) * 100).toBeCloseTo(74.67, 2)
+  it('leaves 5.45 percent without the slow clock and 74.78 percent with it', () => {
+    expect(shareAliveEveryday(MOUNT_HEIGHT_M, MOUNT_BETA) * 100).toBeCloseTo(5.448, 2)
+    expect(shareAliveSlowClock(MOUNT_HEIGHT_M, MOUNT_BETA) * 100).toBeCloseTo(74.78, 2)
     expect(mountModelEverydayShare()).toBe(shareAliveEveryday(MOUNT_HEIGHT_M, MOUNT_BETA))
     expect(mountModelSlowClockShare()).toBe(shareAliveSlowClock(MOUNT_HEIGHT_M, MOUNT_BETA))
   })
-  it('gains a factor of about 13.9 in muons that arrive', () => {
-    expect(slowClockGainFactor(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(13.92, 1)
+  it('gains a factor of about 13.7 in muons that arrive', () => {
+    expect(slowClockGainFactor(MOUNT_HEIGHT_M, MOUNT_BETA)).toBeCloseTo(13.73, 1)
   })
   it('rejects a height of zero', () => {
     expect(() => flightTimeUs(0, 0.9)).toThrow(RangeError)
@@ -111,11 +137,11 @@ describe('the mountain trip at 0.995 c over 1,917 m (test 3)', () => {
 })
 
 describe("the muon's view (test 4)", () => {
-  it('shortens the road to 191.5 m and the trip to 0.6419 us (0.292 lifetimes)', () => {
+  it('shortens the road to 190.5 m and the trip to 0.6385 us (0.291 lifetimes)', () => {
     const v = muonView(MOUNT_HEIGHT_M, MOUNT_BETA)
-    expect(v.roadM).toBeCloseTo(191.5, 1)
-    expect(v.tripUs).toBeCloseTo(0.6419, 4)
-    expect(v.lifetimes).toBeCloseTo(0.292, 3)
+    expect(v.roadM).toBeCloseTo(190.46, 1)
+    expect(v.tripUs).toBeCloseTo(0.6385, 4)
+    expect(v.lifetimes).toBeCloseTo(0.2906, 3)
   })
   it('gives the same share as the ground slow clock for every speed and height of the controls', () => {
     for (const s of SPEED_CHOICES) {
@@ -195,10 +221,36 @@ describe('the 15 km grid (test 7)', () => {
 })
 
 describe("Frisch and Smith's figures (test 8)", () => {
-  it('counts 412 / 563 = 73.2 percent at sea level', () => {
-    expect(mountCountedShare() * 100).toBeCloseTo(73.18, 2)
+  it('works the paper’s share as (408 - 11) / (563 - 13) = 397 / 550 = 72.2 percent, and agrees with the printed 0.722', () => {
+    expect(mountNetCountSea()).toBe(397)
+    expect(mountNetCountTop()).toBe(550)
+    expect(mountCountedShare()).toBeCloseTo(397 / 550, 12)
+    expect(mountCountedShare() * 100).toBeCloseTo(72.18, 2)
+    expect(mountCountedShare()).toBeCloseTo(MOUNT_PAPER_SHARE, 3)
+    expect(mountCountedShareGiveOrTake()).toBe(0.021)
   })
-  it("keeps the source's 27 expected without dilation (4.8 percent), which differs from the model's 5.4", () => {
+  it('stores the paper’s counts and says 412 was the first hour only, not the average', () => {
+    expect(MOUNT_COUNT_TOP_PER_HOUR).toBe(563)
+    expect(MOUNT_COUNT_SEA_PER_HOUR).toBe(408)
+    expect(MOUNT_COUNT_SEA_FIRST_HOUR).toBe(412)
+    expect(MOUNT_COUNT_SEA_FIRST_HOUR).not.toBe(MOUNT_COUNT_SEA_PER_HOUR)
+    expect(MOUNT_HOURS_TOP).toBe(6)
+    expect(MOUNT_HOURS_SEA).toBe(5)
+    expect(MOUNT_HEIGHT_M).toBe(1907)
+  })
+  it('gives 72.5 percent for the plain 408 / 563, so the backgrounds change the share by only 0.3 of every 100', () => {
+    expect(mountPlainCountedShare() * 100).toBeCloseTo(72.47, 2)
+    expect((mountPlainCountedShare() - mountCountedShare()) * 100).toBeCloseTo(0.29, 2)
+  })
+  it('puts the model’s 74.78 about 1.2 give-or-takes (of the paper’s 2.1 points) above the counted share', () => {
+    expect(mountModelMinusCountedInGiveOrTakes()).toBeCloseTo(1.237, 2)
+  })
+  it('gives 69.2 percent at the paper’s average speed in flight (0.992 c), so the one steady speed matters', () => {
+    expect(MOUNT_BETA_IN_FLIGHT_AVERAGE).toBe(0.992)
+    expect(mountModelSlowClockShareAtInFlightSpeed() * 100).toBeCloseTo(69.18, 1)
+    expect(mountModelSlowClockShareAtInFlightSpeed()).toBeLessThan(mountModelSlowClockShare())
+  })
+  it("keeps the paper’s rough 27 expected without dilation (27 of the first hour's 568, 4.8 percent), which differs from the model's 5.4", () => {
     expect(mountSourceEverydayShare() * 100).toBeCloseTo(4.8, 1)
     expect(mountModelEverydayShare() * 100).toBeGreaterThan(mountSourceEverydayShare() * 100)
   })
@@ -251,7 +303,8 @@ describe('the answers and marks (test 10)', () => {
   })
   it("offers the specification's five speeds and four heights", () => {
     expect(SPEED_CHOICES.map((s) => s.beta)).toEqual([0.5, 0.9, 0.995, ringBeta(), 0.99999])
-    expect(HEIGHT_CHOICES.map((h) => h.heightM)).toEqual([1917, 5000, 10000, 15000])
+    expect(HEIGHT_CHOICES.map((h) => h.heightM)).toEqual([1907, 5000, 10000, 15000])
+    expect(HEIGHT_CHOICES[0].label).toBe('1.907 km (Mount Washington)')
   })
 })
 
@@ -268,27 +321,30 @@ describe('Picture 3: the mountain fall described twice', () => {
     const pic = mountPictureThree()
     expect(pic.ground.roadM).toBe(MOUNT_HEIGHT_M)
     expect(pic.muon.roadM).toBeCloseTo(MOUNT_HEIGHT_M / pic.gamma, 9)
-    expect(pic.muon.roadM).toBeCloseTo(191.5, 0)
+    expect(pic.muon.roadM).toBeCloseTo(190.5, 0)
     expect(pic.muon.tripUs).toBeCloseTo(0.64, 2)
-    expect(pic.ground.tripUs).toBeCloseTo(6.43, 2)
+    expect(pic.ground.tripUs).toBeCloseTo(6.39, 2)
     expect(pic.ground.lifetimeUs).toBeCloseTo(pic.gamma * REST_LIFETIME_US, 9)
     expect(pic.muon.lifetimeUs).toBe(REST_LIFETIME_US)
     expect(pic.muon.share).toBeCloseTo(pic.ground.share, 12)
-    expect(pic.ground.share).toBeCloseTo(0.747, 3)
+    expect(pic.ground.share).toBeCloseTo(0.748, 3)
   })
 })
 
 // Expected values below are worked by hand from the specification's figures (not read back from the module).
 describe('the results check-up', () => {
   const c = resultsCheckUp()
-  it('sets the mountain shares beside the counted share (412 / 563)', () => {
-    expect(c.mount.counted).toBeCloseTo(412 / 563, 12)
-    expect(c.mount.everyday * 100).toBeCloseTo(5.37, 2)
-    expect(c.mount.slow * 100).toBeCloseTo(74.67, 2)
+  it('sets the mountain shares beside the counted share (397 / 550)', () => {
+    expect(c.mount.counted).toBeCloseTo(397 / 550, 12)
+    expect(c.mount.everyday * 100).toBeCloseTo(5.45, 2)
+    expect(c.mount.slow * 100).toBeCloseTo(74.78, 2)
     expect(c.mount.everydayVersusCounted).toBe('less')
     expect(c.mount.slowVersusCounted).toBe('more')
-    expect(c.mount.slowMinusCountedPer100).toBeCloseTo(1.5, 1)
-    expect(c.mount.countedOverEveryday).toBeCloseTo(13.6, 1)
+    expect(c.mount.slowMinusCountedPer100).toBeCloseTo(2.6, 1)
+    expect(c.mount.countedOverEveryday).toBeCloseTo(13.25, 1)
+    expect(c.mount.countedGiveOrTake).toBe(0.021)
+    expect(c.mount.slowMinusCountedInGiveOrTakes).toBeCloseTo(1.24, 2)
+    expect(c.mount.slowAtInFlightSpeed * 100).toBeCloseTo(69.18, 1)
   })
   it('stores the paper’s factors and says that 8.8 ± 0.8 and 8.4 ± 2 overlap', () => {
     expect(c.mount.factorMeasured).toBe(8.8)
@@ -324,10 +380,10 @@ describe('the steps table', () => {
     expect(t.one.beta).toBe(0.995)
     expect(t.one.timesLonger).toBeCloseTo(10.013, 3)
     expect(t.one.lifetimeUs).toBeCloseTo(22.0, 1)
-    expect(t.one.tripUs).toBeCloseTo(6.427, 3)
-    expect(t.one.tripLifetimesUnchanged).toBeCloseTo(2.925, 3)
-    expect(t.one.tripLifetimesLonger).toBeCloseTo(0.292, 3)
-    expect(t.one.slowShare * 100).toBeCloseTo(74.67, 2)
+    expect(t.one.tripUs).toBeCloseTo(6.393, 3)
+    expect(t.one.tripLifetimesUnchanged).toBeCloseTo(2.91, 3)
+    expect(t.one.tripLifetimesLonger).toBeCloseTo(0.2906 * 1, 2)
+    expect(t.one.slowShare * 100).toBeCloseTo(74.78, 2)
   })
   it('works the ring step by step', () => {
     expect(t.two.beta).toBeCloseTo(0.99942, 5)
@@ -364,17 +420,108 @@ describe('the tutor’s figures and marks', () => {
     expect(factorWorked(ringBeta()).factor).toBeCloseTo(29.33, 6)
     expect(() => factorWorked(1)).toThrow()
   })
-  it('gives the 0.5 c and 0.995 c comparison: 12.79 and 6.43 µs trips, 2.54 and 22.0 µs lifetimes, 0.65 and 74.67 percent', () => {
+  it('gives the 0.5 c and 0.995 c comparison: 12.72 and 6.39 µs trips, 2.54 and 22.0 µs lifetimes, 0.66 and 74.78 percent', () => {
     const t = tutorFigures()
-    expect(t.half.tripUs).toBeCloseTo(12.79, 2)
-    expect(t.fast.tripUs).toBeCloseTo(6.43, 2)
+    expect(t.half.tripUs).toBeCloseTo(12.72, 2)
+    expect(t.fast.tripUs).toBeCloseTo(6.39, 2)
     expect(t.half.slowClockLifetimeUs).toBeCloseTo(2.537, 3)
     expect(t.fast.slowClockLifetimeUs).toBeCloseTo(22.0, 1)
-    expect(t.half.slowClockShare * 100).toBeCloseTo(0.65, 2)
-    expect(t.fast.slowClockShare * 100).toBeCloseTo(74.67, 2)
-    expect(t.tripShorterBy).toBeCloseTo(12.79 / 6.43, 2)
+    expect(t.half.slowClockShare * 100).toBeCloseTo(0.66, 2)
+    expect(t.fast.slowClockShare * 100).toBeCloseTo(74.78, 2)
+    expect(t.tripShorterBy).toBeCloseTo(1.99, 2)
     expect(t.lifetimeLongerBy).toBeCloseTo(22.0 / 2.537, 1)
-    expect(t.view.roadM).toBeCloseTo(191.5, 1)
+    expect(t.view.roadM).toBeCloseTo(190.46, 1)
     expect(t.oneLifetimeShare).toBeCloseTo(0.368, 3)
+  })
+})
+
+describe('the mean decay length (field guide)', () => {
+  it('is speed x factor x rest lifetime x c: 380 m at 0.5 c, 6,562 m at 0.995 c, 147,275 m at 0.99999 c', () => {
+    expect(meanDecayLengthM(0.5)).toBeCloseTo(380.3, 0)
+    expect(meanDecayLengthM(0.9)).toBeCloseTo(1359.9, 0)
+    expect(meanDecayLengthM(0.995)).toBeCloseTo(6561.7, 0)
+    expect(meanDecayLengthM(0.99999)).toBeCloseTo(147274.9, -1)
+  })
+  it('is longer for a faster muon, and about 19.3 km at the ring’s speed', () => {
+    expect(meanDecayLengthM(0.99)).toBeGreaterThan(meanDecayLengthM(0.9))
+    expect(meanDecayLengthM(ringBeta())).toBeCloseTo(19306.6, -1)
+  })
+  it('agrees with the model: the share left after the mean decay length is 1 / e, with the slow clock', () => {
+    const beta = 0.995
+    expect(shareAliveSlowClock(meanDecayLengthM(beta), beta)).toBeCloseTo(Math.exp(-1), 9)
+  })
+  it('rejects a speed of c', () => {
+    expect(() => meanDecayLengthM(1)).toThrow(RangeError)
+  })
+})
+
+describe('the paper’s backgrounds', () => {
+  it('stores 13 an hour on the mountain and 11 at sea level', () => {
+    expect(MOUNT_BACKGROUND_TOP_PER_HOUR).toBe(13)
+    expect(MOUNT_BACKGROUND_SEA_PER_HOUR).toBe(11)
+  })
+})
+
+describe('the half-life (Words and formulas box)', () => {
+  it('is 0.693 x the average lifetime, 1.523 us, and half the muons are left after it', () => {
+    expect(halfLifeUs()).toBeCloseTo(1.5229, 3)
+    expect(halfLifeUs() / REST_LIFETIME_US).toBeCloseTo(0.693, 3)
+    expect(shareAfterLifetimes(halfLifeUs() / REST_LIFETIME_US)).toBeCloseTo(0.5, 12)
+  })
+  it('is shorter than the average lifetime', () => {
+    expect(halfLifeUs()).toBeLessThan(REST_LIFETIME_US)
+  })
+})
+
+describe('the paper’s hourly counts (Table I)', () => {
+  it('averages 563.0 on the mountain (six hours) and 407.8 at sea level (five hours), matching the printed 563 and 408', () => {
+    expect(MOUNT_RUN_COUNTS_TOP).toHaveLength(6)
+    expect(MOUNT_RUN_COUNTS_SEA).toHaveLength(5)
+    expect(mountRunAverage(MOUNT_RUN_COUNTS_TOP)).toBeCloseTo(563.0, 1)
+    expect(mountRunAverage(MOUNT_RUN_COUNTS_SEA)).toBeCloseTo(407.8, 1)
+    expect(Math.round(mountRunAverage(MOUNT_RUN_COUNTS_TOP))).toBe(MOUNT_COUNT_TOP_PER_HOUR)
+    expect(Math.round(mountRunAverage(MOUNT_RUN_COUNTS_SEA))).toBe(MOUNT_COUNT_SEA_PER_HOUR)
+  })
+  it('has run 1 as 568 and 412, and 23 feet of iron', () => {
+    expect(MOUNT_RUN_COUNTS_TOP[0]).toBe(568)
+    expect(MOUNT_RUN_COUNTS_SEA[0]).toBe(MOUNT_COUNT_SEA_FIRST_HOUR)
+    expect(MOUNT_IRON_FEET).toBe(23)
+  })
+  it('needs at least one run', () => {
+    expect(() => mountRunAverage([])).toThrow(RangeError)
+  })
+})
+
+describe('Rossi and Hall’s abstract', () => {
+  it('stores the lifetime 2.4 µs (close to the modern 2.197) and the rate ratio of about 3', () => {
+    expect(ROSSI_HALL_LIFETIME_US).toBe(2.4)
+    expect(ROSSI_HALL_RATE_RATIO_ABOUT).toBe(3)
+    expect(Math.abs(ROSSI_HALL_LIFETIME_US - REST_LIFETIME_US)).toBeLessThan(0.3)
+  })
+})
+
+describe('the field guide’s slider', () => {
+  it('has ten increasing speeds from 0.5 c, including the ring’s speed, all below c', () => {
+    expect(GUIDE_SPEEDS).toHaveLength(10)
+    expect(GUIDE_SPEEDS[0]).toBe(0.5)
+    for (let i = 1; i < GUIDE_SPEEDS.length; i++) expect(GUIDE_SPEEDS[i]).toBeGreaterThan(GUIDE_SPEEDS[i - 1])
+    expect(GUIDE_SPEEDS).toContain(ringBeta())
+    expect(GUIDE_SPEEDS[GUIDE_SPEEDS.length - 1]).toBeLessThan(1)
+    expect(GUIDE_BIRTH_HEIGHT_M).toBe(15000)
+  })
+  it('gives the factor, lifetime and decay length for 0.995 c: 10.01, 22.0 µs, 6,562 m (9.96 times the 659 m of light)', () => {
+    const g = guideFigures(0.995)
+    expect(g.gamma).toBeCloseTo(10.013, 3)
+    expect(g.lifetimeUs).toBeCloseTo(21.997, 2)
+    expect(g.decayLengthM).toBeCloseTo(6561.7, 0)
+    expect(g.decayLengthOverLightDistance).toBeCloseTo(0.995 * 10.013, 2)
+  })
+  it('gives the 15 km shares: 10.2 percent with the longer lifetime and almost none without, at 0.995 c; 46 percent at the ring’s speed', () => {
+    expect(guideFigures(0.995).slowClockShareFrom15km * 100).toBeCloseTo(10.17, 1)
+    expect(guideFigures(0.995).everydayShareFrom15km).toBeLessThan(1e-9)
+    expect(guideFigures(ringBeta()).slowClockShareFrom15km * 100).toBeCloseTo(46.0, 0)
+  })
+  it('keeps the share with the longer lifetime above the share without it, at every step', () => {
+    for (const b of GUIDE_SPEEDS) expect(guideFigures(b).slowClockShareFrom15km).toBeGreaterThan(guideFigures(b).everydayShareFrom15km)
   })
 })

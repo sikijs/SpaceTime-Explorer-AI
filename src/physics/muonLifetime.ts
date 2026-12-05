@@ -4,7 +4,8 @@
 // Units: speeds as a fraction of c unless a name says otherwise; times in microseconds (us); lengths in metres. One straight fall at a steady speed (the specification's Decision 4):
 // no energy loss, no spread of birth heights, no difference between mu+ and mu-.
 // Sources and what is unchecked (specification, "Sources"): the rest lifetime is the Particle Data Group's average (read); the ring figures are from the paper's abstract (read, the paper is not);
-// Frisch and Smith's figures are from Wikipedia's account only (the paper returned 403); the 15 km birth height is "typical", from an educational page and a search summary.
+// Frisch and Smith's figures are from the paper itself (American Journal of Physics 31, 342, 1963), read from a page scan on 2026-12-05 (before that, from Wikipedia's account, which differs in places);
+// the 15 km birth height is "typical", from an educational page and a search summary.
 
 function checkSpeed(beta: number, what: string): void {
   if (!Number.isFinite(beta) || beta <= 0 || beta >= 1) throw new RangeError(`${what} must satisfy 0 < speed < c.`)
@@ -23,6 +24,10 @@ export const REST_LIFETIME_GIVE_OR_TAKE_US = 0.0000022
 export function shareAfterLifetimes(lifetimes: number): number {
   if (!Number.isFinite(lifetimes) || lifetimes < 0) throw new RangeError('The number of lifetimes must be zero or more.')
   return Math.exp(-lifetimes)
+}
+// The half-life: the time for half of a crowd of muons at rest to fall apart, ln 2 x the average lifetime (0.693 x 2.197 = 1.523 us).
+export function halfLifeUs(): number {
+  return Math.LN2 * REST_LIFETIME_US
 }
 // How far light goes in one rest lifetime, in metres (about 659 m).
 export function lightDistanceInOneLifetimeM(): number {
@@ -121,27 +126,60 @@ export function paperRestLifetimeMinusDifferencePercent(): number {
 }
 
 // ---- Frisch and Smith (Mount Washington and Cambridge, 1962; American Journal of Physics 31, 342, 1963) ----
-// Figures from Wikipedia's account (the paper was not read): 1,917 m, muons at 0.995 c to 0.9954 c, 563 an hour on the mountain, 412 at sea level; 27 expected without dilation; a measured
-// factor of 8.8 +/- 0.8; the predicted factor 10.2 at the top and 6.8 at the bottom, average 8.4 +/- 2 (the muons slow down on the way, which this model does not follow).
-export const MOUNT_HEIGHT_M = 1917
+// Figures from the paper, read from a scan on 2026-12-05 (the page image of p. 355 was checked by eye): a descent of 1907 m (6255 ft); muons selected between 0.9950 c and 0.9954 c at the top,
+// averaging 0.9952 c, and about 0.992 c once the slowing in the air is allowed for; hourly counts 563 +/- 10 on the mountain (six hours) and 408 +/- 9 at sea level (five hours; 412 was the first hour only);
+// backgrounds 13 +/- 2 and 11 +/- 2 an hour; net share 397 +/- 9 over 550 +/- 10 = 0.722 +/- 0.021; a measured factor 8.8 +/- 0.8 and a calculated factor 8.4 +/- 2 (the muons slow down on the way,
+// which this model does not follow). "27 expected without dilation" is the paper's rough one-hour estimate (Sec. III), not an average. 10.2 and 6.8 are the muons' average energies at the top and at
+// sea level in units of the muon's rest energy, so they are also the factor at each end.
+export const MOUNT_HEIGHT_M = 1907
 export const MOUNT_BETA = 0.995
-export const MOUNT_BETA_UPPER = 0.9954
+export const MOUNT_BETA_TOP_RANGE_LOW = 0.995
+export const MOUNT_BETA_TOP_RANGE_HIGH = 0.9954
+export const MOUNT_BETA_TOP_AVERAGE = 0.9952
+export const MOUNT_BETA_IN_FLIGHT_AVERAGE = 0.992
 export const MOUNT_COUNT_TOP_PER_HOUR = 563
-export const MOUNT_COUNT_SEA_PER_HOUR = 412
+export const MOUNT_COUNT_TOP_GIVE_OR_TAKE = 10
+export const MOUNT_COUNT_SEA_PER_HOUR = 408
+export const MOUNT_COUNT_SEA_GIVE_OR_TAKE = 9
+export const MOUNT_COUNT_SEA_FIRST_HOUR = 412
+export const MOUNT_HOURS_TOP = 6
+export const MOUNT_HOURS_SEA = 5
+export const MOUNT_BACKGROUND_TOP_PER_HOUR = 13
+export const MOUNT_BACKGROUND_TOP_GIVE_OR_TAKE = 2
+export const MOUNT_BACKGROUND_SEA_PER_HOUR = 11
+export const MOUNT_BACKGROUND_SEA_GIVE_OR_TAKE = 2
+// The paper's printed result of the sum (397 / 550), with its printed give-or-take. It is stored as printed and checked, not recomputed, by a test.
+export const MOUNT_PAPER_SHARE = 0.722
+export const MOUNT_PAPER_SHARE_GIVE_OR_TAKE = 0.021
 export const MOUNT_COUNT_SEA_WITHOUT_DILATION_PER_HOUR = 27
 export const MOUNT_MEASURED_FACTOR = 8.8
 export const MOUNT_MEASURED_FACTOR_GIVE_OR_TAKE = 0.8
-export const MOUNT_PREDICTED_FACTOR_TOP = 10.2
-export const MOUNT_PREDICTED_FACTOR_BOTTOM = 6.8
+export const MOUNT_ENERGY_TOP_IN_REST_ENERGIES = 10.2
+export const MOUNT_ENERGY_SEA_IN_REST_ENERGIES = 6.8
 export const MOUNT_PREDICTED_FACTOR_AVERAGE = 8.4
 export const MOUNT_PREDICTED_FACTOR_AVERAGE_GIVE_OR_TAKE = 2
-// The counted share at sea level (412 / 563).
+// The counts after the backgrounds are taken off: 408 - 11 = 397 at sea level and 563 - 13 = 550 on the mountain.
+export function mountNetCountSea(): number {
+  return MOUNT_COUNT_SEA_PER_HOUR - MOUNT_BACKGROUND_SEA_PER_HOUR
+}
+export function mountNetCountTop(): number {
+  return MOUNT_COUNT_TOP_PER_HOUR - MOUNT_BACKGROUND_TOP_PER_HOUR
+}
+// The counted share at sea level, as the paper works it: 397 / 550 = 0.722 (the paper prints 0.722 +/- 0.021).
 export function mountCountedShare(): number {
+  return mountNetCountSea() / mountNetCountTop()
+}
+export function mountCountedShareGiveOrTake(): number {
+  return MOUNT_PAPER_SHARE_GIVE_OR_TAKE
+}
+// The plain ratio of the two hourly averages, 408 / 563, with no backgrounds taken off (shown only to say how little the backgrounds matter).
+export function mountPlainCountedShare(): number {
   return MOUNT_COUNT_SEA_PER_HOUR / MOUNT_COUNT_TOP_PER_HOUR
 }
-// The share the source's own "27 expected without dilation" gives (27 / 563); it differs from this model's everyday share, which keeps one steady speed.
+// The share the paper's rough "27 expected without dilation" gives against the first hour's 568 on the mountain (27 / 568); it differs from this model's everyday share, which keeps one steady speed.
+export const MOUNT_COUNT_TOP_FIRST_HOUR = 568
 export function mountSourceEverydayShare(): number {
-  return MOUNT_COUNT_SEA_WITHOUT_DILATION_PER_HOUR / MOUNT_COUNT_TOP_PER_HOUR
+  return MOUNT_COUNT_SEA_WITHOUT_DILATION_PER_HOUR / MOUNT_COUNT_TOP_FIRST_HOUR
 }
 // The model's shares for the mountain trip.
 export function mountModelEverydayShare(): number {
@@ -150,9 +188,31 @@ export function mountModelEverydayShare(): number {
 export function mountModelSlowClockShare(): number {
   return shareAliveSlowClock(MOUNT_HEIGHT_M, MOUNT_BETA)
 }
-// True when the paper's predicted average factor and measured factor overlap within their give-or-takes (as the source's account says they do): |8.8 - 8.4| <= 0.8 + 2.
+// The same model at the paper's average speed in flight (about 0.992 c), to show how much the one steady speed matters.
+export function mountModelSlowClockShareAtInFlightSpeed(): number {
+  return shareAliveSlowClock(MOUNT_HEIGHT_M, MOUNT_BETA_IN_FLIGHT_AVERAGE)
+}
+// How far the model's share lies from the counted share, in multiples of the paper's give-or-take.
+export function mountModelMinusCountedInGiveOrTakes(): number {
+  return (mountModelSlowClockShare() - mountCountedShare()) / MOUNT_PAPER_SHARE_GIVE_OR_TAKE
+}
+// True when the paper's predicted average factor and measured factor overlap within their give-or-takes: |8.8 - 8.4| <= 0.8 + 2.
 export function mountFactorsOverlap(): boolean {
   return Math.abs(MOUNT_MEASURED_FACTOR - MOUNT_PREDICTED_FACTOR_AVERAGE) <= MOUNT_MEASURED_FACTOR_GIVE_OR_TAKE + MOUNT_PREDICTED_FACTOR_AVERAGE_GIVE_OR_TAKE
+}
+// The paper's Table I: the decay counts of each one-hour run, on the mountain (six hours) and at sea level (five hours). Their averages are the 563 and 408 above (the paper prints "563 +/- 10" and
+// "408 +/- 9"; the exact means are 563.0 and 407.8). The scintillator on the mountain sat under 23 ft of iron, which stopped muons slower than 0.9950 c; at sea level a foot of iron was taken away to make up for the
+// slowing in the air. The 568 and the 412 are run 1.
+export const MOUNT_IRON_FEET = 23
+export const MOUNT_RUN_COUNTS_TOP: readonly number[] = [568, 554, 582, 527, 588, 559]
+export const MOUNT_RUN_COUNTS_SEA: readonly number[] = [412, 403, 436, 395, 393]
+export function mountRunAverage(counts: readonly number[]): number {
+  if (counts.length === 0) throw new RangeError('There must be at least one run.')
+  return counts.reduce((sum, c) => sum + c, 0) / counts.length
+}
+// The average distance a muon goes before it falls apart, by the ground's clocks: speed x factor x rest lifetime x c (about 6.56 km at 0.995 c).
+export function meanDecayLengthM(beta: number): number {
+  return beta * lorentzFactor(beta) * SPEED_OF_LIGHT_M_PER_S * REST_LIFETIME_US * 1e-6
 }
 
 // Picture 3: the mountain fall described twice, with the numbers the drawing shows. The ground's clocks give the moving muon a longer lifetime and a longer road; the muon's own view gives the rest
@@ -180,7 +240,7 @@ export const SPEED_CHOICES: readonly { id: string; label: string; beta: number }
 ]
 // Heights in metres; 15 km is a typical birth height, not a measured one (specification, Open item b).
 export const HEIGHT_CHOICES: readonly { id: string; label: string; heightM: number }[] = [
-  { id: 'mount', label: '1.917 km (Mount Washington)', heightM: MOUNT_HEIGHT_M },
+  { id: 'mount', label: `${(MOUNT_HEIGHT_M / 1000).toFixed(3)} km (Mount Washington)`, heightM: MOUNT_HEIGHT_M },
   { id: 'five', label: '5 km', heightM: 5000 },
   { id: 'ten', label: '10 km', heightM: 10000 },
   { id: 'fifteen', label: '15 km (a typical birth height)', heightM: 15000 },
@@ -291,6 +351,10 @@ export function resultsCheckUp() {
       slowVersusCounted: compare(slow, counted),
       slowMinusCountedPer100: (slow - counted) * 100,
       countedOverEveryday: counted / everyday,
+      countedGiveOrTake: mountCountedShareGiveOrTake(),
+      plainCounted: mountPlainCountedShare(),
+      slowMinusCountedInGiveOrTakes: mountModelMinusCountedInGiveOrTakes(),
+      slowAtInFlightSpeed: mountModelSlowClockShareAtInFlightSpeed(),
       factorMeasured: MOUNT_MEASURED_FACTOR,
       factorMeasuredGiveOrTake: MOUNT_MEASURED_FACTOR_GIVE_OR_TAKE,
       factorPredicted: MOUNT_PREDICTED_FACTOR_AVERAGE,
@@ -355,8 +419,8 @@ export const TESTED: readonly { idea: string; what: string; status: string }[] =
   },
   {
     idea: 'Many muons made high up reach the ground, in a count on a mountain and at sea level',
-    what: `${MOUNT_COUNT_TOP_PER_HOUR} an hour on the mountain top and ${MOUNT_COUNT_SEA_PER_HOUR} an hour at sea level (Frisch and Smith, 1962). The figures are from a published account, not from the paper.`,
-    status: 'Measured (old; figures second-hand)',
+    what: `${MOUNT_COUNT_TOP_PER_HOUR} ± ${MOUNT_COUNT_TOP_GIVE_OR_TAKE} an hour on the mountain top and ${MOUNT_COUNT_SEA_PER_HOUR} ± ${MOUNT_COUNT_SEA_GIVE_OR_TAKE} an hour at sea level, averaged over ${MOUNT_HOURS_TOP} and ${MOUNT_HOURS_SEA} hours (Frisch and Smith, 1962; the figures are from the paper, read from a scan).`,
+    status: 'Measured (old; paper read from a scan)',
   },
   {
     idea: 'Muons moving round a ring last about 29 times as long as at rest',
@@ -422,5 +486,30 @@ export function tutorFigures() {
     // The question the tutor asks: the same fall at 0.5 c and at 0.995 c, and what makes the difference.
     tripShorterBy: half.tripUs / fast.tripUs,
     lifetimeLongerBy: fast.slowClockLifetimeUs / half.slowClockLifetimeUs,
+  }
+}
+
+// ---- Rossi and Hall (Physical Review 59, 223, 1941): what the abstract says (the paper itself was not read) ----
+export const ROSSI_HALL_YEAR = 1941
+export const ROSSI_HALL_LIFETIME_US = 2.4
+export const ROSSI_HALL_LIFETIME_GIVE_OR_TAKE_US = 0.3
+// "The softer group of mesotrons was found to disintegrate at a rate about three times faster than the more penetrating group."
+export const ROSSI_HALL_RATE_RATIO_ABOUT = 3
+
+// ---- The field guide's slider (after the tutor): the same muon at other speeds, as trial values ----
+// Speeds as a fraction of c, from 0.5 up. The ring's own speed is one of the steps. A muon born 15 km up is the typical height of the page's introduction.
+export const GUIDE_BIRTH_HEIGHT_M = 15000
+export const GUIDE_SPEEDS: readonly number[] = [0.5, 0.8, 0.9, 0.95, 0.99, 0.995, 0.999, ringBeta(), 0.9999, 0.99999]
+export function guideFigures(beta: number) {
+  const gamma = lorentzFactor(beta)
+  const lifetimeUs = gamma * REST_LIFETIME_US
+  return {
+    beta,
+    gamma,
+    lifetimeUs,
+    decayLengthM: meanDecayLengthM(beta),
+    decayLengthOverLightDistance: meanDecayLengthM(beta) / lightDistanceInOneLifetimeM(),
+    everydayShareFrom15km: shareAliveEveryday(GUIDE_BIRTH_HEIGHT_M, beta),
+    slowClockShareFrom15km: shareAliveSlowClock(GUIDE_BIRTH_HEIGHT_M, beta),
   }
 }
