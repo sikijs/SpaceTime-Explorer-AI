@@ -1,6 +1,43 @@
 import { describe, expect, it } from 'vitest'
 import {
   ABSOLUTE_ZERO_CELSIUS,
+  SPEED_LADDER,
+  ladderRatios,
+  speedLadderPosition,
+  SPEED_LADDER_MIN_KM_S,
+  SPEED_LADDER_MAX_KM_S,
+  TEMPERATURE_LADDER,
+  temperatureLadderPosition,
+  coolingFactor,
+  GLOW_RELEASE_TEMPERATURE_K,
+  TEMPERATURE_LADDER_MIN_K,
+  TEMPERATURE_LADDER_MAX_K,
+  RADIO_GALAXY_SIGMA_WAGENVELD,
+  COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM,
+  QUASAR_SIGNIFICANCE as QUASAR_SIGNIFICANCE_FIGURES,
+  DIPOLE_MEASUREMENTS,
+  dipoleMeasurementsAgreement,
+  rangesReach,
+  RELATIVE_VELOCITIES,
+  FIRAS_DIPOLE_AMPLITUDE_MK,
+  FIRAS_DIPOLE_TEMPERATURE_K,
+  MONOPOLE_TEMPERATURE,
+  firasTemperatureReachesMonopole,
+  GUIDE_SPEED_MIN_KM_S,
+  GUIDE_SPEED_MAX_KM_S,
+  guideSpeedFigures,
+  GUIDE_X_PRESET,
+  GUIDE_ALPHA_PRESET,
+  guideQuasarExpectation,
+  PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK,
+  doubtPercent,
+  KINEMATIC_X_RANGE,
+  KINEMATIC_ALPHA_RANGE,
+  kinematicDipole,
+  kinematicDipoleRange,
+  NASA_DIPOLE_SHARE_OF_SKY,
+  NASA_RIPPLE_SHARE_OF_SKY,
+  dipoleOverRippleRatio,
   DIFFERENCE_RULER_K,
   MEASURED_SPEED_KM_S,
   SPEED_RULER_KM_S,
@@ -516,5 +553,238 @@ describe('the tutor (Step 7)', () => {
     expect(t.check.quasarSize.timesExpected).toBeCloseTo(2.22, 10)
     expect(t.check.direction.separationDegrees).toBeCloseTo(27.79, 2)
     expect(t.real.aheadMinusBehindK * 1000).toBeCloseTo(6.7242, 4)
+  })
+})
+
+describe('NASA\'s COBE figures for the three-map picture (Stage 1)', () => {
+  it('stores "one thousandth" and "one part in 100,000" as quoted', () => {
+    expect(NASA_DIPOLE_SHARE_OF_SKY).toBe(0.001)
+    expect(NASA_RIPPLE_SHARE_OF_SKY).toBe(0.00001)
+  })
+  it('the dipole is 100 times the ripples, computed and not rounded in the module', () => {
+    expect(dipoleOverRippleRatio()).toBeCloseTo(100, 10)
+    expect(NASA_DIPOLE_SHARE_OF_SKY).toBeGreaterThan(NASA_RIPPLE_SHARE_OF_SKY)
+  })
+  it('the page\'s own beta (1.2336e-3) is about "one thousandth", within a factor of 1.3', () => {
+    const beta = betaOf(MEASURED_SPEED_KM_S)
+    expect(beta / NASA_DIPOLE_SHARE_OF_SKY).toBeGreaterThan(1)
+    expect(beta / NASA_DIPOLE_SHARE_OF_SKY).toBeLessThan(1.3)
+  })
+})
+
+describe('Stage 2: the Planck overview\'s amplitude doubt and the quasar formula', () => {
+  it('stores the overview\'s +-0.99 beside NASA\'s +-0.64, leaving NASA\'s value as it was', () => {
+    expect(PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK).toBe(0.99)
+    expect(PLANCK_DIPOLE_AMPLITUDE_UK).toEqual({ value: 3362.08, giveOrTake: 0.64 })
+  })
+  it('either doubt is under 0.03 percent of the amplitude (0.99 over 3362.08 is 0.0294)', () => {
+    expect(doubtPercent(0.99, 3362.08)).toBeCloseTo(0.029448, 5)
+    expect(doubtPercent(0.64, 3362.08)).toBeCloseTo(0.019036, 5)
+    expect(doubtPercent(PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK, PLANCK_DIPOLE_AMPLITUDE_UK.value)).toBeLessThan(0.03)
+    expect(() => doubtPercent(-1, 3362)).toThrow(RangeError)
+    expect(() => doubtPercent(1, 0)).toThrow(RangeError)
+  })
+  it('the kinematic dipole is [2 + x(1 + alpha)] beta: 3.5 beta for x = 1, alpha = 0.5 and 7 beta for x = 2, alpha = 1.5', () => {
+    const beta = betaOf(MEASURED_SPEED_KM_S)
+    expect(kinematicDipole(1, 0.5, beta)).toBeCloseTo(3.5 * beta, 12)
+    expect(kinematicDipole(2, 1.5, beta)).toBeCloseTo(7 * beta, 12)
+    expect(kinematicDipole(0, 0, beta)).toBeCloseTo(2 * beta, 12)
+    expect(kinematicDipole(1, 1, 0)).toBe(0)
+  })
+  it('over the review\'s ranges at the measured speed it runs from 0.0043 to 0.0086, and the paper\'s "about 0.007" lies inside', () => {
+    expect(KINEMATIC_X_RANGE).toEqual({ low: 1, high: 2 })
+    expect(KINEMATIC_ALPHA_RANGE).toEqual({ low: 0.5, high: 1.5 })
+    const r = kinematicDipoleRange(betaOf(MEASURED_SPEED_KM_S))
+    expect(r.low).toBeCloseTo(0.0043177, 6)
+    expect(r.high).toBeCloseTo(0.0086354, 6)
+    expect(QUASAR_EXPECTED_AMPLITUDE).toBeGreaterThan(r.low)
+    expect(QUASAR_EXPECTED_AMPLITUDE).toBeLessThan(r.high)
+    expect(QUASAR_OBSERVED_AMPLITUDE).toBeGreaterThan(r.high)
+  })
+  it('the observed quasar dipole is above the whole shaded range, not only above "about 0.007"', () => {
+    expect(QUASAR_OBSERVED_AMPLITUDE / kinematicDipoleRange(betaOf(MEASURED_SPEED_KM_S)).high).toBeGreaterThan(1.7)
+  })
+  it('refuses a bad beta', () => {
+    expect(() => kinematicDipole(1, 1, -0.1)).toThrow(RangeError)
+    expect(() => kinematicDipole(Number.NaN, 1, 0.001)).toThrow(RangeError)
+  })
+})
+
+describe('Stage 3: the Planck overview\'s tables, the colour test and the field guide\'s sliders', () => {
+  it('stores the five Table 2 rows as quoted (amplitude, give-or-take, direction)', () => {
+    expect(DIPOLE_MEASUREMENTS.map((m) => [m.label, m.amplitudeUk.value, m.amplitudeUk.giveOrTake])).toEqual([
+      ['COBE', 3358, 24],
+      ['WMAP', 3355, 8],
+      ['Planck 2015 (nominal)', 3364.5, 2],
+      ['Planck LFI (2018)', 3364.4, 3.1],
+      ['Planck HFI (2018)', 3362.08, 0.99],
+    ])
+    const hfi = DIPOLE_MEASUREMENTS[4]
+    expect([hfi.longitudeDegrees, hfi.latitudeDegrees]).toEqual([264.021, 48.253])
+    expect(DIPOLE_MEASUREMENTS[0].latitudeDegrees).toBe(48.05)
+  })
+  it('every one of the five reaches the HFI 2018 range, and they span 9.5 uK, 0.28 percent of it', () => {
+    const a = dipoleMeasurementsAgreement()
+    expect(a.reachesHfi.every((r) => r.reaches)).toBe(true)
+    expect(a.reachesHfi).toHaveLength(5)
+    expect(a.spreadUk).toBeCloseTo(9.5, 10)
+    expect(a.spreadPercentOfHfi).toBeCloseTo(0.2826, 3)
+  })
+  it('a range ten times tighter would not reach (the helper is not just returning true)', () => {
+    expect(rangesReach({ value: 3358, giveOrTake: 2.4 }, { value: 3362.08, giveOrTake: 0.099 })).toBe(false)
+    expect(rangesReach({ value: 3358, giveOrTake: 24 }, { value: 3362.08, giveOrTake: 0.99 })).toBe(true)
+  })
+  it('stores the six Table 3 speeds as quoted, with the Sun\'s equal to the page\'s published speed', () => {
+    expect(RELATIVE_VELOCITIES.map((v) => [v.id, v.speedKmS.value, v.speedKmS.giveOrTake])).toEqual([
+      ['sun-cmb', 369.82, 0.11],
+      ['sun-lsr', 17.9, 2],
+      ['lsr-gc', 239, 5],
+      ['gc-cmb', 565, 5],
+      ['sun-lg', 299, 15],
+      ['lg-cmb', 620, 15],
+    ])
+    expect(RELATIVE_VELOCITIES[0].speedKmS).toEqual(PUBLISHED_SPEED_KM_S)
+    const gc = RELATIVE_VELOCITIES.find((v) => v.id === 'gc-cmb')!
+    expect([gc.longitudeDegrees, gc.latitudeDegrees]).toEqual([265.76, 28.38])
+    const lg = RELATIVE_VELOCITIES.find((v) => v.id === 'lg-cmb')!
+    expect([lg.longitudeDegrees, lg.latitudeDegrees]).toEqual([271.9, 29.6])
+  })
+  it('the Local Group moves faster than the Sun relative to the glow, and the Galactic centre faster still than the Sun', () => {
+    const speed = (id: string) => RELATIVE_VELOCITIES.find((v) => v.id === id)!.speedKmS.value
+    expect(speed('lg-cmb')).toBeGreaterThan(speed('sun-cmb'))
+    expect(speed('gc-cmb')).toBeGreaterThan(speed('sun-cmb'))
+  })
+  it('stores the FIRAS colour test as quoted, and its upper range includes the monopole', () => {
+    expect(FIRAS_DIPOLE_AMPLITUDE_MK).toEqual({ value: 3.343, giveOrTake: 0.016 })
+    expect(FIRAS_DIPOLE_TEMPERATURE_K).toEqual({ value: 2.714, plus: 0.022 })
+    expect(MONOPOLE_TEMPERATURE).toEqual({ value: 2.72548, giveOrTake: 0.00057 })
+    expect(firasTemperatureReachesMonopole()).toBe(true)
+    expect(firasTemperatureReachesMonopole(2.8)).toBe(false)
+    expect(firasTemperatureReachesMonopole(2.737)).toBe(false)
+    expect(firasTemperatureReachesMonopole(2.7)).toBe(false)
+    expect(FIRAS_DIPOLE_TEMPERATURE_K.value).toBeLessThan(MONOPOLE_TEMPERATURE.value)
+  })
+  it('"Try it" 1 at the measured speed equals the dipole() figures, and refuses a speed outside 1 to 30,000 km/s', () => {
+    const g = guideSpeedFigures(369.82)
+    const d = dipole(369.82)
+    expect(g.aheadK).toBeCloseTo(d.aheadK, 12)
+    expect(g.behindK).toBeCloseTo(d.behindK, 12)
+    expect(g.differenceMk).toBeCloseTo(6.7242, 3)
+    expect(g.overMeasured).toBeCloseTo(1, 12)
+    expect(guideSpeedFigures(30000).differenceMk).toBeCloseTo(548.2252, 2)
+    expect(GUIDE_SPEED_MIN_KM_S).toBe(1)
+    expect(GUIDE_SPEED_MAX_KM_S).toBe(30000)
+    expect(() => guideSpeedFigures(0)).toThrow(RangeError)
+    expect(() => guideSpeedFigures(30001)).toThrow(RangeError)
+  })
+  it('"Try it" 1: a bigger speed gives a bigger difference at every step of the slider', () => {
+    let previous = -1
+    for (const v of [1, 30, 370, 1000, 3000, 10000, 30000]) {
+      const g = guideSpeedFigures(v)
+      expect(g.differenceMk).toBeGreaterThan(previous)
+      previous = g.differenceMk
+    }
+  })
+  it('"Try it" 2 at the preset (x 1.5, alpha 1.0) gives 0.0062 and 2.52 times; at the top of both ranges 0.0086 and 1.80 times', () => {
+    expect([GUIDE_X_PRESET, GUIDE_ALPHA_PRESET]).toEqual([1.5, 1])
+    const mid = guideQuasarExpectation(GUIDE_X_PRESET, GUIDE_ALPHA_PRESET)
+    expect(mid.expected).toBeCloseTo(0.0061680, 6)
+    expect(mid.observedOverExpected).toBeCloseTo(2.5195, 3)
+    expect(mid.factorOverCmbDipole).toBe(5)
+    const top = guideQuasarExpectation(2, 1.5)
+    expect(top.expected).toBeCloseTo(0.0086354, 6)
+    expect(top.observedOverExpected).toBeCloseTo(1.7996, 3)
+    expect(top.observedOverExpected).toBeGreaterThan(1.7)
+    const bottom = guideQuasarExpectation(1, 0.5)
+    expect(bottom.observedOverExpected).toBeGreaterThan(top.observedOverExpected)
+  })
+  it('"Try it" 2 refuses an x or alpha outside the review\'s shaded ranges', () => {
+    expect(() => guideQuasarExpectation(0.9, 1)).toThrow(RangeError)
+    expect(() => guideQuasarExpectation(2.1, 1)).toThrow(RangeError)
+    expect(() => guideQuasarExpectation(1.5, 0.4)).toThrow(RangeError)
+    expect(() => guideQuasarExpectation(1.5, 1.6)).toThrow(RangeError)
+  })
+})
+
+describe('Stage 3: the review\'s radio-galaxy sigmas, stored as quoted', () => {
+  it('stores 4.8 and 6.4 as the review gives them, and the combined is bigger than the radio-only', () => {
+    expect(RADIO_GALAXY_SIGMA_WAGENVELD).toBe(4.8)
+    expect(COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM).toBe(6.4)
+    expect(COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM).toBeGreaterThan(RADIO_GALAXY_SIGMA_WAGENVELD)
+  })
+  it('the 2026 quasar reanalysis is lower than the 2021 figure and neither is changed by these', () => {
+    expect(Math.max(...QUASAR_SIGNIFICANCE_FIGURES.bashir2026)).toBeLessThan(QUASAR_SIGNIFICANCE_FIGURES.secrest2021)
+    expect(QUASAR_SIGNIFICANCE_FIGURES.secrest2021).toBe(4.9)
+  })
+})
+
+describe('Introduction additions: the ladders of speeds and temperatures and the cooling factor', () => {
+  const speed = (id: string) => SPEED_LADDER.find((r) => r.id === id)!.speedKmS
+  it('converts the car and the jet from km/h to km/s (110 and 900 over 3,600)', () => {
+    expect(speed('car')).toBeCloseTo(110 / 3600, 12)
+    expect(speed('jet')).toBeCloseTo(0.25, 12)
+    expect(speed('car')).toBeCloseTo(0.0306, 4)
+  })
+  it('takes the Earth\'s turning (0.4651 km/s) and orbit (29.78 km/s) from Frontier 11\'s figures', () => {
+    expect(speed('spin')).toBeCloseTo(0.4651, 4)
+    expect(speed('orbit')).toBeCloseTo(29.78, 10)
+  })
+  it('the rungs rise from the car to the orbit, and none is the Solar System relative to the glow', () => {
+    const v = SPEED_LADDER.map((r) => r.speedKmS)
+    for (let i = 1; i < v.length; i++) expect(v[i]).toBeGreaterThan(v[i - 1])
+    expect(SPEED_LADDER.map((r) => r.id)).toEqual(['car', 'jet', 'spin', 'orbit'])
+    for (const r of SPEED_LADDER) expect(Math.abs(r.speedKmS - MEASURED_SPEED_KM_S)).toBeGreaterThan(300)
+  })
+  it('the ratios: orbit over jet 119, spin over jet 1.86, orbit over spin 64', () => {
+    const r = ladderRatios()
+    expect(r.orbitOverJet).toBeCloseTo(119.12, 2)
+    expect(r.spinOverJet).toBeCloseTo(1.8604, 3)
+    expect(r.orbitOverSpin).toBeCloseTo(64.03, 2)
+    expect(Math.round(r.orbitOverJet)).toBeGreaterThan(100)
+  })
+  it('positions on the speed ladder run from 0 at 0.01 km/s to 1 at 100 km/s on a squeezed scale, and refuse a speed off it', () => {
+    expect(SPEED_LADDER_MIN_KM_S).toBe(0.01)
+    expect(SPEED_LADDER_MAX_KM_S).toBe(100)
+    expect(speedLadderPosition(0.01)).toBeCloseTo(0, 12)
+    expect(speedLadderPosition(100)).toBeCloseTo(1, 12)
+    expect(speedLadderPosition(1)).toBeCloseTo(0.5, 12)
+    expect(speedLadderPosition(29.78)).toBeCloseTo((Math.log10(29.78) + 2) / 4, 12)
+    expect(() => speedLadderPosition(0.001)).toThrow(RangeError)
+    expect(() => speedLadderPosition(370)).toThrow(RangeError)
+  })
+  it('the glow was set free at 3,000 K and is now 1,100.7 times colder, not rounded in the module', () => {
+    expect(GLOW_RELEASE_TEMPERATURE_K).toBe(3000)
+    expect(coolingFactor()).toBeCloseTo(3000 / 2.72548, 10)
+    expect(coolingFactor()).toBeCloseTo(1100.7, 1)
+    expect(coolingFactor(2.72548, 2.72548)).toBe(1)
+    expect(() => coolingFactor(0, 2.7)).toThrow(RangeError)
+    expect(() => coolingFactor(3000, -1)).toThrow(RangeError)
+  })
+  it('stores the temperature ladder as quoted: 4.2, 294, 3,000 twice, 5,800, and the glow today', () => {
+    const k = (id: string) => TEMPERATURE_LADDER.find((r) => r.id === id)!.kelvin
+    expect(k('glow-today')).toBe(MICROWAVE_TEMPERATURE_K)
+    expect(k('mercury')).toBe(4.2)
+    expect(k('room')).toBe(294)
+    expect(k('glow-released')).toBe(3000)
+    expect(k('bulb')).toBe(3000)
+    expect(k('sun')).toBe(5800)
+    expect(TEMPERATURE_LADDER.filter((r) => r.glow).map((r) => r.id)).toEqual(['glow-today', 'glow-released'])
+    expect(TEMPERATURE_LADDER.find((r) => r.id === 'mercury')!.source).toBe('NIST')
+    expect(TEMPERATURE_LADDER.find((r) => r.id === 'glow-released')!.source).toBe('ESA')
+  })
+  it('the glow today sits below mercury\'s 4.2 K and about 0.73 K above 2 K', () => {
+    expect(MICROWAVE_TEMPERATURE_K).toBeLessThan(4.2)
+    expect(MICROWAVE_TEMPERATURE_K - 2).toBeCloseTo(0.72548, 5)
+  })
+  it('positions on the temperature ladder run from 0 at 1 K to 1 at 10,000 K, and refuse zero or a value off it', () => {
+    expect(TEMPERATURE_LADDER_MIN_K).toBe(1)
+    expect(TEMPERATURE_LADDER_MAX_K).toBe(10000)
+    expect(temperatureLadderPosition(1)).toBe(0)
+    expect(temperatureLadderPosition(10000)).toBeCloseTo(1, 12)
+    expect(temperatureLadderPosition(100)).toBeCloseTo(0.5, 12)
+    expect(temperatureLadderPosition(3000)).toBeCloseTo(Math.log10(3000) / 4, 12)
+    expect(() => temperatureLadderPosition(0)).toThrow(RangeError)
+    expect(() => temperatureLadderPosition(20000)).toThrow(RangeError)
+    expect(temperatureLadderPosition(MICROWAVE_TEMPERATURE_K)).toBeLessThan(temperatureLadderPosition(4.2))
   })
 })

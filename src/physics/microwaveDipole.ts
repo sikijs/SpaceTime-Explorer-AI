@@ -404,3 +404,180 @@ export function tutorFigures(): TutorFigures {
     check: resultsCheckUp(),
   }
 }
+
+// ---- Stage 1 (Gravity 7 pass): NASA's own figures for the COBE maps (LAMBDA, "DMR Images", read in full 2026-12-06) ----
+// "The signals attributed to this variation are very small, only one thousandth the brightness of the sky." and "The cosmic microwave background fluctuations are extremely faint, only one part in 100,000".
+// Stored as quoted; the page does not use them anywhere else. The ratio shown in the COBE picture's caption is computed here, not typed in the interface.
+export const NASA_DIPOLE_SHARE_OF_SKY = 1 / 1000
+export const NASA_RIPPLE_SHARE_OF_SKY = 1 / 100000
+export function dipoleOverRippleRatio(): number {
+  return NASA_DIPOLE_SHARE_OF_SKY / NASA_RIPPLE_SHARE_OF_SKY
+}
+
+// ---- Stage 2 (Gravity 7 pass): the Planck overview and the Colloquium's formula for the quasar pattern (both read 2026-12-06) ----
+// Planck 2018 results. I. Overview (arXiv:1807.06205), Table 2, "HFI 2018" and "Planck 2018": 3362.08 +- 0.99 microkelvin ("The uncertainties are dominated by systematic effects"). NASA's table (above) gives +- 0.64 for the same central value.
+// Nothing above uses this number; the page keeps NASA's +- 0.64 and says the overview's is wider.
+export const PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK = 0.99
+// A give-or-take as a percent of the value it belongs to.
+export function doubtPercent(giveOrTake: number, value: number): number {
+  if (!Number.isFinite(giveOrTake) || giveOrTake < 0) throw new RangeError('The give-or-take must not be negative.')
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError('The value must be above zero.')
+  return (giveOrTake / value) * 100
+}
+// Ellis and Baldwin (1984), as the Colloquium gives it (Eq. 21): the matter dipole that our own motion should cause is D = [2 + x (1 + alpha)] beta,
+// x the slope of the source counts and alpha the sources' spectral index. The review's figure shades the expectation for 1 < x < 2 and 0.5 < alpha < 1.5. No single x and alpha for the CatWISE quasars was found in the text read.
+export const KINEMATIC_X_RANGE = { low: 1, high: 2 } as const
+export const KINEMATIC_ALPHA_RANGE = { low: 0.5, high: 1.5 } as const
+export function kinematicDipole(x: number, alpha: number, beta: number): number {
+  if (!Number.isFinite(x) || !Number.isFinite(alpha) || !Number.isFinite(beta) || beta < 0) throw new RangeError('x, alpha and beta must be finite, with beta not negative.')
+  return (2 + x * (1 + alpha)) * beta
+}
+export function kinematicDipoleRange(beta: number): { low: number; high: number } {
+  return {
+    low: kinematicDipole(KINEMATIC_X_RANGE.low, KINEMATIC_ALPHA_RANGE.low, beta),
+    high: kinematicDipole(KINEMATIC_X_RANGE.high, KINEMATIC_ALPHA_RANGE.high, beta),
+  }
+}
+
+// ---- Stage 3 (Gravity 7 pass): the Planck overview's tables, the FIRAS colour test, and the field guide's two sliders ----
+// Planck 2018 results. I. Overview (arXiv:1807.06205), read 2026-12-06 through arXiv's web copy (each row read twice, not against the PDF). Table 2: the Solar dipole as measured by five experiments, amplitude in microkelvin
+// and the direction in Galactic coordinates. Table 3: relative velocities involving the CMB frame, the Galactic centre and the Local Group, "using non-relativistic velocity addition and assuming uncorrelated errors".
+export interface DipoleMeasurement {
+  id: string
+  label: string
+  amplitudeUk: Measurement
+  longitudeDegrees: number
+  latitudeDegrees: number
+}
+export const DIPOLE_MEASUREMENTS: readonly DipoleMeasurement[] = [
+  { id: 'cobe', label: 'COBE', amplitudeUk: { value: 3358, giveOrTake: 24 }, longitudeDegrees: 264.31, latitudeDegrees: 48.05 },
+  { id: 'wmap', label: 'WMAP', amplitudeUk: { value: 3355, giveOrTake: 8 }, longitudeDegrees: 263.99, latitudeDegrees: 48.26 },
+  { id: 'planck-2015', label: 'Planck 2015 (nominal)', amplitudeUk: { value: 3364.5, giveOrTake: 2.0 }, longitudeDegrees: 264.0, latitudeDegrees: 48.24 },
+  { id: 'lfi-2018', label: 'Planck LFI (2018)', amplitudeUk: { value: 3364.4, giveOrTake: 3.1 }, longitudeDegrees: 263.998, latitudeDegrees: 48.265 },
+  { id: 'hfi-2018', label: 'Planck HFI (2018)', amplitudeUk: { value: 3362.08, giveOrTake: 0.99 }, longitudeDegrees: 264.021, latitudeDegrees: 48.253 },
+]
+// Two ranges reach each other when the gap between the values is no bigger than their give-or-takes added.
+export function rangesReach(a: Measurement, b: Measurement): boolean {
+  return Math.abs(a.value - b.value) <= a.giveOrTake + b.giveOrTake
+}
+// Does each experiment's range reach the HFI 2018 range, and how far apart are the five (the largest minus the smallest value, and that as a percent of the HFI value)?
+export function dipoleMeasurementsAgreement() {
+  const hfi = DIPOLE_MEASUREMENTS[DIPOLE_MEASUREMENTS.length - 1].amplitudeUk
+  const values = DIPOLE_MEASUREMENTS.map((m) => m.amplitudeUk.value)
+  const spreadUk = Math.max(...values) - Math.min(...values)
+  return {
+    reachesHfi: DIPOLE_MEASUREMENTS.map((m) => ({ id: m.id, reaches: rangesReach(m.amplitudeUk, hfi) })),
+    spreadUk,
+    spreadPercentOfHfi: (spreadUk / hfi.value) * 100,
+  }
+}
+export interface RelativeVelocity {
+  id: string
+  label: string
+  speedKmS: Measurement
+  longitudeDegrees: number | null
+  latitudeDegrees: number | null
+}
+export const RELATIVE_VELOCITIES: readonly RelativeVelocity[] = [
+  { id: 'sun-cmb', label: 'Sun relative to the glow', speedKmS: { value: 369.82, giveOrTake: 0.11 }, longitudeDegrees: 264.021, latitudeDegrees: 48.253 },
+  { id: 'sun-lsr', label: 'Sun relative to its local standard of rest', speedKmS: { value: 17.9, giveOrTake: 2.0 }, longitudeDegrees: 48, latitudeDegrees: 23 },
+  { id: 'lsr-gc', label: 'The Galaxy’s turning speed here', speedKmS: { value: 239, giveOrTake: 5 }, longitudeDegrees: 90, latitudeDegrees: 0 },
+  { id: 'gc-cmb', label: 'Galactic centre relative to the glow', speedKmS: { value: 565, giveOrTake: 5 }, longitudeDegrees: 265.76, latitudeDegrees: 28.38 },
+  { id: 'sun-lg', label: 'Sun relative to the Local Group', speedKmS: { value: 299, giveOrTake: 15 }, longitudeDegrees: 98.4, latitudeDegrees: -5.9 },
+  { id: 'lg-cmb', label: 'Local Group relative to the glow', speedKmS: { value: 620, giveOrTake: 15 }, longitudeDegrees: 271.9, latitudeDegrees: 29.6 },
+]
+// COBE FIRAS, as quoted by the 2025 Colloquium (from a 1994 paper not read): the dipole's own colours match a Doppler-shifted glow.
+export const FIRAS_DIPOLE_AMPLITUDE_MK: Measurement = { value: 3.343, giveOrTake: 0.016 } // 95% confidence
+export const FIRAS_DIPOLE_TEMPERATURE_K = { value: 2.714, plus: 0.022 } as const // "2.714 (+0.022) K (95% c.l.)", only the plus side was quoted
+export const MONOPOLE_TEMPERATURE: Measurement = { value: 2.72548, giveOrTake: 0.00057 } // Fixsen 2009 abstract and the Colloquium
+export function firasTemperatureReachesMonopole(monopoleK: number = MONOPOLE_TEMPERATURE.value): boolean {
+  // The quoted upper range, 2.714 + 0.022 = 2.736 K, includes the monopole's 2.72548 K. A monopole above that range, or below the quoted value, would not be reached.
+  return monopoleK >= FIRAS_DIPOLE_TEMPERATURE_K.value && monopoleK <= FIRAS_DIPOLE_TEMPERATURE_K.value + FIRAS_DIPOLE_TEMPERATURE_K.plus
+}
+
+// Field guide, "Try it" 1: the temperatures for any trial speed from 1 to 30,000 km/s.
+export const GUIDE_SPEED_MIN_KM_S = 1
+export const GUIDE_SPEED_MAX_KM_S = 30000
+export function guideSpeedFigures(speedKmS: number) {
+  if (!Number.isFinite(speedKmS) || speedKmS < GUIDE_SPEED_MIN_KM_S || speedKmS > GUIDE_SPEED_MAX_KM_S) throw new RangeError(`The speed must be from ${GUIDE_SPEED_MIN_KM_S} to ${GUIDE_SPEED_MAX_KM_S} km/s.`)
+  const d = dipole(speedKmS)
+  return { speedKmS, beta: d.beta, aheadK: d.aheadK, behindK: d.behindK, sidewaysK: d.sidewaysK, differenceMk: d.aheadMinusBehindK * 1000, overMeasured: speedKmS / MEASURED_SPEED_KM_S }
+}
+// Field guide, "Try it" 2: the expected quasar dipole for a chosen x and alpha at the measured speed, and how many times the observed 0.01554 is that.
+export const GUIDE_X_PRESET = 1.5
+export const GUIDE_ALPHA_PRESET = 1.0
+export function guideQuasarExpectation(x: number, alpha: number) {
+  if (!(x >= KINEMATIC_X_RANGE.low && x <= KINEMATIC_X_RANGE.high)) throw new RangeError('x must be inside the review\'s shaded range.')
+  if (!(alpha >= KINEMATIC_ALPHA_RANGE.low && alpha <= KINEMATIC_ALPHA_RANGE.high)) throw new RangeError('alpha must be inside the review\'s shaded range.')
+  const expected = kinematicDipole(x, alpha, betaOf(MEASURED_SPEED_KM_S))
+  return { x, alpha, expected, observed: QUASAR_OBSERVED_AMPLITUDE, observedOverExpected: QUASAR_OBSERVED_AMPLITUDE / expected, factorOverCmbDipole: 2 + x * (1 + alpha) }
+}
+
+// The Colloquium's own figures for the radio galaxies (text read 2026-12-06): Wagenveld and others, about 0.8 million radio galaxies, "a 4.8 sigma disagreement with the kinematic expectation", and the review's combination of that with
+// Secrest 2022 by the sample size-weighted Z-scores method, "~6.4 sigma". Stored as quoted. The review is written by five of the six authors of the 2021 quasar paper (said on the page).
+export const RADIO_GALAXY_SIGMA_WAGENVELD = 4.8
+export const COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM = 6.4
+
+// ---- Introduction additions (owner's "all defaults", 2026-12-06): a ladder of speeds, a ladder of temperatures and the cooling factor ----
+// The car (110 km/h) and the jet (900 km/h) are the introduction's own examples (unit arithmetic). The Earth's turning at the equator (rotation x equatorial radius) and its mean orbital speed are Frontier 11's figures
+// (src/physics/fastestSpacecraft.ts); no source was read for them on this page. The ladder places no rung for the Solar System relative to the glow: that is Prediction 2.
+export const KM_PER_HOUR_IN_KM_S = 1 / 3600
+export interface SpeedRung {
+  id: string
+  label: string
+  speedKmS: number
+}
+export const SPEED_LADDER: readonly SpeedRung[] = [
+  { id: 'car', label: 'A car on a motorway, 110 km/h', speedKmS: 110 * KM_PER_HOUR_IN_KM_S },
+  { id: 'jet', label: 'A jet airliner, 900 km/h', speedKmS: 900 * KM_PER_HOUR_IN_KM_S },
+  { id: 'spin', label: 'The Earth turning, at the equator', speedKmS: (EARTH.rotation * EARTH.equatorialRadius) / 1000 },
+  { id: 'orbit', label: 'The Earth round the Sun', speedKmS: EARTH.orbitalSpeed / 1000 },
+]
+export const SPEED_LADDER_MIN_KM_S = 0.01
+export const SPEED_LADDER_MAX_KM_S = 100
+// Position of a speed on the squeezed ruler, from 0 at 0.01 km/s to 1 at 100 km/s.
+export function speedLadderPosition(speedKmS: number): number {
+  if (!Number.isFinite(speedKmS) || speedKmS < SPEED_LADDER_MIN_KM_S || speedKmS > SPEED_LADDER_MAX_KM_S) throw new RangeError('The speed is off the ladder.')
+  return (Math.log10(speedKmS) - Math.log10(SPEED_LADDER_MIN_KM_S)) / (Math.log10(SPEED_LADDER_MAX_KM_S) - Math.log10(SPEED_LADDER_MIN_KM_S))
+}
+function rung(id: string): number {
+  const r = SPEED_LADDER.find((x) => x.id === id)
+  if (!r) throw new Error(`Unknown rung: ${id}`)
+  return r.speedKmS
+}
+// How many times one rung is another (not rounded here): the orbit over the jet (about 119), the spin over the jet (about 1.9) and the orbit over the spin (about 64).
+export function ladderRatios() {
+  return { orbitOverJet: rung('orbit') / rung('jet'), spinOverJet: rung('spin') / rung('jet'), orbitOverSpin: rung('orbit') / rung('spin') }
+}
+
+export interface TemperatureRung {
+  id: string
+  label: string
+  kelvin: number
+  source: string
+  glow: boolean
+}
+// Quoted: NIST, "Kelvin: Introduction" (mercury 4.2 K, room about 294 K, an old-fashioned bulb's colour temperature about 3,000 K, the Sun's surface about 5,800 K) and ESA, "Planck and the cosmic microwave background"
+// (the glow was set free at "around 3000 Kelvin"). The glow today is this page's own average (Fixsen 2009). All read 2026-12-06.
+export const GLOW_RELEASE_TEMPERATURE_K = 3000
+export const TEMPERATURE_LADDER: readonly TemperatureRung[] = [
+  { id: 'glow-today', label: 'The glow today', kelvin: MICROWAVE_TEMPERATURE_K, source: 'this page (Fixsen 2009)', glow: true },
+  { id: 'mercury', label: 'Mercury loses all electrical resistance', kelvin: 4.2, source: 'NIST', glow: false },
+  { id: 'room', label: 'Room temperature', kelvin: 294, source: 'NIST', glow: false },
+  { id: 'glow-released', label: 'The glow when it was set free', kelvin: GLOW_RELEASE_TEMPERATURE_K, source: 'ESA', glow: true },
+  { id: 'bulb', label: 'An old-fashioned light bulb (colour temperature)', kelvin: 3000, source: 'NIST', glow: false },
+  { id: 'sun', label: 'The Sun’s surface', kelvin: 5800, source: 'NIST', glow: false },
+]
+export const TEMPERATURE_LADDER_MIN_K = 1
+export const TEMPERATURE_LADDER_MAX_K = 10000
+// Position on the squeezed ruler, 0 at 1 K and 1 at 10,000 K. Zero kelvin cannot be placed on a squeezed scale.
+export function temperatureLadderPosition(kelvin: number): number {
+  if (!Number.isFinite(kelvin) || kelvin < TEMPERATURE_LADDER_MIN_K || kelvin > TEMPERATURE_LADDER_MAX_K) throw new RangeError('The temperature is off the ladder.')
+  return (Math.log10(kelvin) - Math.log10(TEMPERATURE_LADDER_MIN_K)) / (Math.log10(TEMPERATURE_LADDER_MAX_K) - Math.log10(TEMPERATURE_LADDER_MIN_K))
+}
+// How many times colder the glow is now than when it was set free (3,000 / 2.72548 = about 1,100).
+export function coolingFactor(releaseK: number = GLOW_RELEASE_TEMPERATURE_K, todayK: number = MICROWAVE_TEMPERATURE_K): number {
+  if (!(releaseK > 0) || !(todayK > 0)) throw new RangeError('Temperatures must be above zero.')
+  return releaseK / todayK
+}
+
