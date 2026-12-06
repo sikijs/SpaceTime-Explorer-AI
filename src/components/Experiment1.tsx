@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { guessPositionOnStrip, runClockExperiment } from '../physics/clockExperiment'
+import { CESIUM_HZ, QUARTZ_HZ, guessPositionOnStrip, runClockExperiment, ticksFromVibrations, vibrationsCounted } from '../physics/clockExperiment'
 import type { ClockExperimentResult } from '../physics/clockExperiment'
 import { ExperimentTutor } from './ExperimentTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
 import { formatClockReading } from './clockFormat'
+import { ClockHook, HuygensFigure, NistF2Figure, QuartzCrystalFigure, ShakesToTicksDrawing } from './ClockIntroPictures'
 
 export { formatClockReading }
 
@@ -73,11 +74,13 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched and read on 8 November 2026 (see the audit's draft wording, section 2).
+// Pages fetched and read on 8 November 2026 and again on 6 December 2026 (docs/audit/relativity-of-time-and-motion/01-enrichment-draft-wording.md, section 4).
 const PLAIN_LINKS = [
   { href: 'https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-second', label: 'NIST: "How Do You Measure a Second?"', what: 'a plain explanation of how an atomic clock counts the vibrations of cesium atoms to define one second. (National Institute of Standards and Technology; page updated May 2026.)' },
   { href: 'https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs', label: 'NIST: "Timekeeping and clocks FAQs"', what: 'how clocks of every kind work by counting a regular repeat, from a swinging pendulum to a quartz watch to an atomic clock. (NIST Time and Frequency Division; updated October 2024.)' },
   { href: 'https://www.nist.gov/pml/owm/si-units-time', label: 'NIST: "SI Units – Time"', what: 'the official definition of the second, and of the hertz, which is one repeat per second. (NIST Office of Weights and Measures; updated January 2026.)' },
+  { href: 'https://www.nist.gov/atomic-clocks/how-do-atomic-clocks-work', label: 'NIST: "How Do Atomic Clocks Work?"', what: 'why atoms make good "ticks", with a comparison to pushing a swing at just the right moments. (NIST; updated August 2026.)' },
+  { href: 'https://www.nist.gov/atomic-clocks', label: 'NIST: "Atomic Clocks"', what: 'the starting page for NIST\'s plain pages on atomic clocks: how they work, how they tell time, their history and the science behind them. (NIST.)' },
 ]
 
 // The "Words and formulas" box. The formula entry shows the answer to the prediction, so it appears only after the Part 1 run
@@ -88,11 +91,19 @@ function referenceEntries(done: boolean): { term: string; meaning: string }[] {
     { term: 'Tick', meaning: 'one count of the clock. On this page, one tick is one second.' },
     { term: 'Vibration (or cycle)', meaning: 'one back-and-forth of something that repeats, such as one swing of a pendulum or one vibration of a crystal.' },
     { term: 'Hertz (Hz)', meaning: 'the unit for how many repeats happen in one second. 1 Hz is one repeat per second; 32,768 Hz is 32,768 repeats per second.' },
+    { term: 'Crystal (quartz)', meaning: 'a solid that shakes at a very steady rate when electricity flows through it. A quartz watch counts the shakes of a tiny quartz crystal.' },
+    { term: 'Cesium atom', meaning: 'the kind of atom whose vibrations are used to define the second. An atomic clock counts those vibrations.' },
+    { term: 'Atomic clock', meaning: 'a clock that counts the vibrations of atoms, such as cesium atoms, instead of the swings of a pendulum or the shakes of a crystal.' },
+    { term: 'UTC', meaning: "the world's official time, worked out by comparing many clocks in laboratories around the world." },
     { term: 'Event', meaning: 'one moment at which something happens: here, the start of the experiment and its end.' },
     { term: 'Clock reading', meaning: 'the numbers the clock shows at an event, written hours:minutes:seconds. 00:00:10 means 0 hours, 0 minutes, 10 seconds.' },
     { term: 'Duration', meaning: 'how long the experiment is set to last, in seconds.' },
     { term: 'Elapsed time', meaning: 'how much time passed between two events, according to the clock.' },
   ]
+  entries.push({
+    term: 'Formula: ticks',
+    meaning: `ticks = vibrations ÷ vibrations per tick. Worked example from this page: ${vibrationsCounted(QUARTZ_HZ, 1).toLocaleString('en-US')} ÷ ${QUARTZ_HZ.toLocaleString('en-US')} = ${ticksFromVibrations(vibrationsCounted(QUARTZ_HZ, 1), QUARTZ_HZ)} tick (a quartz watch, one second). An atomic clock does the same with ${CESIUM_HZ.toLocaleString('en-US')}.`,
+  })
   if (done) {
     const run = runClockExperiment(PART1_DURATION)
     entries.push({
@@ -430,6 +441,7 @@ export function Experiment1({ onComplete, onTutorComplete }: Experiment1Props) {
       <h2>Experiment 1 — What Does a Clock Measure?</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <ClockHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> What does a clock actually measure?
@@ -442,6 +454,7 @@ export function Experiment1({ onComplete, onTutorComplete }: Experiment1Props) {
             00:00:07, that means exactly seven of its own ticks happened between the moment it
             started and the moment it stopped — nothing more.
           </p>
+          <HuygensFigure />
           <p style={paragraph}>
             <strong>A daily-life picture.</strong> A stopwatch at a race doesn't know anything
             about the runners — it just counts ticks from the moment you press start to the moment
@@ -455,6 +468,9 @@ export function Experiment1({ onComplete, onTutorComplete }: Experiment1Props) {
             Since 1967 the official length of one second has been exactly 9,192,631,770 of those vibrations. In every case a clock
             is a counter of regular repeats.
           </p>
+          <QuartzCrystalFigure />
+          <NistF2Figure />
+          <ShakesToTicksDrawing />
           <p style={paragraph}>
             <strong>What happens.</strong> There is one clock, and it stands still. It starts by
             showing 00:00:00. In Part 1 the experiment lasts {PART1_DURATION} seconds. When you press START, the clock begins to tick,
@@ -477,7 +493,7 @@ export function Experiment1({ onComplete, onTutorComplete }: Experiment1Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain
-            meaning: clock, tick, vibration, event, clock reading, elapsed time, duration, hertz.
+            meaning: clock, tick, vibration, crystal, cesium atom, atomic clock, UTC, event, clock reading, elapsed time, duration, hertz.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -495,8 +511,8 @@ export function Experiment1({ onComplete, onTutorComplete }: Experiment1Props) {
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages from an official source are listed here. Checked on 8
-            November 2026. Each link opens in a new tab. This page has no real experimental result, so there is no paper to link.
+            <strong>Want to know more?</strong> Plainer-language pages from an official source are listed here. Checked on 6
+            December 2026. Each link opens in a new tab. This page has no real experimental result, so there is no paper to link.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (

@@ -1,6 +1,15 @@
 import { useState } from 'react'
-import { guessPositionOnStrip, runClockExperiment } from '../physics/clockExperiment'
+import {
+  CESIUM_HZ,
+  QUARTZ_HZ,
+  STEADINESS_TABLE,
+  guessPositionOnStrip,
+  quartzDailyError,
+  quartzFractionalError,
+  runClockExperiment,
+} from '../physics/clockExperiment'
 import { formatClockReading } from './clockFormat'
+import { ClockFieldGuide, ClockGoingFurther } from './ClockFieldGuide'
 
 // Relativity of Time and Motion, Experiment 1's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/01-draft-wording.md, section 9). The prompts point to the white YOUR GUESS mark by
@@ -104,7 +113,11 @@ export function ExperimentTutor({
       )}
 
       {tutorStep === 'explained' && (
-        <ExperimentExplanation predictionSeconds={predictionSeconds} durationSeconds={durationSeconds} />
+        <>
+          <ExperimentExplanation predictionSeconds={predictionSeconds} durationSeconds={durationSeconds} />
+          <ClockGoingFurther />
+          <ClockFieldGuide />
+        </>
       )}
     </div>
   )
@@ -162,11 +175,32 @@ export function ExperimentExplanation({ predictionSeconds, durationSeconds }: { 
             &ldquo;{run.elapsedTime} seconds&rdquo; simply means {run.elapsedTime} seconds on this clock, and nothing else exists
             that could disagree with it. The next chapter, &ldquo;Two clocks at rest&rdquo;, puts a second clock beside it.
           </p>
-          <p style={{ ...pointStyle, marginBottom: 0 }}>
+          <p style={pointStyle}>
             <strong>5. Try Part 2.</strong> In Part 2 you can run other lengths and see the same thing. A{' '}
             {shortRun.experimentDuration}-second run ends at {formatClockReading(shortRun.finalClockReading)} and a{' '}
             {longRun.experimentDuration}-second run ends at {formatClockReading(longRun.finalClockReading)}. If you have run some,
             &ldquo;Runs so far&rdquo; lists them. The end reading is always the start reading plus the ticks the clock counted.
+          </p>
+          <p style={pointStyle}>
+            <strong>6. Clocks use many different repeats.</strong> Same idea, different beat. The first pendulum timepiece was made by
+            Christiaan Huygens in 1657. Quartz crystals came into clocks in the 1920s. Cesium atoms have set the length of the second since
+            1967. A pendulum swings, a crystal shakes, an atom vibrates: each is a regular repeat, and in each the clock counts it. Think of a
+            drummer keeping a beat while a friend counts the beats aloud: that pair is doing what any clock does.
+          </p>
+          <p style={pointStyle}>
+            <strong>7. How steady is steady?</strong> A watch crystal vibrates at {QUARTZ_HZ.toLocaleString('en-US')} Hz. Suppose it runs 0.1 Hz too
+            fast. That is 0.1 ÷ {QUARTZ_HZ.toLocaleString('en-US')} ≈ {quartzFractionalError(0.1).toFixed(6)}, about 3 parts in a million. A day has 86,400
+            seconds, and {quartzFractionalError(0.1).toFixed(6)} × 86,400 ≈ {quartzDailyError(0.1).toFixed(2)}, so the watch would be off by about a quarter of a second
+            a day. NIST gives the same figure (roughly 0.26 seconds per day). NIST says its cesium fountain clock NIST-F2 would neither gain nor lose one
+            second in about {(STEADINESS_TABLE[1].yearsPerSecond ?? 0) / 1e6} million years. Quartz is very good; cesium is far better. Optical clocks are better still: NIST says they run at
+            frequencies tens of thousands of times higher than cesium&rsquo;s. Scientists may one day define the second with them, but as of December 2026
+            they have not. The 28th General Conference on Weights and Measures met in October 2026, and its Resolution 4 asks for a proposal for 2030. Until
+            then the second is still {CESIUM_HZ.toLocaleString('en-US')} cesium vibrations.
+          </p>
+          <p style={{ ...pointStyle, marginBottom: 0 }}>
+            <strong>8. Who keeps the world&rsquo;s time?</strong> No single clock does. The BIPM computes the world&rsquo;s official time, UTC, from about 450
+            atomic clocks in about 80 laboratories. Each is one clock counting its own repeats, and they are compared with one another. The next chapter,
+            &ldquo;Two clocks at rest&rdquo;, puts a second clock beside this one.
           </p>
         </div>
   )

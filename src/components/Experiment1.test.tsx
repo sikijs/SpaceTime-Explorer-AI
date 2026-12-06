@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { guessPositionOnStrip } from '../physics/clockExperiment'
 import { ClockReadout, Experiment1, EventStrip, StripCaption, formatClockReading } from './Experiment1'
 import { ExperimentExplanation, ExperimentTutor } from './ExperimentTutor'
+import { ClockFieldGuide, ClockGoingFurther, TickCounter } from './ClockFieldGuide'
+import { ClockHook, HuygensFigure, NistF2Figure, QuartzCrystalFigure, ShakesToTicksDrawing } from './ClockIntroPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when a guess
 // is given. They do not check how the page looks.
@@ -128,5 +130,184 @@ describe('Relativity 1 renders', () => {
   it('the tutor shows the explanation only at its last step', () => {
     const html = renderToStaticMarkup(createElement(ExperimentTutor, { predictionSeconds: 7, durationSeconds: 10 }))
     expect(html).not.toContain('1. Why your guess did not change the clock.')
+  })
+})
+
+describe('Relativity 1 added detail, part A: the introduction (2026-12-06)', () => {
+  const page = () => renderToStaticMarkup(createElement(Experiment1, {}))
+
+  it('opens with the hook, before "The question"', () => {
+    const html = page()
+    expect(html).toContain('Look at your wrist.')
+    expect(html).toContain('32,768 times')
+    expect(html).toContain('9,192,631,770 of them')
+    expect(html.indexOf('Look at your wrist.')).toBeLessThan(html.indexOf('The question.'))
+  })
+
+  it('the hook gives no answer to the prediction and brings in no later physics', () => {
+    const hook = renderToStaticMarkup(createElement(ClockHook, {}))
+    for (const word of ['10 seconds', 'relativ', 'dilation', 'gravity', 'proper time', 'Colorado', 'hair']) {
+      expect(hook).not.toContain(word)
+    }
+  })
+
+  it('shows the three credited pictures with their credits and licences, in the right order', () => {
+    const html = page()
+    expect(html).toContain('images/relativity-clock/huygens-clock.png')
+    expect(html).toContain('images/relativity-clock/quartz-crystal-tuning-fork.jpg')
+    expect(html).toContain('images/relativity-clock/nist-f2.jpg')
+    expect(renderToStaticMarkup(createElement(HuygensFigure, {}))).toContain('Christiaan Huygens')
+    expect(renderToStaticMarkup(createElement(HuygensFigure, {}))).toContain('public domain')
+    expect(renderToStaticMarkup(createElement(QuartzCrystalFigure, {}))).toContain('Chribbe76')
+    expect(renderToStaticMarkup(createElement(QuartzCrystalFigure, {}))).toContain('public domain')
+    expect(renderToStaticMarkup(createElement(NistF2Figure, {}))).toContain('Credit: NIST')
+    expect(renderToStaticMarkup(createElement(NistF2Figure, {}))).toContain('may be distributed or copied')
+    expect(html.indexOf('huygens-clock.png')).toBeLessThan(html.indexOf('quartz-crystal-tuning-fork.jpg'))
+    expect(html.indexOf('quartz-crystal-tuning-fork.jpg')).toBeLessThan(html.indexOf('nist-f2.jpg'))
+  })
+
+  it('every picture says where it comes from', () => {
+    for (const figure of [HuygensFigure, QuartzCrystalFigure, NistF2Figure, ShakesToTicksDrawing]) {
+      expect(renderToStaticMarkup(createElement(figure, {}))).toContain('Where the real picture comes from.')
+    }
+  })
+
+  it('draws from shakes to ticks with the module numbers: the sums, the labels and the caption', () => {
+    const html = renderToStaticMarkup(createElement(ShakesToTicksDrawing, {}))
+    expect(html).toContain('32,768 ÷ 32,768 = 1')
+    expect(html).toContain('9,192,631,770 ÷ 9,192,631,770 = 1')
+    expect(html).toContain('1 tick = 1 second')
+    expect(html).toContain('A quartz watch')
+    expect(html).toContain('A cesium atomic clock')
+    expect(html).toContain('counter')
+    expect(html).toContain('How to read this drawing.')
+    expect(html).toContain('Look at:')
+    expect(html).toContain('What it means:')
+    expect(html).toContain('Why it matters:')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('draws nothing in white (white is the learner\'s guess)', () => {
+    for (const figure of [ShakesToTicksDrawing]) {
+      const html = renderToStaticMarkup(createElement(figure, {}))
+      expect(html.toLowerCase()).not.toContain('#ffffff')
+      expect(html.toLowerCase()).not.toContain('your guess')
+    }
+  })
+
+  it('lists five links before Part 1, all opening in a new tab, with the new date', () => {
+    const html = page()
+    const before = html.slice(html.indexOf('Want to know more?'), html.indexOf('Part 1: Predict, then watch'))
+    expect((before.match(/target="_blank"/g) ?? []).length).toBe(5)
+    expect(before).toContain('How Do Atomic Clocks Work?')
+    expect(before).toContain('www.nist.gov/atomic-clocks')
+    expect(before).toContain('6 December 2026')
+  })
+
+  it('adds the new words and the ticks formula to the box from the start, and keeps the elapsed-time formula until the run', () => {
+    const html = page()
+    for (const word of ['Crystal (quartz)', 'Cesium atom', 'Atomic clock', 'UTC', 'Formula: ticks']) {
+      expect(html).toContain(word)
+    }
+    expect(html).toContain('32,768 ÷ 32,768 = 1 tick')
+    expect(html).not.toContain('Formula: elapsed time')
+    expect(html).toContain('crystal, cesium atom, atomic clock, UTC')
+  })
+})
+
+describe('Relativity 1 added detail, part B: tutor points 6 to 8, "Going further" and the field guide (2026-12-06)', () => {
+  const explanation = () => renderToStaticMarkup(createElement(ExperimentExplanation, { predictionSeconds: 7, durationSeconds: 10 }))
+
+  it('adds points 6, 7 and 8 after point 5, with the numbers from the module', () => {
+    const html = explanation()
+    expect(html.indexOf('5. Try Part 2.')).toBeLessThan(html.indexOf('6. Clocks use many different repeats.'))
+    expect(html.indexOf('6. Clocks use many different repeats.')).toBeLessThan(html.indexOf('7. How steady is steady?'))
+    expect(html.indexOf('7. How steady is steady?')).toBeLessThan(html.indexOf('8. Who keeps the world'))
+    expect(html).toContain('0.000003')
+    expect(html).toContain('0.000003 × 86,400 ≈ 0.26, so the watch')
+    expect(html).toContain('0.1 ÷ 32,768 ≈ 0.000003')
+    expect(html).toContain('about 300 million years')
+    expect(html).toContain('as of December 2026')
+    expect(html).toContain('about 450')
+    expect(html).toContain('about 80 laboratories')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('stays inside this chapter: one clock, no relativity, no proper time, no leap seconds (spec section 17)', () => {
+    // The image folder is called relativity-clock, so image paths are taken out; only text the learner reads is checked.
+    const everything = (explanation() + renderToStaticMarkup(createElement(ClockGoingFurther, {})) + renderToStaticMarkup(createElement(ClockFieldGuide, {}))).replace(/src="[^"]*"/g, '')
+    for (const word of ['proper time', 'disagree about', 'relativ', 'dilation', 'leap second', 'GPS', 'gravity']) {
+      expect(everything).not.toContain(word)
+    }
+  })
+
+  it('does not show "Going further" or the field guide before the explanation', () => {
+    expect(renderToStaticMarkup(createElement(ExperimentTutor, { predictionSeconds: 7, durationSeconds: 10 }))).not.toContain('The clock museum')
+    const html = renderToStaticMarkup(createElement(Experiment1, {}))
+    expect(html).not.toContain('The clock museum')
+    expect(html).not.toContain('Going further')
+  })
+
+  it('lists ten "Going further" links, each opening in a new tab, from official sources', () => {
+    const html = renderToStaticMarkup(createElement(ClockGoingFurther, {}))
+    expect((html.match(/target="_blank"/g) ?? []).length).toBe(10)
+    for (const host of ['nist.gov', 'bipm.org', 'jpl.nasa.gov', 'nasa.gov']) {
+      expect(html).toContain(host)
+    }
+    expect(html).toContain('NIST-F2')
+    expect(html).toContain('6 December 2026')
+    expect(html).toContain('a NIST author')
+  })
+
+  it('the field guide has its six sections, in order', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    const titles = ['1. A tick counter', '2. Pendulum, crystal, atom', '3. How steady is steady?', '4. Who keeps the world', '5. A clock in deep space', '6. The next second?']
+    let at = -1
+    for (const t of titles) {
+      const found = html.indexOf(t)
+      expect(found).toBeGreaterThan(at)
+      at = found
+    }
+  })
+
+  it('the guide has both photographs with credits, licence wording and "where it comes from"', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(html).toContain('images/relativity-clock/deep-space-atomic-clock.jpg')
+    expect(html).toContain('images/relativity-clock/ytterbium-lattice-clock.jpg')
+    expect(html).toContain('Courtesy NASA/JPL-Caltech')
+    expect(html).toContain('does not imply NASA')
+    expect(html).toContain('Burrus/NIST')
+    expect(html).toContain('may be distributed or copied')
+    expect((html.match(/Where the real picture comes from/g) ?? []).length).toBe(2)
+  })
+
+  it('the steadiness table says its figures must not be ranked, and lists every row with its source', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(html).toContain('do not rank the clocks by this table alone')
+    for (const text of ['NIST-F1', 'NIST-F2', 'Deep Space Atomic Clock', 'one second in 20 million years', 'Optical clocks (NIST)', '5.5 × 10⁻¹⁹', '0.1 Hz off']) {
+      expect(html).toContain(text)
+    }
+  })
+
+  it('says plainly that the second has not changed as of December 2026', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(html).toContain('As of December 2026')
+    expect(html).toContain('Resolution 4')
+    expect(html).toContain('9,192,631,770 cesium vibrations')
+  })
+
+  it('the tick counter starts on the quartz watch for 3 seconds with the numbers from the module', () => {
+    const html = renderToStaticMarkup(createElement(TickCounter, {}))
+    expect(html).toContain('98,304')
+    expect(html).toContain('98,304 ÷ 32,768 = 3')
+    expect(html).toContain('0.10 ÷ 32,768')
+    expect(html).toContain('0.26 seconds a day')
+    expect(html).toContain('These are your own numbers')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('draws nothing in white (white is the learner\'s guess)', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {})).toLowerCase()
+    expect(html).not.toContain('your guess')
   })
 })
