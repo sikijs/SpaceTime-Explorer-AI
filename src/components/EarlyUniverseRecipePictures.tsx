@@ -28,13 +28,15 @@ import {
   shareGuessPercent,
   timeline,
   trialFigures,
+  LITHIUM_THEORY_E10_PDG,
+  pdgLithiumRatio,
 } from '../physics/earlyUniverseRecipe'
 import type { Measurement, RecipeSettings, RulerRow } from '../physics/earlyUniverseRecipe'
 import { CaptionBlock } from './BlackHoleGrowthPictures'
 import type { LookFor } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 6: Picture 1 (the neutrons at about one second and after the wait), Picture 2 (the helium share, by mass and by number) and Picture 3 (three light elements, calculated and measured),
-// with their captions. The wording is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1).
+// with their captions. The wording was approved by the owner on 2026-11-01 (CLAUDE.md §28.1).
 // Every number drawn or written here is read from the physics module (CLAUDE.md §9); this file only draws it (pixel positions on the rulers are the only arithmetic done here).
 // Colours: cyan is calculated here, dashed cyan is calculated by others, green is measured by others, pink is imagined for the question (Drawing A's trial settings), orange and blue tell neutrons and protons apart (a sketch, not a measurement) and white is always the learner's guess (CLAUDE.md §14).
 // Nothing here says why the neutrons could only be held in nuclei after about three minutes, or why helium and not heavier elements was made, or what might explain the lithium gap (CLAUDE.md §12): that is the tutor's.
@@ -453,7 +455,7 @@ export function pictureOneCaption(stage: number): ReactNode {
       whereFrom={
         <>
           <strong>Calculated here:</strong> the neutron and proton counts, from this page’s simplified model, which uses a freeze-out temperature of {FREEZE_OUT_KT_MEV} MeV that this page <em>chose</em> and did not measure. <strong>Imagined for the question:</strong> the dots and the grid, which are a sketch. <strong>Measured:</strong> nothing in this picture is a measurement. The times
-          on the ruler come from a Berkeley Lab page and the neutron’s average life from a 2026 paper (read through a summary), and are described, not drawn from a new measurement.
+          on the ruler come from a Berkeley Lab page and the neutron’s average life from a 2026 paper (the Particle Data Group review gives the same 878.4 seconds), and are described, not drawn from a new measurement.
         </>
       }
     />
@@ -584,7 +586,7 @@ export function pictureThreeCaption(stage: number): ReactNode {
       means: (
         <>
           The published calculation, {lithium.theory.value} ± {lithium.theory.giveOrTake}, and the measurement, {lithium.observed.value} ± {lithium.observed.giveOrTake}, {verdictWord(lithium.theory, lithium.observed)}. They differ by {lGap.difference.toFixed(2)}, far more than the give-or-takes added together,{' '}
-          {lGap.combinedGiveOrTake.toFixed(3)}. The calculation is {n1(ratio)} times the measurement (an older paper’s pair, {LITHIUM_THEORY_E10_2013.value} and {LITHIUM_OBSERVED_E10_2013.value}, gives {n1(ratio2013)}).
+          {lGap.combinedGiveOrTake.toFixed(3)}. The calculation is {n1(ratio)} times the measurement (an older paper’s pair, {LITHIUM_THEORY_E10_2013.value} and {LITHIUM_OBSERVED_E10_2013.value}, gives {n1(ratio2013)}). The Particle Data Group review says the measured lithium should be read as a lower bound, because old stars may have destroyed some, so the true starting amount could be higher than {lithium.observed.value}. Its own calculated lithium-7 is {LITHIUM_THEORY_E10_PDG.value}, {n1(pdgLithiumRatio())} times the measurement.
         </>
       ),
       matters: <>This is the one element where the numbers do not meet. It is why the status line calls lithium “Open”: the page does not say why, and nobody has yet settled it.</>,
@@ -618,7 +620,7 @@ export function pictureThreeCaption(stage: number): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Measured:</strong> the green values, as quoted in a 2026 paper (the helium values read from its text; the deuterium and lithium-7 values through a summary, so they are not verified). How each was measured is not shown here. <strong>Calculated by others:</strong> the dashed cyan values (the same paper; its older 2013 pair is mentioned in the lithium item). <strong>Calculated here:</strong> only the differences and the
+          <strong>Measured:</strong> the green values, as quoted in a 2026 paper (the helium values read from its text; the deuterium and lithium-7 values checked against the Particle Data Group review in December 2026, which gives the same). How each was measured is not shown here. <strong>Calculated by others:</strong> the dashed cyan values (the same paper; its older 2013 pair is mentioned in the lithium item). <strong>Calculated here:</strong> only the differences and the
           ratio. <strong>Imagined for the question:</strong> nothing.
         </>
       }

@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { MassDifferenceId } from '../physics/earlyUniverseRecipe'
+import { EarlyUniversePlanckFigure, EarlyUniverseTimelineFigure, EarlyUniverseZwickyFigure } from './EarlyUniverseRecipeImages'
+import { TimeRuler, timeRulerCaption } from './EarlyUniverseRecipeTimeRuler'
+import { EarlyUniverseRecipeWordsBox } from './EarlyUniverseRecipeWordsBox'
 import { EarlyUniverseRecipeResults } from './EarlyUniverseRecipeResults'
 import { EarlyUniverseRecipeTutor } from './EarlyUniverseRecipeTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './EarlyUniverseRecipePictures'
 import { ATOM_ANSWER_CHOICES, HELIUM_TO_HYDROGEN_WEIGHT, MASS_DIFFERENCE_CHOICES, PRESET_MASS_DIFFERENCE_ID, PRESET_WAIT_S, SHARE_ANSWER_CHOICES, WAIT_CHOICES_S, settingsFromChoices, NEUTRON_LIFETIME_BOTTLE_S, NEUTRON_LIFETIME_IN_BEAM_S, NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV } from '../physics/earlyUniverseRecipe'
 
 // Evidence and Imagination, Experiment 6 (docs/experiments/evidence-and-imagination/06-the-early-universes-recipe.md).
-// Steps 2 to 7: the title, the status line, the introduction and the "Want to know more?" links, Part 1's two predictions (five buttons each), the five-stage run with Pictures 1 to 3 (`EarlyUniverseRecipePictures.tsx`) and Part 2, "Now try it yourself", with its two controls and Drawing A, and (Step 6) Part 3, the results (`EarlyUniverseRecipeResults.tsx`) and (Step 7) Part 4, the tutor (`EarlyUniverseRecipeTutor.tsx`). The the tutor and the chapter summary come in later steps.
-// The wording below is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1). Nothing here says how much of the early universe's matter was helium, how many helium atoms there were for every hundred hydrogen atoms, how many
-// neutrons were left, how long they waited before they could be held in a nucleus, or how well any element's amount has been tested, because the two predictions and the results ask for them (CLAUDE.md §12).
+// This file holds the title, the status line, the introduction and the "Want to know more?" links, Part 1's two predictions (five buttons each) and the five-stage run with Pictures 1 to 3 (`EarlyUniverseRecipePictures.tsx`),
+// Part 2 "Now try it yourself" with its two controls and Drawing A, Part 3 the results (`EarlyUniverseRecipeResults.tsx`) and Part 4 the tutor (`EarlyUniverseRecipeTutor.tsx`).
+// Audit (Gravity 7 pass), Stage 1 (docs/audit/evidence-and-imagination/06-draft-wording.md, owner's "all defaults" and "yes", 2026-12-06): Start over from the first screen (it also resets Part 2's two settings), the locked note, and one credited picture in the
+// introduction (`EarlyUniverseRecipeImages.tsx`).
+// The introduction and Part 1 say nothing about how much of the early universe's matter was helium, how many helium atoms there were for every hundred hydrogen atoms, how many neutrons were left, how long they waited before they could be held in a nucleus,
+// or how well any element's amount has been tested, because the two predictions and the results ask for them (CLAUDE.md §12).
 // Every number comes from the physics module (CLAUDE.md §9).
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -69,9 +75,13 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
   const startOver = () => {
     setShareGuess(null)
     setAtomGuess(null)
+    setTrialWaitS(PRESET_WAIT_S)
+    setTrialMassId(PRESET_MASS_DIFFERENCE_ID)
     setStatus('idle')
     setStage(0)
   }
+  // Start over is always visible (owner's rule of 2026-11-07); it is greyed out until there is something to clear and while a run plays.
+  const somethingToClear = shareGuess !== null || atomGuess !== null || recorded
   const lifetimeSeconds = Math.round(NEUTRON_LIFETIME_S)
   const lifetimeMinutes = NEUTRON_LIFETIME_S / 60
   const lifetimeGap = NEUTRON_LIFETIME_IN_BEAM_S - NEUTRON_LIFETIME_BOTTLE_S
@@ -124,6 +134,12 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={paragraph}>
+            <strong>Before anything else: the first cooking in the universe.</strong> For a few minutes, a very short time after the Big Bang, the whole universe was one enormous kitchen. One second in, it was about 10 billion degrees Celsius, far hotter than the middle of any star we know of today. Then it cooled quickly, and in those minutes the first nuclei were made: the same kinds of nuclei that you can find in
+            air, in water and in the Sun. Then the kitchen closed. The cooking stopped, and the recipe that came out of it was fixed long before there was a single star. Today, astronomers can read that recipe in the sky. It is one of the oldest tests of the Big Bang we have, and one of the best, because the same simple idea has to get amounts right that differ by a factor of about{' '}
+            <strong>a thousand million</strong> (nine zeros). This page lets you guess the recipe first, and then check it.
+          </p>
+
+          <p style={paragraph}>
             <strong>The question.</strong> Today the universe is full of stars, and stars make new elements inside themselves. But the first stars did not exist at the start. Before any star had shone, the universe was already made of something: a mixture of
             different kinds of atoms. What was that mixture? In other words, what was the early universe’s recipe? This experiment asks what the very first matter was made of, how scientists worked it out, and how well their answer has been tested against the real
             sky.
@@ -134,6 +150,13 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
             during its first few minutes. Ordinary matter is the matter that atoms are made of (as opposed to dark matter, which does not make atoms). Making the nuclei of atoms is called nucleosynthesis, and the one that happened in the Big Bang is called Big Bang
             nucleosynthesis. This page does not give its results until you have made your predictions.
           </p>
+
+          <EarlyUniverseTimelineFigure />
+
+          <EarlyUniversePlanckFigure />
+
+          <TimeRuler />
+          {timeRulerCaption()}
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>The pieces, in steps.</strong> To follow the question you need to know what an atom’s nucleus is made of, and a few facts about the neutron.
@@ -169,6 +192,25 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
               after a few minutes.
             </li>
           </ol>
+
+          <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
+            <strong>How could anyone know what the universe was made of so long ago?</strong> Nobody was there, but the sky keeps samples. In three places astronomers look for gas that has hardly been changed since the first minutes:
+          </p>
+          <ul style={list}>
+            <li>
+              <strong>Gas in small galaxies that have made very few heavy elements.</strong> Stars are slowly making all the heavier elements, so a galaxy that has made very few of them has gas that is close to the original mix. Astronomers measure the light the gas gives out and read off how much helium it holds.
+            </li>
+            <li>
+              <strong>Faraway gas clouds.</strong> A cloud so far away that we see it as it was long ago, and that stars have barely touched, can show how much of the rare, fragile form of hydrogen called deuterium it holds.
+            </li>
+            <li>
+              <strong>Very old stars in our own galaxy.</strong> Some are among the oldest stars there are, and they are used to read off how much lithium their gas had when they formed.
+            </li>
+          </ul>
+          <p style={paragraph}>
+            The picture below is the Webb telescope’s view of one small galaxy of the first kind.
+          </p>
+          <EarlyUniverseZwickyFigure />
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>Words you will need.</strong>
@@ -219,6 +261,10 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+            <strong>Some new words</strong> are explained in the list above and in the “Words and formulas” box below: lithium-7, give-or-take, neutron lifetime, metal-poor, percentage point, baryon, dwarf galaxy and afterglow. More formulas appear in that box after the run.
+          </p>
+
+          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and plain pages from Berkeley Lab on where the elements came from, are listed after the run,
             because they give away what the tests found.
           </p>
@@ -230,15 +276,20 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
               <ExternalLink href="https://www.energy.gov/science/doe-explainsisotopes">DOE Explains…Isotopes</ExternalLink>: what an isotope is, with carbon-12, carbon-13 and carbon-14 as examples, and the names deuterium and tritium for forms of hydrogen.
             </li>
             <li>
+              <ExternalLink href="https://esawebb.org/images/potm2403b/">ESA/Webb: I Zwicky 18 (wide-field view)</ExternalLink>: the Webb telescope’s picture of the small galaxy above, with a plain account of its bursts of star formation and its very low content of elements heavier than helium. It says nothing about how much helium it holds.
+            </li>
+            <li>
               <ExternalLink href="https://www.nist.gov/news-events/news/2014/02/toward-new-precision-measuring-neutron-lifetime">NIST: Toward New Precision in Measuring the Neutron Lifetime</ExternalLink>: how long a free neutron lasts, what it turns into, and why two kinds of experiment disagree. It also says, in one
               sentence, that models of how the light elements formed after the Big Bang depend on the precision of this measurement.
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed without also giving the answers to the questions in this experiment, so this page explains the idea in its own words, and the pages that give the answers
+            No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed without also giving the answers to the questions in this experiment. This was checked again on 6 December 2026. So this page explains the idea in its own words, and the pages that give the answers
             are listed after the run.
           </p>
         </div>
+
+        <EarlyUniverseRecipeWordsBox afterRun={done} />
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
           <h3 style={{ margin: '0 0 0.5rem', color: '#d97706' }}>Part 1: Predict, then watch</h3>
@@ -274,11 +325,10 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button type="button" className="secondary-button" onClick={startOver} disabled={!somethingToClear || status === 'running'} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your predictions are locked while you try other settings. To change them, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>

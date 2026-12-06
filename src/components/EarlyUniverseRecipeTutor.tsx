@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ATOM_ANSWER_CHOICES, HELIUM_TO_HYDROGEN_WEIGHT, SHARE_ANSWER_CHOICES, atomGuessResult, predictionOneAnswerId, predictionTwoAnswerId, shareGuessResult, tutorFigures } from '../physics/earlyUniverseRecipe'
+import { EarlyUniverseRecipeFieldGuide } from './EarlyUniverseRecipeFieldGuide'
+import { ATOM_ANSWER_CHOICES, BARYON_DENSITY_BBN_PDG, BARYON_DENSITY_CMB_PDG, HELIUM_OBSERVED_EMPRESS, HELIUM_OBSERVED_LBT, HELIUM_PDG_RECOMMENDED, HELIUM_TO_HYDROGEN_WEIGHT, LITHIUM_OBSERVED_E10_PDG, LITHIUM_THEORY_E10, LITHIUM_THEORY_E10_PDG, PDG_LITHIUM_QUOTED_SIGMA, PLANCK_ONLY_HELIUM_PDG, baryonDensityAgreement, pageLithiumRatio, pdgFreezeOutCheck, pdgHeliumReading, pdgLithiumRatio, SHARE_ANSWER_CHOICES, atomGuessResult, predictionOneAnswerId, predictionTwoAnswerId, shareGuessResult, tutorFigures } from '../physics/earlyUniverseRecipe'
 
-// Evidence and Imagination, Experiment 6: Part 4, the tutor. The wording is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1). Observe, compare with the predictions, one
+// Evidence and Imagination, Experiment 6: Part 4, the tutor. The wording was approved by the owner on 2026-11-01 (CLAUDE.md §28.1). Observe, compare with the predictions, one
 // conceptual question, then the explanation. Every number comes from the physics module (earlyUniverseRecipe.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked only in the explanation
 // (CLAUDE.md §12, §13). The tutor does not claim more than the sources read show, says plainly that the page's own calculation uses a temperature it chose, and says which statements are not checked at a source.
 // Unsourced here: the rule "neutrons per proton = e to the power of minus (the mass difference divided by the temperature)" (stated as this page's rule, from memory); the shelf comparison and the bucket comparison;
@@ -18,6 +19,7 @@ interface EarlyUniverseRecipeTutorProps {
   onExplained?: () => void
 }
 
+const HELIUM_PDG_PERCENT = { value: HELIUM_PDG_RECOMMENDED.value * 100, giveOrTake: HELIUM_PDG_RECOMMENDED.giveOrTake * 100 }
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 const n1 = (x: number) => x.toFixed(1)
 const n2 = (x: number) => x.toFixed(2)
@@ -52,6 +54,10 @@ export function EarlyUniverseRecipeTutor({ shareGuess, atomGuess, onExplained }:
   const s = t.sample
   const heliumWeightUnits = t.atomsFromMeasured * HELIUM_TO_HYDROGEN_WEIGHT
   const shareFromAtoms = (heliumWeightUnits / (100 + heliumWeightUnits)) * 100
+  // Stage 3 (owner's "all defaults", 2026-12-06): the Particle Data Group review's figures, from the physics module.
+  const pdgCheck = pdgFreezeOutCheck()
+  const pdgHelium = pdgHeliumReading()
+  const baryon = baryonDensityAgreement()
 
   return (
     <div style={{ marginTop: '2rem', padding: '1.5rem', border: '1px solid #d9e8f5', borderRadius: '8px', backgroundColor: '#f0f7ff' }}>
@@ -134,11 +140,10 @@ export function EarlyUniverseRecipeTutor({ shareGuess, atomGuess, onExplained }:
             <strong>2. Why there were so few neutrons to begin with.</strong> A neutron is a little heavier than a proton, by {n2(t.massDifferenceMeV)} MeV. In the first second the universe was so hot that collisions kept turning neutrons into protons and protons into neutrons. Think of a ball that can sit on a low shelf or a high shelf: shaken hard, it lands on either, and when the shaking stops it stays on the
             low one. As the universe cooled, the lower “shelf”, the proton, was favoured. The Berkeley Lab page says that when the temperature fell below about 1 MeV, about 1 second after the start, these changes became slower than the expansion of the universe and stopped keeping up. This page uses a simple rule for how many neutrons that leaves: the number of neutrons for every proton is e to the power of minus (the mass difference ÷ the temperature),
             with the temperature written in MeV. With the page’s chosen temperature of {n2(t.freezeOutKtMeV)} MeV that is {n2(t.massDifferenceMeV)} ÷ {n2(t.freezeOutKtMeV)} = {n2(t.massOverTemperature)}, and e to the power of minus {n2(t.massOverTemperature)} is {n3(r.freezeOutNeutronsPerProton)}: 1 neutron for every {n1(1 / r.freezeOutNeutronsPerProton)} protons. That is the {s.neutronsAtFreezeOut} neutrons in
-            the {s.total} dots of Picture 1, Part A. Halving the mass difference in Part 2 raises that share and doubling it lowers it, as Drawing A showed. The rule is the page’s own, stated from memory, and the temperature was chosen: the page did not take either from a source.
+            the {s.total} dots of Picture 1, Part A. Halving the mass difference in Part 2 raises that share and doubling it lowers it, as Drawing A showed. The rule is the one the Particle Data Group review gives for how many neutrons there were at the start. The temperature was chosen by this page: the review says “about 1 MeV”, which the rule would turn into 1 neutron in {n1(pdgCheck.oneInAtOneMeV)} protons, and {n2(t.freezeOutKtMeV)} MeV is the temperature that gives the review’s “about 1 in 6”.
           </p>
           <p style={paragraphStyle}>
-            <strong>3. Why the neutrons wait, and why waiting costs neutrons.</strong> After that, the neutrons were not safe. On their own they last {n1(t.lifetimeS)} seconds on average, and the Berkeley Lab page says that only after about three minutes did neutrons and protons join to form deuterium and then helium. A standard account, which this page did not check at a source, says the hot universe’s light kept knocking deuterium apart until it
-            cooled enough for deuterium to survive, and only then could helium be built. Until then the neutrons kept decaying. Over the page’s {t.decaySeconds} seconds, {Math.round(r.neutronsLeftFraction * 100)} percent of them were left: {n4(r.freezeOutNeutronsPerProton)} × {n4(r.neutronsLeftFraction)} = {n4(r.neutronsPerProton)}, which is 1 neutron for every {n1(r.neutronsPerProtonAsOneIn)} protons, the {s.neutronsAfterWait} neutrons of Part B. Think of a bucket with a slow leak:
+            <strong>3. Why the neutrons wait, and why waiting costs neutrons.</strong> After that, the neutrons were not safe. On their own they last {n1(t.lifetimeS)} seconds on average, and the Berkeley Lab page says that only after about three minutes did neutrons and protons join to form deuterium and then helium. The Particle Data Group review gives the same account: the hot universe’s light kept knocking deuterium apart until the temperature fell to about 0.1 MeV, and only then could helium be built. Until then the neutrons kept decaying. Over the page’s {t.decaySeconds} seconds, {Math.round(r.neutronsLeftFraction * 100)} percent of them were left: {n4(r.freezeOutNeutronsPerProton)} × {n4(r.neutronsLeftFraction)} = {n4(r.neutronsPerProton)}, which is 1 neutron for every {n1(r.neutronsPerProtonAsOneIn)} protons, the {s.neutronsAfterWait} neutrons of Part B. Think of a bucket with a slow leak:
             the longer you wait before using it, the less water is left. That is why a longer wait gives less helium.
           </p>
           <p style={paragraphStyle}>
@@ -151,16 +156,27 @@ export function EarlyUniverseRecipeTutor({ shareGuess, atomGuess, onExplained }:
           </p>
           <p style={paragraphStyle}>
             <strong>6. The lithium gap.</strong> For lithium-7 the published calculation is {n1(t.lithiumRatio)} times the measurement, and the two ranges are far apart: the gap is {n1(t.lithiumGapTimes)} times their give-or-takes added together. The 2026 review that this page read says the calculated value lies well above the observed one across the whole range of inputs it scanned, and an earlier paper, from 2013, found that adjusting the inputs it studied cannot close the
-            gap. Several explanations have been proposed, such as lithium being destroyed in old stars or changes to the nuclear physics, but this page saw them only in search summaries and has not read them, so it does not say which, if any, is right. That is why lithium is “Open”.
+            gap. The Particle Data Group review lists the explanations. It calls lithium being destroyed in old stars “the leading resolution” and says that new physics during those first minutes is still possible. It calls the problem unresolved, and so does this page. Point 10 says more. That is why lithium is “Open”.
           </p>
           <p style={paragraphStyle}>
             <strong>7. About the question you were asked.</strong> With a wait of {t.longWaitS} seconds instead of {t.waitS}, there would be <strong>less</strong> helium. Only {Math.round(t.longNeutronsLeftFraction * 100)} percent of the neutrons would be left, and the page’s helium share would fall from {n1(r.heliumMassShare * 100)} to {n1(t.longHeliumPercent)} percent (at {t.middleWaitS} seconds, {n1(t.middleHeliumPercent)} percent). Neutrons on their own keep decaying, so
             waiting longer leaves fewer neutrons to make helium. That is the bucket with the leak.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-            <strong>8. What is settled, and what this page does not show.</strong> The light elements’ amounts are long-standing results, and for helium (the LBT value) and deuterium the calculations and measurements agree. This page read a 2026 review (parts of it only through a summary), parts of the LBT paper, NIST’s page on the neutron’s lifetime and two Berkeley Lab pages, and it did not read the Particle Data Group’s review. Its own calculation
+            <strong>8. What is settled, and what this page does not show.</strong> The light elements’ amounts are long-standing results, and for helium (the LBT value) and deuterium the calculations and measurements agree. This page read a 2026 review (parts of it only through a summary), parts of the LBT paper, NIST’s page on the neutron’s lifetime and two Berkeley Lab pages, and, in December 2026, the text of the Particle Data Group’s review (not its tables). Its own calculation
             leaves out the chain of nuclear reactions, how the amounts depend on the density of ordinary matter, and the number of kinds of neutrino. So it shows the idea and the size of the effect, not the papers’ full analysis, and it does not explain the lithium gap.
           </p>
+          <p style={paragraphStyle}>
+            <strong>9. A third helium number.</strong> The Particle Data Group review gives its own recommended value for helium, from many gas clouds: <strong>{n1(HELIUM_PDG_PERCENT.value)} ± {n1(HELIUM_PDG_PERCENT.giveOrTake)} percent</strong>. That sits beside the LBT value, {n2(HELIUM_OBSERVED_LBT.value * 100)} ± {n2(HELIUM_OBSERVED_LBT.giveOrTake * 100)}, and the EMPRESS value, {n2(HELIUM_OBSERVED_EMPRESS.value * 100)} ± {n2(HELIUM_OBSERVED_EMPRESS.giveOrTake * 100)}. The review’s range, {n1(pdgHelium.lowPercent)} to {n1(pdgHelium.highPercent)}, {pdgHelium.reachesLbt ? 'reaches' : 'does not reach'} the LBT range
+            ({n2((HELIUM_OBSERVED_LBT.value - HELIUM_OBSERVED_LBT.giveOrTake) * 100)} to {n2((HELIUM_OBSERVED_LBT.value + HELIUM_OBSERVED_LBT.giveOrTake) * 100)}) and {pdgHelium.reachesEmpress ? 'reaches' : 'does not reach'} the EMPRESS range ({n2((HELIUM_OBSERVED_EMPRESS.value - HELIUM_OBSERVED_EMPRESS.giveOrTake) * 100)} to {n2((HELIUM_OBSERVED_EMPRESS.value + HELIUM_OBSERVED_EMPRESS.giveOrTake) * 100)}), where the EMPRESS range does not reach the published calculation’s on its own. This page does not decide which measurement is closest to the truth. The review notes only a “reassuring convergence” towards 24.5.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. Lithium: a lower bound, and the leading explanation.</strong> The review says the measured lithium-7, {LITHIUM_OBSERVED_E10_PDG.value} ± {LITHIUM_OBSERVED_E10_PDG.giveOrTake}, “should be regarded as a lower bound rather than a direct measurement”: old stars may have destroyed some of their lithium by mixing it into their hotter layers. It calls this “the leading resolution”, and gives two reasons. A rarer kind of lithium, lithium-6, is more easily destroyed, and recent work puts strong upper limits on how much of it there is in the old stars, which removes one objection to the idea. And lithium in the gas between the stars of the Small Magellanic Cloud, a check that does not depend on stars destroying anything, has been measured at amounts consistent with the old stars’, which leaves the question open. The review says new physics during the first minutes is still possible. Its own calculation is {LITHIUM_THEORY_E10_PDG.value} ± {LITHIUM_THEORY_E10_PDG.giveOrTake} (×10⁻¹⁰), which is {n1(pdgLithiumRatio())} times the measurement and about {PDG_LITHIUM_QUOTED_SIGMA} give-or-takes away in its own counting, where this page’s quoted pair, {LITHIUM_THEORY_E10.value}, gives {n1(pageLithiumRatio())} times. <strong>Nobody has settled it, and this page does not choose.</strong>
+          </p>
+          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+            <strong>11. A second route to the same number.</strong> The first minutes of the universe and the microwave background, from 380,000 years later, are two separate tests of how much ordinary matter there is. The review gives it as a baryon density, Ωb h²: <strong>{BARYON_DENSITY_BBN_PDG.value} ± {BARYON_DENSITY_BBN_PDG.giveOrTake}</strong> from the light elements and <strong>{BARYON_DENSITY_CMB_PDG.value} ± {BARYON_DENSITY_CMB_PDG.giveOrTake}</strong> from the Planck satellite’s map of the microwave background (the map near the top of this page). They differ by {baryon.difference.toFixed(5)}, which is <strong>{n2(baryon.fractionOfGiveOrTake)}</strong> of their give-or-takes added together ({baryon.combinedGiveOrTake.toFixed(5)}), so they {baryon.reach ? 'agree' : 'do not agree'}. The review adds that Planck’s map, used <em>without</em> the light elements, gives a helium share by mass of {n1(PLANCK_ONLY_HELIUM_PDG.value * 100)} percent (+{n1(PLANCK_ONLY_HELIUM_PDG.plus * 100)} and −{n1(PLANCK_ONLY_HELIUM_PDG.minus * 100)}, at {PLANCK_ONLY_HELIUM_PDG.confidencePercent} percent confidence, so a wide give-or-take), which is also consistent.
+          </p>
+          <EarlyUniverseRecipeFieldGuide />
         </div>
       )}
     </div>
