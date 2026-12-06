@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { SunDelayResults } from './SunDelayResults'
+import { SunDelayWordsBox } from './SunDelayWordsBox'
+import { SunDelayCassiniFigure, SunDelayGoldstoneFigure, SunDelaySunFigure, SunDelayVenusFigure } from './SunDelayImages'
 import { SunDelayTutor } from './SunDelayTutor'
 import { PictureFour, PictureOne, PictureThree, PictureTwo, TrialDrawing, WhySunAddsTime, pictureFourCaption, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './SunDelayPictures'
 import {
@@ -25,9 +27,10 @@ import {
 } from '../physics/sunDelay'
 
 // Evidence and Imagination, Experiment 5 (docs/experiments/evidence-and-imagination/05-does-the-sun-slow-light.md).
-// Steps 2 to 7 (and the "Why does the Sun add this time?" box under Picture 2): the title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 4 (`SunDelayPictures.tsx`) and Part 2, "Now try it yourself", with its two controls and Drawing A, (Step 6) Part 3, the results (`SunDelayResults.tsx`) and (Step 7) Part 4, the tutor (`SunDelayTutor.tsx`). The papers list and the chapter summary come in later steps.
-// The wording below is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1). Nothing here says how long the delay is, how it changes with the closest distance, why it happens or how well it has been
-// tested, because the two predictions and the results ask for them (CLAUDE.md §12). The papers, and the JPL release on the Cassini test (which states the test's outcome), are listed only after the run (a later step).
+// The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 4 (`SunDelayPictures.tsx`), Part 2, "Now try it yourself", with its two controls and Drawing A, Part 3, the results (`SunDelayResults.tsx`, with the papers list) and Part 4, the tutor (`SunDelayTutor.tsx`).
+// Audit (Gravity 7 pass), Stage 1 (docs/audit/evidence-and-imagination/05-draft-wording.md, owner's "all defaults", 2026-12-05): Start over from the first screen, the locked note, and four credited pictures in the introduction (`SunDelayImages.tsx`).
+// The wording below was approved by the owner on 2026-11-01 (CLAUDE.md §28.1); the audit's additions are marked in the draft-wording file. Nothing here says how long the delay is, how it changes with the closest distance, why it happens or how well it has been
+// tested, because the two predictions and the results ask for them (CLAUDE.md §12). The papers, and the JPL release on the Cassini test (which states the test's outcome), are listed only after the run.
 // Every number comes from the physics module (CLAUDE.md §9).
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -97,9 +100,13 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
   const startOver = () => {
     setDelayGuess(null)
     setDistanceGuess(null)
+    setTargetId(PRESET_TARGET_ID)
+    setClosestRadii(PRESET_CLOSEST_RADII)
     setStatus('idle')
     setStage(0)
   }
+  // Start over is always visible (owner's rule of 2026-11-07); it is greyed out until there is something to clear and while a run plays.
+  const somethingToClear = delayGuess !== null || distanceGuess !== null || recorded
   const sunLightSeconds = lightTimeSeconds(ASTRONOMICAL_UNIT_M)
   const sunLightMinutes = sunLightSeconds / 60
   const microsecondMetres = lightDistanceInOneMicrosecondM()
@@ -153,12 +160,14 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
             <strong>The question.</strong> A radio signal can be sent from the Earth to a planet or a spacecraft and back, and the time of the round trip can be measured very precisely. Suppose the signal passes close to the Sun on its way. The Sun is by far the
             heaviest thing in the solar system, so its gravity is strong. Does that change how long the round trip takes? If it does, by how much? This experiment is about that question, and about what has actually been measured.
           </p>
+          <SunDelaySunFigure />
 
           <p style={paragraph}>
             <strong>How a trip is timed.</strong> Think of shouting across a canyon and listening for the echo. Sound goes about 340 metres in a second. If the echo comes back after 2 seconds, the sound has gone there and back, 680 metres in all, so the far wall is
             340 metres away. Radar works the same way, with radio waves instead of sound. A radio pulse is sent out, it bounces off a planet (or is sent back by a spacecraft), and a clock measures the time until it returns. Since the speed of radio waves is known, the
             time tells you the distance. Here the idea is turned around. If the distance is known from other measurements, a change in the round trip time would show that something else is affecting the signal.
           </p>
+          <SunDelayGoldstoneFigure />
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>The numbers, in steps.</strong> To see how small an effect would be, it helps to know how long the trip takes.
@@ -172,6 +181,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
               <strong>The trip this page asks about.</strong> Venus is on average about {venusAu} AU from the Sun. When Venus is on the far side of the Sun from the Earth, a signal that just skims the Sun’s edge goes about {EARTH_DISTANCE_AU} AU to the Sun and about {venusAu} AU
               beyond it. Going there and back is about 2 × {(EARTH_DISTANCE_AU + venusAu).toFixed(2)} AU. At the speed of light that takes about {venusGrazingMinutes.toFixed(1)} minutes, which is about {Math.round(venusGrazingSeconds).toLocaleString('en-US')} seconds, or about{' '}
               {Math.round(venusGrazingMicroseconds / 1e6).toLocaleString('en-US')} million microseconds. (This is the time with no Sun in the way. It leaves out any effect of the Sun’s gravity, which is what the experiment is about.)
+              <SunDelayVenusFigure />
             </li>
             <li>
               <strong>How fine a time can be measured?</strong> A microsecond (µs) is one millionth of a second. In one microsecond light goes about {Math.round(microsecondMetres)} metres, so a time of one microsecond is the same as about{' '}
@@ -188,6 +198,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
             the shape of space and time, which Einstein’s theory of gravity, general relativity, describes. In 1964 the American physicist Irwin Shapiro pointed out that if this is right, it should also affect a radar signal that passes the Sun, and he suggested a way to
             test it. Radar tests were made in the 1960s, and a test with the Cassini spacecraft on its way to Saturn in 2002. They are called the Shapiro delay tests. This page does not give their results until you have made your predictions.
           </p>
+          <SunDelayCassiniFigure />
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>Words you will need.</strong>
@@ -227,6 +238,10 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
           </ul>
 
           <p style={paragraph}>
+            <strong>Some new words</strong> are explained in the list above and in the “Words and formulas” box below: ranging, corona, superior conjunction, Shapiro delay and give-or-take. Two more words and the formulas that give away your predictions appear in that box after the run.
+          </p>
+
+          <p style={paragraph}>
             <strong>What you will do.</strong> Make two predictions: one about a radio signal that goes from the Earth past the Sun’s edge to Venus and back, and one about what happens if the signal passes the Sun farther out. Then run the experiment in five stages: the
             trip with no effect from the Sun; the path past the Sun; the extra time; how the extra time changes with the closest distance; and the real tests. Then read the results and talk them through with the tutor. Under “Now try it yourself” you can change two
             settings: the planet the signal goes to, and how close to the Sun it passes.
@@ -243,8 +258,8 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and a NASA release about the Cassini test, are listed after the run, because they give
-            away what the tests found.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, a plain dictionary entry on the Shapiro delay itself and a NASA release about the Cassini test are listed after the run, because they say
+            what the tests found.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
@@ -257,6 +272,15 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
               <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2015/09/Spacetime_curvature">ESA: Spacetime curvature</ExternalLink>: a short caption explaining that general relativity links gravity to the curvature of spacetime.
             </li>
             <li>
+              <ExternalLink href="https://public.nrao.edu/news/astronomical-radar-illuminating-our-understanding-of-the-solar-system/">NRAO: Astronomical Radar</ExternalLink> (the National Radio Astronomy Observatory, funded by the US National Science Foundation): how astronomers send radio signals to the Moon, asteroids and planets and time the echo to find distances. It does not cover Venus or Mercury, or relativity.
+            </li>
+            <li>
+              <ExternalLink href="https://www.jpl.nasa.gov/news/whats-mars-solar-conjunction-and-why-does-it-matter/">JPL: What’s Mars Solar Conjunction, and Why Does It Matter?</ExternalLink>: what happens when the Sun is between the Earth and a spacecraft, and how the hot gas from the Sun’s outer atmosphere can interfere with radio signals. It does not mention relativity.
+            </li>
+            <li>
+              <ExternalLink href="https://www.black-holes.org/the-science/relativity/warped-point-of-view">Caltech’s SXS project: The Warped Point of View</ExternalLink> (a research project, not an agency): a plain account of gravity as the curving of space and time.
+            </li>
+            <li>
               <ExternalLink href="https://www.nasa.gov/directorates/somd/space-communications-navigation-program/what-is-the-deep-space-network/">NASA: What is the Deep Space Network?</ExternalLink>: a short overview of the radio antennas that send signals to spacecraft and listen for their reply.
             </li>
             <li>
@@ -264,9 +288,11 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA or another official source was found that explains the Shapiro delay itself, apart from one that gives the outcome of a test (listed after the run), so this page explains the idea in its own words.
+            A plain explanation of the Shapiro delay itself, from the Max Planck Institute’s Einstein-Online, is listed after the run, because it says what was found. No plain page from NASA, ESA or another official source was found for the Viking radio test, or for a new test that is planned, so this page explains those ideas in its own words.
           </p>
         </div>
+
+        <SunDelayWordsBox afterRun={done} />
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
           <h3 style={{ margin: '0 0 0.5rem', color: '#d97706' }}>Part 1: Predict, then watch</h3>
@@ -302,11 +328,10 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button type="button" className="secondary-button" onClick={startOver} disabled={!somethingToClear || status === 'running'} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your predictions are locked while you try other settings. To change them, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>

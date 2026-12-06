@@ -5,6 +5,7 @@ import {
   EARTH_DISTANCE_AU,
   FARTHEST_CLOSEST_RADII,
   FULLER_TERM_RECALLED_US,
+  willRoundedFormUs,
   PREDICTION_TWO_FAR_RADII,
   SHAPIRO_1964_DELAY_US,
   ROAD_EXAMPLE,
@@ -29,7 +30,7 @@ import { CaptionBlock } from './BlackHoleGrowthPictures'
 import type { LookFor } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 5: Picture 1 (the trip with no effect from the Sun, and the path past the Sun), Picture 2 (the extra time on a ruler of microseconds), Picture 3 (the extra time against the closest
-// distance) and Picture 4 (how closely three tests pinned the delay down), with their captions. The wording is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1).
+// distance) and Picture 4 (how closely three tests pinned the delay down), with their captions. The wording was approved by the owner on 2026-11-01 (CLAUDE.md §28.1).
 // Every number drawn or written here is read from the physics module (CLAUDE.md §9); this file only draws it (pixel positions on the rulers are the only arithmetic done here).
 // Colours: cyan is calculated here, green is measured by others, pink is imagined for the question, amber is the Sun (a labelled sketch, not to scale) and white is always the learner's guess (CLAUDE.md §14).
 // Nothing here says why the Sun delays a signal, or why the delay falls as it does with distance (CLAUDE.md §12): that is the tutor's.
@@ -261,7 +262,7 @@ export function pictureTwoCaption(): ReactNode {
     {
       look: 'the two bars in Part A, and the bright block at the end of the lower one.',
       means: `the top bar is the round trip with no effect from the Sun: ${commas1(both.withoutSunUs)} µs. The lower bar is the same trip with the Sun’s gravity acting on the signal: ${commas1(both.withSunUs)} µs. The lower trip takes ${n1(both.extraUs)} µs longer. That difference, the bright block, is the extra time.`,
-      matters: 'the extra time is the Sun’s effect, taken as the difference between two trip times. This is how it is found in the real tests too: the real trip is timed, and compared with the time worked out for no effect from the Sun.',
+      matters: 'the extra time is the Sun’s effect, taken as the difference between two trip times. That is how this page works it out. The real tests could not do exactly this, because nobody can time a trip with the Sun’s gravity switched off. Instead, as Clifford Will’s review of the tests explains, they followed how the trip time changed as Venus or a spacecraft moved round behind the Sun, and looked for the pattern that the theory predicts. Before that, the orbit was worked out from timings made when the target was far from the Sun.',
     },
     {
       look: 'the solid cyan mark on the ruler in Part B, labelled “calculated here”.',
@@ -321,8 +322,8 @@ export function pictureTwoCaption(): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Calculated here:</strong> the solid cyan mark, from a formula for the extra time. It is the main part of the formula, applied to a straight path. A fuller calculation adds another, smaller term, which this page leaves out; it is thought to add about {Math.round(FULLER_TERM_RECALLED_US)} µs for this trip, a figure remembered and not read from a
-          source, so the page does not use it. The planets’ distances are round figures. <strong>Estimated by someone else, quoted here:</strong> the dashed mark (Shapiro, 1964, as summarised by Wikipedia; the paper was not read). <strong>Measured:</strong> nothing in this picture; the real tests are in Picture 4.{' '}
+          <strong>Calculated here:</strong> the solid cyan mark, from a formula for the extra time. It is the main part of the formula, applied to a straight path: the same leading term that Clifford Will’s review gives, whose own rounded form for a path close to the Sun gives {n1(willRoundedFormUs('venus', 1))} µs for this trip. A fuller calculation is thought to add another, smaller term, which this page leaves out; it is thought to add about {Math.round(FULLER_TERM_RECALLED_US)} µs for this trip, a figure remembered and not read from a
+          source, and not in Will’s formula, so the page does not use it. The planets’ distances are round figures. <strong>Estimated by someone else, quoted here:</strong> the dashed mark (Shapiro, 1964, as summarised by Wikipedia; the paper was not read). <strong>Measured:</strong> nothing in this picture; the real tests are in Picture 4.{' '}
           <strong>Imagined for the question:</strong> the straight path and the planets’ positions, as in Picture 1.
         </>
       }

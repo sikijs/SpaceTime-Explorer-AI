@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { DELAY_ANSWER_CHOICES, DISTANCE_ANSWER_CHOICES, EARTH_DISTANCE_AU, TARGET_CHOICES, TESTED, resultsCheckUp, stepsTable } from '../physics/sunDelay'
 import { ResultsTable } from './WideBinariesExperiment'
+import { SunDelayVikingFigure } from './SunDelayImages'
 
 // Evidence and Imagination, Experiment 5: Part 3, the results (CLAUDE.md §14, "Reading the Results" and "Predictions and the Real Results").
 // Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording is
-// Claude's DRAFT of 2026-11-01, for the owner's approval line by line (CLAUDE.md §28.1). Which of the two ways of calculating real signals follow, and what the tests show beyond the figures quoted, are left to the tutor
+// Claude's wording of 2026-11-01, approved by the owner (CLAUDE.md §28.1). Which of the two ways of calculating real signals follow, and what the tests show beyond the figures quoted, are left to the tutor
 // (CLAUDE.md §12, §13). The papers and pages behind the numbers are listed at the end (Step 8), after the run.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -69,10 +70,13 @@ export function SunDelayResults({ delayGuess, distanceGuess }: { delayGuess: str
             <strong>Open:</strong> whether any tiny deviation exists below what the tests could see. The abstract of the Cassini paper says its result approaches the level at which, theoretically, deviations are expected in some cosmological models.
           </li>
           <li>
-            <strong>What was read:</strong> NASA’s release about the Cassini test, Wikipedia’s account of the delay and its history, and the abstract of the Cassini paper. Shapiro’s paper was not read, and only the abstract of the Cassini paper was. Shapiro’s figures are from Wikipedia’s quotation of him.
+            <strong>Open:</strong> why this page’s Venus figure is above Shapiro’s quoted “about 200 µs”. The page’s formula is Will’s, and Shapiro’s figure is Wikipedia’s quotation of a paper that was not read.
           </li>
           <li>
-            <strong>Not checked here:</strong> any test newer than Cassini beyond one limited search; the Sun’s hot outer atmosphere, the planets’ own gravity and the motion of the Earth and the target, which the page’s model leaves out; and the split of the extra time into two equal parts, which rests on Wikipedia and not on a paper.
+            <strong>What was read:</strong> NASA’s release about the Cassini test, Einstein-Online’s dictionary page, Clifford Will’s review (section 4.1.2: the formula, and the Viking and Cassini figures as he gives them), the abstract of the Cassini paper, the abstract of the first Viking report and a 1970 JPL release on Mariner. Wikipedia’s account of the delay was also read. Shapiro’s own papers were not read, and only the abstract of the Cassini paper was. Shapiro’s figures are from Wikipedia’s quotation of him.
+          </li>
+          <li>
+            <strong>Not checked here:</strong> any test newer than Cassini beyond one limited search; the “about 20 µs” fuller term that the page leaves out, which is remembered and not in Will’s formula; the Sun’s hot outer atmosphere, the planets’ own gravity and the motion of the Earth and the target, which the page’s model leaves out; and the split of the extra time into two equal parts, which rests on Wikipedia and not on a paper.
           </li>
         </ul>
       </div>
@@ -241,12 +245,15 @@ export function SunDelayResults({ delayGuess, distanceGuess }: { delayGuess: str
           },
         ]}
       />
+      <SunDelayVikingFigure />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away what the tests found. Links open in a new tab. The Nature page and the NASA release were opened in a browser on 1 November 2026. The Wikipedia page was read through a fetch tool the same day. Only the
-          abstract of the Cassini paper was read. No paper was read in full.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they say what the tests found. Links open in a new tab. They were checked on 5 December 2026: Einstein-Online, NASA’s Cassini radio-science page, the Springer page of Will’s review, the NASA Technical Reports page and the 1970 JPL release were opened and read in a browser or a fetch tool that day, and the Nature and JPL Cassini pages were opened in a browser on 1 November 2026. The Wikipedia page was read through a fetch tool on 1 November 2026. Only the abstract of the Cassini paper was read; the first Viking and Mariner pages below are a scholarly abstract and a news release.
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+          <li>
+            <ExternalLink href="https://www.einstein-online.info/en/explandict/shapiro-delay/">Einstein-Online, “Shapiro delay”</ExternalLink> (Max Planck Institute for Gravitational Physics): a short, plain dictionary entry. It says that the delay has been measured many times for signals in the solar system, for example for radar sent from the Earth to Venus and back, and that it is called the “fourth test of general relativity”.
+          </li>
           <li>
             <ExternalLink href="https://www.nature.com/articles/nature01997">Bertotti, Iess and Tortora, “A test of general relativity using radio links with the Cassini spacecraft”, Nature 425, 374–376 (25 September 2003)</ExternalLink>: the Cassini test in Picture 4 and Table 1. This link goes to the publisher’s page, which shows the abstract. The rest of the paper is behind a
             subscription and was not read. The abstract says the team measured the frequency shift of radio waves (the change in how many wave crests arrive each second) to and from Cassini as they passed near the Sun, and gives the result gamma = 1 + ({sci5(c.gamma.gammaMinusOne)} ± {sci5(c.gamma.giveOrTake)}). It also says that gamma is 1 in general relativity and 0 in the Newtonian model of gravity (the ordinary picture).
@@ -256,12 +263,23 @@ export function SunDelayResults({ delayGuess, distanceGuess }: { delayGuess: str
             uses. The release names the paper “A New Test of General Relativity With the Cassini Space Mission”, which is not the title that Nature shows. This page uses Nature’s.
           </li>
           <li>
-            <ExternalLink href="https://en.wikipedia.org/wiki/Shapiro_time_delay">Wikipedia, “Shapiro time delay”</ExternalLink>: not an official source and not a paper. It is where this page’s formula, Shapiro’s 1964 figures (as it quotes them) and the account of the 1966 and 1967 radar tests come from.
+            <ExternalLink href="https://science.nasa.gov/missions/cassini/insiders-cassini-radio-science-at-solar-conjunction">NASA, “Insider’s Cassini: Radio Science at Solar Conjunction”</ExternalLink>: a plain account of how Cassini’s radio link, which used two radio frequencies, was used near the Sun. It compares the measurements to snails and sprinters and says the test was about 50 times more accurate than earlier ones.
+          </li>
+          <li>
+            <ExternalLink href="https://link.springer.com/article/10.12942/lrr-2014-4">Clifford Will, “The Confrontation between General Relativity and Experiment”, Living Reviews in Relativity 17 (2014) 4</ExternalLink>: a technical review by a physicist, open to everyone under a Creative Commons Attribution 4.0 licence. Section 4.1.2, “The time delay of light”, is the part to read. It is where this page’s formula comes from (the journal numbers it 64, and 65 for the rounded form; the arXiv version, which was the one read in full, numbers them 62 and 63). It also gives the Viking result as 0.1 percent, Cassini’s result as gamma − 1 = (2.1 ± 2.3) × 10⁻⁵ with the spacecraft 8.43 AU from the Sun and the signals passing 1.6 solar radii from its centre, and says that using two radio frequencies reduced the effect of the Sun’s outer atmosphere. The formula and these figures are Will’s, not read from the original papers.
+          </li>
+          <li>
+            <ExternalLink href="https://ntrs.nasa.gov/citations/19780027515">Shapiro, Reasenberg and others, “The Viking Relativity Experiment” (NASA Technical Reports Server, 1977)</ExternalLink>: a scholarly abstract of the first Viking report, not a plain page. It says that for the Viking geometry the signals would be delayed by up to about 250 microseconds, and that a very preliminary analysis of data from near the 1976 superior conjunction of Mars agreed with the prediction to within about 0.5 percent. It was written before the final analysis, which is the 1979 paper below.
+          </li>
+          <li>
+            <ExternalLink href="https://www.jpl.nasa.gov/news/einsteins-general-relativity-theory-upheld/">NASA Jet Propulsion Laboratory, “Einstein’s General Relativity Theory Upheld” (13 November 1970)</ExternalLink>: a news release on radio tests with two Mariner spacecraft. It says the delays agreed with Einstein’s prediction to within 2 to 4 percent, and gives a best measurement of about 204 microseconds for Mariner VI against an expected 200 microseconds. That is the Mariner geometry, not the Venus trip on this page.
+          </li>
+          <li>
+            <ExternalLink href="https://en.wikipedia.org/wiki/Shapiro_time_delay">Wikipedia, “Shapiro time delay”</ExternalLink>: not an official source and not a paper. It is where Shapiro’s 1964 figures (as it quotes them) and the account of the 1966 and 1967 radar tests come from. The formula is also in Will’s review above.
           </li>
           <li>
             <strong>Not linked</strong> (no readable copy could be opened here): Shapiro’s paper, “Fourth Test of General Relativity”, Physical Review Letters 13, 789 (1964), whose publisher’s page was refused on 1 November 2026 (a security check in a browser; HTTP 403 earlier). The figures of about {c.grazing.shapiroUs} µs, {c.grazing.shapiroPathKm} km and {c.shapiroEstimatePercent[0]} to {c.shapiroEstimatePercent[1]} percent are from Wikipedia’s quotation of it, not
-            from the paper. Also not linked: Reasenberg and others, “Viking relativity experiment: verification of signal retardation by solar gravity”, Astrophysical Journal 234, L219 (1979). The Cassini paper lists it as the Viking test of the delay, and its title and place of publication are taken from that list. The archive page asked for human
-            verification and was not opened. The page’s “one part in a thousand” is NASA’s statement, and the Cassini abstract also says that earlier experiments confirmed the delay to about 0.1 percent.
+            from the paper. Also not linked: Shapiro and others’ radar papers of 1968 and 1971 (Physical Review Letters 20, 1265 and 26, 1132), for which only the title and pages could be found, and Anderson and others’ Mariner 6 and 7 paper (Astrophysical Journal 200, 221, 1975), whose archive page opened blank. Reasenberg and others, “Viking relativity experiment: verification of signal retardation by solar gravity”, Astrophysical Journal 234, L219 (1979), is not linked either. The Cassini paper lists it as the Viking test of the delay, and its title and place of publication are taken from that list. The publisher’s page returned “not found” and the archive page opened blank on 5 December 2026, so it was not read. The page’s “one part in a thousand” is NASA’s statement, and the Cassini abstract also says that earlier experiments confirmed the delay to about 0.1 percent.
           </li>
         </ul>
       </div>

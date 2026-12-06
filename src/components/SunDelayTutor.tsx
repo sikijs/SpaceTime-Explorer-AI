@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { SunDelayFieldGuide } from './SunDelayFieldGuide'
+import { MARINER_1970, guideTrial, marsAgainstVikingAbstract, resultsCheckUp } from '../physics/sunDelay'
 import { DELAY_ANSWER_CHOICES, DISTANCE_ANSWER_CHOICES, FARTHEST_CLOSEST_RADII, PREDICTION_TWO_FAR_RADII, delayGuessResult, distanceGuessResult, predictionOneAnswerId, predictionTwoAnswerId, tutorFigures } from '../physics/sunDelay'
 
-// Evidence and Imagination, Experiment 5: Part 4, the tutor. The wording is Claude's DRAFT of 2026-11-01, for the owner's approval (CLAUDE.md §28.1). Observe, compare with the predictions, one
+// Evidence and Imagination, Experiment 5: Part 4, the tutor. The wording was approved by the owner on 2026-11-01 (CLAUDE.md §28.1). Observe, compare with the predictions, one
 // conceptual question, then the explanation. Every number comes from the physics module (sunDelay.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked only in the explanation
 // (CLAUDE.md §12, §13). The tutor recaps the "Why does the Sun add this time?" box and does not introduce it. It does not claim more than the old tests show, and says plainly that the page's model is simpler than
 // the real tests and that the gap to Shapiro's figure is not explained here.
@@ -39,6 +41,7 @@ export function SunDelayTutor({ delayGuess, distanceGuess, onExplained }: SunDel
   const isResponseEmpty = responseInput.trim() === ''
 
   const t = tutorFigures()
+  const marsCheck = marsAgainstVikingAbstract()
   const delayGuessLabel = DELAY_ANSWER_CHOICES.find((x) => x.id === delayGuess)!.label
   const delayAnswerLabel = DELAY_ANSWER_CHOICES.find((x) => x.id === predictionOneAnswerId())!.label
   const distanceGuessLabel = DISTANCE_ANSWER_CHOICES.find((x) => x.id === distanceGuess)!.label
@@ -121,7 +124,7 @@ export function SunDelayTutor({ delayGuess, distanceGuess, onExplained }: SunDel
           </p>
           <p style={paragraphStyle}>
             <strong>1. What the extra time is.</strong> With no effect from the Sun, the round trip to Venus past the Sun’s edge takes {n1(t.grazing.flatMinutes)} minutes. With the Sun’s gravity acting on the signal it takes {n1(t.grazing.delayUs)} µs longer, which is the same as {n1(t.grazing.pathKm)} km of extra path. Against the whole
-            trip that is {n1(t.grazing.partsPerTenMillion)} parts in ten million, about 1 part in {n1(t.grazing.oneInMillions)} million. It is very small, and it was found by timing the real trip and comparing it with the time worked out for no effect from the Sun.
+            trip that is {n1(t.grazing.partsPerTenMillion)} parts in ten million, about 1 part in {n1(t.grazing.oneInMillions)} million. It is very small. In the real tests it could not be found from one timing alone. It was found from how the trip time changed as the target moved behind the Sun. It is like finding out whether a river’s current affects a boat when you cannot switch the river off: you do not time one trip, you watch how the trip time changes as the boat moves into a part of the river where the current is stronger.
           </p>
           <p style={paragraphStyle}>
             <strong>2. Why the Sun adds it.</strong> Two things happen, as in the box under Picture 2. Time runs slower near the Sun, so by the clocks on the Earth the signal takes longer to cross the region near it: {n1(t.parts.timeSlowingUs)} µs. And space near the Sun is stretched, so the signal has farther to go: another{' '}
@@ -144,10 +147,20 @@ export function SunDelayTutor({ delayGuess, distanceGuess, onExplained }: SunDel
           <p style={paragraphStyle}>
             <strong>6. About the question you were asked.</strong> If the Sun’s gravity only slowed time and did not stretch space, the extra time for the Venus trip that just touches the Sun would be <strong>smaller</strong>: only the first part, {n1(t.parts.timeSlowingUs)} µs, which is half of {n1(t.parts.totalUs)} µs. That is what the ordinary picture of gravity gives. The stretching of space supplies the other half.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+          <p style={paragraphStyle}>
             <strong>7. What is settled, and what the tests do not show.</strong> The tests are old, from the 1960s to 2002. The page read NASA’s release about the last of them, the abstract of the Cassini paper, and Wikipedia’s account of the earlier ones. A search for anything newer found nothing, but it was limited. The page’s model leaves out the Sun’s hot outer atmosphere, the planets’ own gravity and the motion of the Earth and Venus, and the real tests
             had to deal with all of these. So the page shows the idea and the size of the effect, not the papers’ full analysis. It does not show that the effect holds for every kind of signal, or at distances no test has reached.
           </p>
+          <p style={paragraphStyle}>
+            <strong>8. A check against another number.</strong> The page’s calculation gives {n1(marsCheck.modelUs)} µs for Mars with the path just touching the Sun, and {n1(t.grazing.delayUs)} µs for Venus. NASA’s 1977 abstract on the Viking tests says the delay for Viking at Mars would be “up to approximately {marsCheck.quotedUs} µs”. So for Mars the page’s number sits close to a figure from the experimenters themselves, though the model’s path touches the Sun and the abstract says only “up to”. For Venus the page’s number is still {n1(resultsCheckUp().grazing.differencePercentOfShapiro)} percent above Shapiro’s “about {t.shapiroUs} µs”, and a 1970 JPL release gives {MARINER_1970.expectedUs} µs as what Einstein’s theory predicts for Mariner VI, which was not a trip to Venus. The page does not know why its Venus figure differs from Shapiro’s.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. How the real tests dealt with the Sun’s atmosphere.</strong> The Sun’s hot outer atmosphere slows radio waves too. Cassini’s team sent signals on two radio frequencies so that they could tell the atmosphere’s effect from gravity’s. Will’s review says this “significantly” reduced the atmosphere’s effect. The page’s model leaves that effect out.
+          </p>
+          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
+            <strong>10. How sure, and what is open.</strong> The extra time is settled. The tests are old, the last with a spacecraft in 2002, and the limit they set, {t.tests.cassiniPpm} parts per million, is about {n1(guideTrial('venus', 1, 'cassini').giveOrTakeMetres)} metres of light’s path for a delay like this page’s. What is open is whether any difference below that limit exists: the abstract of the Cassini paper says its result approaches the level at which some theories expect one. The field guide below goes further.
+          </p>
+          <SunDelayFieldGuide />
         </div>
       )}
     </div>
