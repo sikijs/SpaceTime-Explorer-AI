@@ -3,6 +3,42 @@ import {
   ATOM_ANSWER_CHOICES,
   ELEMENT_TESTS,
   TUTOR_LONG_WAIT_S,
+  SECONDS_PER_YEAR,
+  AGE_OF_UNIVERSE_YEARS,
+  OLDEST_LIGHT_YEARS,
+  TIME_RULER_TICKS,
+  FIRST_MINUTES_BRACKET_S,
+  timeRulerPosition,
+  timeRulerSteps,
+  universeAgeSeconds,
+  shareOfUniverseAge,
+  onePartInAgeOfUniverse,
+  BARYON_DENSITY_BBN_PDG,
+  BARYON_DENSITY_CMB_PDG,
+  PLANCK_ONLY_HELIUM_PDG,
+  pdgHeliumReading,
+  baryonDensityAgreement,
+  pdgLithiumGapOverGiveOrTake,
+  guideTrial,
+  GUIDE_WAIT_MIN_S,
+  GUIDE_WAIT_MAX_S,
+  lithiumLooseness,
+  LOOSENESS_MIN,
+  LOOSENESS_MAX,
+  DEUTERIUM_PDG_E5,
+  HELIUM_PDG_RECOMMENDED,
+  LITHIUM_OBSERVED_E10_PDG,
+  LITHIUM_THEORY_E10_PDG,
+  PDG_FREEZE_OUT_KT_MEV,
+  PDG_FREEZE_OUT_ONE_IN,
+  PDG_LITHIUM_QUOTED_FACTOR,
+  PDG_LITHIUM_QUOTED_SIGMA,
+  PDG_MASS_DIFFERENCE_MEV,
+  PDG_NEUTRON_LIFETIME_S,
+  PDG_WHEN_NUCLEI_BEGIN_ONE_IN,
+  pageLithiumRatio,
+  pdgFreezeOutCheck,
+  pdgLithiumRatio,
   atomGuessResult,
   shareGuessResult,
   tutorFigures,
@@ -550,5 +586,173 @@ describe('the EMPRESS paper\'s first version', () => {
   it('is stored as its abstract gave it and sits below the later value', () => {
     expect(HELIUM_EMPRESS_VERSION_ONE).toEqual({ value: 0.2387, plus: 0.0036, minus: 0.0031 })
     expect(HELIUM_EMPRESS_VERSION_ONE.value).toBeLessThan(HELIUM_OBSERVED_EMPRESS.value)
+  })
+})
+
+describe('the Particle Data Group review (Stage 2)', () => {
+  it('agrees with the module on the mass difference, the lifetime, deuterium and the measured lithium-7', () => {
+    expect(PDG_MASS_DIFFERENCE_MEV).toBeCloseTo(NEUTRON_PROTON_MASS_DIFFERENCE_MEV, 3)
+    expect(PDG_NEUTRON_LIFETIME_S).toBe(NEUTRON_LIFETIME_S)
+    expect(DEUTERIUM_PDG_E5).toEqual(DEUTERIUM_OBSERVED_E5)
+    expect(LITHIUM_OBSERVED_E10_PDG).toEqual(LITHIUM_OBSERVED_E10)
+  })
+  it('stores the review\'s own figures as quoted', () => {
+    expect(PDG_FREEZE_OUT_KT_MEV).toBe(1)
+    expect(PDG_FREEZE_OUT_ONE_IN).toBe(6)
+    expect(PDG_WHEN_NUCLEI_BEGIN_ONE_IN).toBe(7)
+    expect(HELIUM_PDG_RECOMMENDED).toEqual({ value: 0.245, giveOrTake: 0.003 })
+    expect(LITHIUM_THEORY_E10_PDG).toEqual({ value: 4.72, giveOrTake: 0.7 })
+    expect(PDG_LITHIUM_QUOTED_FACTOR).toBe(3.3)
+    expect(PDG_LITHIUM_QUOTED_SIGMA).toBe(4.4)
+  })
+  it('the simple rule at the review\'s "about 1 MeV" gives 1 in 3.7, not 1 in 6', () => {
+    const c = pdgFreezeOutCheck()
+    expect(c.neutronsPerProtonAtOneMeV).toBeCloseTo(Math.exp(-1.293), 12)
+    expect(c.oneInAtOneMeV).toBeCloseTo(3.644, 3)
+    expect(c.oneInAtOneMeV).toBeLessThan(PDG_FREEZE_OUT_ONE_IN - 2)
+  })
+  it('the temperature that gives the review\'s 1 in 6 is the page\'s chosen 0.72 MeV, to the digits printed', () => {
+    const c = pdgFreezeOutCheck()
+    expect(c.ktForOneInSixMeV).toBeCloseTo(0.7216, 4)
+    expect(Math.abs(c.ktForOneInSixMeV - FREEZE_OUT_KT_MEV)).toBeLessThan(0.005)
+    // and the page's own freeze-out share is 1 in 6.0 to one decimal
+    expect(1 / neutronsPerProtonAtFreezeOut()).toBeCloseTo(6.0, 1)
+  })
+  it('the review\'s lithium factor is 3.26 (it quotes 3.3) and the page\'s is 3.81, neither rounded in the module', () => {
+    expect(pdgLithiumRatio()).toBeCloseTo(4.72 / 1.45, 12)
+    expect(pdgLithiumRatio()).toBeCloseTo(PDG_LITHIUM_QUOTED_FACTOR, 1)
+    expect(pdgLithiumRatio()).not.toBe(PDG_LITHIUM_QUOTED_FACTOR)
+    expect(pageLithiumRatio()).toBeCloseTo(5.523 / 1.45, 12)
+    expect(pageLithiumRatio()).toBeGreaterThan(pdgLithiumRatio())
+  })
+  it('the worked examples in the Words box come from the module', () => {
+    const r = recipe()
+    expect(r.freezeOutNeutronsPerProton).toBeCloseTo(0.1659, 4)
+    expect(r.neutronsLeftFraction).toBeCloseTo(0.8156, 4)
+    expect(r.neutronsPerProton).toBeCloseTo(0.1353, 4)
+    expect(r.heliumMassShare).toBeCloseTo(0.2384, 4)
+    expect(heliumAtomsPerHundredHydrogen(0.2458)).toBeCloseTo(8.15, 2)
+  })
+})
+
+describe('Stage 3: the review beside the measurements, the baryon density, the field guide', () => {
+  it('point 9: the review\'s helium range 24.2 to 24.8 reaches the LBT and EMPRESS ranges, not by chance for the calculation', () => {
+    const r = pdgHeliumReading()
+    expect(r.recommended).toEqual({ value: 0.245, giveOrTake: 0.003 })
+    expect(r.lowPercent).toBeCloseTo(24.2, 10)
+    expect(r.highPercent).toBeCloseTo(24.8, 10)
+    expect(r.reachesLbt).toBe(true)
+    expect(r.reachesEmpress).toBe(true)
+    expect(r.reachesCalculation).toBe(true)
+  })
+  it('point 11: the two baryon densities differ by 0.00032, which is 0.55 of their give-or-takes added (0.00058), so they reach each other', () => {
+    expect(BARYON_DENSITY_BBN_PDG).toEqual({ value: 0.02205, giveOrTake: 0.00043 })
+    expect(BARYON_DENSITY_CMB_PDG).toEqual({ value: 0.02237, giveOrTake: 0.00015 })
+    const a = baryonDensityAgreement()
+    expect(a.difference).toBeCloseTo(0.00032, 10)
+    expect(a.combinedGiveOrTake).toBeCloseTo(0.00058, 10)
+    expect(a.fractionOfGiveOrTake).toBeCloseTo(0.5517, 4)
+    expect(a.reach).toBe(true)
+  })
+  it('stores the Planck-only helium as quoted, with its 95 percent label', () => {
+    expect(PLANCK_ONLY_HELIUM_PDG).toEqual({ value: 0.239, plus: 0.024, minus: 0.025, confidencePercent: 95 })
+  })
+  it('section 7: the review\'s lithium gap is 3.27 of 0.95, 3.44 times, and the 4.4 the review quotes is stored separately', () => {
+    expect(pdgLithiumGapOverGiveOrTake()).toBeCloseTo(3.27 / 0.95, 10)
+    expect(pdgLithiumGapOverGiveOrTake()).toBeCloseTo(3.44, 2)
+    expect(pdgLithiumGapOverGiveOrTake()).not.toBeCloseTo(PDG_LITHIUM_QUOTED_SIGMA, 0)
+  })
+  it('slider 1 at the real wait equals the page\'s own recipe, and falls as the wait grows', () => {
+    const real = guideTrial(180)
+    const r = recipe()
+    expect(real.heliumPercent).toBeCloseTo(r.heliumMassShare * 100, 10)
+    expect(real.neutronsPerProton).toBeCloseTo(r.neutronsPerProton, 12)
+    expect(real.oneIn).toBeCloseTo(7.39, 2)
+    expect(real.atomsPerHundred).toBeCloseTo(7.83, 2)
+    let previous = Infinity
+    for (const w of [1, 60, 180, 300, 600, 1200]) {
+      const g = guideTrial(w)
+      expect(g.heliumPercent).toBeLessThan(previous)
+      previous = g.heliumPercent
+    }
+  })
+  it('slider 1 reference points quoted in the field guide: 28.5, 26.9, 23.8, 21.1, 15.5 and 8.1 percent', () => {
+    expect([1, 60, 180, 300, 600, 1200].map((w) => guideTrial(w).heliumPercent.toFixed(1))).toEqual(['28.5', '26.9', '23.8', '21.1', '15.5', '8.1'])
+    expect(guideTrial(1).leftPercent).toBeCloseTo(100, 10)
+    expect(guideTrial(1200).leftPercent).toBeCloseTo(26, 0)
+  })
+  it('slider 1 refuses a wait outside 1 to 1,200 seconds', () => {
+    expect(GUIDE_WAIT_MIN_S).toBe(1)
+    expect(GUIDE_WAIT_MAX_S).toBe(1200)
+    expect(() => guideTrial(0)).toThrow(RangeError)
+    expect(() => guideTrial(1201)).toThrow(RangeError)
+    expect(() => guideTrial(Number.NaN)).toThrow(RangeError)
+  })
+  it('slider 2: the page\'s pair first reaches at 9.13 times and the review\'s at 3.44, and the ranges do not reach just below and do just above', () => {
+    expect(lithiumLooseness(1, 'page').firstReachAt).toBeCloseTo(lithiumGapOverGiveOrTake(), 12)
+    expect(lithiumLooseness(1, 'page').firstReachAt).toBeCloseTo(9.13, 2)
+    expect(lithiumLooseness(1, 'review').firstReachAt).toBeCloseTo(3.44, 2)
+    expect(lithiumLooseness(9, 'page').reach).toBe(false)
+    expect(lithiumLooseness(9.5, 'page').reach).toBe(true)
+    expect(lithiumLooseness(3, 'review').reach).toBe(false)
+    expect(lithiumLooseness(3.5, 'review').reach).toBe(true)
+    expect(lithiumLooseness(1, 'page').reach).toBe(false)
+    expect(lithiumLooseness(12, 'page').reach).toBe(true)
+  })
+  it('slider 2 scales both give-or-takes and leaves the values alone, and refuses a factor outside 1 to 12', () => {
+    const l = lithiumLooseness(4, 'page')
+    expect(l.calculated.value).toBe(LITHIUM_THEORY_E10.value)
+    expect(l.measured.value).toBe(LITHIUM_OBSERVED_E10.value)
+    expect(l.calculated.giveOrTake).toBeCloseTo(LITHIUM_THEORY_E10.giveOrTake * 4, 12)
+    expect(l.measured.giveOrTake).toBeCloseTo(LITHIUM_OBSERVED_E10.giveOrTake * 4, 12)
+    expect(LOOSENESS_MIN).toBe(1)
+    expect(LOOSENESS_MAX).toBe(12)
+    expect(() => lithiumLooseness(0.5, 'page')).toThrow(RangeError)
+    expect(() => lithiumLooseness(13, 'review')).toThrow(RangeError)
+    expect(rangesOverlap(l.calculated, l.measured)).toBe(l.reach)
+  })
+})
+
+describe('A ruler for time (introduction)', () => {
+  it('converts the units: a minute is 60 s, a day 86,400 s, a year 31,557,600 s', () => {
+    expect(TIME_RULER_TICKS.map((t) => t.seconds).slice(0, 4)).toEqual([1, 60, 3600, 86400])
+    expect(SECONDS_PER_YEAR).toBe(31557600)
+    expect(TIME_RULER_TICKS[4].seconds).toBe(SECONDS_PER_YEAR)
+  })
+  it('the last two ticks are the oldest light (380,000 years) and the age of the universe (13.77 billion years)', () => {
+    expect(OLDEST_LIGHT_YEARS).toBe(380000)
+    expect(AGE_OF_UNIVERSE_YEARS).toBe(13.77e9)
+    expect(TIME_RULER_TICKS[5].seconds).toBeCloseTo(380000 * 31557600, 0)
+    expect(universeAgeSeconds()).toBeCloseTo(4.34548e17, -13)
+  })
+  it('each tick is longer than the one before, by 60, 60, 24, 365.25, 380,000 and about 36,240 times', () => {
+    const steps = timeRulerSteps()
+    expect(steps.slice(0, 5)).toEqual([60, 60, 24, 365.25, 380000])
+    expect(steps[5]).toBeCloseTo(13.77e9 / 380000, 6)
+  })
+  it('puts the ticks left to right on a squeezed scale, 1 second at 0 and the age of the universe near 0.98', () => {
+    const p = TIME_RULER_TICKS.map((t) => timeRulerPosition(t.seconds))
+    expect(p[0]).toBe(0)
+    for (let i = 1; i < p.length; i++) expect(p[i]).toBeGreaterThan(p[i - 1])
+    expect(p[1]).toBeCloseTo(Math.log10(60) / 18, 12)
+    expect(p[6]).toBeCloseTo(0.98, 2)
+    expect(p[5]).toBeCloseTo(0.7, 1)
+  })
+  it('the bracket for the first few minutes is 1 second to 10 minutes and ends well before 1 hour', () => {
+    expect(FIRST_MINUTES_BRACKET_S).toEqual({ from: 1, to: 600 })
+    expect(timeRulerPosition(600)).toBeLessThan(timeRulerPosition(3600))
+    expect(timeRulerPosition(600)).toBeCloseTo(Math.log10(600) / 18, 12)
+  })
+  it('ten minutes is one part in about 7.2 × 10^14 of the age of the universe (not 3 × 10^-10)', () => {
+    expect(onePartInAgeOfUniverse(600)).toBeCloseTo(7.2425e14, -11)
+    expect(shareOfUniverseAge(600)).toBeCloseTo(1.3806e-15, 18)
+    expect(shareOfUniverseAge(600) * onePartInAgeOfUniverse(600)).toBeCloseTo(1, 12)
+  })
+  it('refuses a time off the ruler', () => {
+    expect(() => timeRulerPosition(0.5)).toThrow(RangeError)
+    expect(() => timeRulerPosition(1e19)).toThrow(RangeError)
+    expect(() => timeRulerPosition(Number.NaN)).toThrow(RangeError)
+    expect(() => onePartInAgeOfUniverse(0)).toThrow(RangeError)
+    expect(() => shareOfUniverseAge(-1)).toThrow(RangeError)
   })
 })

@@ -513,3 +513,150 @@ export function tutorFigures() {
     sensitivity: SENSITIVITY_TEMPERATURES_MEV.map((kt) => ({ kt, heliumPercent: heliumShareForTemperature(kt) * 100 })),
   }
 }
+
+// ---- The Particle Data Group's review (audit, Gravity 7 pass, Stage 2) ----
+// B. D. Fields, P. Molaro and S. Sarkar, "24. Big Bang Nucleosynthesis", Particle Data Group, revised August 2025 (F. Takahashi et al., Int. J. Mod. Phys. A 41, 2630011, 2026).
+// Read 2026-12-06 from the running text of sections 24.1 to 24.5 (tables and figures were not read). Stored as quoted; nothing above uses these values, so no existing result changes.
+export const PDG_MASS_DIFFERENCE_MEV = 1.293 // "Q = 1.293 MeV"
+export const PDG_NEUTRON_LIFETIME_S = 878.4 // "tau_n = 878.4 +- 0.5 s"
+export const PDG_FREEZE_OUT_KT_MEV = 1 // "T_fr ~ 1 MeV": the review says "about", so this is rough
+export const PDG_FREEZE_OUT_ONE_IN = 6 // "n/p = e^(-Q/T_fr) ~ 1/6"
+export const PDG_WHEN_NUCLEI_BEGIN_ONE_IN = 7 // "dropped to n/p ~ 1/7 by the time nuclear reactions began"
+export const HELIUM_PDG_RECOMMENDED: Measurement = { value: 0.245, giveOrTake: 0.003 } // "Yp = 0.245 +- 0.003"
+export const DEUTERIUM_PDG_E5: Measurement = { value: 2.508, giveOrTake: 0.029 } // D/H = 25.08 (+-0.29) x 1e-6, recommended value, in units of 1e-5
+export const LITHIUM_OBSERVED_E10_PDG: Measurement = { value: 1.45, giveOrTake: 0.25 } // "a lower bound rather than a direct measurement"
+export const LITHIUM_THEORY_E10_PDG: Measurement = { value: 4.72, giveOrTake: 0.7 } // "exceeds the prediction ... by a factor of 3.3, ... 4.4 sigma"
+export const PDG_LITHIUM_QUOTED_FACTOR = 3.3
+export const PDG_LITHIUM_QUOTED_SIGMA = 4.4
+
+// What the simple rule x = e^(-Q/T) gives for the review's "about 1 MeV", and which temperature gives the review's 1 in 6 (the page's chosen temperature is the second).
+export interface PdgFreezeOutCheck {
+  neutronsPerProtonAtOneMeV: number
+  oneInAtOneMeV: number
+  ktForOneInSixMeV: number
+}
+export function pdgFreezeOutCheck(): PdgFreezeOutCheck {
+  const x = neutronsPerProtonAtFreezeOut(PDG_MASS_DIFFERENCE_MEV, PDG_FREEZE_OUT_KT_MEV)
+  return { neutronsPerProtonAtOneMeV: x, oneInAtOneMeV: 1 / x, ktForOneInSixMeV: PDG_MASS_DIFFERENCE_MEV / Math.log(PDG_FREEZE_OUT_ONE_IN) }
+}
+// How many times the review's calculated lithium-7 is the measurement (not rounded; the review quotes 3.3), and the page's own pair for comparison (3.8).
+export function pdgLithiumRatio(): number {
+  return predictionOverObservation(LITHIUM_THEORY_E10_PDG, LITHIUM_OBSERVED_E10_PDG)
+}
+export function pageLithiumRatio(): number {
+  return predictionOverObservation(LITHIUM_THEORY_E10, LITHIUM_OBSERVED_E10)
+}
+
+// ---- Stage 3: the field guide and the tutor's new points (read 2026-12-06 from the same review, running text only) ----
+export const BARYON_DENSITY_BBN_PDG: Measurement = { value: 0.02205, giveOrTake: 0.00043 } // Omega_b h^2 from the light elements, 1 sigma ("(24.6)")
+export const BARYON_DENSITY_CMB_PDG: Measurement = { value: 0.02237, giveOrTake: 0.00015 } // Omega_b h^2 from Planck TT, TE, EE+lowE and lensing ("(24.7)")
+// Planck's helium share without BBN theory: 0.239 (+0.024, -0.025) mass fraction, 95% confidence, as quoted (the nucleon fraction is 0.240 +0.24 -0.25, with the same 95% label).
+export const PLANCK_ONLY_HELIUM_PDG = { value: 0.239, plus: 0.024, minus: 0.025, confidencePercent: 95 } as const
+
+// Point 9: how the review's recommended helium value (24.5 +- 0.3 percent) sits beside the two measurements and the published calculation.
+export interface PdgHeliumReading {
+  recommended: Measurement
+  reachesLbt: boolean
+  reachesEmpress: boolean
+  reachesCalculation: boolean
+  lowPercent: number
+  highPercent: number
+}
+export function pdgHeliumReading(): PdgHeliumReading {
+  const r = HELIUM_PDG_RECOMMENDED
+  return {
+    recommended: r,
+    reachesLbt: rangesOverlap(r, HELIUM_OBSERVED_LBT),
+    reachesEmpress: rangesOverlap(r, HELIUM_OBSERVED_EMPRESS),
+    reachesCalculation: rangesOverlap(r, HELIUM_THEORY),
+    lowPercent: (r.value - r.giveOrTake) * 100,
+    highPercent: (r.value + r.giveOrTake) * 100,
+  }
+}
+// Point 11: the light elements' and the microwave background's baryon densities, the gap and its size in the two give-or-takes added.
+export function baryonDensityAgreement() {
+  const g = gapBetween(BARYON_DENSITY_BBN_PDG, BARYON_DENSITY_CMB_PDG)
+  return { difference: g.difference, combinedGiveOrTake: g.combinedGiveOrTake, fractionOfGiveOrTake: g.difference / g.combinedGiveOrTake, reach: rangesOverlap(BARYON_DENSITY_BBN_PDG, BARYON_DENSITY_CMB_PDG) }
+}
+// Field guide section 7: the review's lithium gap in its pair's two give-or-takes added (the review itself says 4.4, counted its own way).
+export function pdgLithiumGapOverGiveOrTake(): number {
+  const g = gapBetween(LITHIUM_THEORY_E10_PDG, LITHIUM_OBSERVED_E10_PDG)
+  return g.difference / g.combinedGiveOrTake
+}
+
+// Field guide slider 1: the page's own calculation for any wait from 1 to 1,200 seconds (a simple calculation with a chosen temperature, not a test).
+export const GUIDE_WAIT_MIN_S = 1
+export const GUIDE_WAIT_MAX_S = 1200
+export function guideTrial(waitS: number) {
+  if (!Number.isFinite(waitS) || waitS < GUIDE_WAIT_MIN_S || waitS > GUIDE_WAIT_MAX_S) throw new RangeError(`The wait must be from ${GUIDE_WAIT_MIN_S} to ${GUIDE_WAIT_MAX_S} seconds.`)
+  const r = recipe({ waitS, massDifferenceFactor: 1 })
+  return {
+    waitS,
+    neutronsPerProton: r.neutronsPerProton,
+    oneIn: r.neutronsPerProtonAsOneIn,
+    leftPercent: r.neutronsLeftFraction * 100,
+    heliumPercent: r.heliumMassShare * 100,
+    atomsPerHundred: r.heliumAtomsPerHundredHydrogen,
+  }
+}
+// Field guide slider 2: make every give-or-take of a lithium-7 pair k times as big and see whether the two ranges reach each other.
+export type LithiumPairId = 'page' | 'review'
+export const LOOSENESS_MIN = 1
+export const LOOSENESS_MAX = 12
+export function lithiumLooseness(k: number, pair: LithiumPairId) {
+  if (!Number.isFinite(k) || k < LOOSENESS_MIN || k > LOOSENESS_MAX) throw new RangeError(`The factor must be from ${LOOSENESS_MIN} to ${LOOSENESS_MAX}.`)
+  const [calc, meas] = pair === 'page' ? [LITHIUM_THEORY_E10, LITHIUM_OBSERVED_E10] : [LITHIUM_THEORY_E10_PDG, LITHIUM_OBSERVED_E10_PDG]
+  const calculated: Measurement = { value: calc.value, giveOrTake: calc.giveOrTake * k }
+  const measured: Measurement = { value: meas.value, giveOrTake: meas.giveOrTake * k }
+  const g = gapBetween(calc, meas)
+  return { k, calculated, measured, reach: rangesOverlap(calculated, measured), firstReachAt: g.difference / g.combinedGiveOrTake }
+}
+
+// ---- Introduction additions: "A ruler for time" (owner's "all defaults", 2026-12-06) ----
+// Unit conversions, plus two figures quoted from the pictures on the page: the age of the universe, 13.77 billion years (the NASA/WMAP timeline's own caption and label), and the age at which the
+// microwave background's light was set free, about 380,000 years (ESA's Planck map caption; the WMAP timeline says 375,000 years, 'Afterglow Light Pattern').
+export const SECONDS_PER_YEAR = 365.25 * 24 * 3600
+export const AGE_OF_UNIVERSE_YEARS = 13.77e9
+export const OLDEST_LIGHT_YEARS = 380000
+export interface RulerTick {
+  id: string
+  label: string
+  seconds: number
+}
+export const TIME_RULER_TICKS: readonly RulerTick[] = [
+  { id: 'second', label: '1 second', seconds: 1 },
+  { id: 'minute', label: '1 minute', seconds: 60 },
+  { id: 'hour', label: '1 hour', seconds: 3600 },
+  { id: 'day', label: '1 day', seconds: 86400 },
+  { id: 'year', label: '1 year', seconds: SECONDS_PER_YEAR },
+  { id: 'oldest-light', label: '380,000 years', seconds: OLDEST_LIGHT_YEARS * SECONDS_PER_YEAR },
+  { id: 'today', label: '13.77 billion years', seconds: AGE_OF_UNIVERSE_YEARS * SECONDS_PER_YEAR },
+]
+// The bracket for "the first few minutes": from 1 second to 10 minutes. Ten minutes is this page's own wide reading of "a few", chosen so that the picture does not show the wait it asks about.
+export const FIRST_MINUTES_BRACKET_S = { from: 1, to: 600 } as const
+// The ruler runs from 1 second (position 0) to 1e18 seconds (position 1), a squeezed (logarithmic) scale.
+export const RULER_LOG10_MIN = 0
+export const RULER_LOG10_MAX = 18
+export function timeRulerPosition(seconds: number): number {
+  if (!Number.isFinite(seconds) || seconds < 1) throw new RangeError('The ruler starts at 1 second.')
+  const p = (Math.log10(seconds) - RULER_LOG10_MIN) / (RULER_LOG10_MAX - RULER_LOG10_MIN)
+  if (p > 1) throw new RangeError('The ruler ends at 1e18 seconds.')
+  return p
+}
+// How many times longer each tick is than the one before it.
+export function timeRulerSteps(): number[] {
+  return TIME_RULER_TICKS.slice(1).map((t, i) => t.seconds / TIME_RULER_TICKS[i].seconds)
+}
+export function universeAgeSeconds(): number {
+  return AGE_OF_UNIVERSE_YEARS * SECONDS_PER_YEAR
+}
+// What share of the universe's age a stretch of time is, and its inverse ("one part in ...").
+export function shareOfUniverseAge(seconds: number): number {
+  if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('The time must not be negative.')
+  return seconds / universeAgeSeconds()
+}
+export function onePartInAgeOfUniverse(seconds: number): number {
+  if (!Number.isFinite(seconds) || seconds <= 0) throw new RangeError('The time must be above zero.')
+  return universeAgeSeconds() / seconds
+}
+
