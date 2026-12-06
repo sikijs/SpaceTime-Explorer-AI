@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { guessPositionOnStrip, runClockExperiment, stripScaleEnd } from './clockExperiment'
+import {
+  CESIUM_HZ,
+  OPTICAL_CLOCK_FIGURES,
+  QUARTZ_HZ,
+  SECONDS_PER_DAY,
+  STEADINESS_TABLE,
+  guessPositionOnStrip,
+  quartzDailyError,
+  quartzFractionalError,
+  runClockExperiment,
+  stripScaleEnd,
+  ticksFromVibrations,
+  vibrationsCounted,
+} from './clockExperiment'
 
 describe('runClockExperiment', () => {
   it('produces zero elapsed clock time for a zero-duration experiment', () => {
@@ -85,5 +98,73 @@ describe('guessPositionOnStrip', () => {
   it('refuses a guess that is not a finite number', () => {
     expect(() => guessPositionOnStrip(10, NaN)).toThrow()
     expect(() => guessPositionOnStrip(10, Infinity)).toThrow()
+  })
+})
+
+describe('how real clocks count (added detail, 2026-12-06)', () => {
+  it('uses the published frequencies', () => {
+    expect(QUARTZ_HZ).toBe(32768)
+    expect(QUARTZ_HZ).toBe(2 ** 15)
+    expect(CESIUM_HZ).toBe(9192631770)
+    expect(SECONDS_PER_DAY).toBe(86400)
+  })
+
+  it('counts frequency times time in vibrations', () => {
+    expect(vibrationsCounted(QUARTZ_HZ, 1)).toBe(32768)
+    expect(vibrationsCounted(QUARTZ_HZ, 10)).toBe(327680)
+    expect(vibrationsCounted(CESIUM_HZ, 2)).toBe(18385263540)
+    expect(vibrationsCounted(QUARTZ_HZ, 0)).toBe(0)
+  })
+
+  it('makes one tick from one second of either clock', () => {
+    expect(ticksFromVibrations(vibrationsCounted(QUARTZ_HZ, 1), QUARTZ_HZ)).toBe(1)
+    expect(ticksFromVibrations(vibrationsCounted(CESIUM_HZ, 1), CESIUM_HZ)).toBe(1)
+    expect(ticksFromVibrations(vibrationsCounted(QUARTZ_HZ, 7), QUARTZ_HZ)).toBe(7)
+  })
+
+  it('gives half a tick for half the vibrations', () => {
+    expect(ticksFromVibrations(16384, QUARTZ_HZ)).toBe(0.5)
+  })
+
+  it('gives about 0.26 seconds a day for a crystal 0.1 Hz off, as NIST states', () => {
+    expect(quartzDailyError(0.1)).toBeCloseTo(0.2637, 3)
+    expect(quartzDailyError(0.1)).toBeCloseTo(0.26, 1)
+  })
+
+  it('gives no error for a crystal exactly on 32,768 Hz and the same error for a crystal too slow as too fast', () => {
+    expect(quartzDailyError(0)).toBe(0)
+    expect(quartzDailyError(-0.1)).toBe(quartzDailyError(0.1))
+  })
+
+  it('doubles the error when the offset doubles', () => {
+    expect(quartzDailyError(0.2)).toBeCloseTo(2 * quartzDailyError(0.1), 10)
+  })
+
+  it('refuses impossible inputs', () => {
+    expect(() => vibrationsCounted(0, 1)).toThrow()
+    expect(() => vibrationsCounted(QUARTZ_HZ, -1)).toThrow()
+    expect(() => ticksFromVibrations(10, 0)).toThrow()
+    expect(() => ticksFromVibrations(-1, 10)).toThrow()
+    expect(() => quartzDailyError(Infinity)).toThrow()
+  })
+
+  it('holds the steadiness table as each page states it', () => {
+    const years = Object.fromEntries(STEADINESS_TABLE.map((row) => [row.clock, row.yearsPerSecond]))
+    expect(years['Cesium fountain NIST-F1 (since 1999)']).toBe(20e6)
+    expect(years['Cesium fountain NIST-F2 (retired)']).toBe(300e6)
+    expect(years['NASA Deep Space Atomic Clock']).toBe(10e6)
+    expect(STEADINESS_TABLE.every((row) => row.source.length > 0)).toBe(true)
+  })
+
+  it('gives the fraction of error that the daily error is built from (0.1 Hz: about 3 parts in a million)', () => {
+    expect(quartzFractionalError(0.1)).toBeCloseTo(0.0000030518, 9)
+    expect(quartzFractionalError(0.1) * 86400).toBeCloseTo(quartzDailyError(0.1), 10)
+    expect(quartzFractionalError(-0.1)).toBe(quartzFractionalError(0.1))
+    expect(() => quartzFractionalError(NaN)).toThrow()
+  })
+
+  it('holds the optical-clock figures as NIST states them', () => {
+    expect(OPTICAL_CLOCK_FIGURES.latticeYearsPerSecond).toBe(13.8e9)
+    expect(OPTICAL_CLOCK_FIGURES.ionUncertainty).toBe(5.5e-19)
   })
 })
