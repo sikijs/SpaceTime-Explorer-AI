@@ -34,7 +34,7 @@ import { CaptionBlock } from './BlackHoleGrowthPictures'
 import type { LookFor } from './WideBinariesExperiment'
 
 // Evidence and Imagination, Experiment 7: Picture 1 (the glow in its own frame, what a moving observer meets, the sky map), Picture 2 (how big is it: the temperature difference and the speed, with the learner's two
-// guesses) and Picture 3 (the second test, with quasars), with their captions. The wording is Claude's DRAFT of 2026-11-02, for the owner's approval (CLAUDE.md §28.1).
+// guesses) and Picture 3 (the second test, with quasars), with their captions. The wording was approved by the owner on 2026-11-02 (CLAUDE.md §28.1).
 // Every number drawn or written here is read from the physics module (CLAUDE.md §9); this file only draws it (pixel positions are the only arithmetic done here).
 // Colours: pink is imagined for the question (Drawing A's trial settings), cyan is calculated here, dashed cyan is calculated by others, green is measured by others, orange and blue tell the warm and cool parts of the sky map apart (stretched colours), yellow is the observer,
 // white is always the learner's guess. Nothing here says why the observer's motion changes the temperature (CLAUDE.md §12): that is the tutor's.

@@ -1277,7 +1277,7 @@ const chapters: Chapter[] = [
     title: 'Is the microwave sky equally warm in every direction?',
     group: 'Evidence and Imagination: What Has Been Tested, What Has Not',
     Component: MicrowaveDipoleExperiment,
-    // Chapter summary and "What's next": Claude's DRAFT of 2026-11-02, for the owner's approval. This is the last experiment of its group, so "What's next" points to the group that follows in the sidebar.
+    // Chapter summary and "What's next": wording approved by the owner on 2026-11-02. This is the last experiment of its group, so "What's next" points to the group that follows in the sidebar.
     learned: microwaveDipoleSummary(),
     next: 'This is the last experiment in this group. The group that follows, Cosmic Horizons, turns to recent results that are still being tested, beginning with two measurements of how fast the universe is expanding that do not agree.',
   },

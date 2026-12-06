@@ -1,9 +1,16 @@
 import { useState } from 'react'
+import { MicrowaveDipoleFieldGuide } from './MicrowaveDipoleFieldGuide'
 import {
   DIFFERENCE_ANSWER_CHOICES,
   MEASURED_SPEED_KM_S,
   MICROWAVE_TEMPERATURE_K,
+  COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM,
+  FIRAS_DIPOLE_AMPLITUDE_MK,
+  FIRAS_DIPOLE_TEMPERATURE_K,
+  MONOPOLE_TEMPERATURE,
   PLANCK_DIPOLE_AMPLITUDE_UK,
+  RADIO_GALAXY_SIGMA_WAGENVELD,
+  RELATIVE_VELOCITIES,
   QUASAR_EXPECTED_AMPLITUDE,
   QUASAR_OBSERVED_AMPLITUDE,
   QUASAR_SIGNIFICANCE,
@@ -17,7 +24,7 @@ import {
   tutorFigures,
 } from '../physics/microwaveDipole'
 
-// Evidence and Imagination, Experiment 7: Part 4, the tutor. The wording is Claude's DRAFT of 2026-11-02, for the owner's approval (CLAUDE.md §28.1). Observe, compare with the predictions, one
+// Evidence and Imagination, Experiment 7: Part 4, the tutor. The wording was approved by the owner on 2026-11-02 (CLAUDE.md §28.1). Observe, compare with the predictions, one
 // conceptual question, then the explanation. Every number comes from the physics module (microwaveDipole.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked only in the explanation
 // (CLAUDE.md §12, §13). The tutor does not claim more than the sources read show, and says which statements are not checked at a source.
 // Unsourced here: the wading-into-the-sea and train-platform comparisons; that shifting every frequency of a glow by the same fraction looks like a glow warmer by that fraction (the 2025 review's equation 13 is
@@ -71,6 +78,8 @@ export function MicrowaveDipoleTutor({ differenceGuess, speedGuess, onExplained 
   const fast = trialFigures(3000, 0)
   const low26 = Math.min(...QUASAR_SIGNIFICANCE.bashir2026)
   const high26 = Math.max(...QUASAR_SIGNIFICANCE.bashir2026)
+  const speedOf = (id: string) => RELATIVE_VELOCITIES.find((v) => v.id === id)!.speedKmS.value
+  const errOf = (id: string) => RELATIVE_VELOCITIES.find((v) => v.id === id)!.speedKmS.giveOrTake
   const amplitudeK = PLANCK_DIPOLE_AMPLITUDE_UK.value / 1000000
 
   return (
@@ -174,10 +183,20 @@ export function MicrowaveDipoleTutor({ differenceGuess, speedGuess, onExplained 
             {' '}{QUASAR_EXPECTED_AMPLITUDE}. The 2021 paper gives {QUASAR_SIGNIFICANCE.secrest2021}σ, a 2025 review says “now exceeds 5σ”, and a 2026 reanalysis of the same quasars gives {low26}σ to {high26}σ, and says that the difference “cannot be explained solely by the clustering dipole or mode coupling from the survey mask” (in plain words: not just by the quasars’ own bunching, and not just by gaps in the part of the sky that was surveyed). The 2025 review says that either the rest frames in which matter and radiation look the same in every direction are not the same, or there is an unexpected lopsidedness in at least one of them. This page cannot say which, if either, is right, and it does not choose
             between the three analyses. That is why this part is called Contested.
           </p>
-          <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-            <strong>7. What is settled, and what this page does not show.</strong> That the microwave sky has a warm side and a cool side, matching a Solar System moving at about {Math.round(MEASURED_SPEED_KM_S)} km/s relative to the glow’s frame, has been measured again and again: NASA’s table lists five analyses, from 1996 to 2021, and two of them agree within their give-or-takes (Table 1). That is the Settled part. This page read NASA’s table, the start of the 2025 review and the abstracts of the quasar papers, and the 2021 paper’s numbers through a converted web copy; it did not
-            read the Planck papers or any paper in full. It does not show what set the Solar System moving, the glow’s much smaller ripples, the small yearly change as the Earth goes round the Sun, or the older measurements in NASA’s table. So it shows the idea and the size of the effect, not the papers’ full analysis.
+          <p style={paragraphStyle}>
+            <strong>7. What is settled, and what this page does not show.</strong> That the microwave sky has a warm side and a cool side, matching a Solar System moving at about {Math.round(MEASURED_SPEED_KM_S)} km/s relative to the glow’s frame, has been measured again and again: NASA’s table lists five analyses, from 1996 to 2021, and two of them agree within their give-or-takes (Table 1). That is the Settled part. This page read NASA’s table and NASA’s page on the COBE maps, the text of the 2025 review (not its figures), the whole text of the Planck 2018 overview and the abstracts of the quasar papers, and it read the 2021 paper’s numbers through a converted web copy. It did not
+            read the quasar papers in full. It does not show what set the Solar System moving, the glow’s much smaller ripples, the small yearly change as the Earth goes round the Sun, or the older measurements in NASA’s table. So it shows the idea and the size of the effect, not the papers’ full analysis.
           </p>
+          <p style={paragraphStyle}>
+            <strong>8. Not only the Sun.</strong> The Sun’s {km(MEASURED_SPEED_KM_S)} km/s is not the speed of our whole neighbourhood. The Planck overview gives several others, relative to the microwave glow: the <strong>centre of our Galaxy at {speedOf('gc-cmb')} ± {errOf('gc-cmb')} km/s</strong>, and the <strong>Local Group</strong>, the small cluster of galaxies that holds the Milky Way, at <strong>{speedOf('lg-cmb')} ± {errOf('lg-cmb')} km/s</strong>. The Local Group moves faster than the Sun does, the review says, because the Sun’s own motion round the Galaxy points roughly the opposite way to the Local Group’s motion, and so takes some of it away. (The Sun’s speed relative to its local standard of rest is {speedOf('sun-lsr')} ± {errOf('sun-lsr')} km/s, and the Galaxy’s turning speed here {speedOf('lsr-gc')} ± {errOf('lsr-gc')} km/s.) The review adds the speeds “using non-relativistic velocity addition and assuming uncorrelated errors”, so they are rough sums.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>9. A test of the colours.</strong> The motion theory makes a second prediction, about the colours of the pattern and not only its size. A Doppler shift raises every frequency by the same small fraction, so the pattern should have the colour signature of the glow itself. COBE’s other instrument, FIRAS, measured the pattern’s colours and found them consistent with that, with a temperature of <strong>{FIRAS_DIPOLE_TEMPERATURE_K.value} (+{FIRAS_DIPOLE_TEMPERATURE_K.plus}) K</strong> (at 95 percent confidence) and an amplitude of <strong>{FIRAS_DIPOLE_AMPLITUDE_MK.value} ± {FIRAS_DIPOLE_AMPLITUDE_MK.giveOrTake} mK</strong>. The 2025 review says this agrees with the glow’s average, {MONOPOLE_TEMPERATURE.value} ± {MONOPOLE_TEMPERATURE.giveOrTake} K, “lending credence to the kinematic interpretation of the dipole”. <strong>Said plainly:</strong> this checks the Doppler explanation of the microwave pattern. It says nothing about the quasars. The measurement is from 1994 and the review is quoting it.
+          </p>
+          <p style={paragraphStyle}>
+            <strong>10. More ways the second test is argued over.</strong> The quasars are not the only faraway objects used. Radio galaxies, a different kind of object found with different telescopes, give a similar lopsided count: the review describes one analysis of 0.8 million of them, by Wagenveld and others, that finds a <strong>{RADIO_GALAXY_SIGMA_WAGENVELD}σ</strong> disagreement with motion alone, and says that combining it with the 2022 quasar-and-radio paper “indicates that the dipole anomaly has now reached ~{COMBINED_RADIO_QUASAR_SIGMA_COLLOQUIUM}σ”. <strong>Three things to hold with that.</strong> The review is written by five of the six authors of the 2021 quasar paper. The review itself says one of the radio samples it uses, RACS-low, “deserves further scrutiny for possible systematics”. And the 2026 reanalysis of the quasars gets <strong>{low26}σ to {high26}σ</strong>. The review also says that “no compelling explanation has yet been presented”. <strong>This page does not choose between these, and the part is still Contested.</strong>
+          </p>
+          <MicrowaveDipoleFieldGuide />
         </div>
       )}
     </div>

@@ -4,6 +4,8 @@ import {
   DIPOLE_DIRECTION_GALACTIC,
   MICROWAVE_TEMPERATURE_K,
   PLANCK_DIPOLE_AMPLITUDE_UK,
+  PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK,
+  doubtPercent,
   PUBLISHED_SPEED_KM_S,
   QUASAR_2021_CHANCE,
   QUASAR_COUNT,
@@ -21,10 +23,11 @@ import {
 } from '../physics/microwaveDipole'
 import type { PairReading } from '../physics/microwaveDipole'
 import { ResultsTable } from './WideBinariesExperiment'
+import { CobeDipoleFigure } from './MicrowaveDipoleImages'
 
 // Evidence and Imagination, Experiment 7: Part 3, the results (CLAUDE.md §14, "Reading the Results" and "Predictions and the Real Results").
-// Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording is Claude's DRAFT of 2026-11-02,
-// for the owner's approval line by line (CLAUDE.md §28.1). Why a moving observer sees the sky warmer ahead, and what could explain the quasar mismatch, are left to the tutor (CLAUDE.md §12, §13).
+// Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording was approved by the owner on 2026-11-02
+// line by line (CLAUDE.md §28.1). Why a moving observer sees the sky warmer ahead, and what could explain the quasar mismatch, are left to the tutor (CLAUDE.md §12, §13).
 // The papers and pages behind the numbers, and plain pages on the background ideas, are listed at the end (Step 8), after the run.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -106,13 +109,18 @@ export function MicrowaveDipoleResults({ differenceGuess, speedGuess }: { differ
             choose between them.
           </li>
           <li>
-            <strong>What was read:</strong> NASA’s table of the dipole’s size and direction; the start of the 2025 review and the abstracts of the quasar papers; the 2021 paper’s numbers through a converted web copy. No paper was read in full.
+            <strong>Still open:</strong> why the quasars’ and radio galaxies’ counts show a bigger pattern than our motion alone should give, which of the analyses (from about 3.3σ to the review’s 6.4σ) is closest to the truth, and whether better surveys will settle it.
+          </li>
+          <li>
+            <strong>What was read:</strong> NASA’s table of the dipole’s size and direction and NASA’s page on the COBE maps; the text of the 2025 review (not its figures) and the whole text of the Planck 2018 overview; the abstracts of the quasar papers; the 2021 paper’s numbers through a converted web copy. The papers on the quasars were not read in full.
           </li>
           <li>
             <strong>Not checked here:</strong> the quasar counts themselves, and why the quasar pattern is bigger than expected; the older measurements (from COBE in 1996 and WMAP in 2009, two earlier NASA missions that measured the microwave glow) that NASA’s table lists, which are not shown; the small yearly change as the Earth goes round the Sun; and any newer result beyond one limited search.
           </li>
         </ul>
       </div>
+
+      <CobeDipoleFigure />
 
       <div style={{ marginBottom: '1.5rem', fontSize: '0.875rem' }}>
         <strong>Your predictions, beside the results.</strong> These are your guesses, shown again so that you can find the real result for each. They are not marked here.
@@ -185,7 +193,7 @@ export function MicrowaveDipoleResults({ differenceGuess, speedGuess }: { differ
             text: (
               <>
                 <em>What it is:</em> the size of the warm-to-average difference, as found by two analyses of the same satellite’s data. <em>What it means:</em> {PLANCK_DIPOLE_AMPLITUDE_UK.value} ± {PLANCK_DIPOLE_AMPLITUDE_UK.giveOrTake} and {SROLL_DIPOLE_AMPLITUDE_UK.value} ± {SROLL_DIPOLE_AMPLITUDE_UK.giveOrTake} differ by {n2(c.twoAnalyses.difference)}, less than the {n2(c.twoAnalyses.combinedGiveOrTake)} their give-or-takes add up to, so they are “the same”. It is like two people weighing the same bag of flour on two good scales and getting 3362.08 and 3361.90 grams. <em>Why it matters:</em> the size of the pattern is
-                pinned down to about {n2(amplitudePercent)} percent, so a speed worked out from it is tight too. <em>How sure:</em> both analyses use the same satellite’s data, so they are not two independent measurements, and the page does not show the older measurements in NASA’s table.
+                pinned down to about {n2(amplitudePercent)} percent, so a speed worked out from it is tight too. <em>How sure:</em> both analyses use the same satellite’s data, so they are not two independent measurements, and the page does not show the older measurements in NASA’s table. NASA’s table gives ± {PLANCK_DIPOLE_AMPLITUDE_UK.giveOrTake} µK and the Planck overview ± {PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK} µK, whose uncertainties are dominated by systematic effects. Either way the doubt is under 0.03 percent of the amplitude ({PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK} ÷ {PLANCK_DIPOLE_AMPLITUDE_UK.value} = {doubtPercent(PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK, PLANCK_DIPOLE_AMPLITUDE_UK.value).toFixed(3)} percent).
               </>
             ),
           },
@@ -334,19 +342,27 @@ export function MicrowaveDipoleResults({ differenceGuess, speedGuess }: { differ
 
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because some of them give away the answers. Links open in a new tab. They were opened on 2 November 2026, and no paper was read in full.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because some of them give away the answers. Links open in a new tab. They were opened on 2 November 2026, and the three new ones on 6 December 2026. The quasar papers were not read in full.
         </p>
         <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
           <em>Where the numbers come from</em>
         </p>
         <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem' }}>
           <li>
-            <ExternalLink href="https://lambda.gsfc.nasa.gov/education/lambda_graphics/cmb_dipole.html">NASA LAMBDA, “CMB Solar Dipole Amplitude and Direction” (no date shown)</ExternalLink>: a table of five measurements of the size and direction of the warm-and-cool pattern, from COBE (1996) to a 2021 reanalysis of Planck. It says the pattern is attributed to the Solar System’s motion relative to the glow. The page’s
-            {' '}{PLANCK_DIPOLE_AMPLITUDE_UK.value} ± {PLANCK_DIPOLE_AMPLITUDE_UK.giveOrTake} µK and {SROLL_DIPOLE_AMPLITUDE_UK.value} ± {SROLL_DIPOLE_AMPLITUDE_UK.giveOrTake} µK are from it. It gives no speed.
+            <ExternalLink href="https://lambda.gsfc.nasa.gov/product/cobe/dmr_image.html">NASA LAMBDA, “COBE DMR Images” (no date shown)</ExternalLink>: the most plain account of the pattern. It explains each step in turning the satellite’s measurements into the three maps above, says the smooth warm-and-cool pattern is due to the Solar System’s motion relative to distant matter, and says it is about one thousandth of the sky’s brightness. It also warns that the colours are not a linear scale. Read in full.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2505.23526">Secrest, von Hausegger, Rameez, Mohayaee and Sarkar, “Colloquium: The Cosmic Dipole Anomaly”, arXiv:2505.23526 (2025), Reviews of Modern Physics 97, 041001</ExternalLink>: a review of the quasar and radio-galaxy counts and the argument about them. The page’s average temperature, {MICROWAVE_TEMPERATURE_K} K, its speed of {PUBLISHED_SPEED_KM_S.value} ± {PUBLISHED_SPEED_KM_S.giveOrTake} km/s and the rule for the temperature in each direction are from its start,
-            which was read as written. The rest was read through a summary.
+            <ExternalLink href="https://arxiv.org/abs/1807.06205">Planck Collaboration, “Planck 2018 results. I. Overview and the cosmological legacy of Planck”, arXiv:1807.06205 (2018), Astronomy &amp; Astrophysics 641, A1</ExternalLink>: the overview paper. Its tables give the pattern’s size and direction as measured by COBE, WMAP and Planck, the speed of {PUBLISHED_SPEED_KM_S.value} ± {PUBLISHED_SPEED_KM_S.giveOrTake} km/s and the direction. <strong>Read here:</strong> the whole text through arXiv’s web copy, with the two tables read twice; not the journal version. It gives the amplitude as {PLANCK_DIPOLE_AMPLITUDE_UK.value} ± {PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK} µK.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/0911.1955">Fixsen, “The Temperature of the Cosmic Microwave Background”, arXiv:0911.1955 (2009)</ExternalLink>: the average temperature, {MICROWAVE_TEMPERATURE_K} ± 0.00057 K, that this page uses. <strong>Only the abstract was read.</strong>
+          </li>
+          <li>
+            <ExternalLink href="https://lambda.gsfc.nasa.gov/education/lambda_graphics/cmb_dipole.html">NASA LAMBDA, “CMB Solar Dipole Amplitude and Direction” (no date shown)</ExternalLink>: a table of five measurements of the size and direction of the warm-and-cool pattern, from COBE (1996) to a 2021 reanalysis of Planck. It says the pattern is attributed to the Solar System’s motion relative to the glow. The page’s
+            {' '}{PLANCK_DIPOLE_AMPLITUDE_UK.value} ± {PLANCK_DIPOLE_AMPLITUDE_UK.giveOrTake} µK and {SROLL_DIPOLE_AMPLITUDE_UK.value} ± {SROLL_DIPOLE_AMPLITUDE_UK.giveOrTake} µK are from it. It gives no speed. The Planck overview’s table gives the amplitude as {PLANCK_DIPOLE_AMPLITUDE_UK.value} ± {PLANCK_OVERVIEW_AMPLITUDE_GIVE_OR_TAKE_UK} µK, a wider give-or-take than this table’s ± {PLANCK_DIPOLE_AMPLITUDE_UK.giveOrTake}, because its uncertainties are dominated by systematic effects.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2505.23526">Secrest, von Hausegger, Rameez, Mohayaee and Sarkar, “Colloquium: The Cosmic Dipole Anomaly”, arXiv:2505.23526 (2025), Reviews of Modern Physics 97, 041001</ExternalLink>: a review of the quasar and radio-galaxy counts and the argument about them. The page’s average temperature, {MICROWAVE_TEMPERATURE_K} K, its speed of {PUBLISHED_SPEED_KM_S.value} ± {PUBLISHED_SPEED_KM_S.giveOrTake} km/s and the rule for the temperature in each direction are from its text, which was read on 6 December 2026 (not its figures or tables). It also gives the rule for how large the quasar pattern should be (its Eq. 21) and says the quasars’ gap now “exceeds 5σ”.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2009.14826">Secrest, von Hausegger, Rameez, Mohayaee, Sarkar and Colin, “A Test of the Cosmological Principle with Quasars”, arXiv:2009.14826 (2021), Astrophysical Journal Letters 908, L51</ExternalLink>: the count of {QUASAR_COUNT.toLocaleString('en-US')} quasars and the {QUASAR_SIGNIFICANCE.secrest2021}σ result. The abstract was read as written; the numbers of Table 3 were read through a converted web copy of the text.
@@ -366,21 +382,15 @@ export function MicrowaveDipoleResults({ differenceGuess, speedGuess }: { differ
             <ExternalLink href="https://science.nasa.gov/mission/cobe/science/">NASA, “COBE’s Top Discoveries” (updated 13 August 2026)</ExternalLink>: how the COBE satellite showed that the microwave glow has a temperature of 2.725 K, and found its tiny ripples. It does not mention the warm-and-cool pattern or the Solar System’s motion.
           </li>
           <li>
+            <ExternalLink href="https://svs.gsfc.nasa.gov/14715/">NASA Scientific Visualization Studio, “COBE Celebrates 35th Launch Anniversary” (released 18 November 2024)</ExternalLink>: the story of the COBE satellite: its launch on 18 November 1989, the silver shield and the liquid helium, and its two main results. It says the sky’s brightness varies by 1 part in 100,000 from place to place, which is why it is listed after the run. Read in full.
+          </li>
+          <li>
             <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Planck/Planck_and_the_cosmic_microwave_background">ESA, “Planck and the cosmic microwave background” (no date shown)</ExternalLink>: a plain account of the glow, how it was made and what Planck measured. It does not mention the warm-and-cool pattern or the Solar System’s motion.
-          </li>
-          <li>
-            <ExternalLink href="https://www.nist.gov/si-redefinition/kelvin">NIST, “Kelvin: Introduction” (updated 5 January 2026)</ExternalLink>: what the kelvin is and why its scale starts at the coldest possible temperature.
-          </li>
-          <li>
-            <ExternalLink href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-beyond-temperature-and-composition/">NASA, “Spectroscopy 101 – Beyond Temperature and Composition” (updated 9 September 2025)</ExternalLink>: what a redshift and a blueshift are, and that motion toward or away from us shifts light. It describes the shift in wavelength and does not use the word “frequency”.
-          </li>
-          <li>
-            <ExternalLink href="https://pwg.gsfc.nasa.gov/stargaze/Q4.htm">NASA Goddard, “Planck’s constant: Radiation from Hot Objects” (edited 2016, and kept online for archive purposes only)</ExternalLink>: why hot things glow and why their colour changes with temperature, including that the electric charges in a hot object vibrate and give off waves. It is old and long, and it does not mention the warm-and-cool pattern.
           </li>
         </ul>
         <p style={{ marginTop: 0, marginBottom: 0 }}>
-          <strong>Not linked:</strong> a plain page from NASA, ESA or another official source on the warm-and-cool pattern and what it says about the Solar System’s motion. None was found on 2 November 2026: the pages above, NASA’s WMAP overview and NASA’s LAMBDA education pages were opened, and none mentions it. Also not linked: a plain official page on a “frame of reference” (it is explained in Experiment 2 of this site); the Planck papers that give the
-          dipole’s size; the earlier COBE and WMAP papers; and the 1984 paper of Ellis and Baldwin that the quasar test comes from, none of which was read.
+          <strong>Not linked:</strong> a plain page from NASA, ESA or another official source on the warm-and-cool pattern and what it says about the Solar System’s motion. None was found that does not also give the answers (checked again on 6 December 2026); NASA’s page on the COBE maps explains the pattern and is listed above, after the run. NASA’s Planck page and ESA’s page on the 2013 map were opened too and do not mention it. Also not linked: a plain official page on a “frame of reference” (it is explained in Experiment 2 of this site);
+          the earlier COBE and WMAP papers; and the 1984 paper of Ellis and Baldwin that the quasar test comes from, none of which was read.
         </p>
       </div>
     </div>

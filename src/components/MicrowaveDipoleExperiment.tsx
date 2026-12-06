@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { MicrowaveDipoleResults } from './MicrowaveDipoleResults'
+import { MicrowaveDipoleWordsBox } from './MicrowaveDipoleWordsBox'
+import { CobeSpacecraftFigure, SpeedLadder, TemperatureLadder, speedLadderCaption, temperatureLadderCaption } from './MicrowaveDipoleIntroPictures'
 import { MicrowaveDipoleTutor } from './MicrowaveDipoleTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './MicrowaveDipolePictures'
-import { ABSOLUTE_ZERO_CELSIUS, ANGLE_CHOICES_DEGREES, DIFFERENCE_ANSWER_CHOICES, MEASURED_SPEED_CHOICE, MEASURED_SPEED_KM_S, MICROWAVE_TEMPERATURE_K, SPEED_CHOICES_KM_S, SPEED_ANSWER_CHOICES, SPEED_OF_LIGHT_KM_S, celsiusOfKelvin, speedForChoice } from '../physics/microwaveDipole'
+import { SPEED_LADDER, coolingFactor, ABSOLUTE_ZERO_CELSIUS, ANGLE_CHOICES_DEGREES, DIFFERENCE_ANSWER_CHOICES, MEASURED_SPEED_CHOICE, MEASURED_SPEED_KM_S, MICROWAVE_TEMPERATURE_K, SPEED_CHOICES_KM_S, SPEED_ANSWER_CHOICES, SPEED_OF_LIGHT_KM_S, celsiusOfKelvin, speedForChoice } from '../physics/microwaveDipole'
 
 // Evidence and Imagination, Experiment 7 (docs/experiments/evidence-and-imagination/07-the-microwave-dipole.md).
-// Steps 2 to 7: the title, the status line, the introduction and the "Want to know more?" note, Part 1's two predictions (five buttons each), the five-stage run with Pictures 1 to 3 (`MicrowaveDipolePictures.tsx`) and (Step 5) Part 2, "Now try it yourself", with its two controls and Drawing A, (Step 6) Part 3, the results (`MicrowaveDipoleResults.tsx`) and (Step 7) Part 4, the tutor (`MicrowaveDipoleTutor.tsx`). The papers list and chapter summary come in later steps.
-// The wording below is Claude's DRAFT of 2026-11-02, for the owner's approval (CLAUDE.md §28.1). Nothing here says how much warmer one direction is than another, that there is a pattern at all, that it comes from motion,
-// how fast anything moves, or that a second test disagrees, because the two predictions and the results ask for them (CLAUDE.md §12). The word "dipole" is left out on purpose: defining it would say there is a pattern.
-// It is defined where it is first needed, after the run. Every number comes from the physics module (CLAUDE.md §9).
+// This file holds the title, the status line, the introduction and the "Want to know more?" note, Part 1's two predictions (five buttons each) and the five-stage run with Pictures 1 to 3 (`MicrowaveDipolePictures.tsx`),
+// Part 2 "Now try it yourself" with its two controls and Drawing A, Part 3 the results (`MicrowaveDipoleResults.tsx`) and Part 4 the tutor (`MicrowaveDipoleTutor.tsx`).
+// Audit (Gravity 7 pass), Stage 1 (docs/audit/evidence-and-imagination/07-draft-wording.md, owner's "all defaults", 2026-12-06): Start over from the first screen (Part 2's two settings already reset), the locked note, and one credited
+// NASA picture after the run (`MicrowaveDipoleImages.tsx`, shown in Part 3).
+// The introduction and Part 1 say nothing about how much warmer one direction is than another, that there is a pattern at all, that it comes from motion, how fast anything moves, or that a second test disagrees, because the two
+// predictions and the results ask for them (CLAUDE.md §12). The word "dipole" is left out of the introduction on purpose: defining it would say there is a pattern. It is defined where it is first needed, after the run.
+// Every number comes from the physics module (CLAUDE.md §9).
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
+}
 
 const paragraph = { marginTop: 0, marginBottom: '0.5rem' } as const
 const list = { margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' } as const
@@ -32,6 +46,10 @@ interface MicrowaveDipoleExperimentProps {
 
 // `onComplete` is called when the run reaches its last stage; `onTutorComplete` when the learner reaches the tutor's explanation.
 export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: MicrowaveDipoleExperimentProps) {
+  // The introduction's opening and "birth certificate" figures, from the physics module (CLAUDE.md §9).
+  const ladderSpin = SPEED_LADDER.find((r) => r.id === 'spin')!.speedKmS
+  const ladderOrbit = SPEED_LADDER.find((r) => r.id === 'orbit')!.speedKmS
+  const cooled = coolingFactor()
   const [differenceGuess, setDifferenceGuess] = useState<string | null>(null)
   const [speedGuess, setSpeedGuess] = useState<string | null>(null)
   const [trialSpeedChoice, setTrialSpeedChoice] = useState<number>(MEASURED_SPEED_CHOICE)
@@ -65,6 +83,8 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
     setStatus('idle')
     setStage(0)
   }
+  // Start over is always visible (owner's rule of 2026-11-07); it is greyed out until there is something to clear and while a run plays.
+  const somethingToClear = differenceGuess !== null || speedGuess !== null || recorded
   const average = MICROWAVE_TEMPERATURE_K
   const averageCelsius = celsiusOfKelvin(average)
   // The two scales differ only by the offset (a definition): 0 K is -273.15 °C, so 0 °C is 273.15 K. A room at 20 °C is the third example.
@@ -115,6 +135,14 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={paragraph}>
+            <strong>Can you feel how fast you are moving?</strong> Sit still in your chair. You are not moving, are you? But the Earth is turning under you, which carries you round at about <strong>{ladderSpin.toFixed(2)} km/s</strong> if you live on the equator. The Earth is also carrying you round the Sun at about{' '}
+            <strong>{ladderOrbit.toFixed(2)} km/s</strong>, which is more than a hundred times as fast as a jet airliner. And the Sun is moving too. Everything is. So is there anything you could measure your speed <em>against</em>, a kind of speedometer for the whole universe? It turns out that there is something that comes close, and it is made of light: the oldest light there is. This page asks you to guess how fast the Solar System is moving relative to it, and then shows you how scientists found out.
+          </p>
+
+          <SpeedLadder />
+          {speedLadderCaption()}
+
+          <p style={paragraph}>
             <strong>The question.</strong> Light left over from the very early universe reaches us from every direction in the sky. Our eyes cannot see it, but special telescopes can measure how warm it is. This experiment asks whether that glow is equally warm
             whichever way you look. If it is not, what could the pattern tell us? You will make two predictions, watch how scientists work out the answer from measurements, and see how well that answer has been tested.
           </p>
@@ -123,6 +151,13 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
             <strong>Where the question comes from.</strong> In the Cosmology chapter of this site you met the cosmic microwave background: the oldest light there is, set free about 380,000 years after the Big Bang and stretched by the expansion of the universe ever since. Averaged over the whole sky, its temperature is
             now {average} K. This page does not tell you what the temperature looks like in one direction compared with another until you have made your predictions.
           </p>
+
+          <p style={paragraph}>
+            <strong>A light with a birth certificate.</strong> The glow has a story, and a date. About 380,000 years after the Big Bang, the whole universe had cooled to around <strong>3,000 K</strong>, about 2,700 °C, cool enough for electrons and protons to join into atoms. Until then the universe was like a fog, and light could not travel far. Now the light was free. 3,000 K is about the colour temperature of an old-fashioned light bulb, which NIST gives as about 3,000 K, so that first light looked roughly like the yellowish glow of one. Then the universe kept growing, and stretched the light’s waves until they are now about a millimetre long, which makes them microwaves, and its temperature fell to about <strong>{average} K</strong>, just above the coldest temperature there is. That is about <strong>{(Math.round(cooled / 100) * 100).toLocaleString('en-US')} times</strong> colder than when the light was set free. And the universe is still full of it: ESA says there are roughly 400 particles of this light in every cubic centimetre of space, about the size of a sugar cube. You are being lit by it right now, though too faintly to feel.
+          </p>
+
+          <TemperatureLadder />
+          {temperatureLadderCaption()}
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>The pieces, in steps.</strong> To follow the question you need a few ideas: what a temperature on the kelvin scale is, why light can have a temperature, what the Doppler shift does to light, how to think about speeds in kilometres per second, and what “the glow’s own frame” means.
@@ -164,6 +199,12 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
             </li>
           </ol>
 
+          <p style={paragraph}>
+            <strong>Listening for a whisper.</strong> How do you measure a glow that cold? You cannot do it with anything warm nearby. NASA Goddard says COBE’s detector was “cooled and shielded with the help of liquid helium” because anything on the spacecraft warmer than about 3 degrees above absolute zero gives off so many microwaves of its own that they swamp the glow. COBE was launched on 18 November 1989. NASA says the silver cone you can see in the picture below shields the instruments from the Sun’s and the Earth’s light and radio noise, and keeps a flask of liquid helium cold. Then, in 1990, one of its instruments measured the glow’s colours to a precision of 0.03 percent and found they match a perfect hot body’s, a <em>blackbody</em>, at 2.725 K. NASA Goddard says the audience was amazed at how well the measurements matched. In 2006 two leaders of the COBE team shared the Nobel Prize in Physics.
+          </p>
+
+          <CobeSpacecraftFigure />
+
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
             <strong>Words you will need.</strong>
           </p>
@@ -194,6 +235,10 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           </p>
 
           <p style={paragraph}>
+            <strong>What makes this page unusual</strong> is that its last part is not finished: one of the two tests is old and settled, and the other is still being argued over by working scientists as of November 2026. You will see which is which, and you can decide for yourself how much weight to give each.
+          </p>
+
+          <p style={paragraph}>
             <strong>Your predictions never change the real pictures or tables.</strong> Your guesses are drawn on them in white and shown again beside the results. Only the two settings under “Now try it yourself” change a drawing, and only Drawing A.
           </p>
 
@@ -204,13 +249,29 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> This page was written as of November 2026. The papers behind the measurements and a NASA page that lists them are given after the run, because they give away what the measurements found. Links open in a new tab.
+            <strong>Some new words</strong> are explained in the list above and in the “Words and formulas” box below: blackbody, millikelvin, colour temperature and absolute zero. More words and formulas appear in that box after the run.
           </p>
+
+          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+            <strong>Want to know more?</strong> This page was written as of November 2026. Plain pages on the background ideas are listed here. The papers behind the measurements and the pages that explain the pattern itself are given after the run, because they give away what the measurements found. Links open in a new tab.
+          </p>
+          <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
+            <li>
+              <ExternalLink href="https://www.nist.gov/si-redefinition/kelvin">NIST, “Kelvin: Introduction” (updated 5 January 2026)</ExternalLink>: what the kelvin is and why its scale starts at the coldest possible temperature.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-beyond-temperature-and-composition/">NASA, “Spectroscopy 101 – Beyond Temperature and Composition” (updated 9 September 2025)</ExternalLink>: what a redshift and a blueshift are, and that motion toward or away from us shifts light. It describes the shift in wavelength and does not use the word “frequency”.
+            </li>
+            <li>
+              <ExternalLink href="https://pwg.gsfc.nasa.gov/stargaze/Q4.htm">NASA Goddard, “Planck’s constant: Radiation from Hot Objects” (edited 2016, and kept online for archive purposes only)</ExternalLink>: why hot things glow and why their colour changes with temperature, including that the electric charges in a hot object vibrate and give off waves. It is old and long, and it does not mention the warm-and-cool pattern.
+            </li>
+          </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA or another official source was found that explains this without either leaving the idea out or giving the answers to the questions in this experiment, so this page explains the idea in its own words, and the pages that give the answers are
-            listed after the run.
+            No plain page from NASA, ESA or another official source was found that explains the warm-and-cool pattern in the sky without also giving the answers to the questions in this experiment. This was checked again on 6 December 2026. NASA’s page on the COBE maps explains it, so it is listed after the run.
           </p>
         </div>
+
+        <MicrowaveDipoleWordsBox afterRun={done} />
 
         <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #d97706' }}>
           <h3 style={{ margin: '0 0 0.5rem', color: '#d97706' }}>Part 1: Predict, then watch</h3>
@@ -246,11 +307,10 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
-          {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
-          )}
+          <button type="button" className="secondary-button" onClick={startOver} disabled={!somethingToClear || status === 'running'} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
+            Start over
+          </button>
+          {recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Your predictions are locked while you try other settings. To change them, press Start over.</p>}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
