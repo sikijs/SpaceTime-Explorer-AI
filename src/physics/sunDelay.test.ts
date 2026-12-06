@@ -427,3 +427,99 @@ describe('the tutor', () => {
     expect(f.tests.cassiniPpm).toBe(20)
   })
 })
+
+// ---- The "Words and formulas" box's formula pieces (audit, Gravity 7 pass, Stage 2) ----
+import { delayFormulaWorked, ppmOfDelay, willRoundedExactCoefficientsUs, willRoundedFormUs } from './sunDelay'
+
+describe('the formula worked out in steps (Will, section 4.1.2)', () => {
+  it('reproduces the module\'s own round trip for Venus touching the Sun (232.5 µs): 4 × 4.9255 × ln(bracket)', () => {
+    const w = delayFormulaWorked('venus', 1)
+    expect(w.prefactor).toBe(4)
+    expect(w.gmOverC3Us).toBeCloseTo(4.9255, 4)
+    expect(w.bracket).toBeCloseTo(133165.7, 0)
+    expect(w.logOfBracket).toBeCloseTo(11.7993, 3)
+    expect(w.delayUs).toBeCloseTo(232.47, 2)
+    expect(w.delayUs).toBeCloseTo(roundTripDelayUs(earthDistanceM(), targetDistanceM('venus'), 6.957e8), 9)
+  })
+  it('gives the distances in solar radii (Earth 215.0, Venus 154.8) and the prefactor 2 for the ordinary picture', () => {
+    const w = delayFormulaWorked('venus', 1)
+    expect(w.earthRadii).toBeCloseTo(215.03, 2)
+    expect(w.targetRadii).toBeCloseTo(154.82, 2)
+    expect(delayFormulaWorked('venus', 1, 0).prefactor).toBe(2)
+    expect(delayFormulaWorked('venus', 1, 0).delayUs).toBeCloseTo(116.24, 2)
+  })
+  it('Will\'s rounded form gives 233.4 µs for Venus at 1 radius, 0.9 µs more than the page, and its exact coefficients (239.0 and 19.70) give back the page\'s number', () => {
+    expect(willRoundedFormUs('venus', 1)).toBeCloseTo(233.43, 2)
+    expect(willRoundedFormUs('venus', 1) - delayFormulaWorked('venus', 1).delayUs).toBeCloseTo(0.96, 2)
+    const c = willRoundedExactCoefficientsUs()
+    expect(c.constantUs).toBeCloseTo(238.96, 1)
+    expect(c.logUs).toBeCloseTo(19.70, 2)
+    // The rounded form uses 4 r_e r_t where the exact bracket uses (r_e + x_e)(r_t + x_t); for Venus touching the Sun that is 0.0003 µs, so the match is to 0.005 µs, not to rounding.
+    expect(c.constantUs - c.logUs * Math.log(1 / 0.72)).toBeCloseTo(delayFormulaWorked('venus', 1).delayUs, 2)
+  })
+  it('the rounded form with gamma = 0 is half', () => {
+    expect(willRoundedFormUs('venus', 10, 0)).toBeCloseTo(willRoundedFormUs('venus', 10) / 2, 9)
+  })
+  it('parts per million of a delay: 20 ppm of 232.5 µs is 0.00465 µs, 4.65 ns, about 1.4 m', () => {
+    const r = ppmOfDelay(delayFormulaWorked('venus', 1).delayUs, 20)
+    expect(r.us).toBeCloseTo(0.00465, 5)
+    expect(r.nanoseconds).toBeCloseTo(4.65, 2)
+    expect(r.metres).toBeCloseTo(1.394, 2)
+  })
+})
+
+// ---- The field guide's figures and its "Try it" (audit, Gravity 7 pass, Stage 3) ----
+import { CASSINI_GEOMETRY_WILL, GUIDE_TESTS, MARINER_1970, VIKING_1977_ABSTRACT, cassiniGeometryModelDelayUs, guideSliderMaxRadii, guideTrial, marsAgainstVikingAbstract, mariner1970Gaps } from './sunDelay'
+
+describe('the field guide: quoted figures and cross-checks', () => {
+  it('stores the quoted figures as the sources give them', () => {
+    expect(MARINER_1970).toEqual({ measuredUs: 204, expectedUs: 200, rivalTheoryUs: 186, agreementPercentLow: 2, agreementPercentHigh: 4 })
+    expect(VIKING_1977_ABSTRACT).toEqual({ upToUs: 250, preliminaryAgreementPercent: 0.5 })
+    expect(CASSINI_GEOMETRY_WILL).toEqual({ distanceAu: 8.43, closestRadii: 1.6 })
+  })
+  it('the model\'s Mars (path touching the Sun) is 247.2 µs, 2.8 µs (1.1 percent) under the abstract\'s "up to approximately 250 µs"', () => {
+    const m = marsAgainstVikingAbstract()
+    expect(m.modelUs).toBeCloseTo(247.2, 1)
+    expect(m.differenceUs).toBeCloseTo(2.8, 1)
+    expect(m.differencePercentOfQuoted).toBeCloseTo(1.1, 1)
+  })
+  it('Will\'s Cassini geometry gives about 262 µs in the model (8.43 AU, 1.6 radii)', () => {
+    expect(cassiniGeometryModelDelayUs()).toBeCloseTo(262.4, 0)
+  })
+  it('the 1970 figures fit together: the rival theory is 7 percent below 200 µs and the measurement 2 percent above', () => {
+    const g = mariner1970Gaps()
+    expect(g.rivalBelowExpectedPercent).toBeCloseTo(7, 9)
+    expect(g.measuredAboveExpectedPercent).toBeCloseTo(2, 9)
+  })
+})
+
+describe('the field guide\'s "Try it"', () => {
+  it('has three tests: 10 percent, 0.1 percent and 20 parts per million', () => {
+    expect(GUIDE_TESTS.map((t) => t.fraction)).toEqual([0.1, 0.001, 20e-6])
+  })
+  it('Venus at 1 radius with Cassini: full 232.5, half 116.2, give-or-take 0.00465 µs (4.65 ns, 1.4 m), gap about 25,000 times it', () => {
+    const r = guideTrial('venus', 1, 'cassini')
+    expect(r.fullUs).toBeCloseTo(232.47, 2)
+    expect(r.halfUs).toBeCloseTo(116.24, 2)
+    expect(r.giveOrTakeUs).toBeCloseTo(0.00465, 5)
+    expect(r.giveOrTakeNanoseconds).toBeCloseTo(4.65, 2)
+    expect(r.giveOrTakeMetres).toBeCloseTo(1.394, 2)
+    expect(r.gapUs).toBeCloseTo(116.24, 2)
+    expect(r.gapOverGiveOrTake).toBeCloseTo(25000, -2)
+  })
+  it('Shapiro\'s 10 percent could just tell full from half at 1 radius (gap 5 times the give-or-take) and Viking could by 500', () => {
+    expect(guideTrial('venus', 1, 'shapiro-1964').gapOverGiveOrTake).toBeCloseTo(5, 9)
+    expect(guideTrial('venus', 1, 'viking').gapOverGiveOrTake).toBeCloseTo(500, 6)
+  })
+  it('the gap over the give-or-take does not depend on the distance or the planet (the gap is always half the delay)', () => {
+    for (const [id, r] of [['mars', 50], ['mercury', 5], ['venus', 100]] as const) {
+      expect(guideTrial(id, r, 'cassini').gapOverGiveOrTake).toBeCloseTo(25000, -2)
+    }
+  })
+  it('rejects an unknown test and gives each planet its slider limit (Mercury 83, Venus 100, Mars 100)', () => {
+    expect(() => guideTrial('venus', 1, 'nope')).toThrow(RangeError)
+    expect(guideSliderMaxRadii('mercury')).toBe(83)
+    expect(guideSliderMaxRadii('venus')).toBe(100)
+    expect(guideSliderMaxRadii('mars')).toBe(100)
+  })
+})

@@ -130,6 +130,41 @@ export function delayParts(targetId: string, closestRadii: number) {
   return { timeSlowingUs: t.newtonianUs, spaceStretchingUs: t.delayUs - t.newtonianUs, totalUs: t.delayUs }
 }
 
+// The formula's own pieces, for the "Words and formulas" box (shown only after the run): round-trip extra time = 2 (1 + gamma) (GM / c^3) ln[ (r_e + x_e)(r_t + x_t) / b^2 ], the form Will's review
+// gives in section 4.1.2 (his Eq. 62 in the arXiv version, 64 in the journal's). Distances here are in solar radii, so the bracket is a plain number.
+export function delayFormulaWorked(targetId: string, closestRadii: number, gamma: number = GAMMA_GENERAL_RELATIVITY) {
+  const re = earthDistanceM()
+  const rt = targetDistanceM(targetId)
+  const b = closestRadii * SUN_RADIUS_M
+  const xe = legLengthM(re, b)
+  const xt = legLengthM(rt, b)
+  const bracket = ((re + xe) * (rt + xt)) / (b * b)
+  const logOfBracket = Math.log(bracket)
+  const prefactor = 2 * (1 + gamma)
+  return { earthRadii: re / SUN_RADIUS_M, targetRadii: rt / SUN_RADIUS_M, closestRadii, bracket, logOfBracket, prefactor, gmOverC3Us: SUN_GM_OVER_C3_US, delayUs: prefactor * SUN_GM_OVER_C3_US * logOfBracket }
+}
+
+// Will's rounded form for a signal that passes close to the Sun (section 4.1.2: his Eq. 63 in the arXiv version, 65 in the journal's): 1/2 (1 + gamma) [240 - 20 ln(d^2 / r)] us, with d the closest
+// distance in solar radii and r the target's distance from the Sun in AU. His 240 and 20 are rounded; the exact numbers are written out below for comparison.
+export const WILL_ROUNDED_COEFFICIENTS = { constantUs: 240, logUs: 20 } as const
+export function willRoundedFormUs(targetId: string, closestRadii: number, gamma: number = GAMMA_GENERAL_RELATIVITY): number {
+  const rAu = targetDistanceM(targetId) / ASTRONOMICAL_UNIT_M
+  return 0.5 * (1 + gamma) * (WILL_ROUNDED_COEFFICIENTS.constantUs - WILL_ROUNDED_COEFFICIENTS.logUs * Math.log((closestRadii * closestRadii) / rAu))
+}
+// The same form with its two numbers worked out from the constants instead of rounded: with 1/2 (1 + gamma) taken out, 2 (1 + gamma) (GM / c^3) ln(4 r_e r_t / d^2) becomes
+// 1/2 (1 + gamma) 4 (GM / c^3) [ ln(4 r_e^2) - ln(d^2 / r) ], where r_e is the Earth's distance in solar radii and r the target's in AU. So the constant is 4 (GM / c^3) ln(4 r_e^2) (about 239)
+// and the log term's coefficient is 4 (GM / c^3) (about 19.7), against Will's rounded 240 and 20.
+export function willRoundedExactCoefficientsUs() {
+  const reRadii = earthDistanceM() / SUN_RADIUS_M
+  return { constantUs: 4 * SUN_GM_OVER_C3_US * Math.log(4 * reRadii * reRadii), logUs: 4 * SUN_GM_OVER_C3_US }
+}
+
+// What a test good to some parts per million would mean for a delay: in microseconds, nanoseconds and metres of light's path.
+export function ppmOfDelay(delayUs: number, ppm: number) {
+  const us = (delayUs * ppm) / 1e6
+  return { us, nanoseconds: us * 1e3, metres: us * 1e-6 * SPEED_OF_LIGHT_M_PER_S }
+}
+
 // The road-trip comparison in the same box: a 100 km drive at 100 km/h, then slow traffic (95 km/h), then a road 5 km longer, then both. Times in minutes. An illustration of why two small causes add, not physics.
 export const ROAD_EXAMPLE = { lengthKm: 100, speedKmh: 100, slowSpeedKmh: 95, longerLengthKm: 105 } as const
 export function roadTripExample() {
@@ -399,4 +434,50 @@ export function tutorFigures() {
       gapOverGiveOrTake: Math.abs(GAMMA_NEWTONIAN_STYLE - GAMMA_GENERAL_RELATIVITY) / CASSINI_GAMMA_MINUS_ONE_GIVE_OR_TAKE,
     },
   }
+}
+
+// ---- The field guide (audit, Gravity 7 pass, Stage 3) ----
+// Figures quoted from sources read on 2026-12-05 (not calculated here): the 1970 JPL release (Mariner VI's best measurement about 204 us against an expected 200 us; a rival theory "perhaps about 186 us"; Einstein's
+// predictions "right, to within 2 to 4 per cent"); NASA's 1977 Viking abstract (the delay "up to approximately 250 microsec"; a very preliminary analysis agreeing "to within the estimated uncertainty of 0.5%");
+// Will's review, section 4.1.2 (Viking "a 0.1 percent measurement"; Cassini at 8.43 AU from the Sun with the signals passing 1.6 solar radii from its centre).
+export const MARINER_1970 = { measuredUs: 204, expectedUs: 200, rivalTheoryUs: 186, agreementPercentLow: 2, agreementPercentHigh: 4 } as const
+export const VIKING_1977_ABSTRACT = { upToUs: 250, preliminaryAgreementPercent: 0.5 } as const
+export const CASSINI_GEOMETRY_WILL = { distanceAu: 8.43, closestRadii: 1.6 } as const
+
+// The page's own model against the Viking abstract's "up to approximately 250 us" for Viking at Mars (the model's Mars at 1.52 AU, the path just touching the Sun).
+export function marsAgainstVikingAbstract() {
+  const modelUs = trialDelay('mars', 1).delayUs
+  return { modelUs, quotedUs: VIKING_1977_ABSTRACT.upToUs, differenceUs: VIKING_1977_ABSTRACT.upToUs - modelUs, differencePercentOfQuoted: ((VIKING_1977_ABSTRACT.upToUs - modelUs) / VIKING_1977_ABSTRACT.upToUs) * 100 }
+}
+// The model's round trip for Will's Cassini geometry (the Earth taken at 1 AU, a round figure): a trial value, not what Cassini measured.
+export function cassiniGeometryModelDelayUs(): number {
+  return roundTripDelayUs(earthDistanceM(), CASSINI_GEOMETRY_WILL.distanceAu * ASTRONOMICAL_UNIT_M, CASSINI_GEOMETRY_WILL.closestRadii * SUN_RADIUS_M)
+}
+// The Mariner VI figures against each other: the rival theory is this much below Einstein's expected value, and the measurement this much above it.
+export function mariner1970Gaps() {
+  return {
+    rivalBelowExpectedPercent: ((MARINER_1970.expectedUs - MARINER_1970.rivalTheoryUs) / MARINER_1970.expectedUs) * 100,
+    measuredAboveExpectedPercent: ((MARINER_1970.measuredUs - MARINER_1970.expectedUs) / MARINER_1970.expectedUs) * 100,
+  }
+}
+
+// The three tests the guide's "Try it" offers, each as a fraction of the extra time (Shapiro's 10 percent is the top of his quoted 5 to 10 percent range).
+export const GUIDE_TESTS = [
+  { id: 'shapiro-1964', label: 'Shapiro’s 1964 estimate (5 to 10 percent; the top, 10 percent, is used)', fraction: SHAPIRO_1964_PRECISION_PERCENT_HIGH / 100 },
+  { id: 'viking', label: 'Viking (0.1 percent)', fraction: VIKING_PRECISION },
+  { id: 'cassini', label: 'Cassini (20 parts per million)', fraction: CASSINI_PRECISION_PPM_JPL / 1e6 },
+] as const
+export type GuideTestId = (typeof GUIDE_TESTS)[number]['id']
+// What a test of a given precision could tell apart: the full extra time, half of it (the ordinary picture), the give-or-take of that test on the full value, and how many times bigger the gap between full and half is.
+export function guideTrial(targetId: string, closestRadii: number, testId: string) {
+  const test = GUIDE_TESTS.find((t) => t.id === testId)
+  if (!test) throw new RangeError(`Unknown test: ${testId}`)
+  const t = trialDelay(targetId, closestRadii)
+  const giveOrTakeUs = t.delayUs * test.fraction
+  const gapUs = t.delayUs - t.newtonianUs
+  return { fullUs: t.delayUs, halfUs: t.newtonianUs, giveOrTakeUs, giveOrTakeNanoseconds: giveOrTakeUs * 1e3, giveOrTakeMetres: giveOrTakeUs * 1e-6 * SPEED_OF_LIGHT_M_PER_S, gapUs, gapOverGiveOrTake: gapUs / giveOrTakeUs, extraPathM: t.extraPathM }
+}
+// The slider's limits: 1 solar radius to just below the target's own distance from the Sun (a path to a planet cannot pass the Sun farther out than the planet is).
+export function guideSliderMaxRadii(targetId: string): number {
+  return Math.min(FARTHEST_CLOSEST_RADII, Math.floor(targetDistanceInSolarRadii(targetId)))
 }
