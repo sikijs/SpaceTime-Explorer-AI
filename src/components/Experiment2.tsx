@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { clockReadingsAt, guessPositionsOnStrip, runTwoClockExperiment } from '../physics/twoClockExperiment'
+import { CLOCK_COMPARISON_FACTS, clockReadingsAt, guessPositionsOnStrip, runTwoClockExperiment, twoWatchesGap } from '../physics/twoClockExperiment'
 import type { TwoClockExperimentResult } from '../physics/twoClockExperiment'
 import { Experiment2Tutor } from './Experiment2Tutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
 import { formatClockReading } from './clockFormat'
+import { RoomFrameDrawing, TwoClocksHook, UsnoRackFigure } from './TwoClocksIntroPictures'
 
 // Relativity of Time and Motion, Experiment 2, audited to the newer rules (docs/audit/relativity-of-time-and-motion/
 // 02-draft-wording.md, approved by the owner on 2026-11-08 "with defaults"): the page in four Parts, a two-row Event Interval
@@ -71,10 +72,14 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Page fetched and read on 8 November 2026 (see the audit's draft wording, section 2). No plain official page was found for
-// "reference frame" (CLAUDE.md §29 rule 3(c)); the introduction defines it in its own words.
+// Pages fetched and read on 8 November 2026 and again on 6 December 2026 (docs/audit/relativity-of-time-and-motion/02-enrichment-draft-wording.md,
+// section 4). No plain official page was found for "reference frame" (CLAUDE.md §29 rule 3(c)); the introduction defines it in its own words.
 const PLAIN_LINKS = [
   { href: 'https://www.nist.gov/atomic-clocks/how-do-we-know-what-time-it', label: 'NIST: "How Do We Know What Time It Is?"', what: 'how a worldwide network of atomic clocks is compared, and each laboratory\'s clocks corrected, to make one shared time. (National Institute of Standards and Technology; page updated May 2025.)' },
+  { href: 'https://www.bipm.org/en/time-department/utc', label: 'BIPM: "Coordinated Universal Time (UTC)"', what: 'how the world\'s official time is computed from the data of about 80 laboratories and approximately 450 atomic clocks. (BIPM, the international bureau that computes UTC.)' },
+  { href: 'https://www.bipm.org/time-ftp/circular-t', label: 'BIPM: "Circular T"', what: 'the monthly report that says how far each laboratory\'s own time is from the world\'s, with a value every five days. (BIPM.)' },
+  { href: 'https://www.nist.gov/pml/time-and-frequency-division/time-realization/utcnist-time-scale/introduction-utcnist', label: 'NIST: "Introduction to UTC(NIST)"', what: 'how one country keeps its time with a group of atomic clocks instead of a single one. (NIST; updated May 2026.)' },
+  { href: 'https://www.nist.gov/blogs/taking-measure/auld-lang-time-one-countrys-timekeepers-makes-sure-we-ring-new-year-just-right', label: 'NIST blog: "Auld Lang \'Time\'…"', what: 'what a nanosecond is, in everyday terms. A blog by NIST staff, so the voice of one author and not an official statement. (December 2023.)' },
 ]
 
 // The "Words and formulas" box. The formula entry shows the answer to the predictions, so it appears only after the Part 1 run
@@ -88,8 +93,17 @@ function referenceEntries(done: boolean): { term: string; meaning: string }[] {
     { term: 'Duration', meaning: 'how long the experiment is set to last, in seconds.' },
     { term: 'At rest', meaning: 'not moving compared with the other things in the picture.' },
     { term: 'Synchronized', meaning: 'set to show the same reading at the same moment. Both clocks here start synchronized, at 00:00:00.' },
+    { term: 'Nanosecond', meaning: 'one billionth of a second (0.000000001 s). NIST says light travels about one foot in a nanosecond.' },
+    { term: 'Time scale', meaning: 'a continuous count of time that a laboratory keeps from its clocks. UTC(NIST) is NIST\'s.' },
+    { term: 'Ensemble', meaning: 'a group of clocks used together, so that the time does not depend on any single one.' },
+    { term: 'Circular T', meaning: 'the monthly report from the BIPM that says how far each laboratory\'s time is from UTC.' },
     { term: 'Reference frame', meaning: 'a group of people and clocks that are all standing still relative to one another, so that none moves compared with the others.' },
   ]
+  const watches = twoWatchesGap(0.1, 0, 1)
+  entries.push({
+    term: 'Formula: two watches',
+    meaning: `gap = (error of one watch − error of the other) ÷ 32,768 × 86,400 seconds × days, with each error in hertz above or below 32,768 Hz. Worked example: one watch 0.1 Hz fast and one exactly right: (0.1 − 0) ÷ 32,768 × 86,400 ≈ ${watches.gapAfterDays.toFixed(2)} seconds after one day.`,
+  })
   if (done) {
     const run = runTwoClockExperiment(PART1_DURATION)
     entries.push({
@@ -465,6 +479,7 @@ export function Experiment2({ onComplete, onTutorComplete }: Experiment2Props) {
       <h2>Experiment 2 — Two Clocks at Rest</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <TwoClocksHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> In &ldquo;One clock&rdquo;, one clock measured how much time passed
@@ -519,13 +534,15 @@ export function Experiment2({ onComplete, onTutorComplete }: Experiment2Props) {
               Later, when a clock moves, we will compare it with clocks in a frame like this one.
             </p>
           </div>
+          <RoomFrameDrawing />
           <p style={paragraph}>
-            <strong>How real clocks in different places are checked.</strong> Real clocks are not simply trusted to agree. About 450
-            atomic clocks in about 90 laboratories around the world are compared with each other all the time, and every month an
-            international bureau tells each laboratory how far its clocks are from the shared world time, so that the laboratories can
-            correct them. The clocks on this page are an idealized version: they are set to the same reading at the start and nothing
-            disturbs them.
+            <strong>How real clocks in different places are checked.</strong> Real clocks are not simply trusted to agree. About{' '}
+            {CLOCK_COMPARISON_FACTS.clocksInUtc} atomic clocks in about {CLOCK_COMPARISON_FACTS.laboratoriesBipm} laboratories around the world are
+            compared with each other all the time, and every month the BIPM, the international bureau that computes the world&rsquo;s time, publishes how far each
+            laboratory&rsquo;s own time is from the shared world time. You met this world time, called UTC, in &ldquo;One clock&rdquo;. The clocks on this page
+            are an idealized version: they are set to the same reading at the start and nothing disturbs them.
           </p>
+          <UsnoRackFigure />
           <p style={paragraph}>
             <strong>Your job.</strong> Before you press START, predict what each clock will show at the end. A wrong guess is fine.
             Guesses are not scored. Then watch both clocks, try other lengths in Part 2, and talk it over with the tutor.
@@ -538,7 +555,7 @@ export function Experiment2({ onComplete, onTutorComplete }: Experiment2Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain meaning:
-            clock, event, clock reading, elapsed time, duration, at rest, synchronized, reference frame.
+            clock, event, clock reading, elapsed time, duration, at rest, synchronized, reference frame, nanosecond, time scale, ensemble, Circular T.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -557,8 +574,8 @@ export function Experiment2({ onComplete, onTutorComplete }: Experiment2Props) {
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> A plainer-language page from an official source is listed here. Checked on 8 November
-            2026. The link opens in a new tab. This page has no real experimental result, so there is no paper to link.
+            <strong>Want to know more?</strong> Plainer-language pages from official sources are listed here. Checked on 6 December
+            2026. Each link opens in a new tab. This page has no real experimental result, so there is no paper to link.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (

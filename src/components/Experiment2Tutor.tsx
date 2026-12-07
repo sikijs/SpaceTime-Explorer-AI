@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { guessPositionsOnStrip, runTwoClockExperiment } from '../physics/twoClockExperiment'
+import { CLOCK_COMPARISON_FACTS, guessPositionsOnStrip, nanosecondsToLightFeet, runTwoClockExperiment, twoWatchesGap } from '../physics/twoClockExperiment'
+import { QUARTZ_HZ } from '../physics/clockExperiment'
 import { formatClockReading } from './clockFormat'
+import { TwoClocksFieldGuide, TwoClocksGoingFurther } from './TwoClocksFieldGuide'
 
 // Relativity of Time and Motion, Experiment 2's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/02-draft-wording.md, section 9). The prompts point to the two white YOUR GUESS marks
@@ -109,7 +111,11 @@ export function Experiment2Tutor({
       )}
 
       {tutorStep === 'explained' && (
-        <Experiment2Explanation predictionA={predictionA} predictionB={predictionB} durationSeconds={durationSeconds} />
+        <>
+          <Experiment2Explanation predictionA={predictionA} predictionB={predictionB} durationSeconds={durationSeconds} />
+          <TwoClocksGoingFurther />
+          <TwoClocksFieldGuide />
+        </>
       )}
     </div>
   )
@@ -124,6 +130,9 @@ function marking(name: string, guess: number, difference: number, actual: number
 export function Experiment2Explanation({ predictionA, predictionB, durationSeconds }: { predictionA: number; predictionB: number; durationSeconds: number }) {
   const run = runTwoClockExperiment(durationSeconds)
   const { clockA: a, clockB: b } = guessPositionsOnStrip(durationSeconds, predictionA, predictionB)
+  const f = CLOCK_COMPARISON_FACTS
+  const oneDay = twoWatchesGap(0.1, 0, 1)
+  const oneWeek = twoWatchesGap(0.1, 0, 7)
   return (
     <div>
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
@@ -151,13 +160,30 @@ export function Experiment2Explanation({ predictionA, predictionB, durationSecon
             the difference between their elapsed times is {run.difference} seconds.
           </p>
           <p style={pointStyle}>
-            <strong>3. Real clocks have to be kept in agreement.</strong> On this page the two clocks agree because we set them to.
-            Real clocks do not agree on their own: about 450 atomic clocks in about 90 laboratories are compared all the time and
-            corrected every month, and even then NIST&rsquo;s and the US Naval Observatory&rsquo;s time scales, which are kept apart
-            in different places, rarely drift more than a few nanoseconds apart. A nanosecond is one billionth of a second.
+            <strong>3. Real clocks have to be kept in agreement.</strong> On this page the two clocks agree because we set them to. Real clocks are
+            checked: about {f.clocksInUtc} atomic clocks in about {f.laboratoriesBipm} laboratories are compared, and every month the BIPM publishes how far each laboratory&rsquo;s
+            own time is from the shared world time. NIST and the US Naval Observatory have agreed to keep their time scales within {f.nistUsnoWithinNs} nanoseconds of each other,
+            and they compare them regularly by satellite. A nanosecond is one billionth of a second.
+          </p>
+          <p style={pointStyle}>
+            <strong>4. How close is &ldquo;in agreement&rdquo;?</strong> For the world&rsquo;s best clocks, &ldquo;agree&rdquo; is a number. NIST and the Naval Observatory keep their
+            time scales within {f.nistUsnoWithinNs} nanoseconds of each other. NIST&rsquo;s own time scale typically differs from UTC by less than {f.utcNistWithinNs} nanoseconds. These are two
+            different comparisons, so the numbers are not meant to match. A nanosecond is one billionth of a second: NIST&rsquo;s own blog says light travels about a foot in
+            one, so {f.nistUsnoWithinNs} nanoseconds is about {nanosecondsToLightFeet(f.nistUsnoWithinNs)} feet of light&rsquo;s travel and {f.utcNistWithinNs} nanoseconds about {nanosecondsToLightFeet(f.utcNistWithinNs)}.
+          </p>
+          <p style={pointStyle}>
+            <strong>5. Even one &ldquo;clock&rdquo; can be a team.</strong> NIST&rsquo;s time scale is not one clock. It is kept with an ensemble of {f.ensembleClocksMin} to {f.ensembleClocksMax} clocks in
+            Boulder, Colorado, combined in a weighted average in which the steadiest clocks count most. So the NIST clock is itself many clocks kept in agreement.
+          </p>
+          <p style={pointStyle}>
+            <strong>6. Two ordinary watches.</strong> In &ldquo;One clock&rdquo;, a watch crystal that ran 0.1 Hz fast was off by about {oneDay.driftAPerDay.toFixed(2)} seconds a day. Suppose
+            two such watches are set together, one running 0.1 Hz fast and one exactly right. After one day they are apart by about {oneDay.gapAfterDays.toFixed(2)} seconds, and after a week
+            by about {oneWeek.gapAfterDays.toFixed(1)} seconds. Nothing mysterious has happened: real watches are never exactly alike, so two of them slowly drift apart. That is the
+            ordinary reason laboratories compare their clocks and publish the differences. The numbers are this page&rsquo;s arithmetic on NIST&rsquo;s example (0.1 ÷ {QUARTZ_HZ.toLocaleString('en-US')} of a
+            second every second). <strong>This is not what the experiment shows: the two clocks on this page are ideal, and they agree.</strong>
           </p>
           <p style={{ ...pointStyle, marginBottom: 0 }}>
-            <strong>4. What comes next.</strong> Both clocks here stand still in one reference frame. In the next chapter, &ldquo;A
+            <strong>7. What comes next.</strong> Both clocks here stand still in one reference frame. In the next chapter, &ldquo;A
             moving clock&rdquo;, one of them moves, and you will compare it with a clock at rest.
           </p>
         </div>
