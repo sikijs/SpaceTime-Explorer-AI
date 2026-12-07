@@ -3,7 +3,9 @@ import {
   guessPositionOnBars,
   movingClockStateAt,
   movingClockStripScaleEnd,
+  C_KM_PER_SECOND,
   runMovingClockExperiment,
+  speedLadder,
   timeDilationWorkedNumbers,
 } from '../physics/movingClockExperiment'
 import type { MovingClockExperimentResult } from '../physics/movingClockExperiment'
@@ -11,6 +13,7 @@ import { Experiment3Tutor } from './Experiment3Tutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
+import { MovingClockHook, ParkerFigure, SpeedLadderDrawing } from './MovingClockIntroPictures'
 
 // Relativity of Time and Motion, Experiment 3, audited to the newer rules (docs/audit/relativity-of-time-and-motion/
 // 03-draft-wording.md, approved by the owner on 2026-11-08 "all defaults"): the page in four Parts, the track with every part
@@ -93,13 +96,44 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Page fetched and read on 8 November 2026 (see the audit's draft wording, section 2). No plain official page was found for
-// "light-second" or for "reference frame" (CLAUDE.md §29 rule 3(c)); the introduction defines both in its own words.
+// Pages fetched and read on 8 November 2026 and again on 6 December 2026 (docs/audit/relativity-of-time-and-motion/03-enrichment-draft-wording.md,
+// section 4). No plain official page was found for "light-second" or for "reference frame" (CLAUDE.md §29 rule 3(c)); the introduction defines both in
+// its own words. These pages are about speed only: none says what a moving clock does (CLAUDE.md §12). The real clock tests come after the tutor.
 const PLAIN_LINKS = [
   {
     href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
     label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
     what: 'a short, friendly article on how fast light travels, 186,000 miles (300,000 kilometers) every second, and how far it goes in a minute, a year and more. (NASA Science, Exoplanet Exploration Program; updated April 2024.)',
+  },
+  {
+    href: 'https://science.nasa.gov/exoplanets/what-is-a-light-year/',
+    label: 'NASA Science: "What is a Light-Year?"',
+    what: 'light travels at 186,000 miles (300,000 kilometers) every second, and what that means for distances in space. (NASA Science; April 2026.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meet-constants',
+    label: 'NIST: "Meet the Constants"',
+    what: 'the exact speed of light, 299,792,458 meters every second. (National Institute of Standards and Technology; updated September 2026.)',
+  },
+  {
+    href: 'https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/',
+    label: 'NASA Science: "Voyager 1: What Is a Light-Day"',
+    what: 'how far light goes in a second, a minute and a day, with the Moon about 1.3 light-seconds away. (NASA Science; November 2026.)',
+  },
+  {
+    href: 'https://science.nasa.gov/science-research/heliophysics/nasas-parker-solar-probe-makes-history-with-closest-pass-to-sun/',
+    label: 'NASA Science: "NASA\'s Parker Solar Probe Makes History With Closest Pass to Sun"',
+    what: 'where the ladder\'s fastest speed comes from: 430,000 miles an hour, faster than any human-made object has ever moved. (NASA Science; December 2024.)',
+  },
+  {
+    href: 'https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-the-international-space-station/',
+    label: 'NASA: "What Is the International Space Station?"',
+    what: 'where the ladder\'s space station speed comes from: 17,500 miles an hour. (NASA; May 2025.)',
+  },
+  {
+    href: 'https://www.nasa.gov/centers-and-facilities/glenn/is-a-mach-4-passenger-jet-possible-nasa-industry-explore-idea/',
+    label: 'NASA Glenn: "Is a Mach 4 Passenger Jet Possible?"',
+    what: 'where the ladder\'s airliner speed comes from: larger airliners cruise at roughly 600 miles an hour. (NASA Glenn; August 2023.)',
   },
 ]
 
@@ -576,6 +610,7 @@ export function Experiment3({ onComplete, onTutorComplete }: Experiment3Props) {
       <h2>Experiment 3 — Moving Clock</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <MovingClockHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> In &ldquo;Two clocks at rest&rdquo;, two clocks that stood still agreed. What if one of the
@@ -622,11 +657,14 @@ export function Experiment3({ onComplete, onTutorComplete }: Experiment3Props) {
             </li>
           </ol>
           <p style={paragraph}>
-            In Part 1 the moving clock goes at {PART1_VELOCITY}c, which is half the speed of light: 150,000 km every second. An airliner
-            covers about a quarter of a kilometre every second, so this is roughly 600,000 times faster than an airliner, far beyond
-            anything we can build. We use such a speed so that any difference between the clocks is big enough to see. The lab clock
-            runs for {PART1_DURATION} seconds. In Part 2 you choose any speed and any length of time and run that.
+            In Part 1 the moving clock goes at {PART1_VELOCITY}c, which is half the speed of light: about {(Math.round((0.5 * C_KM_PER_SECOND) / 1000) * 1000).toLocaleString('en-US')} km
+            every second. NASA says larger airliners cruise at roughly 600 miles an hour, about a quarter of a kilometre every second, so this is about{' '}
+            {(Math.round(speedLadder()[1].timesSlowerThanHalfC / 10000) * 10000).toLocaleString('en-US')} times faster than an airliner, and far beyond anything we can build. We use such a
+            speed so that any difference between the clocks is big enough to see. The lab clock runs for {PART1_DURATION} seconds. In Part 2 you choose any
+            speed and any length of time and run that.
           </p>
+          <ParkerFigure />
+          <SpeedLadderDrawing />
           <p style={paragraph}>
             <strong>Your job.</strong> Before you press START, predict what the moving clock will show at the end. A wrong guess is
             fine. Guesses are not scored. Then watch both clocks, try other speeds and lengths in Part 2, and talk it over with the
@@ -687,8 +725,8 @@ export function Experiment3({ onComplete, onTutorComplete }: Experiment3Props) {
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> A plainer-language page from an official source is listed here. Checked on 8 November
-            2026. The link opens in a new tab. This page has no real experimental result, so there is no paper to link.
+            <strong>Want to know more?</strong> Plainer-language pages from official sources are listed here, all about speed. None of them says what
+            the experiment shows. Checked on 6 December 2026. Each link opens in a new tab. Pages on real clock tests come after the tutor&rsquo;s explanation.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (

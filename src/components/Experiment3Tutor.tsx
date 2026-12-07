@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import {
+  REAL_TESTS,
+  SECONDS_PER_YEAR,
   classifyMovingClockGuess,
   guessPositionOnBars,
+  mphToKmPerSecond,
   runMovingClockExperiment,
+  speedFractionOfC,
   timeDilationWorkedNumbers,
+  timeLostOver,
 } from '../physics/movingClockExperiment'
+import { MovingClockFieldGuide, MovingClockGoingFurther } from './MovingClockFieldGuide'
 
 // Relativity of Time and Motion, Experiment 3's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/03-draft-wording.md, section 9). The prompts point to the white YOUR GUESS mark by
@@ -116,7 +122,11 @@ export function Experiment3Tutor({ velocity, durationSeconds, prediction, onExpl
       )}
 
       {tutorStep === 'explained' && (
-        <Experiment3Explanation velocity={velocity} durationSeconds={durationSeconds} prediction={prediction} />
+        <>
+          <Experiment3Explanation velocity={velocity} durationSeconds={durationSeconds} prediction={prediction} />
+          <MovingClockGoingFurther />
+          <MovingClockFieldGuide />
+        </>
       )}
     </div>
   )
@@ -146,6 +156,9 @@ export function Experiment3Explanation({
   const numbers = timeDilationWorkedNumbers(velocity)
   // For point 3: the same speed for twice the length, from the model.
   const doubled = runMovingClockExperiment(2 * durationSeconds, velocity)
+  // For point 5: a 600 mph airliner's clock over a year (the draft's worked example), from the module.
+  const airlinerFraction = speedFractionOfC(mphToKmPerSecond(600))
+  const airlinerYear = timeLostOver(mphToKmPerSecond(600), SECONDS_PER_YEAR)
 
   const marked = (
     <p style={pointStyle}>
@@ -241,8 +254,23 @@ export function Experiment3Explanation({
         is larger. Try {doubled.labTimeDuration} seconds at {velocity}c: the gap grows from {run.timeDifferential.toFixed(3)} to{' '}
         {doubled.timeDifferential.toFixed(3)} seconds, but the factor stays at {doubled.timeDilationFactor.toFixed(3)}.
       </p>
+      <p style={pointStyle}>
+          <strong>4. Has anyone really seen this?</strong> Yes, many times. In 2010 NIST physicists compared two atomic clocks, one of them moving. NIST&rsquo;s release describes
+          speeds comparable to a car travelling about {REAL_TESTS.nistCarMilesPerHour} miles an hour, and the clocks showed the effect. NASA says atomic clocks flown round the world in
+          opposite directions came back differing by amounts &ldquo;consistent with&rdquo; the prediction. In 2014 a team in Darmstadt, Germany, stored lithium ions moving at about
+          one-third the speed of light and confirmed the effect to within {REAL_TESTS.ringPartsPerBillion} parts per billion (a part per billion is 1 in 1,000,000,000). CERN says muons, which decay
+          after about {REAL_TESTS.muonLifetimeMicroseconds} millionths of a second, live longer when they move fast. &ldquo;How Long Does a Muon Live?&rdquo; (in Evidence and Imagination) goes
+          deeper on the muons.
+        </p>
+        <p style={pointStyle}>
+          <strong>5. Why nobody notices.</strong> At everyday speeds the effect is tiny. An airliner at 600 miles an hour moves at about {airlinerFraction.toFixed(7)} of the speed of light. For a small
+          speed the clock falls behind by about half the square of that fraction every second: &frac12; &times; {airlinerFraction.toFixed(7)}&sup2; &asymp;{' '}
+          {((airlinerFraction * airlinerFraction) / 2).toFixed(13)}. Over a year ({SECONDS_PER_YEAR.toLocaleString('en-US')} seconds) that is about {Math.round(airlinerYear * 1e6)} millionths of a second. This treats the
+          airliner as flying in a straight line at a steady speed, which real flights do not, and it leaves out gravity. &ldquo;Real clocks in orbit&rdquo; (in Gravity and Curved
+          Spacetime) shows what satellites&rsquo; clocks really do.
+        </p>
       <p style={{ ...pointStyle, marginBottom: 0 }}>
-        <strong>4. What comes next.</strong> This experiment measured how big the difference is. It did not say why. In the next
+        <strong>6. What comes next.</strong> This experiment measured how big the difference is. It did not say why. In the next
         chapter, &ldquo;The light clock&rdquo;, you look inside a clock to find the reason.
       </p>
     </div>
