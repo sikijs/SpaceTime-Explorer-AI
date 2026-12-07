@@ -10,6 +10,11 @@ import {
   triangleSquares,
   trialTickCheck,
   restClockAtRunEnd,
+  SPEED_OF_LIGHT_M_PER_S,
+  lightClockAtGap,
+  GAP_LADDER,
+  speedForTickFactor,
+  mirrorGapForTickRate,
 } from './lightClockExperiment'
 import { runMovingClockExperiment, SPEED_OF_LIGHT } from './movingClockExperiment'
 
@@ -389,5 +394,93 @@ describe('Light Clock: the rest clock when the run stops (the introduction of th
       expect(r.partialTick).toBeLessThan(e.restTickDuration)
       expect(lightClockStateAt(e, e.movingTickDuration).restClockReading).toBeCloseTo(r.reading, 12)
     }
+  })
+})
+
+describe('Light Clock: the size of a clock (added detail, 2026-12-07)', () => {
+  it('the speed of light is exactly 299,792,458 m/s', () => {
+    expect(SPEED_OF_LIGHT_M_PER_S).toBe(299792458)
+  })
+
+  it('a clock with mirrors 15 cm apart ticks about once every billionth of a second (Einstein Online)', () => {
+    const c = lightClockAtGap(0.15, 0)
+    expect(c.restTickSeconds).toBeCloseTo(0.3 / 299792458, 20)
+    expect(c.restTickSeconds * 1e9).toBeCloseTo(1.0007, 4)
+    expect(c.ticksPerSecondAtRest).toBeCloseTo(999308193.3, 0)
+  })
+
+  it('a clock with mirrors half a light-second apart ticks once a second, and matches this experiment', () => {
+    const gap = GAP_LADDER[0].gapMetres
+    expect(gap).toBe(0.5 * 299792458)
+    const c = lightClockAtGap(gap, 0.5)
+    expect(c.restTickSeconds).toBeCloseTo(1, 12)
+    expect(c.ticksPerSecondAtRest).toBeCloseTo(1, 12)
+    expect(c.movingTickSeconds).toBeCloseTo(runLightClockExperiment(0.5).movingTickDuration, 12)
+  })
+
+  it('the ladder rows: 1,000 km about 150 ticks a second, 1 m about 150 million', () => {
+    expect(lightClockAtGap(1_000_000, 0).ticksPerSecondAtRest).toBeCloseTo(149.896, 3)
+    expect(lightClockAtGap(1, 0).ticksPerSecondAtRest).toBeCloseTo(149_896_229, 0)
+    expect(GAP_LADDER.map((r) => r.isThisExperiment)).toEqual([true, false, false, false])
+    expect(GAP_LADDER.map((r) => r.gapMetres)).toEqual([0.5 * 299792458, 1_000_000, 1, 0.15])
+  })
+
+  it('a smaller gap always ticks faster', () => {
+    const rates = GAP_LADDER.map((r) => lightClockAtGap(r.gapMetres, 0).ticksPerSecondAtRest)
+    for (let i = 1; i < rates.length; i++) expect(rates[i]).toBeGreaterThan(rates[i - 1])
+  })
+
+  it('how many times longer the moving tick is depends on the speed only, not on the size', () => {
+    for (const v of SPEEDS) {
+      const expected = 1 / Math.sqrt(1 - v * v)
+      for (const r of GAP_LADDER) {
+        expect(lightClockAtGap(r.gapMetres, v).timesLonger).toBeCloseTo(expected, 12)
+      }
+      expect(runLightClockExperiment(v).movingTickDuration / runLightClockExperiment(v).restTickDuration).toBeCloseTo(expected, 12)
+    }
+    expect(lightClockAtGap(0.15, 0).timesLonger).toBe(1)
+  })
+
+  it('the moving tick is the rest tick times the factor', () => {
+    const c = lightClockAtGap(1, 0.6)
+    expect(c.timesLonger).toBeCloseTo(1.25, 12)
+    expect(c.movingTickSeconds).toBeCloseTo(c.restTickSeconds * 1.25, 20)
+  })
+
+  it('rejects a bad gap or speed', () => {
+    expect(() => lightClockAtGap(0, 0.5)).toThrow(RangeError)
+    expect(() => lightClockAtGap(-1, 0.5)).toThrow(RangeError)
+    expect(() => lightClockAtGap(Infinity, 0.5)).toThrow(RangeError)
+    expect(() => lightClockAtGap(1, 1)).toThrow(RangeError)
+    expect(() => lightClockAtGap(1, -0.1)).toThrow(RangeError)
+  })
+
+  it('a tick exactly twice as long needs about 0.866c, and Part 2 gives 2.000 s there', () => {
+    expect(speedForTickFactor(2)).toBeCloseTo(Math.sqrt(3) / 2, 12)
+    expect(speedForTickFactor(2)).toBeCloseTo(0.866, 3)
+    expect(runLightClockExperiment(speedForTickFactor(2)).movingTickDuration).toBeCloseTo(2, 12)
+    expect(runLightClockExperiment(0.866).movingTickDuration.toFixed(3)).toBe('2.000')
+    expect(speedForTickFactor(1)).toBe(0)
+    expect(lightClockAtGap(1, speedForTickFactor(1.25)).timesLonger).toBeCloseTo(1.25, 12)
+  })
+
+  it('the triangle at the twice-as-long speed has sides 0.5, 0.866 and 1', () => {
+    const t = halfTripNumbers(runLightClockExperiment(speedForTickFactor(2)))
+    expect(t.rise).toBe(0.5)
+    expect(t.sidewaysHalf).toBeCloseTo(Math.sqrt(0.75), 12)
+    expect(t.diagonal).toBeCloseTo(1, 12)
+  })
+
+  it('rejects a factor below 1', () => {
+    expect(() => speedForTickFactor(0.5)).toThrow(RangeError)
+    expect(() => speedForTickFactor(NaN)).toThrow(RangeError)
+  })
+
+  it('a clock ticking a million billion times a second has mirrors about 0.00015 millimetres apart', () => {
+    const gap = mirrorGapForTickRate(1e15)
+    expect(gap).toBeCloseTo(1.499e-7, 10)
+    expect(gap * 1000).toBeCloseTo(0.00015, 5)
+    expect(lightClockAtGap(gap, 0).ticksPerSecondAtRest).toBeCloseTo(1e15, -3)
+    expect(() => mirrorGapForTickRate(0)).toThrow(RangeError)
   })
 })

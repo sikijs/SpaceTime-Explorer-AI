@@ -197,3 +197,72 @@ export function restClockAtRunEnd(experiment: LightClockExperimentResult): RestC
   const wholeTicks = Math.floor(reading / experiment.restTickDuration + 1e-9)
   return { reading, wholeTicks, partialTick: Math.max(0, reading - wholeTicks * experiment.restTickDuration) }
 }
+
+// ---- Added detail (2026-12-07): the size of a light clock, in metres and seconds (SI) ----
+
+// The speed of light in metres per second. Exact by definition (NIST, "Meet the Constants"; Einstein Online).
+export const SPEED_OF_LIGHT_M_PER_S = 299_792_458
+
+export interface LightClockAtGap {
+  gapMetres: number
+  velocity: number
+  restTickSeconds: number
+  ticksPerSecondAtRest: number
+  movingTickSeconds: number
+  timesLonger: number
+}
+
+// A light clock with mirrors `gapMetres` apart. At rest one tick is a round trip, 2L / c. Moving sideways at `velocity` (a fraction of c)
+// the lab sees the same clock tick `timesLonger` = 1 / sqrt(1 - v^2) times as slowly, whatever the size: the size only sets how fast it ticks.
+export function lightClockAtGap(gapMetres: number, velocity: number): LightClockAtGap {
+  if (!(gapMetres > 0) || !isFinite(gapMetres)) {
+    throw new RangeError('The mirror gap must be a finite number of metres greater than 0')
+  }
+  if (!(velocity >= 0 && velocity < 1)) {
+    throw new RangeError('Velocity must satisfy 0 <= v < c')
+  }
+  const restTickSeconds = (2 * gapMetres) / SPEED_OF_LIGHT_M_PER_S
+  const timesLonger = 1 / Math.sqrt(1 - velocity * velocity)
+  return {
+    gapMetres,
+    velocity,
+    restTickSeconds,
+    ticksPerSecondAtRest: 1 / restTickSeconds,
+    movingTickSeconds: restTickSeconds * timesLonger,
+    timesLonger,
+  }
+}
+
+export interface GapRung {
+  label: string
+  gapMetres: number
+  isThisExperiment: boolean
+  source: string
+}
+
+// The four sizes of the introduction's "From a giant clock to a small one" drawing. The first is this experiment's own clock, half a
+// light-second (MIRROR_SEPARATION light-seconds) in metres. The 15 cm example is Einstein Online's; the 1,000 km and 1 m rows are ours.
+export const GAP_LADDER: GapRung[] = [
+  { label: 'Half a light-second (about 150,000 km): this experiment', gapMetres: MIRROR_SEPARATION * SPEED_OF_LIGHT_M_PER_S, isThisExperiment: true, source: 'this experiment (Einstein Online gives 150,000 km)' },
+  { label: '1,000 km', gapMetres: 1_000_000, isThisExperiment: false, source: 'our own example' },
+  { label: '1 metre', gapMetres: 1, isThisExperiment: false, source: 'our own example' },
+  { label: '15 centimetres', gapMetres: 0.15, isThisExperiment: false, source: 'Einstein Online, "From light clocks to time dilation"' },
+]
+
+// The speed (a fraction of c) at which a moving clock's tick lasts `factor` times as long as the same clock's tick at rest:
+// 1 / sqrt(1 - v^2) = factor, so v = sqrt(1 - 1 / factor^2). A factor of 2 gives about 0.866 (Einstein Online says "about 86.7 percent").
+export function speedForTickFactor(factor: number): number {
+  if (!(factor >= 1) || !isFinite(factor)) {
+    throw new RangeError('The factor must be a finite number of at least 1')
+  }
+  return Math.sqrt(1 - 1 / (factor * factor))
+}
+
+// The mirror gap, in metres, of a light clock that ticks `ticksPerSecond` times a second: L = c / (2 x rate). Used for the "a million
+// billion ticks a second" sum (about 0.00015 millimetres).
+export function mirrorGapForTickRate(ticksPerSecond: number): number {
+  if (!(ticksPerSecond > 0) || !isFinite(ticksPerSecond)) {
+    throw new RangeError('The tick rate must be a finite number greater than 0')
+  }
+  return SPEED_OF_LIGHT_M_PER_S / (2 * ticksPerSecond)
+}
