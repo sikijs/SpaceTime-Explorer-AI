@@ -5,6 +5,7 @@ import {
   everydayHalfTripNumbers,
   guessPositionOnTickBars,
   invariantLightSpeedStateAt,
+  runInvariantLightSpeedExperiment,
   tickBarsScaleEnd,
   triangleSquaresOf,
 } from '../physics/invariantLightSpeedExperiment'
@@ -550,11 +551,14 @@ export function BarsCaption({
   const actual = e.actualRule.movingTickDuration.toFixed(3)
   const gap = (e.actualRule.movingTickDuration - e.everydayRule.movingTickDuration).toFixed(3)
   const sample = guessPositionOnTickBars(e, 'everyday', 1.2)
+  // The two speeds the Part 2 look-for quotes come from the module, not from typed numbers.
+  const slowTick = runInvariantLightSpeedExperiment(0.1).actualRule.movingTickDuration.toFixed(3)
+  const fastTick = runInvariantLightSpeedExperiment(0.8).actualRule.movingTickDuration.toFixed(3)
   const items = pink
     ? [
         {
           look: 'the violet and amber bars in each run in “Runs so far”.',
-          means: `The violet tick stays at ${everyday} s at every speed, while the amber tick grows (here ${actual} s at ${e.velocity}c; at 0.1c it is 1.005 s and at 0.8c it is 1.667 s).`,
+          means: `The violet tick stays at ${everyday} s at every speed, while the amber tick grows (here ${actual} s at ${e.velocity}c; at 0.1c it is ${slowTick} s and at 0.8c it is ${fastTick} s).`,
           matters: 'It shows how the Part 1 result depends on the speed.',
         },
       ]

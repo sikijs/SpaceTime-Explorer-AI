@@ -8,6 +8,8 @@ import {
 } from '../physics/invariantLightSpeedExperiment'
 import type { InvariantLightSpeedResult, RuleChoice } from '../physics/invariantLightSpeedExperiment'
 import { TwoTrianglesCaption, TwoTrianglesFigure } from './Experiment5Pictures'
+import { LightSpeedFieldGuide, LightSpeedGoingFurther } from './LightSpeedFieldGuide'
+import { SPEED_OF_LIGHT_M_PER_S } from '../physics/lightClockExperiment'
 
 // Relativity of Time and Motion, Experiment 5's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/05-draft-wording.md, section 9, approved by the owner on 2026-11-09). The prompts point
@@ -122,7 +124,13 @@ export function Experiment5Tutor({ run, prediction, onExplained }: Experiment5Tu
         </div>
       )}
 
-      {tutorStep === 'explained' && <Experiment5Explanation run={run} prediction={prediction} />}
+      {tutorStep === 'explained' && (
+        <>
+          <Experiment5Explanation run={run} prediction={prediction} />
+          <LightSpeedGoingFurther />
+          <LightSpeedFieldGuide />
+        </>
+      )}
     </div>
   )
 }
@@ -201,8 +209,9 @@ export function Experiment5Explanation({ run, prediction }: { run: InvariantLigh
       </p>
       <p style={textStyle}>
         <strong>Two things to remember.</strong> First, the everyday rule is only a "what if". It is not something that happens.
-        Second, "light always goes at c" is the rule we assume in this course, as in &ldquo;Why time dilation happens&rdquo;. This
-        experiment shows what follows from that rule. It does not explain why light behaves this way.
+        Second, "light always goes at c" is the rule we assume in this course, as in &ldquo;Why time dilation happens&rdquo;
+        (experiments have tested it; see point 4). This experiment shows what follows from that rule. It does not explain why light
+        behaves this way.
       </p>
       <p style={pointStyle}>
         <strong>Your guesses, marked.</strong> You chose {CHOSE[prediction.choice]} as giving the longer tick; the real result was that{' '}
@@ -228,8 +237,19 @@ export function Experiment5Explanation({ run, prediction }: { run: InvariantLigh
         {fastest.actualRule.movingTickDuration.toFixed(3)} seconds, and the violet light's speed would be{' '}
         {fastest.everydayRule.lightSpeedInLab.toFixed(3)}c.
       </p>
+      <p style={pointStyle}>
+        <strong>4. Has anyone tested this?</strong> Yes. In 1887 Michelson and Morley sent one set of light beams along the Earth&rsquo;s motion through space and another set across it. AIP says: &ldquo;No difference
+        could be found.&rdquo; That tested whether light&rsquo;s speed depends on the Earth&rsquo;s own motion. A test with light from a fast-moving <em>source</em> is the CERN experiment in &ldquo;Can speeds simply be
+        added?&rdquo; (Evidence and Imagination), and the other real tests of clocks are in &ldquo;A moving clock&rdquo;. AIP adds that it was only after lasers that it became easy to show &ldquo;beyond reasonable doubt that the
+        speed of light is invariable&rdquo;. NASA Goddard says the rule has been &ldquo;verified over and over by experiment&rdquo;, and adds that these tests &ldquo;are not definitive proofs … but strong indications&rdquo;.
+      </p>
+      <p style={pointStyle}>
+        <strong>5. A speed we fixed.</strong> Because the speed of light is so steady, in 1983 the world&rsquo;s measurers <em>defined</em> the metre as the distance light goes in 1/{SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} of a second. NIST
+        says this &ldquo;locked the speed of light at {SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} meters per second&rdquo;. So when this experiment says light goes at 1.000c, 1 light-second every second, it uses a number that is exact by
+        definition. That is a fact about measuring units: it does not by itself say <em>why</em> nature has this rule, which this experiment does not explain.
+      </p>
       <p style={{ ...pointStyle, marginBottom: 0 }}>
-        <strong>4. What comes next.</strong> So far, the light in our clocks went across the motion. Next, we turn the clock so that
+        <strong>6. What comes next.</strong> So far, the light in our clocks went across the motion. Next, we turn the clock so that
         its mirrors are in a line with the motion. Does motion change how long a clock is?
       </p>
     </div>

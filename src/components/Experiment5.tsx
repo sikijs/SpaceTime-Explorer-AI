@@ -6,6 +6,7 @@ import { Experiment5Tutor } from './Experiment5Tutor'
 import type { Experiment5Prediction } from './Experiment5Tutor'
 import { BarsCaption, GUESS_COLOR, PanelsCaption, ThreeClockPanels, TickBars } from './Experiment5Pictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { EinsteinFigure, EverydaySpeedsDrawing, LightSpeedHook } from './InvariantLightIntroPictures'
 import { PartHeader } from './GravitationalWaveExperiment'
 
 // Relativity of Time and Motion, Experiment 5, audited to the newer rules (docs/audit/relativity-of-time-and-motion/
@@ -91,38 +92,41 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 9 November 2026 by a helper (a summary of each page was returned, not its raw text; see the audit's draft
-// wording, section 2). Gaps recorded there: no NASA, ESA, CERN or NIST page states Einstein's postulate; no official page for a
-// ball thrown from a moving train; no plain page for the light-second; this page uses no real result, so there is no paper to link.
+// Pages read on 7 December 2026 through helper agents using a summarising fetch tool (docs/audit/relativity-of-time-and-motion/
+// 05-enrichment-draft-wording.md, sections 1 and 4); NIST "Meet the Constants" was last updated 10 September 2026. Gaps recorded there
+// (CLAUDE.md §29 rule 3(c)): no plain official page for a ball thrown from a moving train; "light-second" only through the NASA "light-time"
+// page; the postulate partly covered by NASA Goddard's dictionary and Q and A (linked after the tutor); this page has no real result of
+// its own, so there is no paper to link. The NASA Stargazers page was dropped: it uses vector algebra and Newton's laws.
 const PLAIN_LINKS = [
   {
-    href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
-    label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
-    what: 'a short, friendly article on how fast light travels, 186,000 miles (300,000 kilometers) every second. (NASA Science, Exoplanet Exploration Program; updated April 2024.)',
+    href: 'https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/',
+    label: 'NASA Science: "How Big is Our Galaxy, the Milky Way?"',
+    what: 'how far light goes in one second, 186,000 miles (300,000 kilometers), and how astronomers use "light-time" to measure distances. (NASA Science; page updated November 2026.)',
+  },
+  {
+    href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm',
+    label: 'NASA Glenn: "How "Fast" is the Speed of Light?"',
+    what: 'a three-sentence page in plain words: light travels 186,000 miles every second, about 7.5 times round the Earth. (NASA Glenn Research Center; no date on the page.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meet-constants',
+    label: 'NIST: "Meet the Constants"',
+    what: 'the exact speed of light, 299,792,458 metres every second, and the speed limit it sets for everything. (NIST; updated September 2026.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meter',
+    label: 'NIST: "Meter"',
+    what: 'how the metre has been defined over the years, and how, in 1983, it was defined from the speed of light. It is a story for general readers. (NIST; updated May 2026.)',
   },
   {
     href: 'https://www.grc.nasa.gov/www/k-12/airplane/move.html',
     label: 'NASA Glenn: "Relative Velocity - Ground Reference"',
-    what: 'a plain page on how speeds combine when you measure from different places, using an aircraft and the wind. It is about wind and airspeed, not a ball thrown from a train, and it says nothing about light. (NASA Glenn Research Center; last updated May 2021.)',
+    what: 'how speeds combine when you measure from different places, using an aircraft and the wind. It is about wind and airspeed, not a ball thrown from a train, and it says nothing about light. (NASA Glenn Research Center; last updated May 2021.)',
   },
   {
-    href: 'https://pwg.gsfc.nasa.gov/stargaze/Lframes1.htm',
-    label: 'NASA ISTP, Stargazers: "Lesson 23: Frames of Reference: The Basics"',
-    what: 'a plain explanation of a frame of reference, with a plane in moving air and a raindrop seen from a moving car. It is old (2004) and says a little more than this page does. (International Solar Terrestrial Physics, NASA Goddard.)',
-  },
-]
-
-// Held back until the tutor has explained: both pages state which rule gives the longer tick.
-const AFTER_TUTOR_LINKS = [
-  {
-    href: 'https://www.einstein-online.info/en/spotlight/light-clocks-time-dilation/',
-    label: 'Einstein Online: "From light clocks to time dilation"',
-    what: 'the light clock explained again in plain words with no algebra: light goes at the same speed for everyone, and the moving clock\'s tick is longer. (Max Planck Institute for Gravitational Physics, Einstein Online, 2021.)',
-  },
-  {
-    href: 'https://www.einstein-online.info/en/?p=6559',
-    label: 'Einstein Online: "Elementary Tour, part 4: The speed of light"',
-    what: 'a plain page on light\'s constant speed, "independent of the motion of the light source", from cars on a highway and a space station. It also says in one line that moving clocks run slower. (Max Planck Institute for Gravitational Physics, Einstein Online.)',
+    href: 'https://www.einstein-online.info/en/explandict/inertial-observer/',
+    label: 'Einstein Online dictionary: "inertial observer" (with "reference frame")',
+    what: 'a more technical page. It gives a short meaning of "reference frame": an object plus a way to say where things are and to measure time relative to it. (Max Planck Institute for Gravitational Physics, Einstein Online.)',
   },
 ]
 
@@ -135,6 +139,7 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Light source', meaning: 'the small lamp inside the clock that sends out the flash.' },
   { term: 'Light pulse', meaning: 'a very short flash of light.' },
   { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km.' },
+  { term: 'Metre', meaning: 'the unit of length. Since 1983 it has been defined as the distance light travels in 1/299,792,458 of a second (NIST). Worked example: in one second light travels 299,792,458 metres.' },
   { term: 'Lab seconds', meaning: 'seconds counted by the clocks standing still in the lab.' },
   { term: 'Lab time', meaning: 'the time shown on the lab’s clocks.' },
   { term: 'Reference frame', meaning: 'a group of people and clocks that are all standing still relative to one another, so that none moves compared with the others. The lab is one; the moving clock has its own.' },
@@ -147,6 +152,12 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Time dilation factor', meaning: 'the rest clock’s tick divided by the moving clock’s tick, on the lab’s clocks. 1 means no slowing; a smaller number means the moving clock’s ticks are farther apart.' },
   { term: 'Postulate', meaning: 'a starting point a theory is built on, not something the theory proves. That light goes at c in the lab is one of the two postulates of Einstein’s special theory of relativity.' },
   { term: 'Formula, speed = distance ÷ time', meaning: 'the results use it for light’s speed seen from the lab. Worked example from this page: light that travels 1.000 light-second in 1.000 second has a speed of 1.000 ÷ 1.000 = 1.000 light-second every second, which is 1.000c. (The formulas for the two rules’ tick lengths are not given here, because they would give away what you are asked to predict.)' },
+]
+
+// Added only after the tutor has explained: they describe the evidence, which would give away what the learner is asked to guess.
+const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  { term: 'Interferometer', meaning: 'a device that splits a beam of light in two, sends the halves along different paths and compares them. (Our own plain words.)' },
+  { term: 'Michelson and Morley’s experiment', meaning: 'the 1887 test in which one set of light beams travelled along the Earth’s motion through space and another set across it. AIP says “No difference could be found.”' },
 ]
 
 const paragraph = { marginTop: 0, marginBottom: '0.75rem' } as const
@@ -317,6 +328,7 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <LightSpeedHook />
           <p style={paragraph}>
             <strong>The question.</strong> In &ldquo;Why time dilation happens&rdquo; we explained time dilation by assuming one thing
             about light. Here we ask: what if that assumption were different? Would a moving clock still behave the same way?
@@ -332,8 +344,8 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
             one second has a name: a <strong>light-second</strong>. We place the two mirrors half a light-second apart, which is about{' '}
             {(MIRROR_SEPARATION * 300000).toLocaleString('en-US')} km. So the light needs half a second to go from one mirror to the
             other, and one second for the whole trip up and back. That means one tick takes exactly {REST_TICK_DURATION} second when
-            the clock is standing still. Real light clocks are much smaller: with the mirrors only 15 cm apart, a clock would tick
-            about a billion times a second. We use a giant clock so that the numbers are easy to read.
+            the clock is standing still. A smaller clock ticks faster: Einstein Online&rsquo;s example, with the mirrors only 15 centimetres apart,
+            ticks about a billion times a second (the last chapter&rsquo;s drawing shows four sizes). We use a giant clock so that the numbers are easy to read.
           </p>
           <p style={paragraph}>
             <strong>Step 3: now make the clock move.</strong> Inside the clock there is a small lamp, called the{' '}
@@ -362,6 +374,8 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
               &ldquo;Why time dilation happens&rdquo;).
             </li>
           </ul>
+          <EverydaySpeedsDrawing />
+          <EinsteinFigure />
           <p style={paragraph}>
             <strong>What you will see.</strong> Three clocks start at the same moment:
           </p>
@@ -390,7 +404,7 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain
-            meaning: light clock, tick, mirror, light source, light pulse, light-second, lab seconds, lab time, reference frame, at
+            meaning: light clock, tick, mirror, light source, light pulse, light-second, metre, lab seconds, lab time, reference frame, at
             rest, moving, sideways, c, everyday rule, light&rsquo;s actual rule, &ldquo;what if&rdquo; (imagined), time dilation
             factor, postulate, and the one formula used here, speed = distance ÷ time.
           </p>
@@ -426,13 +440,13 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
           </ul>
         </div>
 
-        <ReferencePanel entries={REFERENCE_ENTRIES} />
+        <ReferencePanel entries={explained ? [...REFERENCE_ENTRIES, ...AFTER_RUN_ENTRIES] : REFERENCE_ENTRIES} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 9 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link. Two more pages appear after the
-            tutor&rsquo;s explanation.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Read on 7 December 2026. The links open in a
+            new tab. This page has no real experimental result of its own, so there is no paper to link. No plain official page was found for a ball thrown from a moving train. The last page is the nearest we found for \u201creference frame\u201d and is more technical. More pages appear after the
+            tutor&rsquo;s explanation, because they say which rule gives the longer tick.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (
@@ -795,21 +809,6 @@ export function Experiment5({ onComplete, onTutorComplete }: Experiment5Props) {
               run={part1Result}
               prediction={submitted}
             />
-            {explained && (
-              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> These two pages say which rule gives the longer
-                  tick, so they were held back until now. Checked on 9 November 2026. The links open in a new tab.
-                </p>
-                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
-                  {AFTER_TUTOR_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
       </div>
