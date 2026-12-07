@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { EXAMPLE_LEAN, actualShapeFor, levelLineSketchFor, levelReferenceLineFor, markShapeGuess, sameMomentLeanFor, sameMomentLineExtended, shapeMarkerFor, actualOrderFor, blockSketchFor, diagramTicksFor, flashSketchFor, guessMarkerFor, markOrderGuess, spacetimeDiagramFor, sameMomentLineFor, rodTimeAxisFor, rodSpaceAxisFor, rodSpaceAxisExtended } from './spacetimeDiagramView'
+import { EXAMPLE_LEAN, actualShapeFor, levelLineSketchFor, levelReferenceLineFor, markShapeGuess, sameMomentLeanFor, sameMomentLineExtended, shapeMarkerFor, actualOrderFor, blockSketchFor, diagramTicksFor, flashSketchFor, guessMarkerFor, markOrderGuess, spacetimeDiagramFor, sameMomentLineFor, rodTimeAxisFor, rodSpaceAxisFor, rodSpaceAxisExtended, LEAN_EXAMPLES, leanAngleDegrees, worldlineLeanFor } from './spacetimeDiagramView'
 import { runSimultaneityExperiment } from './relativityOfSimultaneityExperiment'
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 
@@ -435,5 +435,93 @@ describe("Block's own space axis, extended to the picture's edge (Experiment 11,
     const fast = spacetimeDiagramFor(runSimultaneityExperiment(0.9))
     const [, fastEnd] = rodSpaceAxisExtended(fast, 10, 0.5)
     expect(fastEnd.time).toBeCloseTo(0.5, 10)
+  })
+})
+
+describe('Spacetime Diagram View, added detail: how far a worldline leans', () => {
+  it('the lean is 0 degrees at rest, 26.565 degrees at 0.5c and 45 degrees for light', () => {
+    expect(leanAngleDegrees(0)).toBe(0)
+    expect(leanAngleDegrees(0.5)).toBeCloseTo(26.5651, 4)
+    expect(leanAngleDegrees(1)).toBeCloseTo(45, 12)
+    expect(leanAngleDegrees(0.9)).toBeCloseTo(41.9872, 4)
+  })
+
+  it('the lean grows with speed and stays below 45 degrees until the speed of light', () => {
+    let last = -1
+    for (const f of [0, 0.01, 0.1, 0.3, 0.5, 0.8, 0.99]) {
+      const a = leanAngleDegrees(f)
+      expect(a).toBeGreaterThan(last)
+      expect(a).toBeLessThan(45)
+      last = a
+    }
+  })
+
+  it('the lean follows the slope of the real worldlines: tan(lean) is the block\'s speed', () => {
+    for (const v of SPEEDS) {
+      const d = spacetimeDiagramFor(runSimultaneityExperiment(v))
+      const slope = (d.backWorldline[1].position - d.backWorldline[0].position) / (d.backWorldline[1].time - d.backWorldline[0].time)
+      expect(Math.tan((leanAngleDegrees(v) * Math.PI) / 180)).toBeCloseTo(slope, 10)
+    }
+  })
+
+  it('a speed below 0, above c or not a number is refused', () => {
+    for (const bad of [-0.1, 1.0001, Number.NaN, Infinity]) expect(() => leanAngleDegrees(bad)).toThrow(RangeError)
+    for (const bad of [-1, 299792459, Number.NaN, Infinity]) expect(() => worldlineLeanFor(bad)).toThrow(RangeError)
+  })
+
+  it('a speed in metres a second gives the same lean as the same fraction of c', () => {
+    const c = 299792458
+    const a = worldlineLeanFor(0.5 * c)
+    expect(a.fractionOfC).toBe(0.5)
+    expect(a.angleDegrees).toBeCloseTo(leanAngleDegrees(0.5), 12)
+    expect(a.oneInN).toBe(2)
+    expect(a.lightMetresInOneSecond).toBe(c)
+    const rest = worldlineLeanFor(0)
+    expect(rest.angleDegrees).toBe(0)
+    expect(rest.oneInN).toBe(Infinity)
+    expect(worldlineLeanFor(c).angleDegrees).toBeCloseTo(45, 12)
+  })
+
+  it('the six examples have the speeds, fractions and leans the page quotes', () => {
+    const byId = Object.fromEntries(LEAN_EXAMPLES.map((e) => [e.id, worldlineLeanFor(e.metresPerSecond)]))
+    expect(LEAN_EXAMPLES.map((e) => e.id)).toEqual(['walk', 'sound', 'iss', 'earth', 'block', 'light'])
+    expect(byId.walk.metresPerSecond).toBeCloseTo(1.34112, 5)
+    expect(byId.walk.fractionOfC).toBeCloseTo(4.4735e-9, 12)
+    expect(byId.walk.oneInN / 1e6).toBeCloseTo(223.55, 1)
+    expect(byId.walk.angleDegrees).toBeCloseTo(2.5631e-7, 10)
+    expect(byId.sound.metresPerSecond).toBeCloseTo(340.197, 3)
+    expect(byId.sound.fractionOfC).toBeCloseTo(1.1348e-6, 10)
+    expect(byId.sound.angleDegrees).toBeCloseTo(6.5018e-5, 8)
+    expect(byId.iss.metresPerSecond).toBeCloseTo(7777.78, 2)
+    expect(byId.iss.fractionOfC).toBeCloseTo(2.5944e-5, 8)
+    expect(byId.iss.angleDegrees).toBeCloseTo(1.4865e-3, 6)
+    expect(byId.earth.fractionOfC).toBeCloseTo(1.0007e-4, 8)
+    expect(byId.earth.angleDegrees).toBeCloseTo(5.7335e-3, 6)
+    expect(byId.block.angleDegrees).toBeCloseTo(26.5651, 4)
+    expect(byId.light.angleDegrees).toBeCloseTo(45, 12)
+  })
+
+  it('the examples run from the slowest to light, each with a source', () => {
+    const speeds = LEAN_EXAMPLES.map((e) => e.metresPerSecond)
+    expect([...speeds].sort((a, b) => a - b)).toEqual(speeds)
+    for (const e of LEAN_EXAMPLES) {
+      expect(e.source.length).toBeGreaterThan(5)
+    }
+    expect(LEAN_EXAMPLES.map((e) => e.label)).toEqual([
+      'A brisk walk',
+      'The speed of sound',
+      'The International Space Station',
+      'Earth going round the Sun',
+      'The block at 0.5c',
+      'Light',
+    ])
+    expect(LEAN_EXAMPLES.map((e) => e.source).join(' ')).toMatch(/NHS.*NASA Glenn.*NASA, "Spot the Station".*NASA, "Basics of Space Flight".*Part 1.*NIST/)
+  })
+
+  it('a speed the page calls "too small to see" really is under a hundredth of a degree', () => {
+    for (const id of ['walk', 'sound', 'iss', 'earth'] as const) {
+      const e = LEAN_EXAMPLES.find((x) => x.id === id)!
+      expect(worldlineLeanFor(e.metresPerSecond).angleDegrees).toBeLessThan(0.01)
+    }
   })
 })

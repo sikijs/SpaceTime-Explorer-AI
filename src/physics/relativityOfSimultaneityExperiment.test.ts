@@ -13,6 +13,7 @@ import {
   LIGHT_SECOND_KM,
   SPEED_OF_LIGHT_METRES_PER_SECOND,
   lightDistanceMetres,
+  lightSecondsToRoundedKm,
   restLengthKm,
   simultaneityForBlock,
   wallSnapshots,
@@ -345,5 +346,23 @@ describe('Relativity of Simultaneity, added detail', () => {
   it('at 0c the back and front snapshots fall at the same time', () => {
     const [, back, front] = wallSnapshots(runSimultaneityExperiment(0))
     expect(back.time).toBe(front.time)
+  })
+})
+
+describe('Relativity of Simultaneity, added detail: rounded kilometres', () => {
+  it('a light-second is about 300,000 km, half is 150,000, a tenth 30,000 and a fifth 60,000', () => {
+    expect(lightSecondsToRoundedKm(1)).toBe(300000)
+    expect(lightSecondsToRoundedKm(0.5)).toBe(150000)
+    expect(lightSecondsToRoundedKm(0.1)).toBe(30000)
+    expect(lightSecondsToRoundedKm(0.2)).toBe(60000)
+    expect(lightSecondsToRoundedKm(0)).toBe(0)
+    expect(lightSecondsToRoundedKm(0.5)).toBe(Math.round(restLengthKm() / 1000) * 1000)
+  })
+
+  it('it is rounded to the nearest thousand and refuses a negative or non-finite distance', () => {
+    expect(lightSecondsToRoundedKm(0.0016)).toBe(0) // 479.7 km
+    expect(lightSecondsToRoundedKm(0.0017)).toBe(1000) // 509.6 km
+    expect(lightSecondsToRoundedKm(2)).toBe(600000)
+    for (const bad of [-1, Number.NaN, Infinity]) expect(() => lightSecondsToRoundedKm(bad)).toThrow(RangeError)
   })
 })

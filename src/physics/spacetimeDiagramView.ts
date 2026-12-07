@@ -1,4 +1,5 @@
-import { runSimultaneityExperiment } from './relativityOfSimultaneityExperiment'
+import { SPEED_OF_LIGHT_METRES_PER_SECOND, runSimultaneityExperiment } from './relativityOfSimultaneityExperiment'
+import { MPH_TO_METRES_PER_SECOND } from './lengthContractionExperiment'
 import type { SimultaneityResult } from './relativityOfSimultaneityExperiment'
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 
@@ -339,3 +340,58 @@ export function rodSpaceAxisExtended(
     { position: end, time: lean * end },
   ]
 }
+
+// ---- Added detail (docs/audit/relativity-of-time-and-motion/08-enrichment-draft-wording.md): how far a worldline leans ----
+// On a diagram with position across and time up, drawn with equal scales (light-seconds across, seconds up), an object going at a fraction f of
+// the speed of light has a worldline that leans atan(f) from straight up. Light (f = 1) leans 45 degrees.
+
+const RADIANS_TO_DEGREES = 180 / Math.PI
+
+export function leanAngleDegrees(fractionOfC: number): number {
+  if (!(fractionOfC >= 0 && fractionOfC <= SPEED_OF_LIGHT) || !isFinite(fractionOfC)) {
+    throw new RangeError('The speed must be a fraction of the speed of light from 0 up to and including 1')
+  }
+  return Math.atan(fractionOfC / SPEED_OF_LIGHT) * RADIANS_TO_DEGREES
+}
+
+export interface WorldlineLean {
+  metresPerSecond: number
+  fractionOfC: number
+  // How many times smaller than the speed of light this speed is (Infinity at rest).
+  oneInN: number
+  lightMetresInOneSecond: number
+  angleDegrees: number
+}
+
+export function worldlineLeanFor(metresPerSecond: number): WorldlineLean {
+  if (!(metresPerSecond >= 0 && metresPerSecond <= SPEED_OF_LIGHT_METRES_PER_SECOND) || !isFinite(metresPerSecond)) {
+    throw new RangeError('The speed must be a finite number of metres a second from 0 up to and including the speed of light')
+  }
+  const fractionOfC = metresPerSecond / SPEED_OF_LIGHT_METRES_PER_SECOND
+  return {
+    metresPerSecond,
+    fractionOfC,
+    oneInN: fractionOfC === 0 ? Infinity : 1 / fractionOfC,
+    lightMetresInOneSecond: SPEED_OF_LIGHT_METRES_PER_SECOND,
+    angleDegrees: leanAngleDegrees(fractionOfC),
+  }
+}
+
+export interface LeanExample {
+  id: 'walk' | 'sound' | 'iss' | 'earth' | 'block' | 'light'
+  label: string
+  metresPerSecond: number
+  // Where the speed comes from; the conversion to metres a second is ours.
+  source: string
+}
+
+// The six rows of "How far does it lean?" (read on 2026-12-07; NASA gives the ISS as 28,000 km/h, 17,500 mph and five miles a second, which
+// differ by about 3 percent, so the 28,000 km/h figure is used and all three are rounded).
+export const LEAN_EXAMPLES: LeanExample[] = [
+  { id: 'walk', label: 'A brisk walk', metresPerSecond: 3 * MPH_TO_METRES_PER_SECOND, source: 'NHS, "Walking for health": a brisk walk is about 3 miles an hour' },
+  { id: 'sound', label: 'The speed of sound', metresPerSecond: 761 * MPH_TO_METRES_PER_SECOND, source: 'NASA Glenn, "Speed of Sound Interactive": about 761 mph' },
+  { id: 'iss', label: 'The International Space Station', metresPerSecond: 28000 / 3.6, source: 'NASA, "Spot the Station" FAQ: about 17,500 mph (28,000 kilometers per hour)' },
+  { id: 'earth', label: 'Earth going round the Sun', metresPerSecond: 30000, source: 'NASA, "Basics of Space Flight", chapter 2: 29.29 to 30.29 km/s' },
+  { id: 'block', label: 'The block at 0.5c', metresPerSecond: 0.5 * SPEED_OF_LIGHT_METRES_PER_SECOND, source: 'this experiment\'s Part 1' },
+  { id: 'light', label: 'Light', metresPerSecond: SPEED_OF_LIGHT_METRES_PER_SECOND, source: 'exact, by the definition of the metre (NIST)' },
+]

@@ -211,6 +211,15 @@ export function restLengthKm(): number {
   return REST_LENGTH * LIGHT_SECOND_KM
 }
 
+// A distance in light-seconds as kilometres, rounded to the nearest thousand, for the "about 300,000 km" sentences (1 light-second is about 300,000 km,
+// 0.5 is about 150,000 km, 0.1 about 30,000 km, 0.2 about 60,000 km).
+export function lightSecondsToRoundedKm(lightSeconds: number): number {
+  if (!(lightSeconds >= 0) || !isFinite(lightSeconds)) {
+    throw new RangeError('The distance must be a finite number of light-seconds >= 0')
+  }
+  return Math.round((lightSeconds * LIGHT_SECOND_KM) / 1000) * 1000
+}
+
 // How far light goes in a given time, in metres (the 207.4 ns of Ashby's paper is about 62 m of light travel).
 export function lightDistanceMetres(seconds: number): number {
   if (!(seconds >= 0) || !isFinite(seconds)) {
