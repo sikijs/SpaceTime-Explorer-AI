@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
+import { LIGHT_SECOND_KM, runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
-import { sameMomentLeanFor, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
+import { LIGHT_YEAR_SECONDS, levelLineSketchFor, sameMomentLeanFor, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
 import type { ShapeChoice, SpacetimeDiagramData } from '../physics/spacetimeDiagramView'
 import { Experiment9Tutor } from './Experiment9Tutor'
 import { LevelLineSketch } from './Experiment9Sketch'
-import { DiagramCaption9, LookFor9, WorkedMoment9 } from './Experiment9Pictures'
+import { DiagramCaption9, KM_TEXT, LookFor9, WorkedMoment9 } from './Experiment9Pictures'
+import { SameMomentHook } from './SameMomentIntro'
 import { SpacetimeDiagram } from './Experiment8Pictures'
 import {
   Block,
@@ -57,40 +58,69 @@ function describeGuess(choice: ShapeChoice): string {
   return `Your prediction: the line will be ${choice === 'flat' ? 'flat' : 'tilted'}.`
 }
 
-// Pages fetched on 10 November 2026 by helpers (a summary of each page was returned, not its raw text; see the audit's draft wording,
-// section 10). Gaps recorded there: no plain official page from NASA, ESA, CERN, Fermilab or LIGO on the relativity of simultaneity;
-// no plain official page on a graph of position against time; no plain official page for the light-second; Minkowski's 1908 lecture and
-// Einstein's 1905 paper not linked (the owner's default: a gap); this page uses no real result, so there is no paper to link.
+// Pages fetched on 10 November 2026 and re-read on 7 December 2026 by helpers (a summary of each page was returned, with exact fragments, not its
+// raw text; see docs/audit/relativity-of-time-and-motion/09-enrichment-draft-wording.md, sections 1 and 4). Gaps recorded there: no plain official
+// page from NASA, ESA, CERN, Fermilab or LIGO on the relativity of simultaneity, on a graph of position against time or on the light-second (these
+// searches were not run: the helpers had no search tool); this page uses no real experimental result, so there is no paper to link.
 const PLAIN_LINKS = [
   {
-    href: 'https://www.einstein-online.info/en/spotlight/now/',
-    label: 'Einstein Online: "The definition of \'now\'"',
-    what: 'how we can say that two events in two places are "at the same time" using light signals between clocks set to agree, and why the answer depends on the frame of reference. It mostly treats stationary observers, and has no train and no equations. (Max Planck Institute for Gravitational Physics; 2010.)',
+    href: 'https://www.fourmilab.ch/etexts/einstein/specrel/www/',
+    label: 'Einstein, "On the Electrodynamics of Moving Bodies" (1905), section 1',
+    what: 'where Einstein starts by asking what "at the same time" means, using a train and a watch. Read only section 1, "Definition of Simultaneity": it is the short part this page is about, and the rest of the paper is hard going. (English text on Fourmilab.)',
   },
   {
     href: 'https://www.einstein-online.info/en/relativity_space_time/',
     label: 'Einstein Online: "Elementary Tour, part 3: The relativity of space and time"',
-    what: 'a plain page that says space and time measurements depend on the observer, with time dilation and length contraction and the evidence from particle accelerators. Simultaneity gets only a passing mention. (Max Planck Institute for Gravitational Physics.)',
+    what: 'a short, plain page that says space and time measurements depend on the observer, with two space stations as an example, then time dilation and length contraction and the evidence from particle accelerators. (Max Planck Institute for Gravitational Physics.)',
   },
   {
     href: 'https://www.einstein-online.info/en/speed_of_light/',
     label: 'Einstein Online: "Elementary Tour, part 4: The speed of light"',
-    what: 'a plain page that says the speed of light is the same, 299,792.458 kilometres per second, for everyone, even someone on a fast-moving spaceship. It does not use the word light-second. (Max Planck Institute for Gravitational Physics.)',
+    what: 'a plain page that says the speed of light is the same for everyone, 299,792.458 kilometres per second, even for someone on a fast-moving spaceship. It does not use the word light-second. (Max Planck Institute for Gravitational Physics.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meter',
+    label: 'NIST: "Meter"',
+    what: 'the history of measuring length, ending with the 1983 rule that fixes the speed of light at 299,792,458 metres every second: the number behind this page\'s light-seconds. Plain, but long and mostly history. It does not mention light-seconds. (NIST, updated 28 May 2026.)',
   },
 ]
 
-// Held back until the tutor has explained: its diagrams may show slanted lines of simultaneity, which is the answer to the guess (the
-// helper could not tell from its summary).
+// Held back until the tutor has explained: these pages say outright that moving observers disagree about what is simultaneous, or talk of "slices" of
+// events, which is close to the answer to the guess.
 const AFTER_TUTOR_LINKS = [
+  {
+    href: 'https://www.einstein-online.info/en/spotlight/now/',
+    label: 'Einstein Online: "The definition of \'now\'"',
+    what: 'how we can say that two events in two places are "at the same time" using light signals between clocks set to agree, and why moving observers who do this get different answers. It has two clock-and-camera drawings, no spacetime diagram and no equations, and it is wordy. (Max Planck Institute for Gravitational Physics, 2010.)',
+  },
   {
     href: 'https://www.einstein-online.info/en/spacetime/',
     label: 'Einstein Online: "Elementary Tour, part 5: Spacetime"',
-    what: 'a short section with a spacetime diagram, space across and time up, and light cones, where observers disagree about simultaneity but agree on which events happen. It is conceptual, and talks of different ways to "slice" the events. (Max Planck Institute for Gravitational Physics.)',
+    what: 'a short section on spacetime, where observers who move differently disagree about which events are simultaneous but agree on which events can affect which. Its diagram draws only the light cone (the paths of light); the observers\' different "snapshots of simultaneity" are in words, not drawn. (Max Planck Institute for Gravitational Physics.)',
   },
+  {
+    href: 'https://www.gutenberg.org/files/5001/5001-h/5001-h.htm',
+    label: 'Einstein, "Relativity: The Special and General Theory", chapter IX, "The Relativity of Simultaneity"',
+    what: 'Einstein\'s own story of a long train and two lightning strokes, ending with the result: events that are simultaneous for the embankment are not simultaneous for the train, "and vice versa". It is one chapter of a book, on Project Gutenberg, in Robert Lawson\'s 1916 translation. Chapter IX is the one to read.',
+  },
+]
+
+// Added only after the tutor has explained: they describe how the line leans with speed and the far-away "now", which would give away what the learner is asked to guess.
+const HALF_C_LEAN = sameMomentLeanFor(spacetimeDiagramFor(runSimultaneityExperiment(0.5))).toFixed(1)
+export const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  { term: 'Slice / snapshot of simultaneity', meaning: 'all the events someone calls “at the same moment”: one line on this diagram. Einstein Online uses the words “snapshots of simultaneity”.' },
+  { term: 'Lean = speed (as a fraction of c)', meaning: `the lean of a block’s own “same moment” line is its speed as a fraction of c. At 0.5c the line leans ${HALF_C_LEAN}: it rises ${HALF_C_LEAN} s for every light-second across. (Our reading of this page’s numbers.)` },
+  { term: 'Andromeda galaxy', meaning: 'the nearest major galaxy to ours, 2.5 million light-years away (NASA).' },
+  { term: 'Light-year', meaning: `the distance light travels in a year: ${LIGHT_YEAR_SECONDS.toLocaleString('en-US')} seconds (365.25 days) times ${LIGHT_SECOND_KM.toLocaleString('en-US')} km every second, about ${(LIGHT_YEAR_SECONDS * LIGHT_SECOND_KM / 1e12).toFixed(2)} million million km. (Our conversion; the 365.25-day year is our choice.)` },
 ]
 
 // The "Words and formulas" box: terms and one formula (lean = time ÷ position). The lean of the block's own line is not given, because
 // it is the answer to the guess.
+// The words box's worked example is the sketch's own leaning line (levelLineSketchFor), so its figures are never typed.
+const SKETCH_LEANING = levelLineSketchFor().leaning
+const SKETCH_RISE = (SKETCH_LEANING.points[1].time - SKETCH_LEANING.points[0].time).toFixed(1)
+const SKETCH_ACROSS = (SKETCH_LEANING.points[1].position - SKETCH_LEANING.points[0].position).toFixed(1)
+const SKETCH_LEAN = SKETCH_LEANING.lean.toFixed(2)
 const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'The same moment / simultaneous', meaning: 'two things happening at the same time.' },
   { term: 'Event', meaning: 'something that happens at one place and one moment: one point on the diagram.' },
@@ -102,12 +132,12 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Block', meaning: 'a long, flat block, like a train car lying on the ground, not a pole standing upright. It is half a light-second long when it stands still, and it moves along its own length, front end first.' },
   { term: 'Back end / front end', meaning: 'the end of the block that it moves away from, and the end it moves towards.' },
   { term: 'Flash', meaning: 'a short burst of light released from the exact middle of the block.' },
-  { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km. Half a light-second is about 150,000 km.' },
-  { term: 'c', meaning: 'the speed of light, about 300,000 km every second. 0.5c is half of that.' },
+  { term: 'Light-second', meaning: `the distance light travels in one second, about ${KM_TEXT(1)} km. Half a light-second is about ${KM_TEXT(0.5)} km.` },
+  { term: 'c', meaning: `the speed of light, about ${KM_TEXT(1)} km every second. 0.5c is half of that.` },
   { term: 'The lab’s “same moment” line', meaning: 'a level line on the diagram, because every point on it is at the same time.' },
   { term: 'The block’s own “same moment” line', meaning: 'the line that joins the events that someone riding with the block calls simultaneous.' },
   { term: 'Lean', meaning: 'how much a line tilts, found as the time it rises divided by the position it goes across.' },
-  { term: 'Formula, lean = time ÷ position', meaning: 'a line that rises 0.1 s while it goes 0.4 light-second across leans 0.1 ÷ 0.4 = 0.25 s for every light-second. A level line rises 0 s, so it leans 0. (The lean of the block’s own line is not given here, because it would give away what you are asked to predict.)' },
+  { term: 'Formula, lean = time ÷ position', meaning: `a line that rises ${SKETCH_RISE} s while it goes ${SKETCH_ACROSS} light-second across leans ${SKETCH_RISE} ÷ ${SKETCH_ACROSS} = ${SKETCH_LEAN} s for every light-second. A level line rises 0 s, so it leans 0. (The lean of the block’s own line is not given here, because it would give away what you are asked to predict.)` },
 ]
 
 // The results (Part 3): values only come from the physics module; the interface adds no number of its own. Each block has a note
@@ -307,6 +337,7 @@ export function Experiment9({ onComplete, onTutorComplete }: Experiment9Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <SameMomentHook />
           <p style={paragraph}>
             <strong>The question.</strong> Imagine two friends riding together in a car — one sitting in the front seat, one in the back.
             Something happens at the front of the car. A little later (or maybe at the very same time — that&rsquo;s the question),
@@ -335,7 +366,7 @@ export function Experiment9({ onComplete, onTutorComplete }: Experiment9Props) {
           </p>
           <p style={paragraph}>
             <strong>What is on the diagram.</strong> The diagram is the one from &ldquo;Drawing Spacetime&rdquo;: <strong>position</strong>{' '}
-            runs across, in <strong>light-seconds</strong> (a light-second is the distance light travels in one second, about 300,000 km),
+            runs across, in <strong>light-seconds</strong> (a light-second is the distance light travels in one second, about {KM_TEXT(1)} km),
             and <strong>time</strong> runs up, in seconds, from the moment the flash was released. A single moment at a single place is an{' '}
             <strong>event</strong>. A line that shows where something was at every moment is a <strong>worldline</strong>. The
             block&rsquo;s two ends and the two parts of the flash each draw one.
@@ -400,12 +431,12 @@ export function Experiment9({ onComplete, onTutorComplete }: Experiment9Props) {
           </ul>
         </div>
 
-        <ReferencePanel entries={REFERENCE_ENTRIES} />
+        <ReferencePanel entries={explained ? [...REFERENCE_ENTRIES, ...AFTER_RUN_ENTRIES] : REFERENCE_ENTRIES} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 10 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link. One more page appears after the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 7 December 2026. The links open in a
+            new tab. This page has no real experimental result, so there is no paper to link. More pages appear after the
             tutor&rsquo;s explanation.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
@@ -538,7 +569,7 @@ export function Experiment9({ onComplete, onTutorComplete }: Experiment9Props) {
             <div style={{ marginBottom: '1rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Block speed</label>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about 300,000 km/s). For example, 0.5c means
+                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about {KM_TEXT(1)} km/s). For example, 0.5c means
                 half the speed of light. The 0c run is a baseline: the block stands still. On this page you can choose speeds up to{' '}
                 {MAX_SPEED}c.
               </p>
@@ -697,9 +728,9 @@ export function Experiment9({ onComplete, onTutorComplete }: Experiment9Props) {
             {explained && (
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> This page has a spacetime diagram and talks of
-                  different ways to &ldquo;slice&rdquo; events, which may be close to the answer to your guess, so it was held back until
-                  now. Checked on 10 November 2026. The link opens in a new tab.
+                  <strong>More to read, now that you have the explanation.</strong> These pages say outright that people who move
+                  differently disagree about what is simultaneous, or talk of different ways to &ldquo;slice&rdquo; events, which is close to the
+                  answer to your guess, so they were held back until now. Checked on 7 December 2026. The links open in a new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_TUTOR_LINKS.map((link) => (

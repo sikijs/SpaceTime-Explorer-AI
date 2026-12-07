@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
-import { markShapeGuess, sameMomentLeanFor, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
+import { markShapeGuess, nowShiftSeconds, sameMomentLeanFor, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
 import type { ShapeChoice } from '../physics/spacetimeDiagramView'
+import { SameMomentFieldGuide, SameMomentGoingFurther } from './SameMomentFieldGuide'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
 
@@ -98,7 +99,29 @@ export function Experiment9Tutor({ result, predictionShape, onExplained }: Exper
         </div>
       )}
 
-      {tutorStep === 'explained' && (
+      {tutorStep === 'explained' && <Experiment9Explained result={result} predictionShape={predictionShape} />}
+    </div>
+  )
+}
+
+// Everything shown once the tutor has explained: the explanation, then "Going further" and the field guide. Its own piece so that a test can check it.
+export function Experiment9Explained({ result, predictionShape }: { result: SimultaneityResult; predictionShape: ShapeChoice }) {
+  return (
+    <>
+      <Experiment9Explanation result={result} predictionShape={predictionShape} />
+      <SameMomentGoingFurther />
+      <SameMomentFieldGuide />
+    </>
+  )
+}
+
+// The explanation, as its own piece so that its wording can be checked in a test. Every number comes from the physics module.
+export function Experiment9Explanation({ result, predictionShape }: { result: SimultaneityResult; predictionShape: ShapeChoice }) {
+  const marking = markShapeGuess(predictionShape, result)
+  const diagram = spacetimeDiagramFor(result)
+  const rise = diagram.frontEvent.time - diagram.backEvent.time
+  const across = diagram.frontEvent.position - diagram.backEvent.position
+  return (
         <div>
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
             Let's go through it one step at a time.
@@ -142,8 +165,26 @@ export function Experiment9Tutor({ result, predictionShape, onExplained }: Exper
             {leanAt(0).toFixed(3)}, because nothing is moving. Then 0.1c (lean {leanAt(0.1).toFixed(3)}), 0.8c (lean {leanAt(0.8).toFixed(3)}) and
             0.9c (lean {leanAt(0.9).toFixed(3)}).
           </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>7. The lean equals the speed.</strong> Look at your &ldquo;Runs so far&rdquo; in Part 2: 0.1c leans {leanAt(0.1).toFixed(3)}, 0.3c leans {leanAt(0.3).toFixed(3)},
+            0.5c leans {leanAt(0.5).toFixed(3)}, 0.8c leans {leanAt(0.8).toFixed(3)} and 0.9c leans {leanAt(0.9).toFixed(3)}. The lean of the block&rsquo;s own line is{' '}
+            <strong>the block&rsquo;s speed as a fraction of c</strong>. At {result.velocity}c the two events are {rise.toFixed(3)} s apart in time and {across.toFixed(3)} light-second apart in position, and{' '}
+            {rise.toFixed(3)} &divide; {across.toFixed(3)} = {sameMomentLeanFor(diagram).toFixed(3)}. Light goes 1 light-second across for every second up, so a lean of 1 is light&rsquo;s own line: that is why light is the limit. (Our own reading of the numbers above; it is not from a page.)
+          </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>8. A &ldquo;now&rdquo; far away shifts a lot.</strong> A line that leans {leanAt(0.5).toFixed(1)} s per light-second moves &ldquo;the same moment&rdquo; by {nowShiftSeconds(leanAt(0.5), 1).toFixed(1)} s for every
+            light-second of distance. A lean of {leanAt(0.1).toFixed(1)} (a block at 0.1c) moves it by {nowShiftSeconds(leanAt(0.1), 1).toFixed(1)} s for every light-second. In the field guide below you can choose a distance. <strong>An honest limit:</strong>{' '}
+            &ldquo;the same moment&rdquo; for a far-away place is a way of labelling events, not something anyone sees, and nothing changes at the far place when you walk. (This limit is the Stanford Encyclopedia of Philosophy&rsquo;s caution, in our words.)
+          </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>9. Where this question was argued.</strong> In 1966 the physicist Wim Rietdijk and in 1967 the philosopher Hilary Putnam argued that if &ldquo;the same moment&rdquo; depends on how you move, then events in a far-away place can be &ldquo;now&rdquo; for one person and not for
+            another. In 1989 Roger Penrose gave the version often called the Andromeda argument: two people walking past each other on a street (in the Stanford Encyclopedia of Philosophy&rsquo;s version, at 4 km/h) do not agree which of the Andromeda galaxy&rsquo;s events is &ldquo;now&rdquo;.{' '}
+            <strong>Philosophers and physicists still argue about what it shows, and this page does not settle it.</strong> (The attribution is from the Stanford Encyclopedia of Philosophy and Wikipedia; we did not read the papers or Penrose&rsquo;s book. The last sentence is our own.)
+          </p>
+          <p style={{ marginBottom: '0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>10. What this page did not show.</strong> We drew the block&rsquo;s &ldquo;same moment&rdquo; line through one pair of events. How the block&rsquo;s own <em>time</em> line leans the other way is &ldquo;The Block&rsquo;s Own Axes&rdquo;. How a flash spreading in every direction splits the diagram
+            into past, future and &ldquo;elsewhere&rdquo; is &ldquo;Light Cones&rdquo; (Spacetime Geometry).
+          </p>
         </div>
-      )}
-    </div>
   )
 }

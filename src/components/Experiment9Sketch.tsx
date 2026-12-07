@@ -84,6 +84,14 @@ function Panel({ centre, title, sketch, note }: { centre: number; title: string;
 
 export function LevelLineSketch() {
   const sketch = levelLineSketchFor()
+  // Every figure in the words below comes from the sketch's own points (levelLineSketchFor), so the text can never disagree with the drawing.
+  const f1 = (n: number) => n.toFixed(1)
+  const levelTime = sketch.level.points[0].time
+  const lowTime = sketch.leaning.points[0].time
+  const highTime = sketch.leaning.points[1].time
+  const across = sketch.level.points[1].position - sketch.level.points[0].position
+  const rise = highTime - lowTime
+  const leanText = sketch.leaning.lean.toFixed(2)
   return (
     <div style={{ margin: '0.75rem 0 1rem' }}>
       <p style={{ margin: '0 0 0.5rem', fontWeight: 'bold' }}>What a level line means (a sketch, not the real diagram)</p>
@@ -93,7 +101,7 @@ export function LevelLineSketch() {
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         style={svgStyle}
         role="img"
-        aria-label="A sketch with two pictures. On the left, two dots at the same height, 0.3 seconds, joined by a level line: the same moment. On the right, two dots at different heights, 0.2 and 0.3 seconds, joined by a leaning line: different moments."
+        aria-label={`A sketch with two pictures. On the left, two dots at the same height, ${f1(levelTime)} seconds, joined by a level line: the same moment. On the right, two dots at different heights, ${f1(lowTime)} and ${f1(highTime)} seconds, joined by a leaning line: different moments.`}
       >
         <Panel centre={PANEL_CENTRES[0]} title="A LEVEL LINE" sketch={sketch.level} note="same height: the same moment" />
         <Panel centre={PANEL_CENTRES[1]} title="A LEANING LINE" sketch={sketch.leaning} note="different heights: different moments" />
@@ -118,9 +126,9 @@ export function LevelLineSketch() {
           </li>
         </ul>
         <p style={{ margin: '0 0 0.75rem' }}>
-          <strong>A worked moment.</strong> On the left both dots are at 0.3 s, so the line rises 0.3 − 0.3 = 0 s over 0.4 light-second
-          across: it leans 0 ÷ 0.4 = 0. On the right the dots are at 0.2 s and 0.3 s, so the line rises 0.1 s over the same 0.4
-          light-second: it leans 0.1 ÷ 0.4 = 0.25 s for every light-second.
+          <strong>A worked moment.</strong> On the left both dots are at {f1(levelTime)} s, so the line rises {f1(levelTime)} − {f1(levelTime)} = 0 s over {f1(across)}{' '}
+          light-second across: it leans 0 ÷ {f1(across)} = 0. On the right the dots are at {f1(lowTime)} s and {f1(highTime)} s, so the line rises{' '}
+          {f1(rise)} s over the same {f1(across)} light-second: it leans {f1(rise)} ÷ {f1(across)} = {leanText} s for every light-second.
         </p>
         <p style={{ margin: '0 0 0.25rem' }}>
           <strong>What to look for</strong>
@@ -129,13 +137,13 @@ export function LevelLineSketch() {
           items={[
             {
               look: 'the two dots on the left and the level line between them.',
-              means: 'both happen at 0.3 s, at the same moment, according to the lab.',
+              means: `both happen at ${f1(levelTime)} s, at the same moment, according to the lab.`,
               matters: 'any level line on a diagram joins events that are at the same moment for the lab.',
             },
             {
               look: 'the two dots on the right and the leaning line between them.',
-              means: 'one is at 0.2 s and the other at 0.3 s, 0.1 s apart, so the lab says they happen at different moments.',
-              matters: 'a line that leans joins events at different moments, according to the lab. The lean, 0.25, says how much the time changes for each light-second across.',
+              means: `one is at ${f1(lowTime)} s and the other at ${f1(highTime)} s, ${f1(rise)} s apart, so the lab says they happen at different moments.`,
+              matters: `a line that leans joins events at different moments, according to the lab. The lean, ${leanText}, says how much the time changes for each light-second across.`,
             },
           ]}
         />

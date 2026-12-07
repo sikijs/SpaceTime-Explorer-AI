@@ -1,8 +1,12 @@
 import { sameMomentLeanFor, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
 import type { SpacetimeDiagramData } from '../physics/spacetimeDiagramView'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
+import { lightSecondsToRoundedKm } from '../physics/relativityOfSimultaneityExperiment'
 import { CaptionBox } from './Experiment6Pictures'
 import { LookForList } from './WideBinariesExperiment'
+
+// A distance in light-seconds as kilometres, from the physics module, so the page types no figure of its own (Relativity 9, added detail).
+export const KM_TEXT = (lightSeconds: number) => lightSecondsToRoundedKm(lightSeconds).toLocaleString('en-US')
 
 // Relativity of Time and Motion, Experiment 9: the captions of the diagram (the diagram itself is the one of Experiment 8, drawn by
 // SpacetimeDiagram in Experiment8Pictures.tsx with two more lines). Audited to the newer rules (docs/audit/
@@ -25,7 +29,7 @@ export function DiagramCaption9({ speedLabel, part }: { speedLabel: string; part
         <li>
           <strong>The picture.</strong> A spacetime diagram of one flash and one block {part === 1 ? `moving at ${speedLabel}` : 'at the speed you chose'}:
           the one from &ldquo;Drawing Spacetime&rdquo;. <strong>Position</strong> runs across, in light-seconds (a light-second is the
-          distance light travels in one second, about 300,000 km). <strong>Time</strong> runs up, in seconds, from the moment the flash was
+          distance light travels in one second, about {KM_TEXT(1)} km). <strong>Time</strong> runs up, in seconds, from the moment the flash was
           released. Both axes use the same scale, so no line&rsquo;s lean is stretched.
         </li>
         <li>
