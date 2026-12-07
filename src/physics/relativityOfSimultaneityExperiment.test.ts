@@ -10,6 +10,12 @@ import {
   orderMarkerTarget,
   PART1_STRIP_SCALE_END,
   PART2_STRIP_SCALE_END,
+  LIGHT_SECOND_KM,
+  SPEED_OF_LIGHT_METRES_PER_SECOND,
+  lightDistanceMetres,
+  restLengthKm,
+  simultaneityForBlock,
+  wallSnapshots,
 } from './relativityOfSimultaneityExperiment'
 import type { OrderChoice } from './relativityOfSimultaneityExperiment'
 import { runLengthContractionExperiment, REST_LENGTH } from './lengthContractionExperiment'
@@ -247,5 +253,97 @@ describe('the strip of event times and the guesses (audit update)', () => {
     expect(Object.keys(m).some((k) => /score|right|wrong|correct/i.test(k))).toBe(false)
     // At 0c both rows put the two arrivals together.
     expect(markGuesses(runSimultaneityExperiment(0), 'same', 'agree').rowsAgree).toBe(true)
+  })
+})
+
+describe('Relativity of Simultaneity, added detail', () => {
+  it('the light-second is 299,792.458 km and half of it, the rest length, is about 150,000 km', () => {
+    expect(SPEED_OF_LIGHT_METRES_PER_SECOND).toBe(299792458)
+    expect(LIGHT_SECOND_KM).toBeCloseTo(299792.458, 6)
+    expect(restLengthKm()).toBeCloseTo(149896.229, 3)
+    expect(Math.round(restLengthKm() / 1000) * 1000).toBe(150000)
+  })
+
+  it('light goes about 62 metres in the 207.4 ns of Ashby\'s one trip round the equator', () => {
+    expect(lightDistanceMetres(207.4e-9)).toBeCloseTo(62.177, 3)
+    expect(lightDistanceMetres(0)).toBe(0)
+    expect(lightDistanceMetres(1)).toBe(299792458)
+    expect(() => lightDistanceMetres(-1)).toThrow(RangeError)
+    expect(() => lightDistanceMetres(Number.NaN)).toThrow(RangeError)
+    expect(() => lightDistanceMetres(Infinity)).toThrow(RangeError)
+  })
+
+  it('for the page\'s own block the scaled run is the existing run', () => {
+    const own = REST_LENGTH * SPEED_OF_LIGHT_METRES_PER_SECOND
+    for (const v of [0, 0.1, 0.5, 0.9]) {
+      const run = runSimultaneityExperiment(v)
+      const b = simultaneityForBlock(own, v)
+      expect(b.backEventSeconds).toBeCloseTo(run.backEventLabTime, 12)
+      expect(b.frontEventSeconds).toBeCloseTo(run.frontEventLabTime, 12)
+      expect(b.gapSeconds).toBeCloseTo(run.labTimeGap, 12)
+      expect(b.labLengthMetres).toBeCloseTo(run.labLength * SPEED_OF_LIGHT_METRES_PER_SECOND, 3)
+    }
+    expect(simultaneityForBlock(own, 0.5).gapSeconds).toBeCloseTo(0.28868, 5)
+  })
+
+  it('a 1-metre stick at 0.5c has a gap of about 1.926 ns, a 20-metre car 38.52 ns, and the stick at 0.9c 6.887 ns', () => {
+    expect(simultaneityForBlock(1, 0.5).gapSeconds * 1e9).toBeCloseTo(1.92583, 4)
+    expect(simultaneityForBlock(20, 0.5).gapSeconds * 1e9).toBeCloseTo(38.51667, 4)
+    expect(simultaneityForBlock(1, 0.9).gapSeconds * 1e9).toBeCloseTo(6.88724, 4)
+  })
+
+  it('the gap equals L0 x v / sqrt(1 - v^2) / c, is zero at rest and grows with speed and with length', () => {
+    for (const [len, v] of [[1, 0.3], [20, 0.5], [1e6, 0.8]] as const) {
+      const expected = (len * v) / Math.sqrt(1 - v * v) / SPEED_OF_LIGHT_METRES_PER_SECOND
+      expect(simultaneityForBlock(len, v).gapSeconds).toBeCloseTo(expected, 15)
+    }
+    expect(simultaneityForBlock(20, 0).gapSeconds).toBe(0)
+    expect(simultaneityForBlock(20, 0.2).gapSeconds).toBeLessThan(simultaneityForBlock(20, 0.5).gapSeconds)
+    expect(simultaneityForBlock(20, 0.5).gapSeconds).toBeLessThan(simultaneityForBlock(40, 0.5).gapSeconds)
+    expect(simultaneityForBlock(40, 0.5).gapSeconds).toBeCloseTo(2 * simultaneityForBlock(20, 0.5).gapSeconds, 15)
+  })
+
+  it('the lab length is the shorter length, and the back end is always reached first', () => {
+    const b = simultaneityForBlock(20, 0.6)
+    expect(b.labLengthMetres).toBeCloseTo(16, 9)
+    expect(b.backEventSeconds).toBeLessThan(b.frontEventSeconds)
+    expect(b.gapSeconds).toBeCloseTo(b.frontEventSeconds - b.backEventSeconds, 18)
+  })
+
+  it('a block must have a positive, finite length and a speed from 0 up to but not including c', () => {
+    expect(() => simultaneityForBlock(0, 0.5)).toThrow(RangeError)
+    expect(() => simultaneityForBlock(-1, 0.5)).toThrow(RangeError)
+    expect(() => simultaneityForBlock(Infinity, 0.5)).toThrow(RangeError)
+    expect(() => simultaneityForBlock(Number.NaN, 0.5)).toThrow(RangeError)
+    expect(() => simultaneityForBlock(1, 1)).toThrow(RangeError)
+    expect(() => simultaneityForBlock(1, -0.1)).toThrow(RangeError)
+  })
+
+  it('the three snapshots are the start, the back end reached and the front end reached, from labViewStateAt', () => {
+    const r = runSimultaneityExperiment(0.5)
+    const [start, back, front] = wallSnapshots(r)
+    expect([start.label, back.label, front.label]).toEqual(['start', 'back end reached', 'front end reached'])
+    expect([start.time, back.time, front.time]).toEqual([0, r.backEventLabTime, r.frontEventLabTime])
+    expect(back.time).toBeCloseTo(0.14434, 5)
+    expect(front.time).toBeCloseTo(0.43301, 5)
+    expect(start.state).toEqual(labViewStateAt(r, 0))
+    // At the start the walls are at +-L/2 and nothing has been reached.
+    expect(start.state.backMirrorPosition).toBeCloseTo(-r.labLength / 2, 12)
+    expect(start.state.frontMirrorPosition).toBeCloseTo(r.labLength / 2, 12)
+    expect(start.state.backEventFired || start.state.frontEventFired).toBe(false)
+    // The back wall has moved toward the flash by the time it is reached; the flash is on the wall.
+    expect(back.state.backEventFired).toBe(true)
+    expect(back.state.frontEventFired).toBe(false)
+    expect(back.state.leftPulsePosition).toBeCloseTo(back.state.backMirrorPosition, 12)
+    expect(back.state.backMirrorPosition).toBeGreaterThan(start.state.backMirrorPosition)
+    // The right flash is on the front wall at the last snapshot, which is at x = c x t.
+    expect(front.state.frontEventFired).toBe(true)
+    expect(front.state.rightPulsePosition).toBeCloseTo(front.state.frontMirrorPosition, 12)
+    expect(front.state.rightPulsePosition).toBeCloseTo(front.time, 12)
+  })
+
+  it('at 0c the back and front snapshots fall at the same time', () => {
+    const [, back, front] = wallSnapshots(runSimultaneityExperiment(0))
+    expect(back.time).toBe(front.time)
   })
 })

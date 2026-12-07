@@ -198,3 +198,68 @@ export function markGuesses(
     rowsAgree: result.labTimeGap === rodGap,
   }
 }
+
+// ---- Added detail (docs/audit/relativity-of-time-and-motion/07-enrichment-draft-wording.md) ----
+// New numbers for the introduction, the field guide and the tutor's real-use points. The existing run and its results are unchanged.
+
+// The speed of light, exact by the definition of the metre (NIST "Meter"), and the light-second in kilometres.
+export const SPEED_OF_LIGHT_METRES_PER_SECOND = 299_792_458
+export const LIGHT_SECOND_KM = SPEED_OF_LIGHT_METRES_PER_SECOND / 1000
+
+// The block's rest length in kilometres (half a light-second, about 150,000 km), so the page does not type it.
+export function restLengthKm(): number {
+  return REST_LENGTH * LIGHT_SECOND_KM
+}
+
+// How far light goes in a given time, in metres (the 207.4 ns of Ashby's paper is about 62 m of light travel).
+export function lightDistanceMetres(seconds: number): number {
+  if (!(seconds >= 0) || !isFinite(seconds)) {
+    throw new RangeError('The time must be a finite number of seconds >= 0')
+  }
+  return SPEED_OF_LIGHT_METRES_PER_SECOND * seconds
+}
+
+export interface BlockSimultaneity {
+  velocity: number
+  restLengthMetres: number
+  labLengthMetres: number
+  backEventSeconds: number
+  frontEventSeconds: number
+  gapSeconds: number
+}
+
+// The same flash-from-the-middle run for a block of any rest length. Every time in the run is a distance divided by a speed, so the
+// times scale in step with the length: the run for the page's block is scaled by (rest length) / (the page's rest length).
+export function simultaneityForBlock(restLengthMetres: number, velocity: number): BlockSimultaneity {
+  if (!(restLengthMetres > 0) || !isFinite(restLengthMetres)) {
+    throw new RangeError('The rest length must be a finite number of metres > 0')
+  }
+  const run = runSimultaneityExperiment(velocity)
+  const restLengthLightSeconds = restLengthMetres / SPEED_OF_LIGHT_METRES_PER_SECOND
+  const scale = restLengthLightSeconds / run.restLength
+  return {
+    velocity,
+    restLengthMetres,
+    labLengthMetres: run.labLength * scale * SPEED_OF_LIGHT_METRES_PER_SECOND,
+    backEventSeconds: run.backEventLabTime * scale,
+    frontEventSeconds: run.frontEventLabTime * scale,
+    gapSeconds: run.labTimeGap * scale,
+  }
+}
+
+export interface WallSnapshot {
+  label: 'start' | 'back end reached' | 'front end reached'
+  time: number
+  state: SimultaneityViewState
+}
+
+// The three still pictures of the lab's view for "The flash and the two walls": the start, the moment the left flash meets the back
+// end and the moment the right flash reaches the front end. The states come from labViewStateAt, the same as the animation.
+export function wallSnapshots(result: SimultaneityResult): WallSnapshot[] {
+  const times: Array<[WallSnapshot['label'], number]> = [
+    ['start', 0],
+    ['back end reached', result.backEventLabTime],
+    ['front end reached', result.frontEventLabTime],
+  ]
+  return times.map(([label, time]) => ({ label, time, state: labViewStateAt(result, time) }))
+}
