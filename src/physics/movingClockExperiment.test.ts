@@ -6,6 +6,18 @@ import {
   guessPositionOnBars,
   classifyMovingClockGuess,
   timeDilationWorkedNumbers,
+  C_KM_PER_SECOND,
+  KM_PER_MILE,
+  MOON_DISTANCE_KM,
+  REAL_TESTS,
+  SECONDS_PER_YEAR,
+  mphToKmPerSecond,
+  moonTravelSeconds,
+  speedFractionOfC,
+  speedLadder,
+  speedRatioToHalfC,
+  timeLostOver,
+  timeLostPerSecond,
 } from './movingClockExperiment'
 
 describe('Moving Clock Experiment Physics', () => {
@@ -255,3 +267,120 @@ describe('Moving Clock worked numbers (the tutor\'s "Your numbers")', () => {
     expect(() => timeDilationWorkedNumbers(-0.1)).toThrow(RangeError)
   })
 })
+
+describe('the scale of speeds and the effect at everyday speeds (added detail, 2026-12-06)', () => {
+  it('uses the exact speed of light and the exact mile', () => {
+    expect(C_KM_PER_SECOND).toBe(299792.458)
+    expect(KM_PER_MILE).toBe(1.609344)
+    expect(SECONDS_PER_YEAR).toBe(31557600)
+    expect(MOON_DISTANCE_KM).toBe(384400)
+  })
+
+  it('converts miles an hour to kilometres a second', () => {
+    expect(mphToKmPerSecond(600)).toBeCloseTo(0.268224, 6)
+    expect(mphToKmPerSecond(17500)).toBeCloseTo(7.8232, 3)
+    expect(mphToKmPerSecond(430000)).toBeCloseTo(192.2272, 3)
+    expect(mphToKmPerSecond(0)).toBe(0)
+    expect(() => mphToKmPerSecond(-1)).toThrow(RangeError)
+  })
+
+  it('gives a speed as a fraction of c and refuses c or more', () => {
+    expect(speedFractionOfC(C_KM_PER_SECOND / 2)).toBe(0.5)
+    expect(speedFractionOfC(0)).toBe(0)
+    expect(() => speedFractionOfC(C_KM_PER_SECOND)).toThrow(RangeError)
+    expect(() => speedFractionOfC(-1)).toThrow(RangeError)
+  })
+
+  it('says how many times faster half the speed of light is', () => {
+    expect(speedRatioToHalfC(0.5 * C_KM_PER_SECOND)).toBe(1)
+    expect(speedRatioToHalfC(mphToKmPerSecond(430000))).toBeCloseTo(779.8, 0)
+    expect(speedRatioToHalfC(mphToKmPerSecond(17500))).toBeCloseTo(19161, -1)
+    expect(speedRatioToHalfC(mphToKmPerSecond(600))).toBeCloseTo(558830, -2)
+    expect(() => speedRatioToHalfC(0)).toThrow(RangeError)
+  })
+
+  it('the ladder lists four real speeds, slowest first, each slower than half c, with sources', () => {
+    const ladder = speedLadder()
+    expect(ladder.map((r) => r.id)).toEqual(['walking', 'airliner', 'station', 'parker'])
+    for (let i = 1; i < ladder.length; i++) expect(ladder[i].kmPerSecond).toBeGreaterThan(ladder[i - 1].kmPerSecond)
+    expect(ladder.every((r) => r.velocityFractionOfC < 0.5 && r.source.length > 0 && r.timesSlowerThanHalfC > 1)).toBe(true)
+    expect(ladder[3].timesSlowerThanHalfC).toBeCloseTo(779.8, 0)
+    expect(ladder[0].timesSlowerThanHalfC).toBeGreaterThan(1e8)
+  })
+
+  it('the ladder holds each real speed as its page states it, in miles an hour, with the converted kilometres a second', () => {
+    const byId = Object.fromEntries(speedLadder().map((r) => [r.id, r]))
+    expect(byId.walking.milesPerHour).toBe(2.5)
+    expect(byId.airliner.milesPerHour).toBe(600)
+    expect(byId.station.milesPerHour).toBe(17500)
+    expect(byId.parker.milesPerHour).toBe(430000)
+    expect(byId.walking.kmPerSecond).toBeCloseTo(0.0011176, 7)
+    expect(byId.airliner.kmPerSecond).toBeCloseTo(0.268224, 6)
+    expect(byId.station.kmPerSecond).toBeCloseTo(7.8232, 3)
+    expect(byId.parker.kmPerSecond).toBeCloseTo(192.2272, 3)
+    expect(byId.airliner.timesSlowerThanHalfC).toBeCloseTo(558830, -2)
+    expect(byId.station.timesSlowerThanHalfC).toBeCloseTo(19161, -1)
+  })
+
+  it('the time lost per second agrees with the plain formula at ordinary speeds', () => {
+    expect(timeLostPerSecond(0.5)).toBeCloseTo(1 - Math.sqrt(0.75), 14)
+    expect(timeLostPerSecond(0.8)).toBeCloseTo(0.4, 14)
+    expect(timeLostPerSecond(0.5)).toBeCloseTo(runMovingClockExperiment(10, 0.5).timeDifferential / 10, 12)
+    expect(timeLostPerSecond(0)).toBe(0)
+  })
+
+  it('the time lost per second keeps its digits at tiny speeds, where the plain formula loses them', () => {
+    const v = 1e-9
+    expect(timeLostPerSecond(v) / 5e-19).toBeCloseTo(1, 6)
+    const plain = 1 - Math.sqrt(1 - v * v)
+    expect(Math.abs(plain / 5e-19 - 1)).toBeGreaterThan(0.1) // the plain formula is badly wrong here: this is why the stable form exists
+    expect(timeLostPerSecond(1e-6) / 5e-13).toBeCloseTo(1, 6)
+  })
+
+  it('refuses a speed outside 0 <= v < c', () => {
+    expect(() => timeLostPerSecond(1)).toThrow(RangeError)
+    expect(() => timeLostPerSecond(-0.1)).toThrow(RangeError)
+    expect(() => timeLostOver(C_KM_PER_SECOND, 1)).toThrow(RangeError)
+    expect(() => timeLostOver(1, -1)).toThrow(RangeError)
+  })
+
+  it('an airliner at 600 mph for a year falls behind by about 13 millionths of a second', () => {
+    const lost = timeLostOver(mphToKmPerSecond(600), SECONDS_PER_YEAR)
+    expect(lost).toBeCloseTo(1.263e-5, 8)
+    expect(Math.round(lost * 1e6)).toBe(13)
+  })
+
+  it('the space station for a year, and the Parker probe for an hour, fall behind by the module\'s amounts', () => {
+    expect(timeLostOver(mphToKmPerSecond(17500), SECONDS_PER_YEAR)).toBeCloseTo(0.01075, 4)
+    expect(timeLostOver(mphToKmPerSecond(430000), 3600)).toBeCloseTo(7.4e-4, 5)
+  })
+
+  it('the loss grows in step with the time, and a faster clock loses more', () => {
+    expect(timeLostOver(7.8, 20)).toBeCloseTo(2 * timeLostOver(7.8, 10), 15)
+    expect(timeLostOver(192, 10)).toBeGreaterThan(timeLostOver(7.8, 10))
+    expect(timeLostOver(0, 1e9)).toBe(0)
+  })
+
+  it('at half the speed of light the Moon is about 2.56 seconds away', () => {
+    expect(moonTravelSeconds(0.5 * C_KM_PER_SECOND)).toBeCloseTo(2.5645, 3)
+    expect(() => moonTravelSeconds(0)).toThrow(RangeError)
+  })
+
+  it('holds the real-test figures as their pages state them', () => {
+    expect(REAL_TESTS.nistCarMilesPerHour).toBe(20)
+    expect(REAL_TESTS.ringFractionOfC).toBeCloseTo(1 / 3, 12)
+    expect(REAL_TESTS.ringPartsPerBillion).toBe(2.3)
+    expect(REAL_TESTS.muonLifetimeMicroseconds).toBe(2.2)
+    expect(REAL_TESTS.farleyFractionOfC).toBe(0.9994)
+    expect(REAL_TESTS.farleyPercent).toBe(0.1)
+  })
+
+  it('does not change the moving-clock experiment itself', () => {
+    const before = runMovingClockExperiment(10, 0.5)
+    speedLadder()
+    timeLostOver(7.8, 1e6)
+    expect(runMovingClockExperiment(10, 0.5)).toEqual(before)
+    expect(before.movingClockElapsedTime).toBeCloseTo(8.660254, 6)
+  })
+})
+

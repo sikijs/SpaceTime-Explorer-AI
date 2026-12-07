@@ -124,3 +124,90 @@ export function timeDilationWorkedNumbers(velocity: number): TimeDilationWorkedN
   const vSquared = (velocity * velocity) / (SPEED_OF_LIGHT * SPEED_OF_LIGHT)
   return { vSquared, oneMinusVSquared: 1 - vSquared, factor: timeDilationFactorFor(velocity) }
 }
+
+// --- Added detail (2026-12-06): the scale of speeds and the size of the effect at everyday speeds
+// (docs/audit/relativity-of-time-and-motion/03-enrichment-draft-wording.md). Every number the ladder, the tutor points and the field guide
+// quote comes from here (CLAUDE.md §9). ---
+// Sources, fetched 2026-12-06 through a summarising fetch tool: NIST "Meet the Constants" (299,792,458 m/s); NASA Science (Parker Solar Probe,
+// "430,000 miles per hour"); NASA (space station, "17,500 mph"); NASA Glenn (larger airliners "roughly 600 mph"); CDC ("Walking briskly (2.5 miles
+// per hour or faster)", a threshold and not a typical speed); NASA "Voyager 1: What Is a Light-Day" (the Moon 238,855 miles, 384,400 km);
+// NIST news 2010 ("about 20 miles per hour"); arXiv:1409.7951 (about one-third the speed of light, within 2.3 ppb); CERN "History of the Muon"
+// (2.2 µs); CERN Courier (0.9994c, 0.1%). NASA gives miles an hour only: the kilometres are our conversion.
+
+export const C_KM_PER_SECOND = 299792.458
+export const KM_PER_MILE = 1.609344
+export const SECONDS_PER_HOUR = 3600
+export const SECONDS_PER_YEAR = 365.25 * 86400
+export const MOON_DISTANCE_KM = 384400
+
+export function mphToKmPerSecond(milesPerHour: number): number {
+  if (!isFinite(milesPerHour) || milesPerHour < 0) throw new RangeError('The speed must be zero or more miles an hour')
+  return (milesPerHour * KM_PER_MILE) / SECONDS_PER_HOUR
+}
+
+// A speed in km/s as a fraction of c (0 <= v < c).
+export function speedFractionOfC(kmPerSecond: number): number {
+  if (!isFinite(kmPerSecond) || kmPerSecond < 0 || kmPerSecond >= C_KM_PER_SECOND) throw new RangeError('The speed must satisfy 0 <= v < c')
+  return kmPerSecond / C_KM_PER_SECOND
+}
+
+// How many times faster half the speed of light is than the given speed.
+export function speedRatioToHalfC(kmPerSecond: number): number {
+  if (!isFinite(kmPerSecond) || kmPerSecond <= 0) throw new RangeError('The speed must be greater than 0')
+  return (0.5 * C_KM_PER_SECOND) / kmPerSecond
+}
+
+// Seconds a moving clock falls behind per second of lab time: 1 - sqrt(1 - v^2). Written as v^2 / (1 + sqrt(1 - v^2)), which is exactly the same
+// but keeps its digits for tiny speeds, where 1 - sqrt(1 - v^2) loses them all.
+export function timeLostPerSecond(velocityFractionOfC: number): number {
+  const v = velocityFractionOfC
+  if (!(v >= 0 && v < 1)) throw new RangeError('Velocity must satisfy 0 <= v < c')
+  return (v * v) / (1 + Math.sqrt(1 - v * v))
+}
+
+// Seconds a clock moving steadily at the given speed counts less than a clock at rest, over the given lab seconds.
+export function timeLostOver(speedKmPerSecond: number, labSeconds: number): number {
+  if (!isFinite(labSeconds) || labSeconds < 0) throw new RangeError('The time must be zero or more seconds')
+  return timeLostPerSecond(speedFractionOfC(speedKmPerSecond)) * labSeconds
+}
+
+// Seconds for something moving at the given speed to cover the Earth-Moon distance.
+export function moonTravelSeconds(speedKmPerSecond: number): number {
+  if (!isFinite(speedKmPerSecond) || speedKmPerSecond <= 0) throw new RangeError('The speed must be greater than 0')
+  return MOON_DISTANCE_KM / speedKmPerSecond
+}
+
+export interface SpeedRung {
+  id: 'walking' | 'airliner' | 'station' | 'parker'
+  label: string
+  milesPerHour: number
+  source: string
+  kmPerSecond: number
+  velocityFractionOfC: number
+  timesSlowerThanHalfC: number
+}
+
+const RUNGS = [
+  { id: 'walking', label: 'Brisk walking (CDC threshold)', milesPerHour: 2.5, source: 'CDC, "How to Measure Physical Activity Intensity" (a threshold for brisk walking, not a typical speed)' },
+  { id: 'airliner', label: 'A large airliner, roughly', milesPerHour: 600, source: 'NASA Glenn, "Is a Mach 4 Passenger Jet Possible?"' },
+  { id: 'station', label: 'The International Space Station', milesPerHour: 17500, source: 'NASA, "What Is the International Space Station?"' },
+  { id: 'parker', label: "Parker Solar Probe's record pass", milesPerHour: 430000, source: 'NASA Science, "NASA\'s Parker Solar Probe Makes History With Closest Pass to Sun"' },
+] as const
+
+// The ladder of real speeds, slowest first, each with its km/s, its fraction of c and how many times slower it is than half the speed of light.
+export function speedLadder(): SpeedRung[] {
+  return RUNGS.map((r) => {
+    const kmPerSecond = mphToKmPerSecond(r.milesPerHour)
+    return { ...r, kmPerSecond, velocityFractionOfC: speedFractionOfC(kmPerSecond), timesSlowerThanHalfC: speedRatioToHalfC(kmPerSecond) }
+  })
+}
+
+// The real tests the tutor names, as their pages state them (never to be ranked by number alone).
+export const REAL_TESTS = {
+  nistCarMilesPerHour: 20,
+  ringFractionOfC: 1 / 3,
+  ringPartsPerBillion: 2.3,
+  muonLifetimeMicroseconds: 2.2,
+  farleyFractionOfC: 0.9994,
+  farleyPercent: 0.1,
+} as const
