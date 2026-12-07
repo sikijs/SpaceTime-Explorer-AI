@@ -6,6 +6,8 @@ import type { LengthChoice } from '../physics/lengthContractionExperiment'
 import { Experiment6, PART_LEADS, Part3Results, RunsSoFarLine } from './Experiment6'
 import { BarsCaption, GapBars, PanelsCaption, ThreeClockPanels } from './Experiment6Pictures'
 import { Experiment6Explanation, Experiment6Tutor } from './Experiment6Tutor'
+import { LengthHook, TimeTellsDistanceDrawing } from './LengthIntroPictures'
+import { HowMuchShorter, LengthFieldGuide, LengthGoingFurther, plainLength } from './LengthFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when guesses are given.
 // They do not check how the page looks.
@@ -44,18 +46,23 @@ describe('Relativity 6 renders', () => {
 
   it('the links from the start are the four NASA pages; the Einstein Online page is held back; the 1905 paper is not linked', () => {
     const html = renderToStaticMarkup(createElement(Experiment6, {}))
-    expect(html).toContain('science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space')
-    expect(html).toContain('how_fast_is_the_speed.htm')
-    expect(html).toContain('spaceplace.nasa.gov/time-travel/en/')
-    expect(html).toContain('pwg.gsfc.nasa.gov/stargaze/Lframes1.htm')
-    expect(html).not.toContain('einstein-online.info')
+    for (const href of ['science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way', 'how_fast_is_the_speed.htm', 'nist.gov/si-redefinition/meter', 'grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive', 'spaceplace.nasa.gov/time-travel/en/', 'einstein-online.info/en/explandict/inertial-observer']) {
+      expect(html).toContain(href)
+    }
+    // dropped or replaced, and held back until the tutor
+    expect(html).not.toContain('pwg.gsfc.nasa.gov/stargaze')
+    expect(html).not.toContain('our-milky-way-galaxy-how-big-is-space')
+    for (const held of ['einstein-online.info/en/?p=6554', 'home.cern', 'bnl.gov']) expect(html).not.toContain(held)
+    expect(html).toContain('Read on 7 December 2026')
+    expect(html).not.toContain('Checked on 9 November 2026')
+    expect(html).toContain('more technical')
     expect(html).not.toContain('onlinelibrary.wiley.com')
     expect(html).toContain('target="_blank"')
   })
 
   it('the introduction uses the chapters\' titles, adds the statement about guesses, and does not hand over the answers', () => {
     const html = renderToStaticMarkup(createElement(Experiment6, {}))
-    for (const text of ['Why time dilation happens', 'A moving clock', 'Two clocks at rest', 'Your guesses and the real pictures.', 'a marker only', 'mirrors only 15 cm apart', 'imagined']) {
+    for (const text of ['Why time dilation happens', 'A moving clock', 'Two clocks at rest', 'Your guesses and the real pictures.', 'a marker only', 'only 15 centimetres apart', 'about a billion times a second', 'imagined']) {
       expect(html).toContain(text)
     }
     expect(html).not.toContain('Experiment 4')
@@ -528,7 +535,7 @@ describe('Relativity 6 tutor leads with length and uses light as a tape measure'
 
   it('the explanation is in length order: what we found, how, what fits, by how much, a name, only along the motion', () => {
     const h = explanation()
-    const order = ['1. What we found.', '2. How we found it: light as a tape measure.', '3. What fits.', '4. By how much.', '5. A name.', '6. Only along the motion.', '7. Two things to remember.', 'Your guesses, marked.', 'Try it in Part 2.']
+    const order = ['1. What we found.', '2. How we found it: light as a tape measure.', '3. What fits.', '4. By how much.', '5. A name.', '6. Only along the motion.', '7. Two things to remember.', 'Your guesses, marked.', 'Try it in Part 2.', '8. Do real machines treat things as shorter?', '9. What this page did not show.']
     const at = order.map((t) => h.indexOf(t))
     expect(at.every((i) => i > -1)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
@@ -606,3 +613,89 @@ describe('Part 2: the "Runs so far" lines', () => {
   })
 })
 
+
+// Added detail (2026-12-07): the hook, the "How time tells a distance" drawing, the new links and words, the line-by-line fixes, the tutor's new points,
+// "Going further" and the field guide. Draft wording: docs/audit/relativity-of-time-and-motion/06-enrichment-draft-wording.md.
+describe('Relativity 6 added detail renders', () => {
+  const page = renderToStaticMarkup(createElement(Experiment6, {}))
+  const clean = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
+
+  it('the hook comes first, quotes NIST, and does not say the clock is shorter', () => {
+    const hook = renderToStaticMarkup(createElement(LengthHook))
+    for (const text of ['Your ruler is made of light.', '1/299,792,458 of a second', 'NIST says', 'a stopwatch and the speed of light', 'But what if the thing you are measuring is moving?', 'You will guess.']) expect(hook).toContain(text)
+    for (const spoiler of ['shorter', '0.433', 'contract', 'time dilation', '1.155']) expect(hook).not.toContain(spoiler)
+    expect(page.indexOf('Your ruler is made of light.')).toBeLessThan(page.indexOf('The question.'))
+  })
+
+  it('before the run the page has none of the answers, the after-tutor words, the guide or the real-machine pages', () => {
+    for (const text of ['0.433', 'Lorentz', 'Collider', 'Nucleus', 'How much shorter?', 'Going further', 'pancake']) expect(page).not.toContain(text)
+  })
+
+  it('the drawing has the three rows with the module\'s numbers, a green clock row, nothing white, and the full caption', () => {
+    const html = clean(renderToStaticMarkup(createElement(TimeTellsDistanceDrawing)))
+    for (const text of ['An echo from a cliff', 'A walk along a', 'Light across our clock,', '2 s × 340 metres every second = 680 metres there and back; half of that: 340 metres', '12 s × 1 metre every second = 12 metres', '0.5 s × 1 light-second every second = 0.5 light-seconds', 'How to read this drawing.', 'A worked moment.', 'What to look for:', 'Look at', 'What it means', 'Why it matters', 'Where the real picture comes from.', 'about 761 miles an hour', 'about 340.2 metres every second', 'converted to metres by us', 'imagined']) {
+      expect(html).toContain(text)
+    }
+    expect(html).toContain('#34d399')
+    expect(html).not.toContain('#ffffff')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('Step 2 and Step 3 carry the line-by-line fixes R1, R2, R3 and R6', () => {
+    expect(clean(page)).toContain('Einstein Online’s example')
+    expect(page).toContain('shows four sizes')
+    expect(page).toContain('(150,000 km) long')
+    expect(page).toContain('which is about 340')
+    expect(page).toContain('the conversion is ours')
+    expect(page).toContain('the next chapter')
+    expect(page).toContain('At the same time')
+  })
+
+  it('the words box has Metre and Speed of sound before the run, and the three after-run words only after the tutor', () => {
+    for (const text of ['Metre', '299,792,458 metres', 'Speed of sound', 'metre, speed of sound, length (of the clock)']) expect(page).toContain(text)
+  })
+
+  it('the explanation has points 8 and 9 with the module\'s sum, the CERN and Brookhaven quotes, the muon pointer and the right chapter titles', () => {
+    const run = runLengthContractionExperiment(0.5)
+    const html = clean(renderToStaticMarkup(createElement(Experiment6Explanation, { run, predictionChoice: 'shorter', prediction: 0.433 })))
+    for (const text of ['Lorentz-contracted by factors of up to 2,500', 'flat pancake', '0.40 millimetres for every metre', 'contracted along the beam direction', 'How long does a muon live?', 'nobody holds a ruler to a nucleus', 'At the same time… for whom?', 'What does a fast cube look like?', 'physicists describe real machines in these terms; see point 8']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('Rotated, not squashed')
+    expect(html).not.toContain('Do fast muons')
+  })
+
+  it('Going further lists three pages and says what was not found or read', () => {
+    const html = renderToStaticMarkup(createElement(LengthGoingFurther))
+    for (const href of ['einstein-online.info/en/?p=6554', 'home.cern', 'bnl.gov/newsroom/news.php?a=122119']) expect(html).toContain(href)
+    for (const text of ['read on 7 December 2026', 'How long does a muon live?', 'could not be read', 'only in an image caption']) expect(html.toLowerCase()).toContain(text.toLowerCase())
+    expect(html).toContain('target="_blank"')
+  })
+
+  it('the field guide has four stops, the tool at its starting values, the picture with its credit and licence, and a source note', () => {
+    const html = clean(renderToStaticMarkup(createElement(LengthFieldGuide)))
+    for (const text of ['1. How much shorter?', '2. Real machines', '3. A factor of 2,500, in numbers', '4. Where this goes next', 'star-gold-ion-collision.jpg', 'Image courtesy of Brookhaven National Laboratory', 'CC BY 2.0', 'a credit is required', 'It does <strong>not</strong> show the contraction', 'A <em>computer picture made from measurements</em>', '0.0004', '99.999992 percent', 'nobody holds a ruler to a nucleus', 'About the sources.', 'no direct sighting is claimed']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('NaN')
+    expect(html).not.toContain('<em>photograph</em>')
+  })
+
+  it('the tool shows the same fraction at every length and says so for a bad speed', () => {
+    const html = renderToStaticMarkup(createElement(HowMuchShorter))
+    for (const text of ['Half a light-second', '1,000 kilometres', '0.866c', 'it keeps', 'not a measurement of any real object']) expect(html).toContain(text)
+    expect(html).toContain('0.8660')
+  })
+
+  it('plainLength reads in the right units', () => {
+    expect(plainLength(1)).toBe('1 metre')
+    expect(plainLength(0.001)).toBe('1 millimetre')
+    expect(plainLength(1000)).toBe('1 kilometre')
+    expect(plainLength(2)).toBe('2 metres')
+    expect(plainLength(100)).toBe('100 metres')
+    expect(plainLength(1_000_000)).toBe('1,000 kilometres')
+    expect(plainLength(149_896_229)).toBe('150,000 kilometres')
+    expect(plainLength(0.0004)).toBe('0.4 millimetres')
+    expect(plainLength(0.0000004)).toBe('0.4 micrometres')
+  })
+})

@@ -6,6 +6,7 @@ import { Experiment6Tutor } from './Experiment6Tutor'
 import { BarsCaption, GUESS_COLOR, GapBars, PanelsCaption, ThreeClockPanels } from './Experiment6Pictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
+import { LengthHook, TimeTellsDistanceDrawing } from './LengthIntroPictures'
 
 // Relativity of Time and Motion, Experiment 6, audited to the newer rules (docs/audit/relativity-of-time-and-motion/
 // 06-draft-wording.md, approved by the owner on 2026-11-09): the page in four Parts, labels on the canvas, three mirror-gap bars with
@@ -116,39 +117,41 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 9 November 2026 by a helper (a summary of each page was returned, not its raw text; see the audit's draft
-// wording, section 2). Gaps recorded there: no NASA, ESA or CERN page on length contraction; the 1905 paper not linked (it could not
-// be fetched, and the owner chose to record a gap); no plain official page for the light-second; no real-world evidence (out of
-// scope, specification Decision 10); this page uses no real result, so there is no paper to link.
+// Pages read on 7 December 2026 through helper agents using a summarising fetch tool (docs/audit/relativity-of-time-and-motion/
+// 06-enrichment-draft-wording.md, sections 1 and 4). Gaps recorded there (CLAUDE.md §29 rule 3(c)): a plain NASA or ESA page on length
+// contraction (CERN's news page is a partial answer, linked after the tutor); the NASA crew letter (HTTP 403 twice); the SLAC figure (unreadable);
+// the 1905 paper not linked; no plain official page for the light-second apart from NASA's "light-time" page; this page has no real result of
+// its own, so there is no paper to link. The NASA Stargazers page was dropped: it uses vector algebra and Newton's laws.
 const PLAIN_LINKS = [
   {
-    href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
-    label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
-    what: 'a short, friendly article that says light travels 186,000 miles (300,000 kilometers) every second. (NASA Science, Exoplanet Exploration Program; updated April 2024.)',
+    href: 'https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/',
+    label: 'NASA Science: "How Big is Our Galaxy, the Milky Way?"',
+    what: 'how far light goes in one second, 186,000 miles (300,000 kilometers), and how astronomers use "light-time" to measure distances. (NASA Science; page updated November 2026.)',
   },
   {
     href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm',
     label: 'NASA Glenn: "How \'Fast\' is the Speed of Light?"',
-    what: 'a plain page that says light goes 186,000 miles every second, enough to circle the Earth\'s equator about 7.5 times in one second. It gives miles only and does not use the word "light-second". (NASA Glenn Research Center.)',
+    what: 'a three-sentence page in plain words: light goes 186,000 miles every second, about 7.5 times round the Earth. It gives miles only and does not use the word "light-second". (NASA Glenn Research Center; no date on the page.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meter',
+    label: 'NIST: "Meter"',
+    what: 'how the metre has been defined over the years, and how, in 1983, it was defined from the speed of light. It is a story for general readers. (NIST; updated May 2026.)',
+  },
+  {
+    href: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/speed-of-sound-interactive/',
+    label: 'NASA Glenn: "Speed of Sound Interactive"',
+    what: 'where the echo example\'s speed of sound comes from: about 761 miles an hour on a standard day at sea level. It gives miles an hour and feet a second, not metres, and its calculator did not load for the reader we used. (NASA Glenn Research Center; updated February 2026.)',
   },
   {
     href: 'https://spaceplace.nasa.gov/time-travel/en/',
     label: 'NASA Space Place: "Is Time Travel Possible?"',
-    what: 'a friendly page on how the faster you travel, the slower you experience time, with a clock on an aeroplane. It is about "time travel", not clocks and mirrors, and says nothing about length. (NASA Space Place; updated April 2020.)',
+    what: 'a friendly page on how the faster you travel, the slower you experience time, with a clock on an aeroplane. It is about "time travel", not clocks and mirrors, it says nothing about length, and it already says what Step 5 here keeps as a rule. (NASA Space Place; updated April 2020.)',
   },
   {
-    href: 'https://pwg.gsfc.nasa.gov/stargaze/Lframes1.htm',
-    label: 'NASA ISTP, Stargazers: "Lesson 23: Frames of Reference: The Basics"',
-    what: 'a plain explanation of a frame of reference, with rain that looks slanted from a moving car. It is old (2004), it is about everyday motion, and it does not mention light clocks or length. (International Solar Terrestrial Physics, NASA Goddard.)',
-  },
-]
-
-// Held back until the tutor has explained: this page says in so many words that moving things are measured shorter.
-const AFTER_TUTOR_LINKS = [
-  {
-    href: 'https://www.einstein-online.info/en/?p=6554',
-    label: 'Einstein Online: "Elementary Tour, part 3: The relativity of space and time"',
-    what: 'a plain page with no equations that says moving clocks run slower and that a measuring rod whizzing past appears shortened. It is introductory and does not show how long or how short. (Max Planck Institute for Gravitational Physics, Einstein Online.)',
+    href: 'https://www.einstein-online.info/en/explandict/inertial-observer/',
+    label: 'Einstein Online dictionary: "inertial observer" (with "reference frame")',
+    what: 'a more technical page. It gives a short meaning of "reference frame": an object plus a way to say where things are and to measure time relative to it. (Max Planck Institute for Gravitational Physics, Einstein Online.)',
   },
 ]
 
@@ -160,6 +163,8 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Mirror', meaning: 'a flat shiny surface that bounces light back.' },
   { term: 'Light pulse', meaning: 'a very short flash of light.' },
   { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km. Half a light-second is about 150,000 km.' },
+  { term: 'Metre', meaning: 'the unit of length. Since 1983 it has been defined as the distance light travels in 1/299,792,458 of a second (NIST). Worked example: in one second light travels 299,792,458 metres.' },
+  { term: 'Speed of sound', meaning: 'how fast sound travels: about 340 metres every second on a standard day at sea level (NASA Glenn gives about 761 miles an hour).' },
   { term: 'Length (of the clock)', meaning: 'the distance from the back mirror to the front mirror, in light-seconds. This is the number the whole page is about.' },
   { term: 'Rest length', meaning: 'the length of the clock when it stands still: half a light-second.' },
   { term: 'Length measured by light', meaning: 'a length found from how long a pulse of light takes to cross it, because light’s speed in the lab is always c (distance = speed × time). A light-second is such a length.' },
@@ -176,6 +181,13 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Clock’s own reading', meaning: 'the time shown on the moving clock’s own display. It is lab time multiplied by the time dilation factor.' },
   { term: 'What if (imagined)', meaning: 'drawn in violet and labelled “imagined”. It is something we picture to see what would change; no instrument measured it.' },
   { term: 'Formula, distance = speed × time', meaning: 'the introduction and the results use it for each trip of the pulse (or, turned round, time = distance ÷ speed). Worked example from this page: light goes at 1 light-second every second, so to cover 0.5 light-second it needs 0.5 ÷ 1 = 0.5 second. (The formulas for the trips in a moving clock and for the length of the clock are not given here, because they would give away what you are asked to predict.)' },
+]
+
+// Added only after the tutor has explained: they describe real machines, which would give away what the learner is asked to guess.
+const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  { term: 'Lorentz contraction', meaning: 'another name physicists use for length contraction (CERN’s news page says nuclei are “Lorentz-contracted”).' },
+  { term: 'Collider', meaning: 'a machine that sends two beams of tiny particles into each other. (Our own plain words.)' },
+  { term: 'Nucleus', meaning: 'the tiny core of an atom. (Our own plain words.)' },
 ]
 
 const paragraph = { marginTop: 0, marginBottom: '0.75rem' } as const
@@ -510,6 +522,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <LengthHook />
           <p style={paragraph}>
             <strong>The question.</strong> Does a moving thing change length? We will look at one thing, a clock made of light, and
             ask: <strong>as seen from the lab, how long is it when it is moving along its own length, compared with when it stands
@@ -532,9 +545,9 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
             <strong>Step 2: the length of the clock standing still.</strong> Light travels about 300,000 km in one second. The distance
             light travels in one second has a name: a <strong>light-second</strong>. We make the clock{' '}
             <strong>half a light-second long</strong>, about {(REST_LENGTH * 300000).toLocaleString('en-US')} km. So light needs half a
-            second to go from one mirror to the other, and one second for a whole tick. Real light clocks are much smaller: with the
-            mirrors only 15 cm apart, a clock would tick about a billion times a second. We use a giant clock so that the numbers are
-            easy to read. <strong>This standing-still length, {REST_LENGTH.toFixed(3)} light-seconds, is the length we compare the
+            second to go from one mirror to the other, and one second for a whole tick. A smaller clock ticks faster: Einstein
+            Online&rsquo;s example, with the mirrors only 15 centimetres apart, ticks about a billion times a second (&ldquo;Why time
+            dilation happens&rdquo; shows four sizes). We use a giant clock so that the numbers are easy to read. <strong>This standing-still length, {REST_LENGTH.toFixed(3)} light-seconds, is the length we compare the
             moving clock with.</strong>
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
@@ -545,7 +558,8 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
           <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
             <li>
               <strong>An echo.</strong> You shout towards a cliff and hear the echo 2 seconds later. Sound travels about 340 metres every
-              second, and the sound went there and back, so it travelled 2 &times; 340 = 680 metres in all. The cliff is half of that,{' '}
+              second (NASA Glenn says the speed of sound is about 761 miles an hour on a standard day at sea level, which is about 340
+              metres a second; the conversion is ours), and the sound went there and back, so it travelled 2 &times; 340 = 680 metres in all. The cliff is half of that,{' '}
               <strong>340 metres</strong> away. You measured a distance with a stopwatch.
             </li>
             <li>
@@ -568,6 +582,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
             light-seconds</strong>. That is why we call the clock half a light-second long.{' '}
             <strong>A light-second is simply a length measured by light&rsquo;s travel.</strong>
           </p>
+          <TimeTellsDistanceDrawing />
           <p style={paragraph}>
             <strong>Now the moving clock.</strong> We use the same idea: <strong>we time the pulse, and the time tells us the
             length.</strong> There is one extra thing to allow for. The mirrors are moving while the pulse is in flight (Step 4 explains
@@ -670,7 +685,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
           </p>
           <p style={paragraph}>
             <strong>Step 6: how we find the length.</strong> We cannot lay a ruler along a clock that is speeding past, and measuring a
-            moving length directly needs an idea from a later chapter. So here we find the length with light, as in Step 3. We know how
+            moving length directly needs an idea from the next chapter, &ldquo;At the same time&hellip; for whom?&rdquo;. So here we find the length with light, as in Step 3. We know how
             long one tick of the moving clock must take (Step 5), and we know that each length of the clock gives its own tick (Steps 3
             and 4). So <strong>we ask: what length must the moving clock have, as seen from the lab, for its tick to take exactly that
             long?</strong> That length is the answer to the question of this page. We will compare it with the standing-still length,
@@ -741,7 +756,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain meaning:
-            light clock, tick, mirror, light pulse, light-second, length (of the clock), length measured by light, rest length, as seen
+            light clock, tick, mirror, light pulse, light-second, metre, speed of sound, length (of the clock), length measured by light, rest length, as seen
             from the lab, lab, lab seconds, lab time, reference frame, at rest, moving, along its own length, c, time dilation, time
             dilation factor, clock&rsquo;s own reading, &ldquo;what if&rdquo; (imagined), and the one formula used here, distance =
             speed &times; time.
@@ -773,13 +788,13 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
           </ul>
         </div>
 
-        <ReferencePanel entries={REFERENCE_ENTRIES} />
+        <ReferencePanel entries={explained ? [...REFERENCE_ENTRIES, ...AFTER_RUN_ENTRIES] : REFERENCE_ENTRIES} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 9 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link. One more page appears after the
-            tutor&rsquo;s explanation.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Read on 7 December 2026. The links open in a
+            new tab. This page has no real experimental result of its own, so there is no paper to link. No plain official page defining a \u201clight-second\u201d was found; the first NASA page is the nearest. The last page is the nearest we found for \u201creference frame\u201d and is more technical. More pages appear after the
+            tutor&rsquo;s explanation, because they say that moving things are measured shorter.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (
@@ -873,7 +888,7 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
             from the light-clock geometry, with the pulse chasing the moving front mirror and meeting the moving back mirror, and from
             the rule that the tick must match time dilation. <strong>Imagined for the question:</strong> the violet clock shows what
             would happen if the length stayed the same as at rest. The light clock itself is imagined, a giant clock half a
-            light-second (150,000 km) long, so that the numbers are easy to read. Real light clocks are much smaller. No instrument
+            light-second ({(REST_LENGTH * 300000).toLocaleString('en-US')} km) long, so that the numbers are easy to read. Real light clocks are much smaller. No instrument
             measured these ticks.
           </WhereFrom>
           <PanelsCaption />
@@ -1044,22 +1059,6 @@ export function Experiment6({ onComplete, onTutorComplete }: Experiment6Props) {
               predictionChoice={submitted.choice}
               prediction={submitted.gap}
             />
-            {explained && (
-              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> This page says that moving things are measured
-                  shorter, which is the answer to your first guess, so it was held back until now. Checked on 9 November 2026. The link
-                  opens in a new tab.
-                </p>
-                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
-                  {AFTER_TUTOR_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
       </div>

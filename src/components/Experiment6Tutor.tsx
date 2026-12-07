@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { choiceMarker, lengthBarRows, lengthForTick, markGuess, runLengthContractionExperiment } from '../physics/lengthContractionExperiment'
+import { choiceMarker, contractedLength, lengthBarRows, lengthForTick, markGuess, runLengthContractionExperiment } from '../physics/lengthContractionExperiment'
+import { speedForTickFactor } from '../physics/lightClockExperiment'
+import { LengthFieldGuide, LengthGoingFurther } from './LengthFieldGuide'
 import type { LengthContractionResult, LengthChoice } from '../physics/lengthContractionExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -103,7 +105,13 @@ export function Experiment6Tutor({ run, predictionChoice, prediction, onExplaine
         </div>
       )}
 
-      {tutorStep === 'explained' && <Experiment6Explanation run={run} predictionChoice={predictionChoice} prediction={prediction} />}
+      {tutorStep === 'explained' && (
+        <>
+          <Experiment6Explanation run={run} predictionChoice={predictionChoice} prediction={prediction} />
+          <LengthGoingFurther />
+          <LengthFieldGuide />
+        </>
+      )}
     </div>
   )
 }
@@ -125,6 +133,9 @@ export function Experiment6Explanation({
   const fast = runLengthContractionExperiment(0.8)
   const fastest = runLengthContractionExperiment(0.9)
   const restRow = lengthBarRows(run)[0]
+  // A factor of 2500 (CERN: "up to 2500"): the fraction of a length that is kept, in millimetres for every metre. Our own sum, from the module.
+  const lhcFactor = 2500
+  const lhcMillimetres = contractedLength(1, speedForTickFactor(lhcFactor)) * 1000
   // The length that gives the tick time dilation gives (the same number as the shorter clock's length).
   const fittingLength = lengthForTick(timeDilationTick, velocity)
   const paragraph = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
@@ -189,7 +200,7 @@ export function Experiment6Explanation({
       <p style={paragraph}>
         <strong>7. Two things to remember.</strong> First, the clock with the same length as at rest is only a "what if". It is not
         something that happens. Second, this argument rests on one assumption: that time dilation works for every clock, however it
-        is turned. This experiment shows what follows from that assumption.
+        is turned (physicists describe real machines in these terms; see point 8). This experiment shows what follows from that assumption.
       </p>
       <p style={paragraph}>
         <strong>Your guesses, marked.</strong> You chose {choiceWording[predictionChoice]}. Time dilation asks for the amber clock,
@@ -200,13 +211,24 @@ export function Experiment6Explanation({
           : `${mark.difference.toFixed(3)} light-seconds ${mark.comparison} than that length.`}{' '}
         There is no score: the white marks only show where your guesses sat beside the real bars.
       </p>
-      <p style={{ ...paragraph, marginBottom: '0' }}>
+      <p style={paragraph}>
         <strong>Try it in Part 2.</strong> Try 0.1c and 0.8c. At 0.1c the amber length is{' '}
         {slow.shorterLength.lengthInLab.toFixed(4)}, hardly shorter than at rest; at 0.8c it is{' '}
         {fast.shorterLength.lengthInLab.toFixed(3)}. The violet clock&rsquo;s tick grows with speed:{' '}
         {slow.sameLength.tickDuration.toFixed(3)} s at 0.1c, {fast.sameLength.tickDuration.toFixed(3)} s at 0.8c. Try 0.9c: the amber
         length is {fastest.shorterLength.lengthInLab.toFixed(3)}, and one tick of the violet clock takes{' '}
         {fastest.sameLength.tickDuration.toFixed(3)} s.
+      </p>
+      <p style={{ ...paragraph, marginTop: '1rem' }}>
+        <strong>8. Do real machines treat things as shorter?</strong> Physicists describe the fast-moving nuclei in their colliders this way. CERN says the lead nuclei in the Large Hadron Collider &ldquo;are Lorentz-contracted by factors
+        of up to {lhcFactor.toLocaleString('en-US')}, meaning they are &lsquo;squashed&rsquo; into a flat pancake moving at close to the speed of light.&rdquo; A factor of {lhcFactor.toLocaleString('en-US')} means a length shrinks to 1/{lhcFactor.toLocaleString('en-US')} of itself,{' '}
+        {lhcMillimetres.toPrecision(2)} millimetres for every metre. Brookhaven&rsquo;s laboratory shows its colliding nuclei &ldquo;contracted along the beam direction&rdquo;. And in &ldquo;How long does a muon live?&rdquo; (Evidence and Imagination) a
+        muon&rsquo;s own view of the road it travels is shorter. <strong>A limit worth saying:</strong> nobody holds a ruler to a nucleus. These are descriptions of what physicists work out from what they measure, not a measurement of the
+        shortening by itself.
+      </p>
+      <p style={{ ...paragraph, marginBottom: '0' }}>
+        <strong>9. What this page did not show.</strong> We found the shortening by timing light, because a moving length cannot be measured directly yet. Why not, and why two observers can disagree about it, is the next chapter,
+        &ldquo;At the same time&hellip; for whom?&rdquo;. How a very fast object looks to a camera is the question of &ldquo;What does a fast cube look like?&rdquo; (Spacetime Geometry).
       </p>
     </div>
   )
