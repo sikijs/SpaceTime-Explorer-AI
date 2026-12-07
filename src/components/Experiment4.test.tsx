@@ -5,6 +5,8 @@ import { guessPositionOnTickBars, lightClockStateAt, runLightClockExperiment } f
 import { BarsCaption, ClocksAndBarsBox, Experiment4, LightClockPanels, PanelsCaption, TickBars } from './Experiment4'
 import { Experiment4Explanation, Experiment4Tutor } from './Experiment4Tutor'
 import { RightTriangleFigure, TriangleCaption, WhyTimeDilationSection } from './LightClockWhy'
+import { GapLadderDrawing, LightClockHook, NistClockFigure, RealClockSection, oneTickText, ticksPerSecondText } from './LightClockIntroPictures'
+import { BuildALightClock, LightClockFieldGuide, LightClockGoingFurther } from './LightClockFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when a guess is
 // given. They do not check how the page looks.
@@ -38,7 +40,8 @@ describe('Relativity 4 renders', () => {
     const html = renderToStaticMarkup(createElement(Experiment4, {}))
     expect(html.match(/What a light clock is\./g)?.length).toBe(1)
     expect(html).not.toContain('A daily-life picture')
-    expect(html).toContain('mirrors only 15 cm apart')
+    expect(html).toContain('only 15 centimetres apart')
+    expect(html).toContain('about a billion times a second')
     expect(html).toContain('A speed written as 0.5c is half of that.')
     expect(html).toContain('A moving clock')
     expect(html).toContain('Two clocks at rest')
@@ -261,7 +264,7 @@ describe('Relativity 4 renders', () => {
   it('the explanation marks the guess, then gives points 1 to 4 once and in order, with the module\'s numbers', () => {
     for (const g of [1, 1.3, 1.155, 5]) {
       const html = renderToStaticMarkup(createElement(Experiment4Explanation, { velocity: 0.5, prediction: g }))
-      const order = ['Your guess, marked.', '1. Why your guess did not change the clocks.', '2. What the bars show.', '3. Try it in Part 2.', '4. What comes next.']
+      const order = ['Your guess, marked.', '1. Why your guess did not change the clocks.', '2. What the bars show.', '3. Try it in Part 2.', '4. Real clocks tick on light too.', '5. A tick exactly twice as long.', '6. How do we know?', '7. What comes next.']
       let at = -1
       for (const heading of order) {
         const found = html.indexOf(heading)
@@ -282,5 +285,122 @@ describe('Relativity 4 renders', () => {
     expect(wrong).toContain('0.300 seconds more than the rest clock’s 1.000 seconds')
     const right = renderToStaticMarkup(createElement(Experiment4Explanation, { velocity: 0.5, prediction: 1.1547005383792515 }))
     expect(right).toContain('is the same as the 1.155 seconds one tick of the moving clock took')
+  })
+})
+
+// Added detail (2026-12-07): the hook, the size drawing, the NIST photograph, the new links and words, the two wording fixes, the tutor's new
+// points, "Going further" and the field guide. Draft wording: docs/audit/relativity-of-time-and-motion/04-enrichment-draft-wording.md.
+describe('Relativity 4 added detail renders', () => {
+  const page = renderToStaticMarkup(createElement(Experiment4, {}))
+
+  it('the hook comes first, gives nothing away and uses the module\'s sizes', () => {
+    const hook = renderToStaticMarkup(createElement(LightClockHook))
+    expect(hook).toContain('A clock you could watch tick.')
+    expect(hook).toContain('150,000 kilometres')
+    expect(hook).toContain('more than a third of the way to the Moon')
+    expect(hook).toContain('about a billion times every second')
+    for (const spoiler of ['1.155', '0.866', '0.5c', 'runs slow']) expect(hook).not.toContain(spoiler)
+    expect(page.indexOf('A clock you could watch tick.')).toBeLessThan(page.indexOf('The question.'))
+  })
+
+  it('before the run the page does not print the 0.5c answer or the twice-as-long case, and has no field guide or tutor links', () => {
+    expect(page).not.toContain('1.155')
+    expect(page).not.toContain('0.866')
+    expect(page).not.toContain('Build a light clock')
+    expect(page).not.toContain('Going further')
+  })
+
+  it('the size drawing has four labelled clocks, one green, nothing white, and a full caption', () => {
+    const html = renderToStaticMarkup(createElement(GapLadderDrawing))
+    for (const text of ['Half a light-second (about 150,000 km):', 'this experiment', '1,000 km', '1 metre', '15 centimetres', 'about 150 ticks a second', 'about 150 million ticks a second', 'about a billion ticks a second', 'one tick: 1.0 billionths of a second', 'How to read this drawing.', 'A worked moment.', 'What to look for:', 'Look at', 'What it means', 'Why it matters', 'Where the real picture comes from.', '299,792,458', 'imagined']) {
+      expect(html).toContain(text)
+    }
+    expect(html).toContain('#34d399')
+    expect(html).not.toContain('#ffffff')
+    expect(html).not.toContain('London')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the tick-rate and tick-length words read correctly', () => {
+    expect(ticksPerSecondText(1)).toBe('1 tick a second')
+    expect(ticksPerSecondText(149.896)).toBe('about 150 ticks a second')
+    expect(ticksPerSecondText(149_896_229)).toBe('about 150 million ticks a second')
+    expect(ticksPerSecondText(999_308_193)).toBe('about a billion ticks a second')
+    expect(oneTickText(1)).toBe('1 second')
+    expect(oneTickText(1.1547005)).toBe('1.155 seconds')
+    expect(oneTickText(2)).toBe('2 seconds')
+    expect(oneTickText(7.0888)).toBe('7.089 seconds')
+    expect(oneTickText(0.0066713)).toBe('6.7 thousandths of a second')
+    expect(oneTickText(6.67e-9)).toBe('6.7 billionths of a second')
+    expect(oneTickText(1.0007e-9)).toBe('1.0 billionths of a second')
+  })
+
+  it('the real-clock paragraph quotes NIST, shows the photograph with its credit, and says what is ours', () => {
+    const html = renderToStaticMarkup(createElement(RealClockSection))
+    for (const text of ['Is there a real clock like this?', 'over a million billion times per second', '0.00015 millimetres', 'Burrus/NIST', 'nist-ytterbium-lattice-clock.jpg', 'It is <strong>not</strong> a mirror light clock', 'Where the real picture comes from.', 'our own sum']) {
+      expect(html).toContain(text)
+    }
+    expect(renderToStaticMarkup(createElement(NistClockFigure))).toContain('width="1600"')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the links list has the seven pages, each opening in a new tab, with the gaps said', () => {
+    for (const href of ['science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way', 'grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm', 'nist.gov/si-redefinition/meet-constants', 'nist.gov/atomic-clocks/how-do-atomic-clocks-work', 'nist.gov/atomic-clocks/how-atomic-clocks-work/optical-clocks-future-time', 'einstein-online.info/en/spotlight/light-clocks-time-dilation', 'einstein-online.info/en/explandict/inertial-observer']) {
+      expect(page).toContain(href)
+    }
+    expect(page).not.toContain('our-milky-way-galaxy-how-big-is-space')
+    expect(page).not.toContain('Checked on 8 November 2026')
+    expect(page).toContain('Read on 7 December 2026')
+    expect(page).toContain('No plain official page defining')
+    expect(page).toContain('more technical')
+    expect((page.match(/target="_blank"/g) ?? []).length).toBeGreaterThanOrEqual(7)
+  })
+
+  it('the words box has the new entries and the intro names them', () => {
+    for (const text of ['Frequency', 'Ticks per second', 'ticks per second = c ÷ (2 × the gap between the mirrors)', '299,792,458 ÷ 0.3', 'Nanosecond', 'Atomic clock', 'Optical clock', 'frequency, ticks per second, nanosecond, atomic clock, optical clock, time dilation']) {
+      expect(page).toContain(text)
+    }
+  })
+
+  it('the "Why" section has the two approved wording fixes', () => {
+    const why = renderToStaticMarkup(createElement(WhyTimeDilationSection))
+    expect(why).toContain('both trips carrying the flash forward')
+    expect(why).not.toContain('leaning the same way')
+    expect(why).toContain('someone riding with them could tell')
+    expect(why).toContain('without looking outside')
+  })
+
+  it('the explanation has the new points 4 to 6 with the module\'s numbers and the next-chapter note', () => {
+    const html = renderToStaticMarkup(createElement(Experiment4Explanation, { velocity: 0.5, prediction: 1.2 }))
+    for (const text of ['0.00015 millimetres', '√0.75 ≈ 0.866', '0.866c', 'the tick is 2.000 seconds', 'each test confirmed Einstein', 'those tests show <em>that</em>', 'the next chapter looks at why']) {
+      expect(html).toContain(text)
+    }
+  })
+
+  it('Going further lists the five pages and points to the other chapters', () => {
+    const html = renderToStaticMarkup(createElement(LightClockGoingFurther))
+    for (const href of ['putting-einstein-test', 'nist-pair-aluminum-atomic-clocks', 'einstein-online.info/en/spotlight/light-clocks-time-dilation', 'spaceplace.nasa.gov/time-travel', 'esa.int']) {
+      expect(html).toContain(href)
+    }
+    for (const text of ['Read on 7 December 2026'.replace('Read', 'read'), 'How long does a muon live?', 'Real Clocks in Orbit', 'It is advanced']) expect(html).toContain(text)
+    expect(html).toContain('target="_blank"')
+  })
+
+  it('the field guide has four stops, the tool at its starting values, and a source note', () => {
+    const html = renderToStaticMarkup(createElement(LightClockFieldGuide))
+    for (const text of ['1. Build a light clock', '2. Real clocks that tick on light', '3. A tick exactly twice as long', '4. Where this has been tested', 'How to read this drawing.', 'What to look for:', 'Why it matters', 'about a billion ticks a second', '1.155 times', 'These are your own numbers', '0.866', 'about 86.7 percent', 'About the sources.', 'Burrus/NIST']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('#ffffff;color')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the tool shows the same "times longer" at every gap and says so for a bad speed', () => {
+    const html = renderToStaticMarkup(createElement(BuildALightClock))
+    expect(html).toContain('Half a light-second')
+    expect(html).toContain('15 centimetres')
+    expect(html).toContain('0 (standing still)')
+    expect(html).toContain('0.866c')
+    expect(html).toContain('not a measurement of any real clock')
   })
 })

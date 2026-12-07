@@ -250,7 +250,7 @@ export function WhyTimeDilationSection() {
           was when the flash left. The flash has to cover that sideways drift as well as the rise, so it climbs at a slant: up and
           forward, like a ball tossed up on the train and seen from the platform. <strong>On the way down</strong>, the flash heads
           back to the lamp, which is still sliding sideways. So the flash again goes forward as it falls: down and forward. Put the two
-          trips together and the path rises to a peak at the top mirror, then comes down again, both trips leaning the same way
+          trips together and the path rises to a peak at the top mirror, then comes down again, both trips carrying the flash forward
           along the direction of motion. That is an upside-down &ldquo;V&rdquo;. (If the clock stood still, there would be no sideways
           drift, and the two trips would be a straight line up and the same line back down.)
         </p>
@@ -328,7 +328,8 @@ export function WhyTimeDilationSection() {
       <Step title="Step 7. Not only light clocks.">
         <p style={pad}>
           A light clock is just the simplest clock to reason about. If a light clock and some other clock were side by side, they
-          could not disagree, so the other clock must slow down in the same way. (This step goes a little beyond the light clock
+          could not disagree, so the other clock must slow down in the same way. If they could disagree, someone riding with them could tell
+          that they were moving just by comparing the two, without looking outside. (This step goes a little beyond the light clock
           itself; it is the same step the tutor&rsquo;s &ldquo;What this means for a traveller&rdquo; takes.)
         </p>
       </Step>

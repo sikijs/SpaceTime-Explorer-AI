@@ -11,6 +11,7 @@ import {
 import type { LightClockExperimentResult, LightClockState } from '../physics/lightClockExperiment'
 import { Experiment4Tutor } from './Experiment4Tutor'
 import { WhyTimeDilationSection } from './LightClockWhy'
+import { GapLadderDrawing, LightClockHook, RealClockSection } from './LightClockIntroPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
@@ -138,14 +139,39 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 // introduction, that page no longer gives anything away, so it is listed from the start.
 const PLAIN_LINKS = [
   {
-    href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
-    label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
-    what: 'a short, friendly article on how fast light travels, 186,000 miles (300,000 kilometers) every second, and how far it goes in a minute, a year and more. (NASA Science, Exoplanet Exploration Program; updated April 2024.)',
+    href: 'https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/',
+    label: 'NASA Science: "How Big is Our Galaxy, the Milky Way?"',
+    what: 'how far light goes in one second, 186,000 miles (300,000 kilometers), and how astronomers use "light-time" to measure distances. (NASA Science; page updated November 2026.)',
+  },
+  {
+    href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm',
+    label: 'NASA Glenn: "How "Fast" is the Speed of Light?"',
+    what: 'a three-sentence page in plain words: light travels 186,000 miles every second, about 7.5 times round the Earth. (NASA Glenn Research Center; no date on the page.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/meet-constants',
+    label: 'NIST: "Meet the Constants"',
+    what: 'the exact speed of light, 299,792,458 metres every second, and why it is fixed. (NIST; read 6 December 2026.)',
+  },
+  {
+    href: 'https://www.nist.gov/atomic-clocks/how-do-atomic-clocks-work',
+    label: 'NIST: "How do atomic clocks work?"',
+    what: 'what a clock is (a steady beat and something that counts it) and how real atomic clocks tick on light. (NIST; updated August 2026.)',
+  },
+  {
+    href: 'https://www.nist.gov/atomic-clocks/how-atomic-clocks-work/optical-clocks-future-time',
+    label: 'NIST: "Optical Clocks: The Future of Time"',
+    what: 'clocks that tick on visible light, with photographs of real ones. (NIST; updated July 2026.)',
   },
   {
     href: 'https://www.einstein-online.info/en/spotlight/light-clocks-time-dilation/',
     label: 'Einstein Online: "From light clocks to time dilation"',
-    what: 'the same light clock, explained again in plain words with no algebra, including the basic idea (a postulate) that light\'s speed is the same for everyone. (Max Planck Institute for Gravitational Physics, Einstein Online, 2021.)',
+    what: 'the same light clock, explained again in plain words with animations, including the basic idea (a postulate) that light\'s speed is the same for everyone. The animations are the authors\' own, so they are not copied here. (Markus Pössel, Max Planck Institute for Gravitational Physics, Einstein Online, 2021.)',
+  },
+  {
+    href: 'https://www.einstein-online.info/en/explandict/inertial-observer/',
+    label: 'Einstein Online dictionary: "inertial observer" (with "reference frame")',
+    what: 'a more technical page. It gives a short meaning of "reference frame": an object plus a way to say where things are and to measure time relative to it. (Max Planck Institute for Gravitational Physics, Einstein Online.)',
   },
 ]
 
@@ -166,6 +192,11 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Postulate', meaning: 'a starting point that a theory is built on. Light travelling at the same speed for everyone is one of the two postulates of Einstein’s special relativity.' },
   { term: 'Formula', meaning: 'the rule for right triangles: each short side multiplied by itself, added together, equals the long side multiplied by itself. Worked example: 3 × 3 + 4 × 4 = 9 + 16 = 25 = 5 × 5.' },
   { term: 'c', meaning: 'the speed of light, about 300,000 km every second. 0.5c is half of that.' },
+  { term: 'Frequency', meaning: 'how many times a second something repeats. A light clock’s frequency is its ticks every second.' },
+  { term: 'Ticks per second', meaning: 'how many ticks a clock makes in one second. For a light clock, ticks per second = c ÷ (2 × the gap between the mirrors), with c in metres a second and the gap in metres. Worked example: a gap of 0.15 m gives 299,792,458 ÷ 0.3 ≈ 999,000,000, about a billion.' },
+  { term: 'Nanosecond', meaning: 'a billionth of a second.' },
+  { term: 'Atomic clock', meaning: 'a very precise clock whose steady beat is light tuned to the swings of atoms (as NIST describes it).' },
+  { term: 'Optical clock', meaning: 'an atomic clock that uses visible light.' },
   { term: 'Time dilation', meaning: 'the name for a moving clock counting less time than the lab’s clock between the same two events (found in “A moving clock”).' },
 ]
 
@@ -804,10 +835,10 @@ export function Experiment4({ onComplete, onTutorComplete }: Experiment4Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <LightClockHook />
           <p style={paragraph}>
             <strong>The question.</strong> In &ldquo;A moving clock&rdquo;, the moving clock measured less time than the lab clock.
-            This effect is called <strong>time dilation</strong>. But why does it happen? What is going on inside a clock that could
-            make it behave differently when it moves? To find out, we look inside the simplest clock we can build.
+            This effect is called <strong>time dilation</strong>. But why does it happen?
           </p>
           <p style={paragraph}>
             <strong>What a light clock is.</strong> Any steady, repeating process can work as a clock: a heartbeat, a dripping
@@ -819,11 +850,14 @@ export function Experiment4({ onComplete, onTutorComplete }: Experiment4Props) {
             <strong>How far apart are the mirrors?</strong> Light travels about 300,000 km in one second. We place the mirrors about{' '}
             {(MIRROR_SEPARATION * 300000).toLocaleString('en-US')} km apart, which is half of that distance. So light needs half a
             second to get from one mirror to the other, and one second for the whole trip up and back. That means one tick takes
-            exactly {REST_TICK_DURATION} second when the clock is standing still. Real light clocks are much smaller: with the
-            mirrors only 15 cm apart, a clock would tick about a billion times a second. We use a giant clock so that the numbers are
+            exactly {REST_TICK_DURATION} second when the clock is standing still. A smaller clock ticks faster. Einstein
+            Online&rsquo;s example is a clock with its mirrors only 15 centimetres apart: it would tick about once every billionth of a
+            second, about a billion times a second. The drawing below shows four sizes. We use the giant clock so that the numbers are
             easy to read. The distance light travels in one second has a name: a <strong>light-second</strong>. So the mirrors are
             half a light-second apart.
           </p>
+          <GapLadderDrawing />
+          <RealClockSection />
           <WhyTimeDilationSection />
           <p style={paragraph}>
             <strong>What happens.</strong> Two identical light clocks start at the same moment: in both, a flash of light leaves the
@@ -853,7 +887,7 @@ export function Experiment4({ onComplete, onTutorComplete }: Experiment4Props) {
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain meaning:
             light clock, tick, mirror, light pulse, light-second, lab seconds, lab time, reference frame, at rest, moving, sideways, right
-            triangle, diagonal, postulate, formula, c, time dilation.
+            triangle, diagonal, postulate, formula, c, frequency, ticks per second, nanosecond, atomic clock, optical clock, time dilation.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
             <strong>What we assume.</strong>
@@ -886,7 +920,7 @@ export function Experiment4({ onComplete, onTutorComplete }: Experiment4Props) {
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 8 November 2026. The links open in a new tab. This page has no real experimental result, so there is no paper to link.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Read on 7 December 2026 (one on 6 December). The links open in a new tab. This page has no real experimental result of its own, so there is no paper to link. No plain official page defining a \u201clight-second\u201d was found; the first NASA page is the nearest, and the introduction explains the word itself. The last page is the nearest we found for \u201creference frame\u201d and is more technical.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (

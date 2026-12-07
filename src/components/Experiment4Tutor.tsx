@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { guessPositionOnTickBars, halfTripNumbers, runLightClockExperiment } from '../physics/lightClockExperiment'
+import { guessPositionOnTickBars, halfTripNumbers, mirrorGapForTickRate, runLightClockExperiment, speedForTickFactor } from '../physics/lightClockExperiment'
 import { timeDilationWorkedNumbers } from '../physics/movingClockExperiment'
+import { LightClockFieldGuide, LightClockGoingFurther } from './LightClockFieldGuide'
 
 // Relativity of Time and Motion, Experiment 4's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/04-draft-wording.md, section 9). The prompts point to the white YOUR GUESS mark by
@@ -100,7 +101,13 @@ export function Experiment4Tutor({ velocity, prediction, onExplained }: Experime
         </div>
       )}
 
-      {tutorStep === 'explained' && <Experiment4Explanation velocity={velocity} prediction={prediction} />}
+      {tutorStep === 'explained' && (
+        <>
+          <Experiment4Explanation velocity={velocity} prediction={prediction} />
+          <LightClockGoingFurther />
+          <LightClockFieldGuide />
+        </>
+      )}
     </div>
   )
 }
@@ -121,6 +128,10 @@ export function Experiment4Explanation({ velocity, prediction }: { velocity: num
   const slow = runLightClockExperiment(0.1)
   const fast = runLightClockExperiment(0.8)
   const fastest = runLightClockExperiment(0.99)
+  const twiceSpeed = speedForTickFactor(2)
+  const twice = runLightClockExperiment(twiceSpeed)
+  const twiceTrip = halfTripNumbers(twice)
+  const opticalGapMm = mirrorGapForTickRate(1e15) * 1000
 
   return (
     <div>
@@ -202,7 +213,7 @@ export function Experiment4Explanation({ velocity, prediction }: { velocity: num
         &ldquo;Two clocks at rest&rdquo;. As <code>v</code> climbs toward 1 (closer to light speed), <code>v²</code> climbs too, so{' '}
         <code>1 − v²</code> shrinks toward 0 — and so does its square root. That means the factor gets smaller and smaller the faster
         the clock moves, so the moving clock's reading shrinks more and more compared to the lab's. It never quite reaches 0, because{' '}
-        <code>v</code> always stays below 1 — the clock never quite reaches light speed.
+        <code>v</code> always stays below 1 — the clock never quite reaches light speed (the next chapter looks at why).
       </p>
       <p style={textStyle}>
         <strong>Your numbers.</strong> At {velocity}c: first,{' '}
@@ -254,8 +265,25 @@ export function Experiment4Explanation({ velocity, prediction }: { velocity: num
         hardly longer than the rest clock's; at 0.8c it is {fast.movingTickDuration.toFixed(3)} seconds. Try 0.99c: one tick takes{' '}
         {fastest.movingTickDuration.toFixed(3)} seconds.
       </p>
+      <p style={pointStyle}>
+        <strong>4. Real clocks tick on light too.</strong> The mirror clock is imaginary, but the idea is real. NIST says a clock is a steady beat and something that counts it, and in an atomic clock the
+        beat is light: a NIST clock built in 2010 counted a vibration of &ldquo;over a million billion times per second&rdquo;. One tick of that clock is about a millionth of a billionth of a second. A mirror
+        clock with that tick would need mirrors only about {opticalGapMm.toFixed(5)} millimetres apart. We use a giant one so that you can follow a single tick.
+      </p>
+      <p style={pointStyle}>
+        <strong>5. A tick exactly twice as long.</strong> At what speed would a moving clock&rsquo;s tick take twice as long as the rest clock&rsquo;s, a tick of {twice.movingTickDuration.toFixed(0)} seconds? The flash goes up
+        the slant for {(twice.movingTickDuration / 2).toFixed(0)} second, so the slant is {twiceTrip.diagonal.toFixed(0)} light-second long, while the clock rises only {twiceTrip.rise}. So the sideways part is √({twiceTrip.diagonal.toFixed(0)} × {twiceTrip.diagonal.toFixed(0)} −{' '}
+        {twiceTrip.rise} × {twiceTrip.rise}) = √{(twiceTrip.diagonal * twiceTrip.diagonal - twiceTrip.rise * twiceTrip.rise).toFixed(2)} ≈ {twiceTrip.sidewaysHalf.toFixed(3)} light-seconds in that second: the clock moves at {twiceSpeed.toFixed(3)}c. Try{' '}
+        {twiceSpeed.toFixed(3)} as your own speed in Part 2: the tick is {runLightClockExperiment(Number(twiceSpeed.toFixed(3))).movingTickDuration.toFixed(3)} seconds.
+      </p>
+      <p style={pointStyle}>
+        <strong>6. How do we know?</strong> NIST says that clocks on aeroplanes, satellites and skyscrapers have all been compared with clocks on the ground, and that &ldquo;each test confirmed Einstein&rsquo;s
+        predictions that moving clocks tick more slowly than stationary ones&rdquo;. The real tests are described in &ldquo;A moving clock&rdquo;, with the muon in &ldquo;How long does a muon live?&rdquo; (Evidence and
+        Imagination) and clocks in orbit in &ldquo;Real Clocks in Orbit&rdquo; (Gravity and Curved Spacetime). This chapter adds one thing: those tests show <em>that</em> a moving clock counts less; this chapter&rsquo;s
+        light clock shows <em>why</em>.
+      </p>
       <p style={{ ...pointStyle, marginBottom: 0 }}>
-        <strong>4. What comes next.</strong> This experiment showed why a moving clock's ticks are farther apart. In the next chapter,
+        <strong>7. What comes next.</strong> This experiment showed why a moving clock's ticks are farther apart. In the next chapter,
         &ldquo;Why can&rsquo;t light go faster?&rdquo;, you look at the assumption it rested on: that light's speed does not change.
       </p>
     </div>
