@@ -8,10 +8,16 @@ import {
   everydayHalfTripNumbers,
   actualHalfTripNumbers,
   triangleSquaresOf,
+  everydaySpeedExamples,
+  lightExtraFractionOfC,
+  tickCurve,
+  TRAIN_SPEED,
+  THROW_SPEED,
 } from './invariantLightSpeedExperiment'
 import type { RuleChoice } from './invariantLightSpeedExperiment'
 import { lightClockStateAt, runLightClockExperiment } from './lightClockExperiment'
 import { runMovingClockExperiment } from './movingClockExperiment'
+import { SPEED_OF_LIGHT_M_PER_S } from './lightClockExperiment'
 
 const SPEEDS = [0.01, 0.1, 0.3, 0.5, 0.6, 0.8, 0.99]
 
@@ -368,5 +374,78 @@ describe('Marks for the learner\'s guesses and numbers for the tutor', () => {
       expect(end.everydayRule.clockReading).toBeCloseTo(r.restTickDuration, 10)
       expect(end.actualRule.clockReading).toBeCloseTo(r.restTickDuration, 10)
     })
+  })
+})
+
+describe('Invariant Light Speed: everyday speeds and the tick curve (added detail, 2026-12-07)', () => {
+  it('the train examples: 20, 50 and 10 metres every second, and the imagined flash gets 30 more', () => {
+    const rows = everydaySpeedExamples()
+    expect(rows.map((r) => r.id)).toEqual(['standing', 'moving', 'backward', 'light'])
+    expect(rows.map((r) => r.seenOnPlatform)).toEqual([20, 50, 10, 299792488])
+    expect(TRAIN_SPEED).toBe(30)
+    expect(THROW_SPEED).toBe(20)
+  })
+
+  it('a ball thrown backward from a moving train still moves forward, because the train is faster than the throw', () => {
+    const backward = everydaySpeedExamples()[2]
+    expect(backward.throwSpeed).toBe(-20)
+    expect(backward.seenOnPlatform).toBeGreaterThan(0)
+    expect(backward.seenOnPlatform).toBe(backward.trainSpeed + backward.throwSpeed)
+  })
+
+  it('every row is plain addition, and only the light row is imagined', () => {
+    for (const r of everydaySpeedExamples()) expect(r.seenOnPlatform).toBe(r.trainSpeed + r.throwSpeed)
+    expect(everydaySpeedExamples().map((r) => r.imagined)).toEqual([false, false, false, true])
+    expect(everydaySpeedExamples()[3].throwSpeed).toBe(SPEED_OF_LIGHT_M_PER_S)
+  })
+
+  it('30 metres a second is about one part in ten million of the speed of light', () => {
+    expect(lightExtraFractionOfC(30)).toBeCloseTo(1.0007e-7, 10)
+    expect(lightExtraFractionOfC(0)).toBe(0)
+    expect(lightExtraFractionOfC(299792458)).toBe(1)
+    expect(() => lightExtraFractionOfC(-1)).toThrow(RangeError)
+    expect(() => lightExtraFractionOfC(NaN)).toThrow(RangeError)
+  })
+
+  it('the tick curve runs from 0 to 0.99c in equal steps', () => {
+    const c = tickCurve(99)
+    expect(c).toHaveLength(100)
+    expect(c[0].velocity).toBe(0)
+    expect(c[99].velocity).toBeCloseTo(0.99, 12)
+    expect(c[50].velocity).toBeCloseTo(0.5, 12)
+  })
+
+  it('the everyday tick equals the rest tick at every speed, and the actual tick is 1 divided by the square root of 1 minus v squared', () => {
+    for (const p of tickCurve(99)) {
+      expect(p.everydayTick).toBe(p.restTick)
+      expect(p.actualTick).toBeCloseTo(1 / Math.sqrt(1 - p.velocity * p.velocity), 12)
+    }
+  })
+
+  it('every point agrees with the experiment itself', () => {
+    for (const p of tickCurve(33)) {
+      const r = runInvariantLightSpeedExperiment(p.velocity)
+      expect(p.actualTick).toBe(r.actualRule.movingTickDuration)
+      expect(p.everydayTick).toBe(r.everydayRule.movingTickDuration)
+    }
+    const half = tickCurve(99)[50]
+    expect(half.actualTick).toBeCloseTo(1.1547, 4)
+    expect(half.everydayTick).toBe(1)
+  })
+
+  it('the actual tick only grows, and is the same as the rest tick at 0', () => {
+    const c = tickCurve(99)
+    expect(c[0].actualTick).toBe(1)
+    for (let i = 1; i < c.length; i++) expect(c[i].actualTick).toBeGreaterThan(c[i - 1].actualTick)
+  })
+
+  it('the numbers the Part 2 caption quotes: 1.005 at 0.1c and 1.667 at 0.8c', () => {
+    expect(runInvariantLightSpeedExperiment(0.1).actualRule.movingTickDuration.toFixed(3)).toBe('1.005')
+    expect(runInvariantLightSpeedExperiment(0.8).actualRule.movingTickDuration.toFixed(3)).toBe('1.667')
+  })
+
+  it('rejects a bad number of steps', () => {
+    expect(() => tickCurve(0)).toThrow(RangeError)
+    expect(() => tickCurve(2.5)).toThrow(RangeError)
   })
 })

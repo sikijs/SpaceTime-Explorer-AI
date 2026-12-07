@@ -1,5 +1,5 @@
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
-import { pulseHeightAtPhase, runLightClockExperiment } from './lightClockExperiment'
+import { SPEED_OF_LIGHT_M_PER_S, pulseHeightAtPhase, runLightClockExperiment } from './lightClockExperiment'
 
 // Units: distances in light-seconds, times in seconds, velocity as a fraction of c.
 // The moving light clock of Experiment 4 is run under two rules for how light behaves.
@@ -203,4 +203,59 @@ export function triangleSquaresOf(numbers: HalfTripNumbers): TriangleSquares {
   const riseSquared = numbers.rise * numbers.rise
   const sidewaysHalfSquared = numbers.sidewaysHalf * numbers.sidewaysHalf
   return { riseSquared, sidewaysHalfSquared, sum: riseSquared + sidewaysHalfSquared, diagonalSquared: numbers.diagonal * numbers.diagonal }
+}
+
+// ---- Added detail (2026-12-07): the everyday rule at everyday speeds, and both ticks against speed ----
+
+export interface EverydaySpeedExample {
+  id: 'standing' | 'moving' | 'backward' | 'light'
+  trainSpeed: number // metres every second, relative to the platform
+  throwSpeed: number // metres every second, relative to the train (negative = thrown backward)
+  seenOnPlatform: number // metres every second, relative to the platform (the everyday rule: the two simply add)
+  imagined: boolean // true only for the flash of light given the train's speed as well
+}
+
+// The rows of the introduction's "How speeds add in everyday life" drawing. Our own examples: a ball thrown at 20 m/s from a train that is
+// standing, or moving forward at 30 m/s, or thrown backward from it; and, imagined, a flash of light given the train's speed as well.
+// The everyday rule is simple addition. A ball thrown backward at 20 m/s from a train moving forward at 30 m/s still moves forward at 10 m/s.
+export const TRAIN_SPEED = 30
+export const THROW_SPEED = 20
+export function everydaySpeedExamples(): EverydaySpeedExample[] {
+  const add = (train: number, thrown: number) => train + thrown
+  return [
+    { id: 'standing', trainSpeed: 0, throwSpeed: THROW_SPEED, seenOnPlatform: add(0, THROW_SPEED), imagined: false },
+    { id: 'moving', trainSpeed: TRAIN_SPEED, throwSpeed: THROW_SPEED, seenOnPlatform: add(TRAIN_SPEED, THROW_SPEED), imagined: false },
+    { id: 'backward', trainSpeed: TRAIN_SPEED, throwSpeed: -THROW_SPEED, seenOnPlatform: add(TRAIN_SPEED, -THROW_SPEED), imagined: false },
+    { id: 'light', trainSpeed: TRAIN_SPEED, throwSpeed: SPEED_OF_LIGHT_M_PER_S, seenOnPlatform: add(TRAIN_SPEED, SPEED_OF_LIGHT_M_PER_S), imagined: true },
+  ]
+}
+
+// How big the extra speed is beside the speed of light: trainSpeed / c (30 m/s is about one part in ten million).
+export function lightExtraFractionOfC(trainSpeed: number): number {
+  if (!isFinite(trainSpeed) || trainSpeed < 0) {
+    throw new RangeError('The train speed must be a finite number of metres every second, 0 or more')
+  }
+  return trainSpeed / SPEED_OF_LIGHT_M_PER_S
+}
+
+export interface TickCurvePoint {
+  velocity: number
+  restTick: number
+  everydayTick: number
+  actualTick: number
+}
+
+// One tick against the clock's speed, for the field guide's "Two rules, one dial" graph: `steps` equal steps from 0 up to 0.99c.
+export function tickCurve(steps: number): TickCurvePoint[] {
+  if (!Number.isInteger(steps) || steps < 1) {
+    throw new RangeError('The number of steps must be a whole number of at least 1')
+  }
+  const top = 0.99
+  const points: TickCurvePoint[] = []
+  for (let i = 0; i <= steps; i++) {
+    const velocity = (top * i) / steps
+    const r = runInvariantLightSpeedExperiment(velocity)
+    points.push({ velocity, restTick: r.restTickDuration, everydayTick: r.everydayRule.movingTickDuration, actualTick: r.actualRule.movingTickDuration })
+  }
+  return points
 }
