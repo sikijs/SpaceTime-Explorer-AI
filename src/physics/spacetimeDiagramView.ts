@@ -395,3 +395,71 @@ export const LEAN_EXAMPLES: LeanExample[] = [
   { id: 'block', label: 'The block at 0.5c', metresPerSecond: 0.5 * SPEED_OF_LIGHT_METRES_PER_SECOND, source: 'this experiment\'s Part 1' },
   { id: 'light', label: 'Light', metresPerSecond: SPEED_OF_LIGHT_METRES_PER_SECOND, source: 'exact, by the definition of the metre (NIST)' },
 ]
+
+// ---- Added detail (docs/audit/relativity-of-time-and-motion/09-enrichment-draft-wording.md): slices of "now" and how far "now" shifts ----
+
+// One line of "the same moment" in the picture "Slices of 'now'": the block's own line for a speed, through the common event at the origin
+// and drawn out to a given position. The lean comes from the real two-event line of the physics module (sameMomentLeanFor over the
+// Experiment 7 run), not from the speed typed in, so the picture and the page's own results can never disagree.
+export interface NowSlice {
+  velocity: number
+  lean: number
+  points: [WorldlinePoint, WorldlinePoint]
+}
+
+export function nowSlicesFor(velocities: number[], positionMax: number): NowSlice[] {
+  if (!(positionMax > 0) || !isFinite(positionMax)) {
+    throw new RangeError('The drawn width must be a positive, finite number of light-seconds')
+  }
+  return velocities.map((velocity) => {
+    const lean = sameMomentLeanFor(spacetimeDiagramFor(runSimultaneityExperiment(velocity)))
+    return {
+      velocity,
+      lean,
+      points: [
+        { position: 0, time: 0 },
+        { position: positionMax, time: lean * positionMax },
+      ],
+    }
+  })
+}
+
+// How far someone's "now" at a far place moves when they move: the lean of their "same moment" line is their speed as a fraction of c
+// (seconds of time per light-second of distance), so the shift is the speed (as a fraction of c) times the distance in light-seconds.
+export function nowShiftSeconds(speedFractionOfC: number, distanceLightSeconds: number): number {
+  if (!(speedFractionOfC >= 0 && speedFractionOfC <= SPEED_OF_LIGHT) || !isFinite(speedFractionOfC)) {
+    throw new RangeError('The speed must be a fraction of the speed of light from 0 up to and including 1')
+  }
+  if (!(distanceLightSeconds >= 0) || !isFinite(distanceLightSeconds)) {
+    throw new RangeError('The distance must be a finite number of light-seconds >= 0')
+  }
+  return speedFractionOfC * distanceLightSeconds
+}
+
+// Seconds in a year of 365.25 days (the Julian year; our choice, said on the page).
+export const LIGHT_YEAR_SECONDS = 365.25 * 24 * 3600
+
+export interface NowDistance {
+  id: 'room' | 'andromeda'
+  label: string
+  lightSeconds: number
+  // Where the distance comes from; the conversion to light-seconds is ours. The Moon and the Sun are left out until an official page has been read.
+  source: string
+}
+
+export const NOW_DISTANCES: NowDistance[] = [
+  { id: 'room', label: 'Across a room (5 metres)', lightSeconds: 5 / SPEED_OF_LIGHT_METRES_PER_SECOND, source: 'our own example distance' },
+  { id: 'andromeda', label: 'The Andromeda galaxy (2.5 million light-years)', lightSeconds: 2.5e6 * LIGHT_YEAR_SECONDS, source: 'NASA Science, "Messier 31": 2.5 million light-years' },
+]
+
+export interface NowSpeed {
+  id: 'walk' | 'block'
+  label: string
+  metresPerSecond: number
+  source: string
+}
+
+export const NOW_SPEEDS: NowSpeed[] = [
+  { id: 'walk', label: 'A comfortable walk (4 km/h)', metresPerSecond: 4 / 3.6, source: 'Stanford Encyclopedia of Philosophy, "Being and Becoming in Modern Physics": "a comfortable pace, say 4 km/hour"' },
+  { id: 'block', label: 'The block at 0.5c', metresPerSecond: 0.5 * SPEED_OF_LIGHT_METRES_PER_SECOND, source: "this experiment's Part 1" },
+]

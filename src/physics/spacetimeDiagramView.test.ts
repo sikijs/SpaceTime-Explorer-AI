@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { EXAMPLE_LEAN, actualShapeFor, levelLineSketchFor, levelReferenceLineFor, markShapeGuess, sameMomentLeanFor, sameMomentLineExtended, shapeMarkerFor, actualOrderFor, blockSketchFor, diagramTicksFor, flashSketchFor, guessMarkerFor, markOrderGuess, spacetimeDiagramFor, sameMomentLineFor, rodTimeAxisFor, rodSpaceAxisFor, rodSpaceAxisExtended, LEAN_EXAMPLES, leanAngleDegrees, worldlineLeanFor } from './spacetimeDiagramView'
+import { EXAMPLE_LEAN, actualShapeFor, levelLineSketchFor, levelReferenceLineFor, markShapeGuess, sameMomentLeanFor, sameMomentLineExtended, shapeMarkerFor, actualOrderFor, blockSketchFor, diagramTicksFor, flashSketchFor, guessMarkerFor, markOrderGuess, spacetimeDiagramFor, sameMomentLineFor, rodTimeAxisFor, rodSpaceAxisFor, rodSpaceAxisExtended, LEAN_EXAMPLES, leanAngleDegrees, worldlineLeanFor, nowSlicesFor, nowShiftSeconds, LIGHT_YEAR_SECONDS, NOW_DISTANCES, NOW_SPEEDS } from './spacetimeDiagramView'
 import { runSimultaneityExperiment } from './relativityOfSimultaneityExperiment'
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 
@@ -523,5 +523,78 @@ describe('Spacetime Diagram View, added detail: how far a worldline leans', () =
       const e = LEAN_EXAMPLES.find((x) => x.id === id)!
       expect(worldlineLeanFor(e.metresPerSecond).angleDegrees).toBeLessThan(0.01)
     }
+  })
+})
+
+describe('Spacetime Diagram View, added detail (Relativity 9): slices of "now" and how far "now" shifts', () => {
+  it("each slice's lean equals the block's speed and equals the lean of the page's own two-event line", () => {
+    for (const v of [0, ...SPEEDS]) {
+      const [slice] = nowSlicesFor([v], 1)
+      expect(slice.lean).toBeCloseTo(v, 12)
+      expect(slice.lean).toBe(sameMomentLeanFor(spacetimeDiagramFor(runSimultaneityExperiment(v))))
+    }
+  })
+
+  it('every slice starts at the common event and rises by its lean for every light-second across', () => {
+    const slices = nowSlicesFor([0.1, 0.5, 0.9], 2)
+    for (const s of slices) {
+      expect(s.points[0]).toEqual({ position: 0, time: 0 })
+      expect(s.points[1].position).toBe(2)
+      expect(s.points[1].time).toBeCloseTo(2 * s.velocity, 12)
+    }
+    expect(slices[0].points[1].time).toBeLessThan(slices[1].points[1].time)
+    expect(slices[1].points[1].time).toBeLessThan(slices[2].points[1].time)
+  })
+
+  it('every slice stays below the light line (lean 1) and a speed of c or more is refused', () => {
+    for (const s of nowSlicesFor([0.1, 0.5, 0.9], 1)) expect(s.lean).toBeLessThan(1)
+    expect(() => nowSlicesFor([1], 1)).toThrow(RangeError)
+    expect(() => nowSlicesFor([-0.1], 1)).toThrow(RangeError)
+    for (const bad of [0, -1, Number.NaN, Infinity]) expect(() => nowSlicesFor([0.5], bad)).toThrow(RangeError)
+  })
+
+  it('the shift of "now" is the speed as a fraction of c times the distance in light-seconds', () => {
+    expect(nowShiftSeconds(0, 1000)).toBe(0)
+    expect(nowShiftSeconds(0.5, 1)).toBe(0.5)
+    expect(nowShiftSeconds(0.1, 20)).toBeCloseTo(2, 12)
+    expect(nowShiftSeconds(0.5, 4)).toBe(2 * nowShiftSeconds(0.25, 4))
+    expect(nowShiftSeconds(0.5, 4)).toBe(2 * nowShiftSeconds(0.5, 2))
+  })
+
+  it('refuses a speed below 0 or above c and a negative or non-finite distance', () => {
+    for (const bad of [-0.1, 1.0001, Number.NaN, Infinity]) expect(() => nowShiftSeconds(bad, 1)).toThrow(RangeError)
+    for (const bad of [-1, Number.NaN, Infinity]) expect(() => nowShiftSeconds(0.5, bad)).toThrow(RangeError)
+  })
+
+  it('a year is 365.25 days of seconds', () => {
+    expect(LIGHT_YEAR_SECONDS).toBe(31557600)
+  })
+
+  it('a walker at 4 km/h moves "now" at Andromeda by about 3.4 days; two walkers going opposite ways differ by about 6.8 days', () => {
+    const walk = NOW_SPEEDS.find((s) => s.id === 'walk')!
+    const andromeda = NOW_DISTANCES.find((d) => d.id === 'andromeda')!
+    const days = nowShiftSeconds(walk.metresPerSecond / 299792458, andromeda.lightSeconds) / 86400
+    expect(days).toBeCloseTo(3.384, 2)
+    expect(2 * days).toBeCloseTo(6.77, 1)
+  })
+
+  it('the block at 0.5c moves "now" at Andromeda by 1.25 million years', () => {
+    const block = NOW_SPEEDS.find((s) => s.id === 'block')!
+    const andromeda = NOW_DISTANCES.find((d) => d.id === 'andromeda')!
+    const years = nowShiftSeconds(block.metresPerSecond / 299792458, andromeda.lightSeconds) / LIGHT_YEAR_SECONDS
+    expect(years).toBeCloseTo(1.25e6, 3)
+  })
+
+  it('across a room (5 m) a walker moves "now" by far less than a femtosecond', () => {
+    const walk = NOW_SPEEDS.find((s) => s.id === 'walk')!
+    const room = NOW_DISTANCES.find((d) => d.id === 'room')!
+    const seconds = nowShiftSeconds(walk.metresPerSecond / 299792458, room.lightSeconds)
+    expect(seconds).toBeGreaterThan(0)
+    expect(seconds).toBeLessThan(1e-15)
+  })
+
+  it('every distance and speed row names a source and is deterministic', () => {
+    for (const row of [...NOW_DISTANCES, ...NOW_SPEEDS]) expect(row.source.length).toBeGreaterThan(5)
+    expect(nowSlicesFor([0.3, 0.5], 1)).toEqual(nowSlicesFor([0.3, 0.5], 1))
   })
 })
