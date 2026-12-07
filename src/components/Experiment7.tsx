@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   PART1_STRIP_SCALE_END,
   PART2_STRIP_SCALE_END,
+  LIGHT_SECOND_KM,
+  restLengthKm,
   runSimultaneityExperiment,
 } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
 import { Experiment7Tutor, orderWording } from './Experiment7Tutor'
 import type { OrderChoice, FrameAgreementChoice } from './Experiment7Tutor'
 import { EventStrip, GUESS_COLOR, PanelsCaption, SimultaneityPanels, StripCaption } from './Experiment7Pictures'
+import { BristolClockFigure, SimultaneityHook } from './SimultaneityIntroPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 
@@ -19,6 +22,10 @@ import { PartHeader } from './GravitationalWaveExperiment'
 
 // Part 1 uses this fixed speed; Part 2 lets the learner choose others, including the 0c baseline.
 export const PART1_VELOCITY = 0.5
+// The two round figures the page says in words, taken from the physics module (about 300,000 km and about 150,000 km).
+const LIGHT_SECOND_TEXT = (Math.round(LIGHT_SECOND_KM / 1000) * 1000).toLocaleString('en-US')
+const REST_LENGTH_KM_TEXT = (Math.round(restLengthKm() / 1000) * 1000).toLocaleString('en-US')
+
 const VELOCITY_PRESETS = [0.1, 0.3, 0.5, 0.8] as const
 
 type VelocityOption = 0 | 0.1 | 0.3 | 0.5 | 0.8 | 'other'
@@ -118,39 +125,45 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 10 November 2026 by helpers (a summary of each page was returned, not its raw text; see the audit's draft wording,
-// section 10). Gaps recorded there: no NASA, ESA or CERN page on the relativity of simultaneity; Einstein's 1905 paper not linked (the
-// owner's default: a gap; a free copy exists on Fourmilab); no plain official page for the light-second; this page uses no real
-// result, so there is no paper to link.
+// Pages checked on 7 December 2026 (added detail; draft wording section 4) through summarising fetch tools, so quotations are extracts; the two
+// railway pages were read again in full sentences. None of them says which end the flash reaches first. Gaps (CLAUDE.md §29 rule 3(c)): no
+// plain NASA, ESA or CERN page on the relativity of simultaneity was found (see the specification); this page uses no real result, so there
+// is no paper to link before Part 1. NASA Stargazers "Frames of Reference" was dropped (it does not mention light or simultaneity).
 const PLAIN_LINKS = [
-  {
-    href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
-    label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
-    what: 'a friendly article that says light travels 186,000 miles (300,000 kilometers) every second. It is about the size of the Milky Way and uses light-years, not light-seconds. (NASA Science; updated April 2024.)',
-  },
   {
     href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm',
     label: 'NASA Glenn: "How \'Fast\' is the Speed of Light?"',
     what: 'a very short page that says light goes 186,000 miles every second, about 7.5 trips around the Earth\'s equator in one second. It gives miles only and no date. (NASA Glenn Research Center.)',
   },
   {
-    href: 'https://pwg.gsfc.nasa.gov/stargaze/Lframes1.htm',
-    label: 'NASA ISTP, Stargazers: "Lesson 23: Frames of Reference: The Basics"',
-    what: 'two frames moving at a steady speed past each other, with an elevator and raindrops seen from a moving car. It is old (2004), fairly technical, and does not mention light or simultaneity. (NASA Goddard.)',
-  },
-]
-
-// Held back until the tutor has explained: these pages say that simultaneity is relative, which is the answer to the two guesses.
-const AFTER_TUTOR_LINKS = [
-  {
-    href: 'https://www.einstein-online.info/en/spotlight/now/',
-    label: 'Einstein Online: "The definition of \'now\'"',
-    what: 'how we can say that two events in two places are "at the same time" using light signals between clocks set to agree, and why that depends on how you move. It has no train and no equations and is a little abstract. (Max Planck Institute for Gravitational Physics; 2010.)',
+    href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/time-travel-observing-cosmic-history/',
+    label: 'NASA Science (Hubble): "Time Travel: Observing Cosmic History"',
+    what: 'a plain page on how fast light goes and why light takes time to arrive, so that looking far away is looking back in time. It is about distant stars, not clocks. (NASA Science; June 2026.)',
   },
   {
-    href: 'https://www.einstein-online.info/en/?p=6554',
-    label: 'Einstein Online: "Elementary Tour, part 3: The relativity of space and time"',
-    what: 'a plain page, with a firecracker and an alarm clock a few miles apart, that says observers in different frames can disagree about which events are simultaneous. Only a short passage is about simultaneity. (Max Planck Institute for Gravitational Physics.)',
+    href: 'https://www.nist.gov/si-redefinition/meter',
+    label: 'NIST: "Meter"',
+    what: 'how the metre came to be defined from the speed of light: the length of the path light travels in 1/299,792,458 of a second. (National Institute of Standards and Technology; updated May 2026.)',
+  },
+  {
+    href: 'https://www.nist.gov/si-redefinition/second-introduction',
+    label: 'NIST: "Second: Introduction"',
+    what: 'how the second is counted today, with the microwaves that caesium atoms give off, so that clocks in different places can agree. (National Institute of Standards and Technology; May 2026.)',
+  },
+  {
+    href: 'https://www.rmg.co.uk/stories/topics/greenwich-mean-time-gmt',
+    label: 'Royal Museums Greenwich: "What is Greenwich Mean Time (GMT) - and why does it matter?"',
+    what: 'why almost every town kept its own time, set by the Sun, and how the railways pushed Britain onto one. It says Bristol Mean Time was 10 minutes behind GMT. It has no date. (Royal Museums Greenwich.)',
+  },
+  {
+    href: 'https://collection.sciencemuseumgroup.org.uk/objects/co224153/railway-time-clock',
+    label: 'Science Museum Group: "\'Railway Time\' clock"',
+    what: 'a museum object page on why trains on shared tracks needed one time, with the Great Western Railway adopting Railway Time in November 1841. It has no page date. (Science Museum Group.)',
+  },
+  {
+    href: 'https://archive.gps.gov/applications/timing/',
+    label: 'GPS.gov: "Timing Applications"',
+    what: 'a short, plain page on how GPS gives clocks far apart one shared time, which phone networks, power grids and banks rely on. It says nothing about relativity. (GPS.gov, the US government\'s GPS site; last modified April 2022. Only this archive address loads.)',
   },
 ]
 
@@ -162,8 +175,12 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Length seen from the lab', meaning: 'the length of the block as measured by the lab when the block moves along its own length. It is shorter than the rest length, as found in “Does motion change length?”.' },
   { term: 'Back end / front end', meaning: 'the end of the block that it moves away from, and the end it moves towards.' },
   { term: 'Flash', meaning: 'a short burst of light released from the exact middle of the block.' },
-  { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km. Half a light-second is about 150,000 km.' },
-  { term: 'c', meaning: 'the speed of light, about 300,000 km every second. 0.5c is half of that.' },
+  { term: 'Light-second', meaning: `the distance light travels in one second, about ${LIGHT_SECOND_TEXT} km. Half a light-second is about ${REST_LENGTH_KM_TEXT} km.` },
+  { term: 'c', meaning: `the speed of light, about ${LIGHT_SECOND_TEXT} km every second. 0.5c is half of that.` },
+  { term: 'Local time', meaning: 'the time a town kept by its own Sun. Before the railways, almost every town did, and Bristol’s was 10 minutes behind Greenwich’s (Royal Museums Greenwich).' },
+  { term: 'Railway time', meaning: 'one time that all the trains and stations of a railway used, so that timetables made sense (Royal Museums Greenwich; Science Museum Group).' },
+  { term: 'Signal', meaning: 'anything sent from one place to tell another that something happened, such as light or a radio wave. A signal takes time to arrive.' },
+  { term: 'Clocks set to agree (synchronised)', meaning: 'clocks that read the same moment at the same moment. One way to set them, Einstein’s 1905 rule, is to send light from clock A to the far clock B and back, and set B so that the trip out and the trip back took equal time. Worked example, ours: a flash leaves A at 0 s, reaches B and returns to A at 10 s, so B is set to read 5 s when the flash reaches it.' },
   { term: 'Event', meaning: 'something that happens at one place and one moment. Here, the flash reaching an end of the block.' },
   { term: 'Simultaneity', meaning: 'two things happening at the same time.' },
   { term: 'Relativity of simultaneity', meaning: 'the idea that two events can be simultaneous for one observer and not for another.' },
@@ -172,6 +189,13 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Point of view / reference frame', meaning: 'what someone measures with their own clocks and rulers while standing still in their own group. The lab is one; the moving block has its own.' },
   { term: 'At rest / moving / along its own length', meaning: 'standing still compared with the lab, or not; and in the same direction as the line from the back end to the front end of the block, which is also the direction it moves.' },
   { term: 'Formula, time = distance ÷ speed', meaning: 'the results and the tutor use it for each arrival of the flash. Worked example that uses no moving block: light goes at c, which is 1 light-second every second, so to cover 0.25 light-second it needs 0.25 ÷ 1 = 0.25 second. (The sums for the moving block are not given here, because they would give away what you are asked to predict.)' },
+]
+
+// Added only after the tutor has explained: they describe real systems, which would give away what the learner is asked to guess.
+const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  { term: 'Relativity of synchronisation', meaning: 'Ashby’s phrase, in his paper on GPS, for the same idea as the relativity of simultaneity: clocks set to agree by one observer’s rule are not set to agree by another’s.' },
+  { term: 'Sagnac effect', meaning: 'a time difference that appears when clocks are set to agree by sending light round a turning Earth. Ashby says it “can be regarded as arising from the relativity of simultaneity”.' },
+  { term: '207.4 ns', meaning: 'Ashby’s figure for how far the last clock would lag the first, going once round the equator eastward. A nanosecond (ns) is a billionth of a second; light goes about 0.3 metres in one, so this is about 62 metres of light travel (our sum).' },
 ]
 
 const paragraph = { marginTop: 0, marginBottom: '0.75rem' } as const
@@ -400,6 +424,8 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <SimultaneityHook />
+          <BristolClockFigure />
           <p style={paragraph}>
             <strong>The question.</strong> If two things happen &ldquo;at the same time,&rdquo; is that a fact everyone agrees on, no
             matter how they are moving?
@@ -407,15 +433,15 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
           <p style={paragraph}>
             <strong>A daily-life picture.</strong> Imagine two lightning bolts strike, one at each end of a train platform, at exactly
             the same instant as measured by someone standing on the platform. Would a passenger riding past on a fast train, watching
-            the same two flashes, necessarily agree they happened at the same instant too? Ordinary experience never puts this question
+            the same two flashes, agree they happened at the same instant too? Ordinary experience never puts this question
             to a real test, because nothing we deal with day to day moves anywhere near fast enough for the answer to matter — but this
             experiment does.
           </p>
           <p style={paragraph}>
             <strong>Step 1: a block and a flash.</strong> We use a <strong>block</strong> like the light clock of &ldquo;Does motion change
             length?&rdquo;: a long, flat block, like a train car or a long box lying on the ground (not a pole standing upright), that moves along its own length, front end first. Standing still it is <strong>half a light-second</strong>{' '}
-            long. A <strong>light-second</strong> is the distance light travels in one second, about 300,000 km, so half a light-second
-            is about 150,000 km. (A real block would be far shorter. We use a giant one so that the numbers are easy to read.) At one
+            long. A <strong>light-second</strong> is the distance light travels in one second, about {LIGHT_SECOND_TEXT} km, so half a light-second
+            is about {REST_LENGTH_KM_TEXT} km. (A real block would be far shorter. We use a giant one so that the numbers are easy to read.) At one
             moment, a flash of light is released from the <strong>exact middle</strong> of the block. It spreads out from there, one part
             towards the back end and one part towards the front end, at the speed of light, <strong>c</strong>.
           </p>
@@ -470,7 +496,7 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain meaning:
-            block, rest length, length seen from the lab, back end, front end, flash, light-second, c, event, simultaneity, relativity of
+            block, rest length, length seen from the lab, back end, front end, flash, light-second, c, local time, railway time, signal, clocks set to agree, event, simultaneity, relativity of
             simultaneity, lab, lab clocks, lab time, block&rsquo;s own clocks, block&rsquo;s own time, point of view, reference frame, at
             rest, moving, along its own length, and the one formula used here, time = distance &divide; speed.
           </p>
@@ -494,12 +520,12 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
           </ul>
         </div>
 
-        <ReferencePanel entries={REFERENCE_ENTRIES} />
+        <ReferencePanel entries={explained ? [...REFERENCE_ENTRIES, ...AFTER_RUN_ENTRIES] : REFERENCE_ENTRIES} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 10 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link. Two more pages appear after the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 7 December 2026. The links open in a
+            new tab. This page has no real experimental result, so there is no paper to link. More pages appear after the
             tutor&rsquo;s explanation.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
@@ -639,7 +665,7 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
             <div style={{ marginBottom: '1rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Block speed</label>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about 300,000 km/s). For example, 0.5c means
+                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about {LIGHT_SECOND_TEXT} km/s). For example, 0.5c means
                 half the speed of light. The 0c run is a baseline: the block stands still. On this page you can choose speeds up to{' '}
                 {MAX_SPEED}c.
               </p>
@@ -791,22 +817,6 @@ export function Experiment7({ onComplete, onTutorComplete }: Experiment7Props) {
               predictionOrder={submitted.order}
               predictionAgreement={submitted.agreement}
             />
-            {explained && (
-              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> These pages say that simultaneity is relative,
-                  which is the answer to your guesses, so they were held back until now. Checked on 10 November 2026. The links open in
-                  a new tab.
-                </p>
-                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
-                  {AFTER_TUTOR_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
       </div>
