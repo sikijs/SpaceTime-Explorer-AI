@@ -285,3 +285,66 @@ export function lengthBarRows(experiment: LengthContractionResult): LengthBarRow
     { key: 'shorter', lengthInLab: experiment.shorterLength.lengthInLab, forwardLegDuration: experiment.shorterLength.forwardLegDuration, returnLegDuration: experiment.shorterLength.returnLegDuration, tickDuration: experiment.shorterLength.tickDuration },
   ]
 }
+
+// ---- Added detail (2026-12-07): how time tells a distance, and the length of anything moving ----
+
+// NASA Glenn, "Speed of Sound Interactive": "the speed of sound is about 761 mph or 1100 feet/second" on a standard day at sea level. The page gives
+// no metric value, so the conversion is ours: 761 mph x 0.44704 (exact, metres every second for one mile an hour) is about 340.2 m/s, which the
+// introduction's echo example rounds to "about 340".
+export const SPEED_OF_SOUND_MPH = 761
+export const MPH_TO_METRES_PER_SECOND = 0.44704
+export const SPEED_OF_SOUND_ROUNDED = 340
+export function speedOfSoundMetresPerSecond(): number {
+  return SPEED_OF_SOUND_MPH * MPH_TO_METRES_PER_SECOND
+}
+
+export interface TimeTellsDistanceRow {
+  id: 'echo' | 'corridor' | 'light'
+  speed: number // in `speedUnit`
+  speedUnit: string
+  time: number // seconds
+  roundTrip: boolean // true when the time covers a trip there and back, so the distance is half of speed x time
+  distance: number // in `distanceUnit`
+  distanceUnit: string
+}
+
+// The rows of the introduction's "How time tells a distance" drawing: an echo from a cliff, a walk along a corridor and a pulse of light going
+// from the back mirror to the front mirror of the clock standing still. distance = speed x time, halved for a trip there and back.
+export function timeTellsDistanceRows(): TimeTellsDistanceRow[] {
+  const echoTime = 2
+  const corridorTime = 12
+  const lightTime = REST_LENGTH / SPEED_OF_LIGHT
+  return [
+    { id: 'echo', speed: SPEED_OF_SOUND_ROUNDED, speedUnit: 'metres every second', time: echoTime, roundTrip: true, distance: (SPEED_OF_SOUND_ROUNDED * echoTime) / 2, distanceUnit: 'metres' },
+    { id: 'corridor', speed: 1, speedUnit: 'metre every second', time: corridorTime, roundTrip: false, distance: 1 * corridorTime, distanceUnit: 'metres' },
+    { id: 'light', speed: SPEED_OF_LIGHT, speedUnit: 'light-second every second', time: lightTime, roundTrip: false, distance: SPEED_OF_LIGHT * lightTime, distanceUnit: 'light-seconds' },
+  ]
+}
+
+function checkVelocityFraction(velocity: number): void {
+  if (!(velocity >= 0 && velocity < 1)) {
+    throw new RangeError('Velocity must satisfy 0 <= v < c')
+  }
+}
+
+// How much of its rest length a moving thing keeps, seen from the lab: sqrt(1 - v^2). The same for every length; only the speed matters.
+export function lengthFractionAt(velocity: number): number {
+  checkVelocityFraction(velocity)
+  return Math.sqrt(1 - velocity * velocity)
+}
+
+// The length, seen from the lab, of anything of rest length `restLength` moving along its own length at `velocity` (a fraction of c).
+export function contractedLength(restLength: number, velocity: number): number {
+  if (!(restLength > 0) || !isFinite(restLength)) {
+    throw new RangeError('The rest length must be a finite number greater than 0')
+  }
+  return restLength * lengthFractionAt(velocity)
+}
+
+// The speed (a fraction of c) at which a moving thing keeps `fraction` of its rest length: v = sqrt(1 - f^2). A fraction of 0.5 gives about 0.866.
+export function speedForLengthFraction(fraction: number): number {
+  if (!(fraction > 0 && fraction <= 1)) {
+    throw new RangeError('The fraction must be greater than 0 and at most 1')
+  }
+  return Math.sqrt(1 - fraction * fraction)
+}

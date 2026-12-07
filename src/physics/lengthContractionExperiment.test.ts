@@ -10,8 +10,16 @@ import {
   lengthForTick,
   lengthBarRows,
   REST_LENGTH,
+  SPEED_OF_SOUND_MPH,
+  MPH_TO_METRES_PER_SECOND,
+  SPEED_OF_SOUND_ROUNDED,
+  speedOfSoundMetresPerSecond,
+  timeTellsDistanceRows,
+  lengthFractionAt,
+  contractedLength,
+  speedForLengthFraction,
 } from './lengthContractionExperiment'
-import { runLightClockExperiment, REST_TICK_DURATION } from './lightClockExperiment'
+import { runLightClockExperiment, REST_TICK_DURATION, speedForTickFactor } from './lightClockExperiment'
 import { runMovingClockExperiment } from './movingClockExperiment'
 
 const SPEEDS = [0.01, 0.1, 0.3, 0.5, 0.6, 0.8, 0.9, 0.99]
@@ -495,5 +503,92 @@ describe('How the travel of light gives a length (the length-first wording)', ()
       expect(choiceMarker(e, 'longer').requiredChoice).toBe('shorter')
     }
     expect(choiceMarker(at(0), 'same').requiredChoice).toBe('same')
+  })
+})
+
+describe('Length Contraction: how time tells a distance, and the length of anything moving (added detail, 2026-12-07)', () => {
+  it('761 miles an hour is about 340.2 metres every second, and the echo example rounds it to 340', () => {
+    expect(SPEED_OF_SOUND_MPH).toBe(761)
+    expect(MPH_TO_METRES_PER_SECOND).toBe(0.44704)
+    expect(speedOfSoundMetresPerSecond()).toBeCloseTo(340.2, 1)
+    expect(SPEED_OF_SOUND_ROUNDED).toBe(340)
+    expect(Math.round(speedOfSoundMetresPerSecond())).toBe(SPEED_OF_SOUND_ROUNDED)
+  })
+
+  it('the three rows: an echo 340 m away, a corridor 12 m long, and light across the clock 0.5 light-seconds', () => {
+    const rows = timeTellsDistanceRows()
+    expect(rows.map((r) => r.id)).toEqual(['echo', 'corridor', 'light'])
+    expect(rows.map((r) => r.distance)).toEqual([340, 12, 0.5])
+    expect(rows.map((r) => r.time)).toEqual([2, 12, 0.5])
+    expect(rows.map((r) => r.distanceUnit)).toEqual(['metres', 'metres', 'light-seconds'])
+  })
+
+  it('the echo is a trip there and back, so its distance is half of speed times time; the others are one way', () => {
+    const [echo, corridor, light] = timeTellsDistanceRows()
+    expect(echo.roundTrip).toBe(true)
+    expect(echo.distance).toBe((echo.speed * echo.time) / 2)
+    expect(echo.speed * echo.time).toBe(680)
+    expect(corridor.roundTrip).toBe(false)
+    expect(corridor.distance).toBe(corridor.speed * corridor.time)
+    expect(light.roundTrip).toBe(false)
+    expect(light.distance).toBe(light.speed * light.time)
+  })
+
+  it('the light row is the clock standing still: its length and its one-way time match the experiment', () => {
+    const light = timeTellsDistanceRows()[2]
+    expect(light.distance).toBe(REST_LENGTH)
+    const rest = runLengthContractionExperiment(0)
+    expect(light.time).toBeCloseTo(rest.restTickDuration / 2, 12)
+  })
+
+  it('the fraction is sqrt(1 - v squared), 1 at rest, and the same for every length', () => {
+    expect(lengthFractionAt(0)).toBe(1)
+    expect(lengthFractionAt(0.6)).toBeCloseTo(0.8, 12)
+    for (const v of SPEEDS) {
+      for (const L of [0.001, 1, 100, 1e9]) {
+        expect(contractedLength(L, v) / L).toBeCloseTo(lengthFractionAt(v), 12)
+      }
+    }
+  })
+
+  it('the contracted length of the clock agrees with the experiment and with time dilation at every allowed speed', () => {
+    for (const v of SPEEDS) {
+      const r = runLengthContractionExperiment(v)
+      expect(contractedLength(REST_LENGTH, v)).toBeCloseTo(r.shorterLength.lengthInLab, 12)
+      expect(lengthFractionAt(v)).toBeCloseTo(r.timeDilationFactor, 12)
+    }
+  })
+
+  it('a moving thing is never longer than at rest, and shrinks as it goes faster', () => {
+    let last = Infinity
+    for (let i = 0; i <= 99; i++) {
+      const L = contractedLength(1, i / 100)
+      expect(L).toBeLessThanOrEqual(1)
+      expect(L).toBeLessThan(last + 1e-15)
+      last = L
+    }
+  })
+
+  it('a thing keeps half its length at about 0.866c, and speedForLengthFraction undoes the fraction', () => {
+    expect(speedForLengthFraction(0.5)).toBeCloseTo(Math.sqrt(3) / 2, 12)
+    expect(contractedLength(2, speedForLengthFraction(0.5))).toBeCloseTo(1, 12)
+    expect(speedForLengthFraction(1)).toBe(0)
+    for (const v of SPEEDS) expect(speedForLengthFraction(lengthFractionAt(v))).toBeCloseTo(v, 9)
+  })
+
+  it('a factor of 2500 keeps 0.0004 of a length, at about 99.999992 percent of the speed of light', () => {
+    expect(lengthFractionAt(speedForTickFactor(2500))).toBeCloseTo(1 / 2500, 10)
+    expect(contractedLength(1, speedForTickFactor(2500))).toBeCloseTo(0.0004, 8)
+    expect(speedForTickFactor(2500) * 100).toBeCloseTo(99.999992, 5)
+  })
+
+  it('rejects a bad length, speed or fraction', () => {
+    expect(() => contractedLength(0, 0.5)).toThrow(RangeError)
+    expect(() => contractedLength(-1, 0.5)).toThrow(RangeError)
+    expect(() => contractedLength(Infinity, 0.5)).toThrow(RangeError)
+    expect(() => contractedLength(1, 1)).toThrow(RangeError)
+    expect(() => lengthFractionAt(-0.1)).toThrow(RangeError)
+    expect(() => speedForLengthFraction(0)).toThrow(RangeError)
+    expect(() => speedForLengthFraction(1.1)).toThrow(RangeError)
   })
 })
