@@ -10,7 +10,7 @@ import {
   shapeMarkerFor,
 } from '../physics/spacetimeDiagramView'
 import type { OrderChoice, ShapeChoice, SpacetimeDiagramData, WorldlinePoint } from '../physics/spacetimeDiagramView'
-import { runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
+import { lightSecondsToRoundedKm, runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
 import { MUTED_COLOR, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { CaptionBox } from './Experiment6Pictures'
@@ -384,8 +384,8 @@ export function DiagramCaption({ speedLabel, part }: { speedLabel: string; part:
       <ul style={list}>
         <li>
           <strong>The picture.</strong> A spacetime diagram of one flash and one block {part === 1 ? `moving at ${speedLabel}` : 'at the speed you chose'}.{' '}
-          <strong>Position</strong> runs across, in light-seconds (a light-second is the distance light travels in one second, about
-          300,000 km). <strong>Time</strong> runs up, in seconds, measured from the moment the flash was released. Both axes use the same
+          <strong>Position</strong> runs across, in light-seconds (a light-second is the distance light travels in one second, about{' '}
+          {lightSecondsToRoundedKm(1).toLocaleString('en-US')} km). <strong>Time</strong> runs up, in seconds, measured from the moment the flash was released. Both axes use the same
           scale, so no line&rsquo;s lean is stretched.
         </li>
         <li>

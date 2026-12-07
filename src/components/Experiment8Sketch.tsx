@@ -1,4 +1,7 @@
+import { lightSecondsToRoundedKm } from '../physics/relativityOfSimultaneityExperiment'
 import { blockSketchFor, flashSketchFor } from '../physics/spacetimeDiagramView'
+
+const km = (lightSeconds: number) => lightSecondsToRoundedKm(lightSeconds).toLocaleString('en-US')
 import { CaptionBox } from './Experiment6Pictures'
 import { LookForList } from './WideBinariesExperiment'
 
@@ -135,8 +138,8 @@ export function BlockToLinesSketch() {
           <li>
             <strong>Each rectangle sits a little to the right of the one below.</strong> The block is moving right, so it is further along
             at each later moment. In this sketch the block moves at 0.5c, half the speed of light, and the photos are 0.2 seconds apart. A
-            light-second is the distance light travels in one second, about 300,000 km. At 0.5c the block moves 0.1 light-second between
-            photos, about 30,000 km, so each rectangle is that far to the right of the one below.
+            light-second is the distance light travels in one second, about {km(1)} km. At 0.5c the block moves 0.1 light-second between
+            photos, about {km(0.1)} km, so each rectangle is that far to the right of the one below.
           </li>
           <li>
             <strong>The leaning blue line</strong> joins the blue back ends of all four photos. <strong>The leaning purple line</strong> joins
@@ -280,7 +283,7 @@ export function FlashToLinesSketch() {
         </ul>
         <p style={{ margin: '0 0 0.75rem' }}>
           <strong>How far the light goes.</strong> Light travels at c, the speed of light. That is 1 light-second every second. A
-          light-second is the distance light travels in one second, about 300,000 km. In 0.2 s, light goes 0.2 light-second, about 60,000
+          light-second is the distance light travels in one second, about {km(1)} km. In 0.2 s, light goes 0.2 light-second, about {km(0.2)}{' '}
           km. So at each 0.2 s step each dot is 0.2 light-second further from the amber dot than before.
         </p>
         <p style={{ margin: '0 0 0.75rem' }}>

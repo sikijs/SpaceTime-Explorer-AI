@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
+import { lightSecondsToRoundedKm, runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
 import { orderWording, spacetimeDiagramFor } from '../physics/spacetimeDiagramView'
 import type { OrderChoice, SpacetimeDiagramData } from '../physics/spacetimeDiagramView'
 import { Experiment8Tutor } from './Experiment8Tutor'
 import { BlockToLinesSketch, FlashToLinesSketch } from './Experiment8Sketch'
 import { DiagramCaption, GUESS_COLOR, LookFor, SpacetimeDiagram, WorkedMoment } from './Experiment8Pictures'
+import { TimetableFigure, TimetableHook } from './SpacetimeIntroPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 
@@ -102,35 +103,40 @@ export function ExternalLink({ href, children }: { href: string; children: React
 }
 
 // Pages fetched on 10 November 2026 by helpers (a summary of each page was returned, not its raw text; see the audit's draft wording,
-// section 10). Gaps recorded there: no plain official page on worldlines (ESA, CERN and LIGO searches not run); a graph of position
+// section 10; re-read and re-dated on 7 December 2026, added detail). Gaps recorded there: no plain official page on worldlines (ESA, CERN and LIGO searches not run); a graph of position
 // against time not searched; no plain official page for the light-second; Minkowski's 1908 lecture not linked (the owner's default: a
 // gap); a Perimeter Institute lecture found but not watched, so not linked; this page uses no real result, so there is no paper to link.
+// The round distances the page says in words come from the physics module (a light-second is about 300,000 km; half of one about 150,000 km).
+const KM_TEXT = (lightSeconds: number) => lightSecondsToRoundedKm(lightSeconds).toLocaleString('en-US')
+
 const PLAIN_LINKS = [
-  {
-    href: 'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
-    label: 'NASA Science: "Our Milky Way Galaxy: How Big is Space?"',
-    what: 'a friendly article that says light travels 186,000 miles (300,000 kilometers) every second. It is about the size of the Milky Way and uses light-years, not light-seconds. (NASA Science; updated April 2024.)',
-  },
   {
     href: 'https://www.grc.nasa.gov/www/k-12/Numbers/Math/Mathematical_Thinking/how_fast_is_the_speed.htm',
     label: 'NASA Glenn: "How \'Fast\' is the Speed of Light?"',
     what: 'a very short page that says light goes 186,000 miles every second, about 7.5 trips around the Earth\'s equator in one second. It gives miles only and no date. (NASA Glenn Research Center.)',
   },
   {
+    href: 'https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/time-travel-observing-cosmic-history/',
+    label: 'NASA Science (Hubble): "Time Travel: Observing Cosmic History"',
+    what: 'a plain page on how fast light goes and why light takes time to arrive, so that looking far away is looking back in time. It is about distant stars, not diagrams. (NASA Science; June 2026.)',
+  },
+  {
     href: 'https://www.einstein-online.info/en/speed_of_light/',
     label: 'Einstein Online: "Elementary Tour, part 4: The speed of light"',
     what: 'a plain page that says the speed of light is the same, 299,792.458 kilometres per second, for everyone, even someone on a fast-moving spaceship. It does not use the word light-second. (Max Planck Institute for Gravitational Physics.)',
   },
+  {
+    href: 'https://www.thenational.academy/pupils/lessons/interpreting-distance-time-graphs/video',
+    label: 'Oak National Academy: "Interpreting distance-time graphs"',
+    what: 'a lesson page for pupils aged 13 to 14 on how the steepness of a line on a distance-time graph shows speed, and a flat line means standing still. In its graphs time runs across; on this page it runs up. It has no date, and we did not check Oak\'s standing as an official source.',
+  },
 ]
 
-// Held back until the tutor has explained: this page says in general terms that observers disagree about which events are
-// simultaneous, which sits close to the learner's guess.
-const AFTER_TUTOR_LINKS = [
-  {
-    href: 'https://www.einstein-online.info/en/spacetime/',
-    label: 'Einstein Online: "Elementary Tour, part 5: Spacetime"',
-    what: 'a short section with a spacetime diagram, space across and time up, and light cones, and how to tell whether one event could influence another. It does not use the word worldline, and it is a short section inside a longer tour. (Max Planck Institute for Gravitational Physics.)',
-  },
+// Added only after the tutor has explained: they describe the history and real uses of the picture, which would give away what the learner is asked to guess.
+const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  { term: 'World-line / world-point', meaning: 'Minkowski’s 1908 names for the line that traces an object in space and time and for one point on it (this page says “worldline” and “event”).' },
+  { term: 'Feynman diagram', meaning: 'a picture particle physicists draw of what happens when particles meet, with space across and time up. Its lines are not real paths (Plus magazine).' },
+  { term: 'Lean (in degrees)', meaning: 'how many degrees a line tilts from straight up. Light’s lean is 45° on a diagram with equal scales; the block at 0.5c leans about 26.6°.' },
 ]
 
 // The "Words and formulas" box: terms and one formula (time = distance ÷ speed). The sums for the moving block are not given, because
@@ -140,6 +146,8 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Position', meaning: 'where something is along the line the block moves on, in light-seconds.' },
   { term: 'Time', meaning: 'when, in seconds, measured from the moment the flash was released.' },
   { term: 'Event', meaning: 'something that happens at one place and one moment: one point on the diagram.' },
+  { term: 'Timetable graph', meaning: 'a graph of where each train is at each time: each train is a line, and where two lines cross, two trains meet (Marey’s picture in the introduction; our plain words).' },
+  { term: 'Slope / steepness', meaning: 'how fast a line rises as it goes across. On a distance-time graph with time across, a steeper line is a faster object. On this page’s diagram time runs up, so a faster object leans further from upright instead.' },
   { term: 'Worldline', meaning: 'the line that shows where something was at every moment.' },
   { term: 'Lean', meaning: 'how far a line tilts sideways as it goes up. A faster object leans more. A line that stands straight up has no lean: that object is not moving. On these diagrams time runs up, so a more tilted line means a faster object.' },
   { term: 'Block', meaning: 'a long, flat block, like a train car lying on the ground, not a pole standing upright. It is half a light-second long when it stands still, and it moves along its own length, front end first.' },
@@ -148,8 +156,8 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Back end / front end', meaning: 'the end of the block that it moves away from, and the end it moves towards.' },
   { term: 'Lab', meaning: 'the place where the experiment is set up, where the measuring is done.' },
   { term: 'Flash', meaning: 'a short burst of light released from the exact middle of the block.' },
-  { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km. Half a light-second is about 150,000 km.' },
-  { term: 'c', meaning: 'the speed of light, about 300,000 km every second. 0.5c is half of that.' },
+  { term: 'Light-second', meaning: `the distance light travels in one second, about ${KM_TEXT(1)} km. Half a light-second is about ${KM_TEXT(0.5)} km.` },
+  { term: 'c', meaning: `the speed of light, about ${KM_TEXT(1)} km every second. 0.5c is half of that.` },
   { term: 'At rest / moving', meaning: 'standing still compared with the lab, or not.' },
   { term: 'Formula, time = distance ÷ speed', meaning: 'light goes at c, which is 1 light-second every second, so to cover 0.2 light-second it needs 0.2 ÷ 1 = 0.2 second. That is why the light’s line in the second sketch leans 0.2 light-second for every 0.2 s it rises. (The sums for the moving block are not given here, because they would give away what you are asked to predict.)' },
 ]
@@ -379,6 +387,8 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <TimetableHook />
+          <TimetableFigure />
           <p style={paragraph}>
             <strong>The question.</strong> In &ldquo;At the same time... for whom?&rdquo;, you saw two separate numbers: the time the flash
             reached the back end of the moving block, and the time it reached the front end. They were different. Is there a single
@@ -402,7 +412,7 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
             <strong>One block, two worldlines.</strong> This experiment uses the same rigid block as &ldquo;At the same time... for
             whom?&rdquo;: it doesn&rsquo;t stretch or bend, and both of its ends move together at one steady speed. Standing still it
             is <strong>half a light-second</strong> long. A <strong>light-second</strong> is the distance light travels in one second,
-            about 300,000 km, so the block is about 150,000 km long. (A real block would be far shorter. We use a giant one so that the
+            about {KM_TEXT(1)} km, so the block is about {KM_TEXT(0.5)} km long. (A real block would be far shorter. We use a giant one so that the
             numbers are easy to read.) But the block still has two ends — a{' '}
             <strong style={{ color: '#7c3aed' }}>front end</strong> and a <strong style={{ color: '#2563eb' }}>back end</strong> — and
             they&rsquo;re never at the same position. Each end gets traced separately, in its own color below, so the diagram shows two
@@ -440,7 +450,7 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
           </p>
           <p style={paragraph}>
             <strong>Some new words.</strong> The &ldquo;Words and formulas&rdquo; box below has each one, with a short plain meaning:
-            spacetime diagram, event, worldline, position, time, lean, block, rest length, length seen from the lab, back end, front end,
+            spacetime diagram, event, timetable graph, slope or steepness, worldline, position, time, lean, block, rest length, length seen from the lab, back end, front end,
             flash, light-second, c, lab, at rest, moving, and the one formula used here, time = distance &divide; speed.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
@@ -465,12 +475,12 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
           </ul>
         </div>
 
-        <ReferencePanel entries={REFERENCE_ENTRIES} />
+        <ReferencePanel entries={explained ? [...REFERENCE_ENTRIES, ...AFTER_RUN_ENTRIES] : REFERENCE_ENTRIES} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 10 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link. One more page appears after the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 7 December 2026. The links open in a
+            new tab. This page has no real experimental result, so there is no paper to link. More pages appear after the
             tutor&rsquo;s explanation.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
@@ -600,7 +610,7 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
             <div style={{ marginBottom: '1rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Block speed</label>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about 300,000 km/s). For example, 0.5c means
+                Speeds are given as a fraction of <strong>c</strong>, the speed of light (about {KM_TEXT(1)} km/s). For example, 0.5c means
                 half the speed of light. The 0c run is a baseline: the block stands still. On this page you can choose speeds up to{' '}
                 {MAX_SPEED}c.
               </p>
@@ -749,22 +759,6 @@ export function Experiment8({ onComplete, onTutorComplete }: Experiment8Props) {
               result={r}
               predictionOrder={submitted}
             />
-            {explained && (
-              <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  <strong>More to read, now that you have the explanation.</strong> This page says in general terms that observers
-                  disagree about which events are simultaneous, which is close to the answer to your guess, so it was held back until
-                  now. Checked on 10 November 2026. The link opens in a new tab.
-                </p>
-                <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
-                  {AFTER_TUTOR_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
       </div>
