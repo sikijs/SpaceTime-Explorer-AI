@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { clockReadingsAt, guessPositionsOnStrip, runTwoClockExperiment, twoClockStripScaleEnd } from './twoClockExperiment'
+import {
+  CLOCK_COMPARISON_FACTS,
+  clockReadingsAt,
+  guessPositionsOnStrip,
+  nanosecondsToLightFeet,
+  runTwoClockExperiment,
+  twoClockStripScaleEnd,
+  twoWatchesGap,
+} from './twoClockExperiment'
+import { quartzDailyError } from './clockExperiment'
 
 describe('Two Clock Experiment Physics', () => {
   it('both clocks start at zero', () => {
@@ -131,5 +140,66 @@ describe('guessPositionsOnStrip', () => {
   it('refuses a guess that is not a finite number', () => {
     expect(() => guessPositionsOnStrip(10, NaN, 10)).toThrow()
     expect(() => guessPositionsOnStrip(10, 10, Infinity)).toThrow()
+  })
+})
+
+describe('how clocks in different places are kept in agreement (added detail, 2026-12-06)', () => {
+  it('holds the figures as each page states them, with the two laboratory counts kept apart', () => {
+    expect(CLOCK_COMPARISON_FACTS.clocksInUtc).toBe(450)
+    expect(CLOCK_COMPARISON_FACTS.laboratoriesBipm).toBe(80)
+    expect(CLOCK_COMPARISON_FACTS.laboratoriesNist).toBe(90)
+    expect(CLOCK_COMPARISON_FACTS.nistUsnoWithinNs).toBe(20)
+    expect(CLOCK_COMPARISON_FACTS.utcNistWithinNs).toBe(3)
+    expect(CLOCK_COMPARISON_FACTS.ensembleClocksMin).toBe(10)
+    expect(CLOCK_COMPARISON_FACTS.ensembleClocksMax).toBe(15)
+    expect(CLOCK_COMPARISON_FACTS.circularTEveryDays).toBe(5)
+    expect(CLOCK_COMPARISON_FACTS.nanosecondsPerSecond).toBe(1e9)
+  })
+
+  it('turns nanoseconds into feet of light travel at about one foot each', () => {
+    expect(nanosecondsToLightFeet(1)).toBe(1)
+    expect(nanosecondsToLightFeet(20)).toBe(20)
+    expect(nanosecondsToLightFeet(3)).toBe(3)
+    expect(nanosecondsToLightFeet(0)).toBe(0)
+    expect(() => nanosecondsToLightFeet(-1)).toThrow()
+    expect(() => nanosecondsToLightFeet(NaN)).toThrow()
+  })
+
+  it('two watches: one 0.1 Hz fast and one exactly right are apart by about 0.26 s after a day and 1.8 s after a week', () => {
+    const day = twoWatchesGap(0.1, 0, 1)
+    expect(day.gapAfterDays).toBeCloseTo(0.2637, 3)
+    expect(day.gapAfterDays).toBeCloseTo(quartzDailyError(0.1), 10)
+    expect(twoWatchesGap(0.1, 0, 7).gapAfterDays).toBeCloseTo(1.846, 2)
+  })
+
+  it('two watches: no gap for equal watches, and opposite errors add', () => {
+    expect(twoWatchesGap(0, 0, 30).gapAfterDays).toBe(0)
+    expect(twoWatchesGap(0.3, 0.3, 30).gapAfterDays).toBeCloseTo(0, 10)
+    expect(twoWatchesGap(0.1, -0.1, 1).gapPerDay).toBeCloseTo(2 * quartzDailyError(0.1), 10)
+  })
+
+  it('two watches: a fast crystal gains and a slow one loses, and the gap does not depend on which is A', () => {
+    const r = twoWatchesGap(0.1, -0.2, 1)
+    expect(r.driftAPerDay).toBeGreaterThan(0)
+    expect(r.driftBPerDay).toBeLessThan(0)
+    expect(twoWatchesGap(-0.2, 0.1, 5).gapAfterDays).toBeCloseTo(twoWatchesGap(0.1, -0.2, 5).gapAfterDays, 10)
+  })
+
+  it('two watches: the gap grows in step with the days', () => {
+    expect(twoWatchesGap(0.1, 0, 10).gapAfterDays).toBeCloseTo(10 * twoWatchesGap(0.1, 0, 1).gapAfterDays, 10)
+    expect(twoWatchesGap(0.1, 0, 0).gapAfterDays).toBe(0)
+  })
+
+  it('two watches: refuses impossible inputs', () => {
+    expect(() => twoWatchesGap(NaN, 0, 1)).toThrow()
+    expect(() => twoWatchesGap(0, Infinity, 1)).toThrow()
+    expect(() => twoWatchesGap(0.1, 0, -1)).toThrow()
+  })
+
+  it('does not change the two-clock experiment itself', () => {
+    const before = runTwoClockExperiment(10)
+    twoWatchesGap(0.1, 0, 7)
+    expect(runTwoClockExperiment(10)).toEqual(before)
+    expect(before.difference).toBe(0)
   })
 })

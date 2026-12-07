@@ -1,3 +1,5 @@
+import { QUARTZ_HZ, SECONDS_PER_DAY } from './clockExperiment'
+
 export interface ClockEvent {
   clockReadingA: number
   clockReadingB: number
@@ -105,3 +107,49 @@ export function guessPositionsOnStrip(durationSeconds: number, guessA: number, g
   }
   return { scaleEnd, clockA: place(guessA, result.elapsedTimeA), clockB: place(guessB, result.elapsedTimeB) }
 }
+
+// --- Added detail (2026-12-06): how clocks in different places are kept in agreement (docs/audit/relativity-of-time-and-motion/
+// 02-enrichment-draft-wording.md). Every number the new text, tutor points and field guide quote comes from here (CLAUDE.md §9). ---
+// Sources, fetched 2026-12-06 through a summarising fetch tool: BIPM "UTC" (around 80 laboratories, approximately 450 atomic clocks) and
+// "Circular T" (differences every five days); NIST "How Do We Know What Time It Is?" (some 90 other labs, around 450 clocks; NIST and the
+// US Naval Observatory sync to within 20 nanoseconds); NIST "Introduction to UTC(NIST)" (10 to 15 clocks; typically within 3 ns of UTC);
+// NIST blog "Auld Lang 'Time'" (a nanosecond is one billionth of a second; light travels about 1 foot in a nanosecond).
+// The two pages disagree on the number of laboratories (about 80, about 90); each is kept under its own name and never mixed.
+
+export const CLOCK_COMPARISON_FACTS = {
+  clocksInUtc: 450,
+  laboratoriesBipm: 80,
+  laboratoriesNist: 90,
+  nistUsnoWithinNs: 20,
+  utcNistWithinNs: 3,
+  ensembleClocksMin: 10,
+  ensembleClocksMax: 15,
+  circularTEveryDays: 5,
+  nanosecondsPerSecond: 1e9,
+  lightFeetPerNanosecond: 1,
+} as const
+
+// How far light travels in the given nanoseconds, in feet, using NIST's "about 1 foot in a nanosecond" (this page's arithmetic, not a measurement).
+export function nanosecondsToLightFeet(nanoseconds: number): number {
+  if (!isFinite(nanoseconds) || nanoseconds < 0) throw new Error('The time must be zero or more nanoseconds')
+  return nanoseconds * CLOCK_COMPARISON_FACTS.lightFeetPerNanosecond
+}
+
+export interface TwoWatchesGap {
+  driftAPerDay: number
+  driftBPerDay: number
+  gapPerDay: number
+  gapAfterDays: number
+}
+
+// Two quartz watches set together. A crystal `errorHz` above 32,768 Hz makes its watch gain (positive drift); below makes it lose.
+// Each watch still counts 32,768 shakes per tick, so a watch gains errorHz / 32,768 of a second per second. The gap is the difference of the two drifts.
+export function twoWatchesGap(errorAHz: number, errorBHz: number, days: number): TwoWatchesGap {
+  if (!isFinite(errorAHz) || !isFinite(errorBHz)) throw new Error('The errors must be finite numbers of hertz')
+  if (!isFinite(days) || days < 0) throw new Error('The number of days must be zero or more')
+  const driftAPerDay = (errorAHz / QUARTZ_HZ) * SECONDS_PER_DAY
+  const driftBPerDay = (errorBHz / QUARTZ_HZ) * SECONDS_PER_DAY
+  const gapPerDay = Math.abs(driftAPerDay - driftBPerDay)
+  return { driftAPerDay, driftBPerDay, gapPerDay, gapAfterDays: gapPerDay * days }
+}
+
