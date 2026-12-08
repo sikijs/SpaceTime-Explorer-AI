@@ -1,198 +1,200 @@
-import { useState, type ReactElement } from 'react'
 import { TwoTheoriesGuide } from './TwoTheoriesGuide'
-import relativityBanner from '../assets/relativity-banner.jpg'
+import { caseFileStartsFor, journeyTotals, journeysFor } from '../welcomeJourneys'
+import type { CaseFileId } from '../welcomeJourneys'
+// The 1383 x 778 image with the black corner blocks at its left and right edges cropped away (100 px off the left, 99 px off the right; the original file is
+// kept beside it as invisible-universe.avif). The page crops the top and bottom a little more, in CSS, to give the banner a wider shape.
+import welcomeBanner from '../assets/invisible-universe-cropped.webp'
 
-interface PreviewChapter {
+// The Welcome page, to draw the learner in. Wording approved by the owner on 2026-12-08 ("all defaults"): docs/audit/welcome-page-draft-wording.md, Revision 3
+// (it replaces Revision 2's GPS prologue and its twin case file). The prologue is built on the banner and on NASA's own pages for Roman's first images (science.nasa.gov,
+// read 2026-12-08): about 7,500 light-years away; 9 hours against "over a month"; "most of which had never been observed in high resolution before"; the quotation
+// "Even as you read this sentence, stars in Carina are dying" (under 15 words, NASA); and the Roman scientist's remark that studying stellar evolution gives clues to how
+// black holes form. The three case files: the star M31-2014-DS1 (the Cosmic Horizons summary: brightened a little in infrared from 2014, faded in visible light, no bright
+// supernova, the discovery team's black hole against two 2026 papers' merger); the two expansion-rate measurements that disagree (the Cosmic Horizons overview); and the
+// quasar J0529-4351 (ESO eso2402, 19 February 2024; Wolf et al., Nature Astronomy 2024: "over 500 trillion times more luminous than the Sun", "eats just over a Sun per day",
+// from src/physics/quasarBrightness.ts). Each case ends on a question and states no result (CLAUDE.md §12). Our own wording, not from a page: "the light left about 7,500
+// years ago" and "its light takes about 7,500 years to reach us" (our arithmetic from NASA's distance of about 7,500 light-years), "Have we ever seen one begin?", "in silence", "tens of thousands of galaxies like ours" (500 trillion divided by the Milky
+// Way's 2 to 3 x 10^10 Suns, tested), "name your suspect". The journey cards' counts, first experiments and teasers, and the case-file buttons' targets (each found by its
+// exact title), come from src/welcomeJourneys.ts, so the interface counts and looks up nothing itself (§9).
+
+interface WelcomeChapter {
   title: string
+  group: string
 }
 
-// Collapsed by default so this section stays a fixed, small size no matter how many
-// experiments the app eventually has.
-const PREVIEW_COUNT = 4
-
 interface WelcomeProps {
-  chapters: PreviewChapter[]
+  chapters: WelcomeChapter[]
+  // The sidebar's order of the groups.
+  groupOrder: string[]
   onSelectChapter: (index: number) => void
 }
 
-const iconStyle = { display: 'block' }
+const paragraph = { marginTop: 0, marginBottom: '0.75rem' } as const
 
-// Small symbolic icons, one per experiment, matched by array index. Purely illustrative — not
-// drawn from the physics model, unlike the animations inside each experiment.
-const icons: ReactElement[] = [
-  // 1. One clock
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <circle cx="20" cy="20" r="15" fill="none" stroke="#555" strokeWidth="2" />
-    <line x1="20" y1="20" x2="20" y2="10" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <line x1="20" y1="20" x2="27" y2="24" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-  </svg>,
-  // 2. Two clocks at rest
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <circle cx="13" cy="20" r="10" fill="none" stroke="#555" strokeWidth="2" />
-    <line x1="13" y1="20" x2="13" y2="13" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <line x1="13" y1="20" x2="18" y2="22" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="27" cy="20" r="10" fill="none" stroke="#555" strokeWidth="2" />
-    <line x1="27" y1="20" x2="27" y2="13" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <line x1="27" y1="20" x2="32" y2="22" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-  </svg>,
-  // 3. A moving clock
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <circle cx="15" cy="20" r="12" fill="none" stroke="#555" strokeWidth="2" />
-    <line x1="15" y1="20" x2="15" y2="12" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <line x1="15" y1="20" x2="21" y2="23" stroke="#555" strokeWidth="2" strokeLinecap="round" />
-    <path
-      d="M29 20 H36 M32 16 L36 20 L32 24"
-      fill="none"
-      stroke="#555"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>,
-  // 4. Why time dilation happens (light bouncing between two mirrors)
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <line x1="8" y1="9" x2="32" y2="9" stroke="#555" strokeWidth="3" strokeLinecap="round" />
-    <line x1="8" y1="31" x2="32" y2="31" stroke="#555" strokeWidth="3" strokeLinecap="round" />
-    <polyline
-      points="10,9 17,31 24,9 30,31"
-      fill="none"
-      stroke="#e6a700"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>,
-  // 5. Why can't light go faster (a beam approaching a hard limit)
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <line x1="6" y1="20" x2="26" y2="20" stroke="#e6a700" strokeWidth="2" strokeLinecap="round" />
-    <path d="M20 15 L26 20 L20 25" fill="none" stroke="#e6a700" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <line x1="31" y1="8" x2="31" y2="32" stroke="#555" strokeWidth="3" strokeLinecap="round" />
-  </svg>,
-  // 6. Does motion change length (rest length vs. shorter length)
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <line x1="5" y1="14" x2="35" y2="14" stroke="#555" strokeWidth="4" strokeLinecap="round" />
-    <line x1="10" y1="27" x2="30" y2="27" stroke="#555" strokeWidth="4" strokeLinecap="round" />
-  </svg>,
-  // 7. At the same time... for whom (a flash from the center reaching both ends)
-  <svg viewBox="0 0 40 40" style={iconStyle} aria-hidden="true">
-    <line x1="6" y1="20" x2="34" y2="20" stroke="#555" strokeWidth="3" strokeLinecap="round" />
-    <circle cx="20" cy="20" r="2.5" fill="#e6a700" />
-    <circle cx="6" cy="20" r="2.5" fill="#2e7d32" />
-    <circle cx="34" cy="20" r="2.5" fill="#2e7d32" />
-  </svg>,
-]
+const CASE_FILE_TEXT: Record<CaseFileId, { title: string; story: string; question: string }> = {
+  star: {
+    title: 'The star that vanished.',
+    story:
+      'In 2014, a star in the Andromeda galaxy brightened a little in infrared light. Then it faded from sight, and no great explosion followed. The team that found it thinks its core collapsed into a black hole, in silence. Two other papers read the same clues as two stars that merged.',
+    question: 'Who is right?',
+  },
+  expansion: {
+    title: 'Two rulers, two answers.',
+    story: 'In recent years, two careful ways of measuring how fast the universe is expanding have given answers that do not match.',
+    question: 'Is one of them wrong, or is something missing from our picture of the universe?',
+  },
+  quasar: {
+    title: 'The monster that eats a Sun a day.',
+    story:
+      'In 2024, astronomers at ESO announced a quasar called J0529-4351. It shines over 500 trillion times brighter than the Sun, as bright as tens of thousands of galaxies like ours, and the team says it eats just over one Sun\u2019s worth of gas every day.',
+    question: 'What could shine like that?',
+  },
+}
 
-export function Welcome({ chapters, onSelectChapter }: WelcomeProps) {
-  const [expanded, setExpanded] = useState(false)
-  const hasMore = chapters.length > PREVIEW_COUNT
-  const visibleChapters = expanded ? chapters : chapters.slice(0, PREVIEW_COUNT)
+export function Welcome({ chapters, groupOrder, onSelectChapter }: WelcomeProps) {
+  const journeys = journeysFor(chapters, groupOrder)
+  const totals = journeyTotals(journeys)
+  const caseStarts = caseFileStartsFor(chapters)
 
   return (
     <div style={{ padding: '2rem', maxWidth: '720px', margin: '0 auto' }}>
-      <h2>Welcome</h2>
+      <div className="welcome-banner-wrap">
+        <h2>Welcome</h2>
 
-      <img
-        src={relativityBanner}
-        alt="An astronaut and spacecraft near Earth, Earth resting in a warped grid representing spacetime, and two black holes merging with rippling gravitational waves"
-        className="welcome-banner"
-        style={{ width: '100%', height: 'auto', marginTop: '1.5rem', display: 'block' }}
-      />
+        <img
+          src={welcomeBanner}
+          alt="NASA's Roman Space Telescope image of part of the Carina Nebula Complex: glowing clouds of blue, orange and red gas around a bright, pale-blue hollow, scattered with thousands of stars"
+          className="welcome-banner"
+          style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', display: 'block', marginTop: '1.5rem' }}
+        />
+        {/* Credit as printed on NASA's asset page (read 2026-12-08): science.nasa.gov/asset/roman/carina-nebula-complex/, release date 7 December 2026. */}
+        <p style={{ marginTop: '0.5rem', marginBottom: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          NASA&rsquo;s Nancy Grace Roman Space Telescope: part of the Carina Nebula Complex, released 7 December 2026. Image: NASA, STScI, Caltech/IPAC. Image
+          processing: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC).{' '}
+          <a href="https://science.nasa.gov/asset/roman/carina-nebula-complex/" target="_blank" rel="noopener noreferrer">
+            NASA Science page
+          </a>
+          .
+        </p>
+      </div>
 
-      <div
-        className="welcome-card"
-        style={{
-          marginTop: '2rem',
-          padding: '1.5rem',
-        }}
-      >
+      <div className="mystery-prologue">
+        <p className="mystery-label">Prologue</p>
+        <p className="mystery-title">The light in this picture left about 7,500 years ago.</p>
+        <p>
+          Carina is about 7,500 light-years away, which means its light takes about 7,500 years to reach us. A new telescope took this picture: NASA&rsquo;s Roman, which released its first images in December 2026. Roman covered this much sky, in this much detail, in nine hours.
+          Previous telescopes would have needed more than a month, and most of this region had never been seen in high resolution before.
+        </p>
+        <p>
+          <strong>Now read NASA&rsquo;s own words:</strong> &ldquo;Even as you read this sentence, stars in Carina are dying.&rdquo; But the light you are looking at is thousands
+          of years old. <em>What has happened to those stars since?</em>
+        </p>
+        <p>
+          <strong>Somewhere in this picture, a star is dying.</strong> NASA&rsquo;s scientists say they study how stars live and die because it gives them clues to many things,
+          including how black holes form. A black hole is a place where gravity is so strong that not even light gets out. And some black holes begin as stars.{' '}
+          <em>Have we ever seen one begin?</em>
+        </p>
+        <p style={{ marginBottom: 0 }}>That is the first thing that does not add up. It is not the last.</p>
+      </div>
+
+      <p className="mystery-label" style={{ marginTop: '2rem', marginBottom: '0.5rem' }}>
+        The case files
+      </p>
+      <div className="case-file-grid">
+        {(['star', 'expansion', 'quasar'] as const).map((id, position) => {
+          const text = CASE_FILE_TEXT[id]
+          const start = caseStarts.find((c) => c.id === id)
+          return (
+            <div key={id} className="case-file">
+              <p className="case-file-tab">File {position + 1}</p>
+              <p className="case-file-title">{text.title}</p>
+              <p style={{ margin: '0 0 0.5rem' }}>{text.story}</p>
+              <p className="case-file-question">{text.question}</p>
+              {start && (
+                <button
+                  type="button"
+                  className="case-file-button"
+                  onClick={() => onSelectChapter(start.index)}
+                  aria-label={`Open file ${position + 1}, ${text.title} Opens the experiment ${start.title}, in ${start.group}.`}
+                >
+                  Open the file &rarr;
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="mystery-investigator">
+        <p className="mystery-label">You are the investigator</p>
+        <p style={{ margin: 0 }}>
+          Before every experiment, you will be asked to name your suspect: a guess, made first. Guesses are never scored. Only then is the evidence shown. Then an AI tutor asks what you noticed, before
+          it explains anything.
+        </p>
+      </div>
+
+      <div style={{ marginTop: '2rem' }}>
+        <p style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>
+          <strong>Choose where to begin the investigation.</strong>
+        </p>
+        <div className="journey-grid">
+          {journeys.map((journey, position) => (
+            <button
+              key={journey.group}
+              type="button"
+              onClick={() => onSelectChapter(journey.firstIndex)}
+              className={`preview-button journey-card badge-edge-${position % 4}`}
+              aria-label={`${journey.group}, ${journey.count} ${journey.count === 1 ? 'experiment' : 'experiments'}. Start here: ${journey.firstTitle}.`}
+            >
+              <span className="journey-name">{journey.group}</span>
+              <span className="journey-count">
+                {journey.count} {journey.count === 1 ? 'experiment' : 'experiments'}
+              </span>
+              {journey.teaser !== '' && <span className="journey-teaser">{journey.teaser}</span>}
+              <span className="journey-start">Start here &rarr;</span>
+            </button>
+          ))}
+        </div>
+        <p style={{ marginTop: '0.75rem', marginBottom: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          {totals.experiments} experiments in {totals.journeys} journeys. You&rsquo;re free to start anywhere. Experiments within a journey build on each other, so the first
+          experiment of a journey is the best place to begin.
+        </p>
+      </div>
+
+
+      <div className="welcome-card" style={{ marginTop: '1.5rem', padding: '1.5rem' }}>
         <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>The goal.</strong> This app is an interactive laboratory for building an
-            intuitive understanding of relativity — why moving clocks tick differently, why moving
-            things measure shorter, why "at the same time" isn't the same for everyone — by running
-            experiments yourself rather than reading about them.
+          <p style={paragraph}>
+            <strong>The goal.</strong> This app is an interactive laboratory for building an intuitive understanding of <strong>space, time and gravity</strong>: why moving
+            clocks tick differently, why &ldquo;at the same time&rdquo; is not the same for everyone, why gravity bends light, what a black hole is, how the universe has grown
+            and what it may become. You build that understanding by running experiments yourself rather than reading about them.
           </p>
-          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Why it's worth exploring.</strong> You may have heard that astronauts' clocks run
-            at a very slightly different rate than clocks on Earth, or that GPS satellites need
-            constant correction to stay accurate. Claims like these can sound like science fiction.
-            This app doesn't just tell you they're true — it lets you run the actual experiments that
-            show why, starting from a single clock and building up, one small step at a time, to why
-            motion changes time, length, and even the order of events.
+          <p style={paragraph}>
+            <strong>Why it&rsquo;s worth exploring.</strong> You may have heard that astronauts&rsquo; clocks run at a very slightly different rate than clocks on Earth, or that
+            GPS satellites need constant correction to stay accurate. Claims like these can sound like science fiction. This app doesn&rsquo;t just tell you they&rsquo;re true
+            &mdash; it lets you run the actual experiments that show why, starting from a single clock and building up, one small step at a time, to why motion changes time,
+            length, and even the order of events.
           </p>
-          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>How this works.</strong> Each experiment follows the same pattern: you make a
-            prediction, run the experiment, and observe what happens.
+          <p style={paragraph}>
+            <strong>How this works.</strong> Every experiment follows the same four steps: <strong>predict, run, observe, explain.</strong> You make a guess first. You run the
+            experiment. You look at what happened. Then an AI tutor helps you work out why.
           </p>
-          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>The AI tutor.</strong> After you observe the result, an AI tutor asks what you
-            noticed and what you think it means, before explaining anything. It won't lecture at you
-            up front — it wants you to reason it out first, the same way you just did with your
-            prediction. Only once you've answered does it walk through why the result came out the
-            way it did.
+          <p style={paragraph}>
+            <strong>The AI tutor</strong> asks what you noticed and what you think it means <em>before</em> explaining anything. It does not lecture. Only after you have answered
+            does it walk through why the result came out the way it did.
           </p>
-          <p style={{ marginTop: 0, marginBottom: 0 }}>
-            <strong>How it's organized.</strong> The experiments build on each other in order, listed
-            in the sidebar to the left. You're free to revisit any of them at any time — nothing is
-            locked — but each one assumes you already understand the ones before it.
+          <p style={{ ...paragraph, marginBottom: 0 }}>
+            <strong>Some of this is settled and some is not.</strong> Several experiments here are about recent results, where scientists still disagree. Each one tells you how
+            settled its result is, so you always know whether you are looking at something well tested or something still being argued about.
           </p>
         </div>
       </div>
 
       <TwoTheoriesGuide />
 
-      <div style={{ marginTop: '1.5rem' }}>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-          <strong>What you'll explore.</strong>
-        </p>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-            gap: '0.625rem',
-          }}
-        >
-          {visibleChapters.map((chapter, index) => (
-            <button
-              key={chapter.title}
-              type="button"
-              onClick={() => onSelectChapter(index)}
-              className="preview-button"
-              style={{
-                padding: '0.5rem 0.625rem',
-                fontSize: '0.8125rem',
-                color: 'var(--text)',
-                textAlign: 'left',
-                cursor: 'pointer',
-              }}
-            >
-              <span className={`icon-badge badge-${index % 4}`}>{icons[index]}</span>
-              <span>
-                {index + 1}. {chapter.title}
-              </span>
-            </button>
-          ))}
-          {hasMore && (
-            <button
-              type="button"
-              onClick={() => setExpanded((previous) => !previous)}
-              className="more-button"
-              style={{
-                padding: '0.5rem 0.625rem',
-                fontSize: '0.8125rem',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-              }}
-            >
-              {expanded ? 'Show fewer' : `+ ${chapters.length - PREVIEW_COUNT} more`}
-            </button>
-          )}
-        </div>
-      </div>
-
       <p style={{ textAlign: 'center', marginTop: '2rem' }}>
         <span className="cta-pill" style={{ padding: '0.625rem 1.25rem', fontSize: '0.875rem' }}>
-          Press "Next" below, or a topic above, when you're ready to begin.
+          Press &ldquo;Next&rdquo; below, or choose a journey above, when you&rsquo;re ready to begin.
         </span>
       </p>
     </div>

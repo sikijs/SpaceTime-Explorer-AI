@@ -1519,7 +1519,7 @@ export function App() {
             ) : isConclusion ? (
               <ProjectConclusion />
             ) : (
-              <Welcome chapters={chapters} onSelectChapter={setCurrentChapter} />
+              <Welcome chapters={chapters} groupOrder={groupOrder} onSelectChapter={setCurrentChapter} />
             )}
 
             {activeChapter !== null && !isCurrentExplained && activeChapter.learned !== '' && (
