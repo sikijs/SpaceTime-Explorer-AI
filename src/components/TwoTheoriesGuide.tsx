@@ -1,10 +1,19 @@
 import type { ReactNode } from 'react'
+import { CabinDrawing, ChaseDrawing, SheetDrawing, TrainDrawing } from './TwoTheoriesDrawings'
 
 // "Einstein's two theories in plain words": an optional, collapsed guide on the Welcome page. Wording approved by the owner on 2026-10-30 (CLAUDE.md §28.1), after revisions to the k formula, the interval example and the gravity-and-clocks bullet; written at the owner's request
 // ("the theory explained in detailed simple terms with basic formulas").
 // It is a reference, not an experiment: no prediction, no run, no physics module. Every worked example is plain arithmetic that the reader can check by hand, and every formula is one that an
 // experiment of the project already uses. The speed 0.6c is used for the worked examples because it is not one of the preset speeds of Experiments 3 to 6, so no early prediction is answered here.
 // It is collapsed by default so that a learner who prefers to predict first (CLAUDE.md §12) is not given the explanations before the experiments.
+//
+// Revised on 2026-12-08 (docs/audit/welcome-page-draft-wording.md, Revision 4; wording approved by the owner, "all defaults"), so that it reads as a friendly two-minute map and
+// not as a physics class: a new closed label and opening, a 30-second version without formulas, two short "cases" with four drawings (TwoTheoriesDrawings.tsx), the maths folded
+// into a second fold, "Show me the maths", and four "Questions people ask". Every paragraph, formula and worked example approved on 2026-10-30 is kept word for word inside that fold;
+// only the old opening paragraph ("Why this guide is here") is replaced. Every fact in the new text is already in the guide's own paragraphs (the train and the coffee, the chase at half
+// the speed of light, the lift and the sealed cabin, the rubber sheet and its limit) or in an owner-approved line elsewhere (the experiments say "Guesses are not scored"; the Evidence and
+// Imagination overview says each experiment states what has been tested). Our own words, not from a page: the label, the opening, the two case titles and their closing questions, and the
+// four answers (in particular "a theory is not a guess", which is general knowledge, not a claim about any one test).
 
 const paragraph = { marginTop: 0, marginBottom: '0.75rem' } as const
 const list = { margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' } as const
@@ -30,14 +39,46 @@ function Formula({ children }: { children: ReactNode }) {
 export function TwoTheoriesGuide() {
   return (
     <details className="exp-card" style={{ marginTop: '1.5rem', padding: '1rem 1.5rem' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Optional: Einstein’s two theories in plain words (read now, or after a few experiments)</summary>
+      <summary style={{ cursor: 'pointer', fontWeight: 600 }}>New here? The two-minute map.</summary>
 
       <div style={{ marginTop: '1rem', fontSize: '0.9375rem', lineHeight: 1.6 }}>
         <p style={paragraph}>
-          <strong>Why this guide is here.</strong> Throughout this app you will see the names <em>special relativity</em>, <em>general relativity</em> and <em>Einstein’s equations</em>. They are two theories that Albert Einstein published, and every
-          experiment here is one piece of them. You do not need this guide to begin: each experiment lets you meet an idea first, by predicting and watching, and names it afterwards. If you would like to reason out the ideas for yourself first, skip this
-          guide and come back later. If you like to see the whole map before you start, read on.
+          <strong>Two big ideas. Two surprises.</strong> If you like to see the map before a journey, read on. If you would rather be surprised, skip this and let the experiments find
+          you. You can come back whenever you like.
         </p>
+
+        <h3 style={heading}>The 30-second version</h3>
+        <p style={paragraph}>
+          <strong>Special relativity (1905).</strong> Sit in a smooth, steady train with the curtains drawn. No experiment inside can tell you that you are moving. And light always travels
+          at the same speed for everyone, however they move. If both are true, something has to give. What gives is time and space themselves.
+        </p>
+        <p style={paragraph}>
+          <strong>General relativity (1915).</strong> Gravity is not really a pull. Mass and energy bend spacetime, and everything, light included, follows the straightest path through the
+          bent stage. What we call gravity is that bending.
+        </p>
+
+        <h3 style={heading}>Two cases</h3>
+        <p style={paragraph}>
+          <strong>The case of the light you can never catch up with.</strong> Throw a ball forwards from a moving train and the ball’s speed is the train’s speed plus your throw. So if you
+          chase a beam of light at half the speed of light, you would expect it to seem to move away from you more slowly. It does not. You still measure its speed as exactly the speed of
+          light, and so does everyone else. <em>If everyone must get the same speed for light, how can they all be right?</em>
+        </p>
+        <TrainDrawing />
+        <ChaseDrawing />
+        <p style={paragraph}>
+          <strong>The case of the lift that falls.</strong> If the cable of a lift snapped, everyone inside would float, weightless, until the crash. Out in space, far from any planet, with
+          the engine off, you would float in just the same way. In a small, sealed cabin, nothing you could do would tell the two apart.{' '}
+          <em>If falling and floating are the same, what is gravity really?</em>
+        </p>
+        <CabinDrawing />
+        <SheetDrawing />
+
+        <details style={{ marginTop: '1.25rem' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Show me the maths: formulas and worked examples.</summary>
+          <div style={{ marginTop: '0.75rem' }}>
+            <p style={paragraph}>
+              <strong>For anyone who likes to check by hand.</strong> Every example below uses plain arithmetic, and each formula is one that an experiment in this app uses.
+            </p>
 
         <h3 style={heading}>Special relativity (1905): what happens when things move fast</h3>
         <p style={paragraph}>
@@ -227,6 +268,25 @@ export function TwoTheoriesGuide() {
         <p style={{ marginTop: 0, marginBottom: 0 }}>
           <strong>One last thing.</strong> These two theories have passed every test so far, but they are not the last word. They do not yet fit together with quantum theory, the physics of the very small, and nobody knows how they will be joined. The project
           says, at each step, what has been tested and what has not.
+        </p>
+          </div>
+        </details>
+
+        <h3 style={heading}>Questions people ask</h3>
+        <p style={paragraph}>
+          <strong>Do I need maths?</strong> No. Each experiment lets you guess and watch first. The maths in this guide is there for anyone who likes to check by hand, and all of it is plain
+          arithmetic.
+        </p>
+        <p style={paragraph}>
+          <strong>Has any of this been tested?</strong> Some of it directly and some only partly, and the app tells you which. The <em>Evidence and Imagination</em> journey says, experiment
+          by experiment, what has been tested and what has not.
+        </p>
+        <p style={paragraph}>
+          <strong>Is this “just a theory”?</strong> In science, a theory is not a guess. It is an explanation that makes predictions we can check. Each experiment shows one such prediction
+          and, where one exists, how it compares with the real thing.
+        </p>
+        <p style={{ marginTop: 0, marginBottom: 0 }}>
+          <strong>What if I guess wrong?</strong> Guesses are never scored. A surprise just means there is something to explain.
         </p>
       </div>
     </details>
