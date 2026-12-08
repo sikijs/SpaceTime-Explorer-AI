@@ -16,6 +16,8 @@ import type { SigmaRange } from '../physics/hubbleTension'
 import { REAL_UNIVERSE_AGE_YEARS } from '../physics/bigBangExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { HubbleTensionTutor } from './HubbleTensionTutor'
+import { HubbleTensionFieldGuide } from './HubbleTensionFieldGuide'
+import { DistanceLadderFigure, MicrowaveMapsFigure, RsPuppisFigure, SupernovaFigure } from './HubbleTensionFigures'
 
 // Cosmic Horizons, Experiment 1 (docs/experiments/cosmic-horizons/01-hubble-tension.md).
 // Step 2 built the status label, the introduction, the choice of a nearby-universe measurement and Picture 1. Step 3 added the two
@@ -88,6 +90,11 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Early-universe measurement', meaning: 'one worked out from the cosmic microwave background (the afterglow of the Big Bang), by assuming the standard model of the universe. Here it is Planck 2018.' },
   { term: 'Nearby-universe measurement', meaning: 'one made directly, by finding how far away galaxies are and how fast they are moving away. The distances come from the distance ladder.' },
   { term: 'Distance ladder', meaning: 'getting distances one step at a time: nearby stars (by their small shift in position), then Cepheid stars (whose steady rhythm of brightening and dimming tells their true brightness), then supernovae (exploding stars of nearly constant brightness).' },
+  { term: 'Parallax', meaning: 'the small shift of a nearby star against the far background as the Earth goes round the Sun. The size of the shift tells you how far away the star is. Hold up a thumb and close one eye, then the other: your thumb seems to jump, and the closer it is, the bigger the jump.' },
+  { term: 'Cepheid and the period-luminosity relation', meaning: 'a Cepheid is a star that brightens and dims in a steady rhythm. In 1912 Henrietta Leavitt found that the slower the rhythm, the more light the star really gives off. So its rhythm tells you how bright it truly is, and comparing that with how bright it looks gives its distance.' },
+  { term: 'Standard candle', meaning: 'an object whose true brightness is known, so how dim it looks tells you how far away it is. A Type Ia supernova is one. A street lamp of known wattage is the everyday example: the dimmer it looks, the farther away it is.' },
+  { term: 'Redshift', meaning: 'light stretched to longer, redder waves. When space expands while light is on its way, the light is stretched too, so the light from distant galaxies is redshifted.' },
+  { term: 'Magnitude', meaning: 'the astronomers’ scale of brightness. A smaller magnitude number means a brighter star. The Webb picture later on compares the brightness of the same stars measured by two telescopes, in magnitudes.' },
   { term: 'Gap', meaning: 'the difference between two best values. For 67.4 and 73.04 the gap is 73.04 − 67.4 = 5.64 km/s/Mpc.' },
   { term: 'Combined give-or-take', meaning: 'the doubt about the gap, worked out from the two uncertainties. Each one is a possible error in a different direction, so they partly cancel and the combined doubt is smaller than their plain sum. You do not need to remember how it is worked out.' },
   { term: 'Bell curve', meaning: 'a way to draw one “give or take”. The curve is tallest at the best value, which is the most likely. It falls away on both sides, because values far from the best value are less likely. A narrow curve means a precise measurement.' },
@@ -196,6 +203,7 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
   const [stretch, setStretch] = useState(1)
+  const [explained, setExplained] = useState(false)
 
   const late = LATE_MEASUREMENTS.find((m) => m.name === lateName)!
   const result = runTensionExperiment(late)
@@ -225,6 +233,7 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
     setStatus('idle')
     setStage(0)
     setStretch(1)
+    setExplained(false)
   }
 
   const choose = (name: string) => {
@@ -272,7 +281,7 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
       <h2>Experiment 1 — Two Measurements of the Expansion Rate: Why Don’t They Agree?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Where this stands (as of October 2026): Contested.</strong> The measurements below are real and published. What they mean is
+          <strong>Where this stands (as of December 2026): Contested.</strong> The measurements below are real and published. What they mean is
           not agreed.
         </p>
 
@@ -280,6 +289,14 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
             detailed, simple terms, everyday examples, links for further reading). It does not say whether, or by how much, the measurements
             differ, and it does not say what the James Webb Space Telescope found (that is what the predictions ask, §12). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+            <strong>Two ways to read one number.</strong> Imagine two teams, each with the best equipment ever built, each trying to answer the same question: <em>how fast is the
+            universe expanding right now?</em> One team never watches a single galaxy move. It studies the oldest light there is. That light left when the universe was only about
+            380,000 years old, and a satellite called Planck mapped it. From the patterns in that map, the team works out how fast space should be stretching today. The other team
+            does the opposite. It measures stars in nearby galaxies, one step at a time, to find out how far away those galaxies are. Then it divides by how fast they are moving
+            away. Both teams are among the most careful in science, and both are measuring the same single number. <strong>When you put the two answers side by side, do they
+            match?</strong> On this page you will make a guess, then see the real published measurements and judge for yourself.
+          </p>
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>The question.</strong> In Cosmology Experiment 1 we saw that the universe is expanding: the farther away a galaxy is, the
             faster it is moving away from us. The number that says <em>how fast</em> is called the <strong>Hubble constant</strong>, written{' '}
@@ -347,6 +364,7 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
                 Planck does not watch galaxies move. Instead, scientists take the patterns in that old light, assume the standard model of the
                 universe (the one built in the Cosmology experiments, with ordinary matter, dark matter and dark energy), and work out what
                 H₀ must be <em>today</em> for that model to fit the patterns. So this value depends on the standard model being right.
+                <MicrowaveMapsFigure />
               </li>
               <li>
                 <strong>Nearby-universe measurement:</strong> one made the direct way, as in Cosmology Experiment 1: find how far away
@@ -363,13 +381,16 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
                     more light the star really gives off. So its rhythm tells you how bright it truly is. Compare that with how bright it
                     looks, and you know how far away it is, as you would judge how far away a lamp is if you knew its wattage and could
                     see how dim it looks.
+                    <RsPuppisFigure />
                   </li>
                   <li>
                     <em>Third rung: supernovae.</em> Some exploding stars reach nearly the same true brightness every time, and they are so
                     bright that we see them in very distant galaxies. Cepheids in nearby galaxies that also host such a supernova are used
                     to find how bright these explosions really are, and then the explosions give distances far beyond the Cepheids’ reach.
+                    <SupernovaFigure />
                   </li>
                 </ul>
+                <DistanceLadderFigure />
               </li>
               <li>
                 <strong>Hubble Space Telescope and James Webb Space Telescope:</strong> the two big space telescopes used to look at the
@@ -461,7 +482,7 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
           <p style={{ marginTop: 0, marginBottom: 0 }}>
             <strong>Want to know more?</strong> These are the original scientific papers (their summary pages, which are written for
             scientists and use technical words). They open on arxiv.org, the free site where scientists post their papers. The numbers on
-            this page were checked against their summary pages on 16 October 2026.
+            this page were checked against their summary pages on 16 October 2026, and again on 8 December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -478,16 +499,16 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
             </li>
             <li>
               <ExternalLink href="https://arxiv.org/abs/2408.06153">Freedman et al. 2024 (the Chicago-Carnegie program)</ExternalLink>: a
-              third method, using a different kind of star.
+              third method, using a different kind of star. The page uses the figures of its third version, March 2025.
             </li>
             <li>
               <ExternalLink href="https://arxiv.org/abs/2510.23823">The Local Distance Network (2025)</ExternalLink>: a community report that
-              combines many methods.
+              combines many methods. It was posted in October 2025 and published in a journal in 2026.
             </li>
           </ul>
           <p style={{ marginTop: '0.75rem', marginBottom: 0 }}>
-            <strong>Want it explained in plainer words?</strong> These two pages are from NASA and the European Space Agency (ESA). They are
-            written for the public, not for scientists.
+            <strong>Want it explained in plainer words?</strong> These pages are from NASA, the European Space Agency (ESA), the European Southern Observatory (ESO) and CERN. They
+            are written for the public, not for scientists. Each was read on 8 December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -503,6 +524,32 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
               : the Planck satellite and its map of the cosmic microwave background. This is ESA’s 2013 release, so its Hubble constant
               (67.15) is an earlier value than the 2018 one used on this page.
             </li>
+            <li>
+              <ExternalLink href="https://sci.esa.int/web/planck/-/60500-plancks-view-of-the-cosmic-microwave-background">
+                ESA: Planck’s view of the cosmic microwave background
+              </ExternalLink>
+              : the oldest light in the universe and the map of its tiny differences in temperature (2018).
+            </li>
+            <li>
+              <ExternalLink href="https://starchild.gsfc.nasa.gov/docs/StarChild/questions/cepheids.html">NASA StarChild: Cepheids</ExternalLink>: a short, plain page on
+              Cepheid stars. It says that Henrietta Leavitt found in 1912 that the brighter a Cepheid, the longer its rhythm.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/roman-space-telescope/type-ia-supernovae">NASA: Type Ia supernovae</ExternalLink>: why an exploding star of
+              known brightness gives a distance.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/missions/hubble/hubble-and-gaia-team-up-to-fuel-cosmic-conundrum/">NASA: Hubble and Gaia team up</ExternalLink>:
+              parallax explained with the Moon seen from Greece. This is a 2018 page, so its Hubble constant figures are older than the ones on this page.
+            </li>
+            <li>
+              <ExternalLink href="https://supernova.eso.org/exhibition/1111/?lang=en">ESO Supernova Planetarium: How astronomers measure distances</ExternalLink>: parallax,
+              standard candles and redshift as the steps of the ladder.
+            </li>
+            <li>
+              <ExternalLink href="https://home.cern/science/physics/12-steps-idea-discovery/">CERN: 12 steps, from idea to discovery</ExternalLink>: a plain page on sigma. It
+              works an example in which one sigma is 10 events and says what 5 sigma means.
+            </li>
           </ul>
         </div>
 
@@ -516,6 +563,11 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
                     meaning: `sigma = (the gap) ÷ (the combined give-or-take), where the gap is the difference between the two best values and the combined give-or-take is √(u₁² + u₂²), with u₁ and u₂ the two uncertainties. Example, with your measurement: the gap is ${late.value} − ${early.value} = ${round2(result.gap)}. The combined give-or-take is √(${early.uncertainty}² + ${round2(late.uncertainty)}²) = ${round2(result.combinedUncertainty)}. So sigma = ${round2(result.gap)} ÷ ${round2(result.combinedUncertainty)} = ${round2(result.tension)}.`,
                   },
                   { term: 'The Hubble time formula', meaning: `Hubble time (in billions of years) = 977.8 ÷ H₀, with H₀ in km/s/Mpc. Example: 977.8 ÷ ${early.value} = ${result.earlyHubbleTimeBillionYears.toFixed(2)} for Planck.` },
+                  ...(explained
+                    ? [
+                        { term: 'TRGB and JAGB', meaning: 'two ways the Chicago-Carnegie team measures distances without Cepheids. TRGB is the tip of the red giant branch: low-mass stars that reach a fixed maximum brightness. JAGB is a method that uses carbon stars. The field guide below the tutor links the page that explains both.' },
+                      ]
+                    : []),
                   { term: 'Stretching the error bars', meaning: 'if every uncertainty is made k times larger, the gap stays the same and the combined give-or-take becomes k times larger, so sigma becomes sigma ÷ k.' },
                 ]
               : REFERENCE_ENTRIES
@@ -625,13 +677,23 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
         >
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && sigmaPrediction === null && webbPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && status === 'idle' && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {status !== 'idle' && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your prediction is locked while you try other settings. To change it, press Start over.
+          </p>
         )}
 
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -1447,9 +1509,14 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
                 late={late}
                 sigmaPrediction={sigmaPrediction}
                 webbPrediction={webbPrediction}
-                onExplained={() => onTutorComplete?.()}
+                onExplained={() => {
+                  setExplained(true)
+                  onTutorComplete?.()
+                }}
               />
             )}
+
+            {status === 'complete' && explained && <HubbleTensionFieldGuide />}
           </>
         )}
       </div>

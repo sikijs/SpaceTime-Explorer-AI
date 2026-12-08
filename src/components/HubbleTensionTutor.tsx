@@ -199,7 +199,7 @@ export function HubbleTensionTutor({ late, sigmaPrediction, webbPrediction, onEx
             and finds {cchp.value} ± {two(cchp.uncertainty)}. Compared with {early.name}, that is {two(tensionSigma(early, cchp))} sigma, and
             compared with {shoes.name} it is {two(tensionSigma(cchp, shoes))} sigma. Its error bar is long, so it overlaps both, just as you
             may have seen in Picture 1. The authors state that their results are consistent with the current standard model of the
-            universe. The {shoes.name} team and the 2026 community report, {h0dn.name} ({h0dn.value} ± {two(h0dn.uncertainty)}), which
+            universe. The {shoes.name} team and the community report (2025, published 2026), {h0dn.name} ({h0dn.value} ± {two(h0dn.uncertainty)}), which
             combines many methods, find the higher value. This is why the status is <strong>Contested</strong>: careful teams, real data,
             and results that point in different directions.
           </p>
@@ -225,7 +225,7 @@ export function HubbleTensionTutor({ late, sigmaPrediction, webbPrediction, onEx
             <strong>9. What was shown, and what was not.</strong> You saw a few published measurements, drawn with simple error bars, and a
             rough age. A tension is a puzzle, not yet a discovery, and cosmology has seen tensions disappear when measurements improved. This
             one has not so far. What this experiment did not show is how any of the measurements is made in detail, or why they differ.
-            That is not yet known. As of October 2026, it is still an open question.
+            That is not yet known. As of December 2026, it is still an open question.
           </p>
         </div>
       )}
