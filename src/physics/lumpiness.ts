@@ -241,3 +241,45 @@ export function lumpinessCheckUp(): LumpinessCheckUpRow[] {
   }
   return rows
 }
+
+// ---- Re-audit (docs/audit/cosmic-horizons/03-reaudit-draft-wording.md, sections E3, E4 and E6): numbers for the field guide ----
+// These are kept apart from MEASUREMENTS on purpose: Part 3's tables and every existing result read MEASUREMENTS, and the owner's draft leaves them
+// unchanged.
+
+// Two surveys that reported after the page was written, read from their arXiv abstracts on 2026-12-08 through a summarising tool (not the full papers):
+// the Subaru Hyper Suprime-Cam Year-3 reanalysis with DESI redshift calibration (arXiv:2511.18134, final version September 2026) and UNIONS
+// (arXiv:2605.13547, May 2026, with large uncertainties). They are drawn only in the field guide, with their sigma by this page's rule.
+export const OTHER_SURVEYS: S8Measurement[] = [
+  { name: 'HSC Y3 (reanalysis)', side: 'late', year: 2025, value: 0.804, up: 0.019, down: 0.018, paperSigma: '', source: 'arXiv:2511.18134' },
+  { name: 'UNIONS-3500', side: 'late', year: 2026, value: 0.831, up: 0.067, down: 0.078, paperSigma: '', source: 'arXiv:2605.13547' },
+]
+
+// The Subaru value before the reanalysis, as the same paper's abstract gives it (S8 = 0.769 +0.031 -0.034).
+export const HSC_Y3_BEFORE = { value: 0.769, up: 0.031, down: 0.034, source: 'arXiv:2511.18134' }
+
+// Which published measurements have an error bar that covers a given S8: the value lies from (value - down) to (value + up), ends included.
+// `measurements` defaults to the page's own five (Planck, KiDS-1000, KiDS-Legacy, DES Y6 NLA and TATT).
+export function measurementsCovering(s8Value: number, measurements: S8Measurement[] = MEASUREMENTS): string[] {
+  requirePositiveS8(s8Value)
+  return measurements.filter((m) => s8Value >= m.value - m.down && s8Value <= m.value + m.up).map((m) => m.name)
+}
+
+// The field guide's timeline, oldest first (`year` and `month` order it; all dates are those on the pages named, read 2026-12-08). `measurements`
+// names the entries of MEASUREMENTS or OTHER_SURVEYS whose S8 the event reports, so the guide reads each value from this module.
+export interface LumpinessTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  measurements?: string[]
+  source: string
+}
+export const LUMPINESS_TIMELINE: readonly LumpinessTimelineEvent[] = [
+  { year: 2018, month: 7, label: 'July 2018', what: 'Planck’s final results, with the lumpiness the microwave background predicts.', measurements: ['Planck Legacy'], source: 'arXiv:1807.06209; the S₈ as quoted by arXiv:2503.19441' },
+  { year: 2020, month: 7, label: 'July 2020', what: 'KiDS-1000 finds the universe a little smoother than that prediction, in “3σ tension”.', measurements: ['KiDS-1000'], source: 'arXiv:2007.15633' },
+  { year: 2025, month: 3, label: 'March 2025', what: 'The KiDS team re-analyses its complete data (KiDS-Legacy).', measurements: ['KiDS-Legacy'], source: 'arXiv:2503.19441; Leiden University, 28 March 2025' },
+  { year: 2025, month: 11, label: 'November 2025', what: 'A reanalysis of Subaru’s Hyper Suprime-Cam data is posted (final version September 2026).', measurements: ['HSC Y3 (reanalysis)'], source: 'arXiv:2511.18134' },
+  { year: 2026, month: 1, label: 'January 2026', what: 'The Dark Energy Survey publishes its Year-6 analysis.', source: 'Fermilab, 22 January 2026 (the release gives no S₈, so none is quoted)' },
+  { year: 2026, month: 2, label: 'February 2026', what: 'The Dark Energy Survey’s Year-6 cosmic shear paper (second version 23 November 2026) and a review of the S₈ tension.', measurements: ['DES Y6 (NLA)', 'DES Y6 (TATT)'], source: 'arXiv:2602.10065; arXiv:2602.12238' },
+  { year: 2026, month: 5, label: 'May 2026', what: 'UNIONS reports its cosmic shear result, with large uncertainties.', measurements: ['UNIONS-3500'], source: 'arXiv:2605.13547' },
+]

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
+  HSC_Y3_BEFORE,
+  LUMPINESS_TIMELINE,
+  measurementsCovering,
+  OTHER_SURVEYS,
   bandRelation,
   curveFor,
   EARLY_MEASUREMENT,
@@ -311,5 +315,58 @@ describe('guess marks, check-up and caption numbers (audit update)', () => {
 
   it('the check-up sigma equals the module sigma', () => {
     expect(lumpinessCheckUp()[1].found).toBe(tensionSigma(kids1000, planck))
+  })
+})
+
+describe('the field guide numbers (re-audit)', () => {
+  const other = (name: string) => OTHER_SURVEYS.find((m) => m.name === name)!
+
+  it('keeps the two extra surveys out of the page\'s own measurements, so Part 3 is unchanged', () => {
+    expect(MEASUREMENTS).toHaveLength(5)
+    for (const m of OTHER_SURVEYS) expect(MEASUREMENTS.some((x) => x.name === m.name)).toBe(false)
+  })
+
+  it('gives the Subaru reanalysis 0.804 and UNIONS 0.831 with their uncertainties, and the earlier Subaru value 0.769', () => {
+    expect([other('HSC Y3 (reanalysis)').value, other('HSC Y3 (reanalysis)').up, other('HSC Y3 (reanalysis)').down]).toEqual([0.804, 0.019, 0.018])
+    expect([other('UNIONS-3500').value, other('UNIONS-3500').up, other('UNIONS-3500').down]).toEqual([0.831, 0.067, 0.078])
+    expect(HSC_Y3_BEFORE.value).toBe(0.769)
+    expect(other('HSC Y3 (reanalysis)').value).toBeGreaterThan(HSC_Y3_BEFORE.value)
+  })
+
+  it('works out their sigma from Planck by the page\'s own rule: Subaru 0.030 / sqrt(0.016^2 + 0.019^2) = 1.21; UNIONS 0.003 / sqrt(0.016^2 + 0.067^2) is under 0.1', () => {
+    expect(tensionSigma(planck, other('HSC Y3 (reanalysis)'))).toBeCloseTo(0.03 / Math.sqrt(0.016 ** 2 + 0.019 ** 2), 10)
+    expect(tensionSigma(planck, other('HSC Y3 (reanalysis)'))).toBeCloseTo(1.21, 2)
+    expect(tensionSigma(planck, other('UNIONS-3500'))).toBeCloseTo(0.003 / Math.sqrt(0.016 ** 2 + 0.067 ** 2), 10)
+    expect(tensionSigma(planck, other('UNIONS-3500'))).toBeLessThan(0.1)
+  })
+
+  it('says which published measurements cover an S8, worked from their bars: Planck 0.818 to 0.850, KiDS-Legacy 0.794 to 0.831, DES NLA 0.783 to 0.812, DES TATT 0.768 to 0.802, KiDS-1000 0.738 to 0.783', () => {
+    expect(measurementsCovering(0.834)).toEqual(['Planck Legacy'])
+    expect(measurementsCovering(0.82)).toEqual(['Planck Legacy', 'KiDS-Legacy'])
+    expect(measurementsCovering(0.8)).toEqual(['KiDS-Legacy', 'DES Y6 (NLA)', 'DES Y6 (TATT)'])
+    expect(measurementsCovering(0.775)).toEqual(['KiDS-1000', 'DES Y6 (TATT)'])
+    expect(measurementsCovering(0.75)).toEqual(['KiDS-1000'])
+    expect(measurementsCovering(0.95)).toEqual([])
+  })
+
+  it('treats the two ends of a bar as inside, using values a little within each end so rounding cannot decide, and covers the extra surveys when they are passed in', () => {
+    expect(measurementsCovering(0.7381)).toContain('KiDS-1000')
+    expect(measurementsCovering(0.7829)).toContain('KiDS-1000')
+    expect(measurementsCovering(0.7379)).not.toContain('KiDS-1000')
+    expect(measurementsCovering(0.89, OTHER_SURVEYS)).toEqual(['UNIONS-3500'])
+    expect(measurementsCovering(0.9, OTHER_SURVEYS)).toEqual([])
+    expect(() => measurementsCovering(0)).toThrow()
+  })
+
+  it('lists seven timeline events, oldest first, every named measurement existing with its value', () => {
+    const keys = LUMPINESS_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect(keys).toEqual([...keys].sort((a, b) => a - b))
+    expect(LUMPINESS_TIMELINE).toHaveLength(7)
+    const all = [...MEASUREMENTS, ...OTHER_SURVEYS]
+    for (const e of LUMPINESS_TIMELINE) {
+      expect(e.source.length).toBeGreaterThan(0)
+      for (const n of e.measurements ?? []) expect(all.some((m) => m.name === n)).toBe(true)
+    }
+    expect(LUMPINESS_TIMELINE.find((e) => e.label === 'January 2026')!.measurements).toBeUndefined()
   })
 })
