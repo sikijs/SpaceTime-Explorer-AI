@@ -209,7 +209,7 @@ export function EvolvingDarkEnergyTutor({ fit, distancePrediction, recalibration
             <strong>7. Where this leaves us.</strong> The data are real. A changing dark energy fits them a little better than a constant one, by
             amounts that move up and down as the data and the calibrations improve, and none is at the bar for a discovery. Careful scientists read
             the same numbers differently, which is why the status is <strong>Contested</strong>. The next data releases from DESI are expected
-            to say more. As of October 2026, nobody can say whether dark energy changes.
+            to say more. As of December 2026, nobody can say whether dark energy changes.
           </p>
 
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>

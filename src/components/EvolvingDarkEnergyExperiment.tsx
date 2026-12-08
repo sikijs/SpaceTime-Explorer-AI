@@ -19,6 +19,8 @@ import {
 } from '../physics/evolvingDarkEnergy'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { EvolvingDarkEnergyTutor } from './EvolvingDarkEnergyTutor'
+import { EvolvingDarkEnergyFieldGuide } from './EvolvingDarkEnergyFieldGuide'
+import { DesiFocalPlaneFigure, DesiOnMayallFigure, SupernovaFigure } from './EvolvingDarkEnergyFigures'
 import type { DistanceRange, RecalibrationEffect } from '../physics/evolvingDarkEnergy'
 
 // Cosmic Horizons, Experiment 2 (docs/experiments/cosmic-horizons/02-does-dark-energy-change.md).
@@ -207,6 +209,7 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
   const [lookback, setLookback] = useState(DEFAULT_LOOKBACK)
+  const [explained, setExplained] = useState(false)
   const fit = FITS.find((f) => f.name === fitName)!
   const result = runEvolvingDarkEnergy(fit, lookback)
   const at = (redshift: number) => result.curve.find((r) => r.redshift === redshift)!
@@ -244,6 +247,7 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
     setStatus('idle')
     setStage(0)
     setLookback(DEFAULT_LOOKBACK)
+    setExplained(false)
   }
   const choose = (name: string) => {
     setFitName(name)
@@ -272,13 +276,20 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
       <h2>Experiment 2 — Does Dark Energy Change?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Where this stands (as of October 2026): Contested.</strong> The data are real and published. What they mean is not agreed.
+          <strong>Where this stands (as of December 2026): Contested.</strong> The data are real and published. What they mean is not agreed.
         </p>
 
         {/* Introduction: draft wording for the owner's review (CLAUDE.md §28.1), written to the standard of CLAUDE.md §29. It does not say how
             small the distance difference is (Prediction 1) or what the recalibration did (Prediction 2), and it does not say whether the
             newest results point toward a constant dark energy. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={paragraph}>
+            <strong>A giant map, and a hint.</strong> On a mountain in Arizona, a telescope has spent years pointing many tiny robot-held fibres at galaxies, one fibre for each galaxy, so that the light of each can be caught and its distance
+            measured. The result is the largest 3D map of the universe yet made. When scientists studied how the universe has grown over time, they noticed something odd: the growth fits a dark energy that <strong>changes over time</strong>{' '}
+            slightly better than one that stays the same. If that is true, the thing that drives most of the universe’s expansion is not a fixed setting but a dial that has been turning for billions of years. Is it? As of December 2026,
+            nobody can say. On this page you will see the real evidence, and judge how strong it is.
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> Is dark energy always the same strength, or does it change as the universe grows older?
           </p>
@@ -302,6 +313,9 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
             looks, once you know how tall telegraph poles really are. A ruler whose true length you know is called a{' '}
             <strong>standard ruler</strong>.
           </p>
+          <DesiOnMayallFigure />
+          <DesiFocalPlaneFigure />
+
           <p style={paragraph}>
             Scientists then combine this ruler with two other kinds of evidence: the cosmic microwave background (the afterglow of the Big
             Bang, Cosmology Experiment 3) and <strong>supernovae</strong>. The combined data, they report, fit a dark energy that changes
@@ -344,6 +358,7 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
                 explosion so powerful that it blows a whole star apart. For a few weeks, that one star shines as brightly as a whole galaxy
                 of billions of stars. Imagine a single match that, for a few weeks, shone as brightly as a whole city. That is why we can see
                 supernovae in galaxies billions of light-years away.
+                <SupernovaFigure />
               </li>
               <li>
                 <strong>There are different kinds.</strong> The very heaviest stars end their lives in one kind of explosion. The kind used to
@@ -428,7 +443,7 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
 
           <p style={{ marginTop: 0, marginBottom: 0 }}>
             <strong>Want to know more?</strong> These are the original scientific papers and official pages. Links open in a new tab. This
-            page was written as of October 2026.
+            page was written as of December 2026, and each link was read on 8 December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
@@ -459,7 +474,23 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
             </li>
             <li>
               <ExternalLink href="https://esahubble.org/wordbank/supernova/">ESA/Hubble: Supernova</ExternalLink>: what a supernova is, with
-              Hubble’s pictures of supernovae.
+              Hubble’s pictures of supernovae. (Its age of the universe, about 13.7 billion years, is an older figure than the 13.8 used in this project.)
+            </li>
+            <li>
+              <ExternalLink href="https://news.fnal.gov/2025/03/desi-opens-access-to-the-largest-3d-map-of-the-universe-yet/">
+                Fermilab: DESI opens access to the largest 3D map of the universe yet
+              </ExternalLink>
+              : how DESI measures redshift to turn millions of galaxies into a 3D map (19 March 2025). It does not mention BAO.
+            </li>
+            <li>
+              <ExternalLink href="https://www.darkenergysurvey.org/darchive/type-ia-supernovae-how-des-used-exploding-stars-to-measure-dark-energy/">
+                The Dark Energy Survey: Type Ia supernovae
+              </ExternalLink>
+              : how exploding stars are used as “standard lightbulbs” to measure dark energy (12 August 2024).
+            </li>
+            <li>
+              <ExternalLink href="https://www2.lbl.gov/supernova/">Berkeley Lab: the Supernova Cosmology Project</ExternalLink>: the first report that distant supernovae are
+              too far away for their redshifts, so the expansion is speeding up. It is a 1998 news item, so its style is dated.
             </li>
           </ul>
         </div>
@@ -469,6 +500,12 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
             status === 'complete'
               ? [
                   ...REFERENCE_ENTRIES,
+                  ...(explained
+                    ? [
+                        { term: 'Lookback time', meaning: 'how long ago the light we see set out. A lookback time of 11 billion years means we see the object as it was 11 billion years ago.' },
+                        { term: 'Tracer', meaning: 'a kind of galaxy or quasar used to measure the BAO ruler at a certain time. The field guide’s picture names bright nearby galaxies, big elliptical galaxies, faint spiral galaxies and clouds in front of distant quasars.' },
+                      ]
+                    : []),
                   {
                     term: 'Dark energy’s density compared with today (formula)',
                     meaning: `density ratio = (1 + z)^(3 × (1 + w₀ + wₐ)) × exp(−3 × wₐ × z ÷ (1 + z)). Example, with ${fit.name} (w₀ = ${published(fit.w0)}, wₐ = ${published(fit.wa)}) at z = ${lookback}: the exponent is 3 × (1 + (${published(fit.w0)}) + (${published(fit.wa)})) = ${f3(densitySteps.exponent)}. The first factor is ${1 + lookback}^(${f3(densitySteps.exponent)}) = ${f3(densitySteps.powerFactor)}. The second is exp(−3 × (${published(fit.wa)}) × ${lookback} ÷ ${1 + lookback}) = ${f3(densitySteps.exponentialFactor)}. Multiplied: ${f3(densitySteps.ratio)}. So the dark energy was ${f3(densitySteps.ratio)} times as dense as it is today.`,
@@ -588,13 +625,23 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || status !== 'idle'} style={{ padding: '0.6rem 1.5rem' }}>
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && distancePrediction === null && recalibrationPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && status === 'idle' && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {status !== 'idle' && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your prediction is locked while you try other settings. To change it, press Start over.
+          </p>
         )}
 
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -1663,9 +1710,13 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
             fit={fit}
             distancePrediction={distancePrediction}
             recalibrationPrediction={recalibrationPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {status === 'complete' && explained && <EvolvingDarkEnergyFieldGuide />}
       </div>
     </div>
   )
