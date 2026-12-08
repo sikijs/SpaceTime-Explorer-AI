@@ -1,6 +1,7 @@
 import { timeDilationFactorFor } from './movingClockExperiment'
 import { spacetimeDiagramFor } from './spacetimeDiagramView'
 import type { WorldlinePoint } from './spacetimeDiagramView'
+import { runSimultaneityExperiment } from './relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from './relativityOfSimultaneityExperiment'
 
 // Units: velocity is a fraction of c (c = 1); position in light-seconds, time in seconds — same
@@ -194,5 +195,156 @@ export function axesSketchFor(): AxesSketch {
     labSpaceAxis: [{ position: 0, time: 0 }, { position: e, time: 0 }],
     movingTimeAxis: [{ position: 0, time: 0 }, { position: lean * e, time: e }],
     movingSpaceAxis: [{ position: 0, time: 0 }, { position: e, time: lean * e }],
+  }
+}
+
+// ---- Experiment 11, added detail (docs/audit/relativity-of-time-and-motion/11-enrichment-draft-wording.md) ----
+// Again, every number below comes from lorentzTransform, blockFrameEventsFor or lorentzWorkedNumbers; none is calculated twice.
+
+// The speeds the tutor's "Try it in Part 2" step names, so that no speed lives only in the interface.
+export const TRY_SPEEDS = [0, 0.1, 0.8, 0.9]
+
+type Segment = [WorldlinePoint, WorldlinePoint]
+
+// The drawing "The block's own graph paper": position runs across from -1 to 1 light-second and time up from 0 to 1 second, in
+// the lab's numbers. Grid lines are drawn every `GRID_SPACING` in each frame's own units.
+export const GRID_FRAME = { positionMin: -1, positionMax: 1, timeMin: 0, timeMax: 1 }
+export const GRID_SPACING = 0.25
+export const GRID_SPEED = 0.5 // the Part 1 speed
+
+export interface GridLine {
+  value: number // the constant position (light-seconds) or time (seconds), in that frame's own numbers
+  segment: Segment // the part of the line inside GRID_FRAME, in the lab's numbers
+}
+
+export interface BlockGrid {
+  velocity: number
+  spacing: number
+  frame: typeof GRID_FRAME
+  lab: { positionLines: GridLine[]; timeLines: GridLine[] }
+  block: { positionLines: GridLine[]; timeLines: GridLine[] }
+  events: BlockFrameEvents
+  eventsBlockTime: number // the one block time both flash events share (when timesAgree)
+  eventsBlockTimeLine: GridLine | null // the block's line of that time, through both events (null if it lies outside the frame)
+}
+
+// Liang-Barsky: the part of the segment a-b inside the frame, or null if none of it is.
+function clipToFrame(a: WorldlinePoint, b: WorldlinePoint): Segment | null {
+  const { positionMin, positionMax, timeMin, timeMax } = GRID_FRAME
+  const dx = b.position - a.position
+  const dt = b.time - a.time
+  let t0 = 0
+  let t1 = 1
+  const edges: [number, number][] = [
+    [-dx, a.position - positionMin],
+    [dx, positionMax - a.position],
+    [-dt, a.time - timeMin],
+    [dt, timeMax - a.time],
+  ]
+  for (const [p, q] of edges) {
+    if (Math.abs(p) < 1e-15) {
+      if (q < 0) return null
+    } else {
+      const r = q / p
+      if (p < 0) t0 = Math.max(t0, r)
+      else t1 = Math.min(t1, r)
+    }
+  }
+  if (t0 > t1) return null
+  return [
+    { position: a.position + t0 * dx, time: a.time + t0 * dt },
+    { position: a.position + t1 * dx, time: a.time + t1 * dt },
+  ]
+}
+
+// A line of constant block time or block position, found by taking two block-frame points on it back to the lab: the inverse of
+// lorentzTransform is lorentzTransform at minus the speed.
+function blockLine(value: number, kind: 'time' | 'position', velocity: number): GridLine | null {
+  const reach = 10 // far outside the frame, so that the clipped part is the whole visible line
+  const at = (along: number): WorldlinePoint =>
+    lorentzTransform(kind === 'time' ? { position: along, time: value } : { position: value, time: along }, -velocity)
+  const segment = clipToFrame(at(-reach), at(reach))
+  return segment ? { value, segment } : null
+}
+
+function labLine(value: number, kind: 'time' | 'position'): GridLine | null {
+  const reach = 10
+  const segment =
+    kind === 'time'
+      ? clipToFrame({ position: -reach, time: value }, { position: reach, time: value })
+      : clipToFrame({ position: value, time: -reach }, { position: value, time: reach })
+  return segment ? { value, segment } : null
+}
+
+function lines(make: (value: number) => GridLine | null, span: number, spacing: number): GridLine[] {
+  const count = Math.ceil(span / spacing)
+  const out: GridLine[] = []
+  for (let k = -count; k <= count; k++) {
+    const line = make(Math.round(k * spacing * 1e9) / 1e9)
+    if (line) out.push(line)
+  }
+  return out
+}
+
+// The lab's grid (upright) and the block's grid (leaning) for a block moving at `velocity`, both in the lab's numbers and clipped
+// to GRID_FRAME, with the two flash events and the one block time they share.
+export function blockGridLinesFor(velocity: number = GRID_SPEED, spacing: number = GRID_SPACING): BlockGrid {
+  if (!(spacing > 0)) throw new RangeError('The grid spacing must be greater than 0')
+  const events = blockFrameEventsFor(runSimultaneityExperiment(velocity))
+  const span = 10
+  const eventsBlockTime = events.block.back.time
+  const eventsBlockTimeLine = blockLine(eventsBlockTime, 'time', velocity)
+  return {
+    velocity,
+    spacing,
+    frame: GRID_FRAME,
+    lab: {
+      positionLines: lines((v) => labLine(v, 'position'), span, spacing),
+      timeLines: lines((v) => labLine(v, 'time'), span, spacing),
+    },
+    block: {
+      positionLines: lines((v) => blockLine(v, 'position', velocity), span, spacing),
+      timeLines: lines((v) => blockLine(v, 'time', velocity), span, spacing),
+    },
+    events,
+    eventsBlockTime,
+    eventsBlockTimeLine,
+  }
+}
+
+// "Translate an event": any event, typed in the lab's numbers, in the block's numbers, with the number every frame agrees on.
+export const EVENT_INPUT_LIMIT = 5 // light-seconds and seconds, plus or minus
+export const TRANSLATE_MAX_SPEED = 0.9 // the page's own cap
+
+// A typed coordinate held within plus or minus EVENT_INPUT_LIMIT. Anything that is not a number counts as 0.
+export function clampEventCoordinate(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(EVENT_INPUT_LIMIT, Math.max(-EVENT_INPUT_LIMIT, value))
+}
+
+export interface TranslatedEvent {
+  velocity: number
+  lab: WorldlinePoint
+  block: WorldlinePoint
+  labInvariant: number // time squared minus position squared, in the lab's numbers
+  blockInvariant: number // the same, in the block's numbers
+  worked: LorentzWorkedNumbers
+}
+
+export function translateEventFor(event: WorldlinePoint, velocity: number): TranslatedEvent {
+  if (!Number.isFinite(velocity) || velocity < 0 || velocity > TRANSLATE_MAX_SPEED) {
+    throw new RangeError('The speed must be from 0 to 0.9 of the speed of light')
+  }
+  if (![event.position, event.time].every((n) => Number.isFinite(n) && Math.abs(n) <= EVENT_INPUT_LIMIT)) {
+    throw new RangeError('The position and time must each be a number from -5 to 5')
+  }
+  const block = lorentzTransform(event, velocity)
+  return {
+    velocity,
+    lab: event,
+    block,
+    labInvariant: event.time * event.time - event.position * event.position,
+    blockInvariant: block.time * block.time - block.position * block.position,
+    worked: lorentzWorkedNumbers(event, velocity),
   }
 }
