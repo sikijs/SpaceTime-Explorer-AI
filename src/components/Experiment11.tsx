@@ -11,6 +11,7 @@ import {
 import type { TimeChoice } from '../physics/lorentzTransform'
 import { Experiment11Tutor } from './Experiment11Tutor'
 import { AxesSketch } from './Experiment11Sketch'
+import { BlockAxesHook } from './BlockAxesHook'
 import { CheckUpTable, ClocksPanel, DiagramCaption11, LookFor11, WorkedMoment11, timeChoiceLabels } from './Experiment11Pictures'
 import { SpacetimeDiagram } from './Experiment8Pictures'
 import {
@@ -61,7 +62,7 @@ function describeGuess(choice: TimeChoice): string {
   return `Your prediction: ${choice === 'same' ? 'the two events will come out at the same time' : 'the two events will come out at different times'}.`
 }
 
-// Pages fetched on 11 November 2026 by helpers (the text of the Einstein Online pages was returned, not their pictures; see the audit's
+// Pages fetched on 11 November 2026 and re-read on 8 December 2026 by helpers (the text of the Einstein Online pages was returned, not their pictures; see the audit's
 // draft wording, section 10). Gaps recorded there: no plain official page from NASA, ESA, CERN, Fermilab, NIST or LIGO on a spacetime
 // diagram's tilted axes or on the Lorentz transformation; no plain official page for the light-second; Einstein's 1905 paper and
 // Lorentz's 1904 paper not linked (the owner's default: a gap); this page uses no real result, so there is no paper to link. The last four
@@ -94,31 +95,20 @@ const PLAIN_LINKS = [
     what: 'a plain-words introduction to moving clocks running slow, moving rulers looking shorter, and why "at the same time" depends on who is measuring, using a firecracker example. It has no numbers and no diagrams. (Max Planck Institute for Gravitational Physics; no date shown.)',
   },
   {
-    href: 'https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters/spacetime_rel_sim/index.html',
-    label: 'John Norton, "Spacetime and the Relativity of Simultaneity"',
-    what: 'text and figures showing that a moving observer’s own "now" lines are tilted on a spacetime diagram, using everyday comparisons such as maps turned to different directions. It is conceptual only, with no equations and no speeds. (A university course chapter, University of Pittsburgh, "Einstein for Everyone"; updated through September 2024.)',
-  },
-  {
-    href: 'https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters/Special_relativity_rel_sim/index.html',
-    label: 'John Norton, "Special Relativity Simultaneity"',
-    what: 'a thought experiment with light flashes and observers at both ends of a platform, and everyday cases such as birthday candles in two cities, showing why two observers in relative motion can disagree about whether two events happen at the same time. It has no tilted-line diagram and no speeds. (A university course chapter, University of Pittsburgh; first written 2001, updated through September 2024.)',
+    href: 'https://science.osti.gov/Science-Features/News-Archive/Featured-Articles/2011/04-21-11-s',
+    label: 'US Department of Energy, "Slowing Down Time and Contracting Space to Build Better Machines"',
+    what: 'how researchers at Lawrence Berkeley National Laboratory, a US Department of Energy laboratory, use the numbers of a frame moving along with a laser to speed up a computer simulation of a new kind of accelerator. It does not give the Lorentz formulas. (Office of Science news feature, 21 April 2011.)',
   },
 ]
 
+// The two John Norton pages moved after the tutor's explanation on 2026-12-08 (see BlockAxesGoingFurther.tsx), so they are no longer in the list above
+// Part 1 or at the foot of Parts 3 and 4.
 // Links repeated at the bottom of Parts 2, 3 and 4 (added 2026-11-11 at the owner's request; every one is also in the list above Part 1).
 // Each Part gets the pages that fit what that Part shows.
 const PART_LINK_HREFS: Record<'part2' | 'part3' | 'part4', string[]> = {
   part2: ['https://www.einstein-online.info/en/?p=11618', 'https://www.einstein-online.info/en/?p=6554'],
-  part3: [
-    'https://www.einstein-online.info/en/explandict/lorentz-transformation-2/',
-    'https://www.einstein-online.info/en/spacetime/',
-    'https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters/spacetime_rel_sim/index.html',
-  ],
-  part4: [
-    'https://www.einstein-online.info/en/spotlight/now/',
-    'https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters/Special_relativity_rel_sim/index.html',
-    'https://sites.pitt.edu/~jdnorton/teaching/HPS_0410/chapters/spacetime_rel_sim/index.html',
-  ],
+  part3: ['https://www.einstein-online.info/en/explandict/lorentz-transformation-2/', 'https://www.einstein-online.info/en/spacetime/'],
+  part4: ['https://www.einstein-online.info/en/spotlight/now/'],
 }
 
 function PartLinks({ part }: { part: keyof typeof PART_LINK_HREFS }) {
@@ -170,6 +160,19 @@ function referenceEntries(): { term: string; meaning: string }[] {
     },
   ]
 }
+
+// Added only after the tutor has explained (docs/audit/relativity-of-time-and-motion/11-enrichment-draft-wording.md, section 7): "gamma" is the name physicists
+// give to 1 divided by the time dilation factor, and the page avoided it until the learner had the result. The gamma example is the box's own 0.6c one.
+const GAMMA_EXAMPLE = lorentzWorkedNumbers({ position: 0.2, time: 0.5 }, 0.6)
+export const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  {
+    term: 'Gamma (γ)',
+    meaning: `the physicists' name for 1 ÷ the time dilation factor. At 0.6c the time dilation factor is ${round3(GAMMA_EXAMPLE.factor)}, so gamma is 1 ÷ ${round3(GAMMA_EXAMPLE.factor)} = ${round3(GAMMA_EXAMPLE.inverseFactor)}. (Einstein's 1905 paper wrote it β; physicists now write γ.)`,
+  },
+  { term: 'Invariant', meaning: 'a number that every frame agrees on, even when the clock and ruler readings differ. Here, the time squared minus the position squared of an event.' },
+  { term: 'Storage ring', meaning: 'a ring-shaped tube in which charged particles go round many times, so they can be timed over a long distance.' },
+  { term: 'Null result', meaning: 'an experiment that finds no sign of an effect that was expected. Michelson and Morley’s was one.' },
+]
 
 // The results (Part 3): values only come from the physics module; the interface adds no number of its own. Each block has a note
 // ("What this table tells us": what it is, what it means with the real numbers, why it matters) and no mechanism (the tutor's).
@@ -279,6 +282,7 @@ interface Experiment11Props {
 
 export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props) {
   const [guess, setGuess] = useState<TimeChoice | null>(null)
+  const [explained, setExplained] = useState(false)
   const [submitted, setSubmitted] = useState<TimeChoice | null>(null)
   const [velocity, setVelocity] = useState<VelocityOption>(0.8)
   const [customVelocity, setCustomVelocity] = useState('')
@@ -343,6 +347,7 @@ export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props)
     part2.reset()
     setGuess(null)
     setSubmitted(null)
+    setExplained(false)
     setVelocity(0.8)
     setCustomVelocity('')
     setPart2Runs([])
@@ -368,6 +373,7 @@ export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props)
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <BlockAxesHook />
           <p style={paragraph}>
             <strong>The question.</strong> &ldquo;Same time, different line&rdquo; showed you a tilted line — the block&rsquo;s own idea
             of &ldquo;the same moment&rdquo; — but that line, by itself, doesn&rsquo;t tell you the actual numbers. Is there a real
@@ -422,6 +428,11 @@ export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props)
             transformation does. (This is only a picture for what an axis is. The real lean is calculated, and the sketch below shows
             it.)
           </p>
+          <p style={paragraph}>
+            <strong>One thing the picture gets wrong.</strong> A second grid drawn at a slant would turn as one sheet. The block&rsquo;s two axes do not
+            turn together: both lean <em>toward</em> the same diagonal, the path of light, like the two blades of a pair of scissors closing. Look at the
+            orange pair in the sketch below: the solid one leans right and the dashed one leans up, by the same amount.
+          </p>
           <AxesSketch />
           <p style={paragraph}>
             <strong>What you&rsquo;re about to do.</strong> We&rsquo;re going to draw the diagram from &ldquo;Same time, different
@@ -458,12 +469,13 @@ export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props)
           </ul>
         </div>
 
-        <ReferencePanel entries={referenceEntries()} />
+        <ReferencePanel entries={explained ? [...referenceEntries(), ...AFTER_RUN_ENTRIES] : referenceEntries()} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 11 November 2026. The links open in a
-            new tab. This page has no real experimental result, so there is no paper to link.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Checked on 8 December 2026. The links open in a
+            new tab. None of them says what the block&rsquo;s clocks show. The papers, the real tests and two longer course chapters appear after the
+            tutor&rsquo;s explanation, because some of them do say.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
             {PLAIN_LINKS.map((link) => (
@@ -759,7 +771,15 @@ export function Experiment11({ onComplete, onTutorComplete }: Experiment11Props)
             <PartHeader color="#0066cc" title="Part 4: The tutor">
               {PART_LEADS.part4}
             </PartHeader>
-            <Experiment11Tutor key={`${PART1_VELOCITY}-${submitted}`} result={r} guess={submitted} onExplained={onTutorComplete} />
+            <Experiment11Tutor
+              key={`${PART1_VELOCITY}-${submitted}`}
+              result={r}
+              guess={submitted}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
 
             <PartLinks part="part4" />
           </>

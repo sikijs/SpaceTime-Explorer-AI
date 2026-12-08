@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { blockFrameEventsFor, lorentzWorkedNumbers, markTimeGuess } from '../physics/lorentzTransform'
+import { TRY_SPEEDS, blockFrameEventsFor, lorentzWorkedNumbers, markTimeGuess } from '../physics/lorentzTransform'
 import type { TimeChoice } from '../physics/lorentzTransform'
 import { runSimultaneityExperiment } from '../physics/relativityOfSimultaneityExperiment'
 import type { SimultaneityResult } from '../physics/relativityOfSimultaneityExperiment'
+import { GoingFurther11 } from './BlockAxesGoingFurther'
+import { BlockAxesFieldGuide } from './BlockAxesFieldGuide'
 
 // Relativity of Time and Motion, Experiment 11's tutor (Part 4), audited to the newer rules (docs/audit/relativity-of-time-and-motion/
 // 11-draft-wording.md, section 9, approved on 2026-11-11). The prompts point to the white YOUR GUESS marker and the two rows of the panel
@@ -108,7 +110,19 @@ export function Experiment11Tutor({ result, guess, onExplained }: Experiment11Tu
         </div>
       )}
 
-      {tutorStep === 'explained' && <Experiment11Explanation result={result} guess={guess} />}
+      {tutorStep === 'explained' && <Experiment11Explained result={result} guess={guess} />}
+    </div>
+  )
+}
+
+// Everything the learner sees once the tutor has explained: the explanation (with points 7 to 9), then "Going further" (the papers, the real tests and the
+// two course chapters, which say what the block's clocks show, so they wait until now), then the field guide. Exported so a test can render it directly.
+export function Experiment11Explained({ result, guess }: { result: SimultaneityResult; guess: TimeChoice }) {
+  return (
+    <div>
+      <Experiment11Explanation result={result} guess={guess} />
+      <GoingFurther11 />
+      <BlockAxesFieldGuide />
     </div>
   )
 }
@@ -121,10 +135,11 @@ export function Experiment11Explanation({ result, guess }: { result: Simultaneit
   const front = lorentzWorkedNumbers(events.lab.front, v)
   const marking = markTimeGuess(guess, result)
   const at = (speed: number) => blockFrameEventsFor(runSimultaneityExperiment(speed))
-  const rest = at(0)
-  const slow = at(0.1)
-  const fast = at(0.8)
-  const fastest = at(0.9)
+  const [restSpeed, slowSpeed, fastSpeed, fastestSpeed] = TRY_SPEEDS
+  const rest = at(restSpeed)
+  const slow = at(slowSpeed)
+  const fast = at(fastSpeed)
+  const fastest = at(fastestSpeed)
   return (
     <div>
       <p style={para}>Let's go through it one step at a time.</p>
@@ -168,11 +183,27 @@ export function Experiment11Explanation({ result, guess }: { result: Simultaneit
         <strong>5. Your guess, marked.</strong> You guessed that {guessWords[marking.chosen]}. The block's own clocks read{' '}
         {f3(marking.blockBackTime)} s and {f3(marking.blockFrontTime)} s.
       </p>
-      <p style={{ ...para, marginBottom: 0 }}>
-        <strong>6. Try it in Part 2.</strong> Try 0c: the orange axes lie on the lab's, and the block's times are the lab's,{' '}
-        {f3(rest.block.back.time)} s each. Then 0.1c (the lab's times {f3(slow.lab.back.time)} s and {f3(slow.lab.front.time)} s), 0.8c
-        ({f3(fast.lab.back.time)} s and {f3(fast.lab.front.time)} s) and 0.9c ({f3(fastest.lab.back.time)} s and{' '}
+      <p style={para}>
+        <strong>6. Try it in Part 2.</strong> Try {restSpeed}c: the orange axes lie on the lab's, and the block's times are the lab's,{' '}
+        {f3(rest.block.back.time)} s each. Then {slowSpeed}c (the lab's times {f3(slow.lab.back.time)} s and {f3(slow.lab.front.time)} s), {fastSpeed}c
+        ({f3(fast.lab.back.time)} s and {f3(fast.lab.front.time)} s) and {fastestSpeed}c ({f3(fastest.lab.back.time)} s and{' '}
         {f3(fastest.lab.front.time)} s): the lab's times move apart, and the block's times stay at {f3(fast.block.back.time)} s.
+      </p>
+      <p style={para}>
+        <strong>7. Where the rule came from.</strong> The rule has a name and a short, honest history. Hendrik Lorentz, a Dutch physicist, proposed a rule like it in 1895 and a complete one in 1904, to keep the laws of electricity and
+        magnetism the same for a moving observer. Henri Poincaré gave it its name, “the Lorentz transformation”. Einstein, in 1905, derived it from two ideas only: that the laws of physics are the same for all steady
+        observers, and that light's speed is the same for all of them. Section 3 of his paper is this rule. Historians give the credit in different ways; this is a short summary, not a verdict (see the source note in the field guide).
+      </p>
+      <p style={para}>
+        <strong>8. How we know, and what that means.</strong> The numbers on this page are <em>calculated here</em>: none is a measurement. What has been measured is the rule's effects. In 1887 Michelson and Morley found no
+        sign of the motion through an “aether” that they expected. In 2014 a team in Darmstadt sent lithium ions round a ring at 0.338 of the speed of light and tested the time part of the rule: the result agreed with it to
+        within (1.5 ± 2.3) parts in a billion. Many other tests, in atoms, particles and astronomy, are surveyed by Mattingly (2005); all are listed under “Going further”. <strong>The honest limit:</strong> these tests are of clocks
+        and particles, not of blocks with flashes, and the block at 0.5c on this page is a drawing, not something anyone has built.
+      </p>
+      <p style={{ ...para, marginBottom: 0 }}>
+        <strong>9. What this page did not show.</strong> It used one block, one flash, a steady speed, flat space and no gravity, and the block's own axes were drawn for one speed at a time. A frame that speeds up, turns or sits in
+        gravity needs more. The next chapter, <strong>Gravity and Curved Spacetime</strong>, starts from a sealed cabin and a dropped ball. The twin who turns round is in “The Twin Paradox”, and the quantity both frames agree on is
+        in “The Interval” (Spacetime Geometry).
       </p>
     </div>
   )
