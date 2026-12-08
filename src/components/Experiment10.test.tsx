@@ -4,8 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { runTwinParadoxExperiment } from '../physics/twinParadoxExperiment'
 import type { TwinOutcome } from '../physics/twinParadoxExperiment'
 import { Experiment10 } from './Experiment10'
-import { Experiment10Explanation, Experiment10Tutor } from './Experiment10Tutor'
-import { TwinBars, TwinBarsCaption } from './Experiment10Pictures'
+import { Experiment10Explained, Experiment10Explanation, Experiment10Tutor } from './Experiment10Tutor'
+import { PathsDrawing, TripsToRealPlaces, TwinFieldGuide, TwinGoingFurther, plainYears } from './TwinFieldGuide'
+import { AFTER_RUN_ENTRIES } from './Experiment10'
+import { KM_TEXT, TwinBars, TwinBarsCaption } from './Experiment10Pictures'
+import { KellyFigure, TwinHook } from './TwinHook'
+import { lightSecondsToRoundedKm } from '../physics/relativityOfSimultaneityExperiment'
+import { TWIN_ONE_WAY_LIGHT_SECONDS } from '../physics/twinParadoxExperiment'
+import { DISTANCE_LIGHT_SECONDS } from './Experiment10'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess marker appears exactly when a guess is
 // given and the trip has ended. They do not check how the page looks.
@@ -21,6 +27,7 @@ describe('Relativity 10 renders', () => {
     expect(html).toContain('Spoiler warning:')
     expect(html).toContain('https://www.einstein-online.info/en/spotlight/twins/')
     expect(html).toContain('https://www.einstein-online.info/en/spotlight/twinsroad/')
+    expect(html.indexOf('Spoiler warning:')).toBeGreaterThan(html.indexOf('science.nasa.gov/solar-system/cosmic-distances/'))
     expect(html).toContain('target="_blank"')
     expect(html).toContain('Start over')
     expect(html).not.toContain('CALCULATE')
@@ -163,5 +170,200 @@ describe('Relativity 10 tutor explanation', () => {
     const html = renderToStaticMarkup(createElement(Experiment10Explanation, { result: runTwinParadoxExperiment(2, 0.5), guess: 'earthOlder' }))
     expect(html).not.toContain('2.000 s is exactly the jump')
     expect(html).not.toContain('radar')
+  })
+})
+
+// ---- Added detail, interface part A (docs/audit/relativity-of-time-and-motion/10-enrichment-draft-wording.md) ----
+const strip = (html: string) => html.replace(/<!-- -->/g, '')
+
+describe('Relativity 10, added detail: the hook, the photograph, the links and the figures from the module', () => {
+  it('the hook says who the Kelly twins are and asks a different question, and says nothing about who is younger or about any gap', () => {
+    const hook = strip(renderToStaticMarkup(createElement(TwinHook, {})))
+    for (const text of ['In 2015, NASA sent one twin to space and kept the other at home.', '340 days', 'stayed on Earth', 'ten research teams', 'Not their bodies, their clocks.', 'This chapter asks you to guess.']) {
+      expect(hook).toContain(text)
+    }
+    const words = hook.replace(/<[^>]*>/g, '')
+    expect(words).not.toMatch(/\b(younger|older|slower|slows|dilation|milliseconds?|relativity)\b/i)
+    expect(words).not.toMatch(/\d\.\d/)
+  })
+
+  it('the hook and the photograph come before "The question" in the introduction', () => {
+    const html = renderToStaticMarkup(createElement(Experiment10, {}))
+    const at = (text: string) => {
+      const i = html.indexOf(text)
+      expect(i, text).toBeGreaterThan(-1)
+      return i
+    }
+    expect(at('In 2015, NASA sent one twin')).toBeLessThan(at('images/relativity-twin-paradox/kelly-twins.jpg'))
+    expect(at('images/relativity-twin-paradox/kelly-twins.jpg')).toBeLessThan(at('The question.'))
+  })
+
+  it('the photograph is credited, licensed, linked, has alt text, claims only what the picture shows, and has a "Where the real picture comes from" line', () => {
+    const fig = strip(renderToStaticMarkup(createElement(KellyFigure, {})))
+    for (const text of ['NASA/Robert Markowitz', 'public domain', 'Wikimedia Commons', '19 January 2015', 'NASA is the source; no endorsement is implied', 'alt="Two identical-looking bald men', 'Mark Kelly (left) and Scott Kelly (right)', 'Where the real picture comes from', 'name patches', 'nasa.gov/humans-in-space/twins-study/about/']) {
+      expect(fig).toContain(text)
+    }
+    expect(fig).not.toMatch(/news media|press conference|speak/i)
+    expect(fig).not.toMatch(/younger|older|clock effect/i)
+  })
+
+  it('the links before Part 1: three that do not say who is younger, then the spoiler warning and the two Einstein Online pages; dated 7 December 2026', () => {
+    const html = renderToStaticMarkup(createElement(Experiment10, {}))
+    for (const text of ['nasa.gov/humans-in-space/twins-study/about/', 'science.nasa.gov/solar-system/cosmic-distances/', 'law2_guide.html', 'Checked on 7 December 2026']) expect(html).toContain(text)
+    expect(html).not.toContain('11 November 2026')
+    for (const held of ['ask_astro', 'putting-einstein-test', 'spaceplace.nasa.gov', 'cerncourier', 'fourmilab', 'wikisource', 'gutenberg']) expect(html).not.toContain(held)
+    expect(html).toContain('The first three do not say which twin is younger.')
+  })
+
+  it('the kilometres come from the module and the one-way distance is the module\'s', () => {
+    expect(KM_TEXT(1)).toBe(lightSecondsToRoundedKm(1).toLocaleString('en-US'))
+    expect(KM_TEXT(1)).toBe('300,000')
+    expect(DISTANCE_LIGHT_SECONDS).toBe(TWIN_ONE_WAY_LIGHT_SECONDS)
+    const html = strip(renderToStaticMarkup(createElement(Experiment10, {})))
+    expect(html).toContain('about 300,000 km')
+    // each place the figure appears: the introduction, and the two words-box entries
+    expect(html).toContain('how far light travels in one second, about 300,000 km. The trip goes 2 light-seconds out and 2 back.')
+    expect(html).toContain('the distance light travels in one second, about 300,000 km.')
+    expect(html).toContain('the speed of light, about 300,000 km every second. 0.5c is half of that.')
+    // and the picture's caption, shown with the pictures once a run has started
+    const r = runTwinParadoxExperiment(2, 0.5)
+    const caption = strip(renderToStaticMarkup(createElement(TwinBarsCaption, { name: 'this diagram', result: r, stage: 'before', guesses: true, pink: false })))
+    expect(caption).toContain('(about 300,000 km), and the trip goes 2 light-seconds out and 2 back')
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the hook asks "are they still exactly the same age?" in plain words and never says which twin is younger', () => {
+    const words = strip(renderToStaticMarkup(createElement(TwinHook, {}))).replace(/<[^>]*>/g, '')
+    expect(words).toContain('are they still exactly the same age?')
+    expect(words).toContain('Not their bodies, their clocks.')
+    expect(words).not.toMatch(/younger|older|aged? (more|less)|ages (more|less)|slower|faster|dilat/i)
+  })
+})
+
+// ---- Added detail, interface part B ----
+describe('Relativity 10, added detail: the tutor, going further, the paths drawing and the field guide', () => {
+  const r = runTwinParadoxExperiment(2, 0.5)
+  const explained = () => strip(renderToStaticMarkup(createElement(Experiment10Explained, { result: r, guess: 'earthOlder' })))
+  const at = (html: string, text: string) => {
+    const i = html.indexOf(text)
+    expect(i, text).toBeGreaterThan(-1)
+    return i
+  }
+
+  it('what the learner sees once the tutor has explained is the explanation, then "Going further", then the field guide, in that order', () => {
+    const html = explained()
+    expect(at(html, 'Going further.')).toBeGreaterThan(at(html, '13. What this page did not show.'))
+    expect(at(html, 'Trips to real places: a field guide')).toBeGreaterThan(at(html, 'Going further.'))
+    expect(html).not.toContain('NaN')
+  })
+
+  it('the early tutor steps say nothing of the new points, the links, the trips or the field guide', () => {
+    const html = renderToStaticMarkup(createElement(Experiment10Tutor, { result: r, guess: 'earthOlder' }))
+    for (const text of ['Going further', 'field guide', 'Langevin', 'Einstein wrote', 'Kelly', 'NIST', 'Two paths']) expect(html).not.toContain(text)
+  })
+
+  it('point 10 gives Einstein\'s sentence and the 0.1c sum from the module: 0.200 s against the exact 0.201 s', () => {
+    const html = explained()
+    expect(html).toContain('10. Where was this first written down?')
+    for (const text of ['second slow', 'half the trip time times the speed squared', '<strong>0.200 s</strong>', '<strong>0.201 s</strong>', 'Paul Langevin', '0.99995c', 'two hundred years older', 'names no translator']) {
+      expect(html).toContain(text)
+    }
+  })
+
+  it('point 11 carries the real tests and the honest limit, and points to the other chapters', () => {
+    const html = explained()
+    expect(html).toContain('11. Has anyone tested it?')
+    for (const text of ['Not with people at near light speed', 'compared the ticking rates of atomic clocks', 'slightly behind the clock on the ground', '0.9994c', '0.1 percent', 'An honest limit', 'Our own reading', 'Do fast muons live longer?', 'Real clocks in orbit: GPS', 'The moving clock']) {
+      expect(html).toContain(text)
+    }
+  })
+
+  it('point 12 gives the Kelly brothers\' 0.0099 s as our own special-relativity-only calculation, and point 13 points on', () => {
+    const html = explained()
+    expect(html).toContain('12. The Kelly brothers’ clocks.')
+    for (const text of ['<strong>0.0099 s</strong>', 'is not counted here', 'NASA’s pages do not mention clocks', 'Our own calculation, for special relativity only', 'gravity makes a clock higher up tick a little faster', '340 days', '28,000 km/h']) expect(html).toContain(text)
+    expect(html).toContain('13. What this page did not show.')
+    for (const text of ['The Interval', 'The Block’s Own Axes']) expect(html).toContain(text)
+  })
+
+  it('the explanation never says the guess was right or wrong', () => {
+    for (const guess of GUESSES) {
+      const html = strip(renderToStaticMarkup(createElement(Experiment10Explanation, { result: r, guess })))
+      expect(html).not.toMatch(/\bwrong\b|matched|you were right|was right|well done/i)
+    }
+  })
+
+  it('Going further lists the six pages, with the gaps said', () => {
+    const links = renderToStaticMarkup(createElement(TwinGoingFurther, {}))
+    for (const text of ['ask_astro/relativity.html', 'putting-einstein-test', 'spaceplace.nasa.gov/time-travel', 'cerncourier.com', 'fourmilab.ch', 'Translation:The_Evolution_of_Space_and_Time', 'Fermilab', 'Hafele and Keating']) {
+      expect(links).toContain(text)
+    }
+    expect(links.match(/<li>/g)!.length).toBe(6)
+  })
+
+  it('the field guide has its four stops, the source note and a "Look further" under each', () => {
+    const guide = strip(renderToStaticMarkup(createElement(TwinFieldGuide, { result: r })))
+    for (const text of ['1. Two paths, two readings', '2. Trips to real places', '3. How do we know?', '4. Where the idea came from', 'About the sources.', 'Every ', 'Where the real picture comes from']) {
+      if (text !== 'Every ') expect(guide).toContain(text)
+    }
+    expect(guide.match(/Look further:/g)!.length).toBe(4)
+    for (const text of ['Choose a place.', 'Choose a speed.', 'These are your own numbers', 'Like this page, the tool ignores the speeding up']) expect(guide).toContain(text)
+    expect(guide).toContain('and the 0.0099 s for a year on the station')
+    expect(guide).toContain('nearest_star_info.html')
+    expect(guide).toContain('messier-31')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('the paths drawing labels both twins, shows both readings and the gap from the module, counts the dots and uses no white', () => {
+    const svg = strip(renderToStaticMarkup(createElement(PathsDrawing, { result: r })))
+    for (const text of ['The Earth twin', 'The traveling twin', 'Earth twin’s clock: 8.000 s', 'Traveling twin’s clock: 6.928 s', 'The gap: 1.072 s', '8 ticks', '6 whole ticks', 'instant turn', 'How to read this drawing.', 'A worked moment.', 'What to look for', 'Look at', 'What it means', 'Why it matters', 'Where the real picture comes from', '1 ÷ 0.866 = 1.155 s', '8.000 × 0.866 = 6.928 seconds']) {
+      expect(svg).toContain(text)
+    }
+    // scale 40 px, origin (250, 392): the Earth twin up to y = 392 - 8 * 40 = 72; the traveling twin out to x = 250 + 2 * 40 = 330 at y = 232, and back
+    expect(svg).toContain('x2="250" y2="72"')
+    expect(svg).toContain('points="250,392 330,232 250,72"')
+    expect(svg.toLowerCase()).not.toContain('#fff')
+    expect(svg).not.toContain('NaN')
+    expect((svg.match(/fill="#3b82f6"/g) ?? []).length).toBeGreaterThanOrEqual(8)
+  })
+
+  it('the paths drawing follows the run at any speed', () => {
+    for (const v of SPEEDS) {
+      const run = runTwinParadoxExperiment(2, v)
+      const svg = strip(renderToStaticMarkup(createElement(PathsDrawing, { result: run })))
+      expect(svg).toContain(`Earth twin’s clock: ${run.labElapsedTime.toFixed(3)} s`)
+      expect(svg).toContain(`The gap: ${run.ageDifference.toFixed(3)} s`)
+      expect(svg).not.toContain('NaN')
+    }
+  })
+
+  it('the trips tool opens on Proxima Centauri at 0.8c: 10.63 years, 6.375 years and a gap of 4.25 years, with sources', () => {
+    const html = strip(renderToStaticMarkup(createElement(TripsToRealPlaces, {})))
+    for (const text of ['Proxima Centauri (4.25 light-years)', '10.63 years', '6.375 years', '4.25 years', 'NASA Goddard, &quot;The Nearest Neighbor Star&quot;', 'These are your own numbers', 'No one has.', 'A year here is 365.25 days.', '0.99995c (Langevin&#x27;s)']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toContain('NaN')
+  })
+
+  it('plainYears gives years to four significant figures, and plain units under a year', () => {
+    expect(plainYears(6.375)).toBe('6.375 years')
+    expect(plainYears(10.625)).toBe('10.63 years')
+    expect(plainYears(1)).toBe('1 year')
+    expect(plainYears(4.25)).toBe('4.25 years')
+    expect(plainYears(5000050)).toBe('5,000,000 years')
+    expect(plainYears(0.5)).toBe('183 days')
+    expect(plainYears(1 / 365.25)).toBe('1 day')
+  })
+
+  it('the words box gets its after-run entries only after the explanation, with figures from the module', () => {
+    const first = renderToStaticMarkup(createElement(Experiment10, {}))
+    for (const e of AFTER_RUN_ENTRIES) expect(first).not.toContain(`<strong>${e.term}:</strong>`)
+    expect(AFTER_RUN_ENTRIES.map((e) => e.term)).toEqual(['Small-speed rule (Einstein, 1905)', 'Light-year', 'Proxima Centauri', 'Muon storage ring', 'Langevin’s traveller'])
+    const meaning = (term: string) => AFTER_RUN_ENTRIES.find((e) => e.term === term)!.meaning
+    expect(meaning('Small-speed rule (Einstein, 1905)')).toContain('40 s at 0.1c gives about 0.200 s')
+    expect(meaning('Small-speed rule (Einstein, 1905)')).toContain('exact rule gives 0.201 s')
+    expect(meaning('Light-year')).toContain('31,557,600 seconds')
+    expect(meaning('Light-year')).toContain('9.46 million million km')
+    expect(meaning('Proxima Centauri')).toContain('4.25 light-years')
   })
 })

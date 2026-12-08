@@ -6,8 +6,12 @@ import {
   twinWorkedNumbers,
 } from '../physics/twinParadoxExperiment'
 import type { TwinOutcome, TwinParadoxResult } from '../physics/twinParadoxExperiment'
+import { lightSecondsToRoundedKm } from '../physics/relativityOfSimultaneityExperiment'
 import { MUTED_COLOR, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
+
+// A distance in light-seconds as kilometres, from the physics module, so the page types no figure of its own (Relativity 10, added detail).
+export const KM_TEXT = (lightSeconds: number) => lightSecondsToRoundedKm(lightSeconds).toLocaleString('en-US')
 
 // Relativity of Time and Motion, Experiment 10 (the twin paradox), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/10-draft-wording.md, approved by the owner on 2026-11-11): the two clock bars with
@@ -293,7 +297,7 @@ export function TwinBarsCaption({
             </>
           )}{' '}
           They start together at 0 and grow while the trip runs. A <strong>light-second</strong> is how far light goes in one
-          second (about 300,000 km), and the trip goes {result.distance} light-seconds out and {result.distance} back. A speed such
+          second (about {KM_TEXT(1)} km), and the trip goes {result.distance} light-seconds out and {result.distance} back. A speed such
           as {result.velocity}c means {result.velocity} times the speed of light.
         </li>
         <li>

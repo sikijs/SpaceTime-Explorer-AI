@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { runTwinParadoxExperiment, twinWorkedNumbers } from '../physics/twinParadoxExperiment'
+import { TWIN_ONE_WAY_LIGHT_SECONDS, TWIN_TRIPS, einsteinSmallSpeedGap, runTwinParadoxExperiment, twinWorkedNumbers } from '../physics/twinParadoxExperiment'
+import { LIGHT_YEAR_SECONDS } from '../physics/spacetimeDiagramView'
+import { LIGHT_SECOND_KM } from '../physics/relativityOfSimultaneityExperiment'
 import type { TwinOutcome, TwinParadoxResult } from '../physics/twinParadoxExperiment'
 import { Experiment10Tutor } from './Experiment10Tutor'
 import {
   Block,
   GuessTag,
+  KM_TEXT,
   TwinBars,
   TwinBarsCaption,
   WhereFrom,
@@ -12,6 +15,7 @@ import {
   paragraph,
   smallNote,
 } from './Experiment10Pictures'
+import { KellyFigure, TwinHook } from './TwinHook'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 
@@ -24,7 +28,8 @@ import { PartHeader } from './GravitationalWaveExperiment'
 
 // Part 1 uses these fixed settings; Part 2 lets the learner choose another speed.
 export const PART1_VELOCITY = 0.5
-export const DISTANCE_LIGHT_SECONDS = 2
+// The one-way distance now lives in the physics module (Relativity 10, added detail); this keeps the old name for the rest of the page.
+export const DISTANCE_LIGHT_SECONDS = TWIN_ONE_WAY_LIGHT_SECONDS
 const SPEED_PRESETS = [0.1, 0.3, 0.5, 0.8] as const
 const MIN_CUSTOM_SPEED = 0.01
 const MAX_SPEED = 0.9
@@ -80,25 +85,60 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 11 November 2026 through helper agents (see the audit's draft wording, section 10). Every page states which
-// twin is younger, so the list carries a spoiler warning; the owner chose on 2026-11-11 to show them from the start (CLAUDE.md
-// §12, §29 rule 3). No plain official page was found for
-// "light-second"; the Fermilab pages and the Hafele and Keating papers could not be read (HTTP 403) and are not linked
-// (CLAUDE.md §29 rule 3(c)).
-const LINKS = [
+// Pages fetched on 11 November 2026 and re-read on 7 December 2026 through helper agents (see docs/audit/relativity-of-time-and-motion/
+// 10-enrichment-draft-wording.md, sections 1 and 4; the helpers returned summaries with exact fragments, and read the Einstein Online pictures only
+// by alt text). The first group does not say who is younger. The second group does, so it carries a spoiler warning; the owner chose on 2026-11-11 to
+// show them from the start (CLAUDE.md §12, §29 rule 3). Gaps recorded there: no plain official page defining the light-second (NASA "Cosmic Distances"
+// only mentions it); the Fermilab twin-paradox page (HTTP 403), the CERN Document Server (bot check) and the Hafele and Keating papers are not linked
+// (CLAUDE.md §29 rule 3(c)). The pages that state the result are listed after the tutor's explanation.
+const PLAIN_LINKS = [
+  {
+    href: 'https://www.nasa.gov/humans-in-space/twins-study/about/',
+    label: 'NASA: "Twins Study | About"',
+    what: 'the real twins of the opening: what NASA studied during Scott Kelly\'s year on the space station. It says nothing about clocks. (NASA, updated 2024.)',
+  },
+  {
+    href: 'https://science.nasa.gov/solar-system/cosmic-distances/',
+    label: 'NASA Science: "Cosmic Distances"',
+    what: 'what a light-year is, and a note that there are light-seconds too. It does not define the light-second, which this page defines for itself. (NASA Science, 2020.)',
+  },
+  {
+    href: 'https://imagine.gsfc.nasa.gov/educators/programs/swift/classroom/law2_guide.html',
+    label: 'NASA Goddard: "Newton\'s Second Law: Force, Velocity and Acceleration"',
+    what: 'says that any change in speed or direction is an acceleration. It does not say you feel it as a push; that is in this page\'s own paragraph. A classroom page, a little dry. (NASA Goddard Swift Learning Center, 2018.)',
+  },
+]
+
+const SPOILER_LINKS = [
   {
     href: 'https://www.einstein-online.info/en/spotlight/twins/',
     label: 'Einstein Online: "The case of the travelling twins"',
-    what: 'why the traveling twin is younger and why that is not really a paradox, in plain words with no equations. (Markus Pössel, Max Planck Institute for Gravitational Physics, 2010.)',
+    what: 'why the traveling twin is younger and why that is not really a paradox, in plain words with no equations, with one illustration of a twin in a spaceship and a twin on Earth. (Markus Pössel, Max Planck Institute for Gravitational Physics, 2010.)',
   },
   {
     href: 'https://www.einstein-online.info/en/spotlight/twinsroad/',
     label: 'Einstein Online: "Twins on the road"',
-    what: 'a walking-trip comparison that shows why the traveling twin’s turnaround does not itself slow time. (Same author and publisher, 2010.)',
+    what: 'a walking-trip comparison, two hikers and a triangle of roads, that shows why the traveling twin’s turnaround does not itself slow time. (Same author and publisher, 2010.)',
   },
 ]
 
 const round3 = (n: number) => parseFloat(n.toFixed(3))
+
+// Added only after the tutor has explained: they describe the real tests and the trips, which would give away what the learner is asked to guess.
+const SMALL_RUN = runTwinParadoxExperiment(TWIN_ONE_WAY_LIGHT_SECONDS, 0.1)
+export const AFTER_RUN_ENTRIES: { term: string; meaning: string }[] = [
+  {
+    term: 'Small-speed rule (Einstein, 1905)',
+    meaning: `for a slow trip the gap is about half the trip time times the speed squared (speed as a fraction of c). A trip of ${SMALL_RUN.labElapsedTime.toFixed(0)} s at 0.1c gives about ${einsteinSmallSpeedGap(SMALL_RUN.labElapsedTime, 0.1).toFixed(3)} s (the exact rule gives ${SMALL_RUN.ageDifference.toFixed(3)} s).`,
+  },
+  {
+    term: 'Light-year',
+    meaning: `the distance light travels in one year: ${LIGHT_YEAR_SECONDS.toLocaleString('en-US')} seconds (365.25 days) times ${LIGHT_SECOND_KM.toLocaleString('en-US')} km every second, about ${((LIGHT_YEAR_SECONDS * LIGHT_SECOND_KM) / 1e12).toFixed(2)} million million km. (NASA gives 9.461 million million km; the 365.25-day year is our choice.)`,
+  },
+  { term: 'Proxima Centauri', meaning: `the nearest star to the Sun, ${TWIN_TRIPS.find((p) => p.id === 'proxima')!.lightYears} light-years away (NASA).` },
+  { term: 'Muon storage ring', meaning: 'a ring of magnets that keeps muons going round and round (our plain words).' },
+  { term: 'Langevin’s traveller', meaning: 'the 1911 story of a traveller at about 0.99995c who ages two years while the Earth ages about two hundred.' },
+]
 
 // The "Words and formulas" box. The examples use 0.4c and 0.6c, never the Part 1 speed, so the box gives no answer to the
 // guess (CLAUDE.md §12). Numbers come from the physics module (CLAUDE.md §9).
@@ -114,8 +154,8 @@ function referenceEntries(): { term: string; meaning: string }[] {
     { term: 'Turnaround', meaning: 'the moment the traveling twin reverses direction. Here it is treated as instant.' },
     { term: 'Constant speed', meaning: 'not speeding up or slowing down.' },
     { term: 'Acceleration', meaning: 'any change of speed or direction. You feel it as a push, like a car braking.' },
-    { term: 'Light-second', meaning: 'the distance light travels in one second, about 300,000 km.' },
-    { term: 'c', meaning: 'the speed of light, about 300,000 km every second. 0.5c is half of that.' },
+    { term: 'Light-second', meaning: `the distance light travels in one second, about ${KM_TEXT(1)} km.` },
+    { term: 'c', meaning: `the speed of light, about ${KM_TEXT(1)} km every second. 0.5c is half of that.` },
     {
       term: 'Time dilation factor',
       meaning: `how much slower a moving clock ticks than the lab’s, as a fraction (from “The moving clock”). At ${PART1_VELOCITY}c it is ${half.factor.toFixed(3)}, so the moving clock ticks ${half.factor.toFixed(3)} as fast.`,
@@ -139,6 +179,7 @@ interface Experiment10Props {
 export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props) {
   const [predictionOutcome, setPredictionOutcome] = useState<TwinOutcome | null>(null)
   const [submitted, setSubmitted] = useState<TwinOutcome | null>(null)
+  const [explained, setExplained] = useState(false)
   const [velocity, setVelocity] = useState<SpeedOption>(0.8)
   const [customVelocity, setCustomVelocity] = useState('')
   const [part2Runs, setPart2Runs] = useState<TwinParadoxResult[]>([])
@@ -186,6 +227,7 @@ export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props)
     part2.reset()
     setPredictionOutcome(null)
     setSubmitted(null)
+    setExplained(false)
     setVelocity(0.8)
     setCustomVelocity('')
     setPart2Runs([])
@@ -201,6 +243,8 @@ export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props)
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <TwinHook />
+          <KellyFigure />
           <p style={paragraph}>
             <strong>The question.</strong> Imagine two twins, the same age. One of them boards a spaceship and travels away from Earth
             at a very high speed, turns around, and comes back. The other twin just stays home. When the traveling twin gets back,
@@ -257,7 +301,7 @@ export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props)
           </p>
           <p style={paragraph}>
             <strong>Distances and speeds.</strong> Distances here are in <strong>light-seconds</strong>. A light-second is how far
-            light travels in one second, about 300,000 km. The trip goes {DISTANCE_LIGHT_SECONDS} light-seconds out and{' '}
+            light travels in one second, about {KM_TEXT(1)} km. The trip goes {DISTANCE_LIGHT_SECONDS} light-seconds out and{' '}
             {DISTANCE_LIGHT_SECONDS} back. <strong>c</strong> is the speed of light, so 0.5c is half of it.
           </p>
           <p style={paragraph}>
@@ -294,16 +338,26 @@ export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props)
           </ul>
         </div>
 
-        <ReferencePanel entries={referenceEntries()} />
+        <ReferencePanel entries={explained ? [...referenceEntries(), ...AFTER_RUN_ENTRIES] : referenceEntries()} />
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> Plain-language pages from an official source. Checked on 11 November 2026. Links open
-            in a new tab. <strong>Spoiler warning:</strong> both pages give the answer to the question in Part 1, so read them after
-            you have made your guess.
+            <strong>Want to know more?</strong> Plain-language pages from an official source. Checked on 7 December 2026. Links open
+            in a new tab. The first three do not say which twin is younger. More pages appear after the tutor&rsquo;s explanation.
+          </p>
+          <ul style={{ marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' }}>
+            {PLAIN_LINKS.map((link) => (
+              <li key={link.href}>
+                <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
+              </li>
+            ))}
+          </ul>
+          <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
+            <strong>Spoiler warning:</strong> the next two pages give the answer to the question in Part 1, so read them after you have made your
+            guess.
           </p>
           <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
-            {LINKS.map((link) => (
+            {SPOILER_LINKS.map((link) => (
               <li key={link.href}>
                 <ExternalLink href={link.href}>{link.label}</ExternalLink> — {link.what}
               </li>
@@ -606,7 +660,10 @@ export function Experiment10({ onComplete, onTutorComplete }: Experiment10Props)
               key={`${PART1_VELOCITY}-${submitted}`}
               result={part1Result}
               guess={submitted}
-              onExplained={onTutorComplete}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
             />
           </>
         )}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { markTwinGuess, runTwinParadoxExperiment, twinWorkedNumbers } from '../physics/twinParadoxExperiment'
+import { einsteinSmallSpeedGap, markTwinGuess, runTwinParadoxExperiment, spaceStationYearGapSeconds, TWIN_TRIP_SPEEDS, twinWorkedNumbers } from '../physics/twinParadoxExperiment'
 import type { TwinOutcome, TwinParadoxResult } from '../physics/twinParadoxExperiment'
+import { TwinFieldGuide, TwinGoingFurther } from './TwinFieldGuide'
 
 // Relativity of Time and Motion, Experiment 10's tutor (Part 4), audited to the newer rules
 // (docs/audit/relativity-of-time-and-motion/10-draft-wording.md, section 9, approved on 2026-11-11). The prompts point to the
@@ -104,8 +105,19 @@ export function Experiment10Tutor({ result, guess, onExplained }: Experiment10Tu
         </div>
       )}
 
-      {tutorStep === 'explained' && <Experiment10Explanation result={result} guess={guess} />}
+      {tutorStep === 'explained' && <Experiment10Explained result={result} guess={guess} />}
     </div>
+  )
+}
+
+// Everything shown once the tutor has explained: the explanation, then "Going further" and the field guide. Its own piece so that a test can check it.
+export function Experiment10Explained({ result, guess }: { result: TwinParadoxResult; guess: TwinOutcome }) {
+  return (
+    <>
+      <Experiment10Explanation result={result} guess={guess} />
+      <TwinGoingFurther />
+      <TwinFieldGuide result={result} />
+    </>
   )
 }
 
@@ -115,6 +127,11 @@ export function Experiment10Explanation({ result, guess }: { result: TwinParadox
   const w = twinWorkedNumbers(result.distance, result.velocity)
   const slow = runTwinParadoxExperiment(result.distance, 0.1)
   const fast = runTwinParadoxExperiment(result.distance, 0.8)
+  // Point 10: Einstein's 1905 small-speed rule against the exact rule, at 0.1c (the same run as the Part 2 preset).
+  const einsteinRun = runTwinParadoxExperiment(result.distance, 0.1)
+  const einsteinEstimate = einsteinSmallSpeedGap(einsteinRun.labElapsedTime, 0.1)
+  const langevinSpeed = TWIN_TRIP_SPEEDS[TWIN_TRIP_SPEEDS.length - 1].velocity
+  const kellyGap = spaceStationYearGapSeconds()
   return (
         <div>
           <p style={{ marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
@@ -194,6 +211,29 @@ export function Experiment10Explanation({ result, guess }: { result: TwinParadox
             <strong>9. Try it in Part 2.</strong> Try 0.1c (gap {slow.ageDifference.toFixed(3)} s) and 0.8c (gap{' '}
             {fast.ageDifference.toFixed(3)} s). The traveling twin's clock is the shorter one both times; only the size of the gap
             changes.
+          </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>10. Where was this first written down?</strong> In 1905 Einstein wrote, at the end of section 4 of his paper: &ldquo;If one of two synchronous clocks at A is moved in a closed curve with constant velocity until it returns to A, the
+            journey lasting <em>t</em> seconds, then by the clock which has remained at rest the travelled clock on its arrival at A will be &frac12; t v&sup2;/c&sup2; second slow.&rdquo; For a small speed, that says the gap is about{' '}
+            <strong>half the trip time times the speed squared</strong> (the speed as a fraction of c). At 0.1c a trip of {einsteinRun.labElapsedTime.toFixed(0)} s gives &frac12; &times; {einsteinRun.labElapsedTime.toFixed(0)} &times; 0.1&sup2; ={' '}
+            <strong>{einsteinEstimate.toFixed(3)} s</strong>; the exact rule from &ldquo;The moving clock&rdquo; gives <strong>{einsteinRun.ageDifference.toFixed(3)} s</strong>. In 1911 Paul Langevin told the story with a traveller in a projectile at {langevinSpeed}c, who
+            &ldquo;has aged two years&rdquo; while &ldquo;our world&rdquo; is &ldquo;two hundred years older&rdquo;. (The quotations are extracts read through a summarising tool; the Fourmilab text names no translator, and Langevin&rsquo;s is a Wikisource community translation.)
+          </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>11. Has anyone tested it?</strong> Not with people at near light speed. <strong>NIST</strong> says scientists &ldquo;compared the ticking rates of atomic clocks on airplanes, satellites and skyscrapers to ones on the ground&rdquo;, and that moving clocks tick more
+            slowly. <strong>NASA Space Place</strong> tells of one clock kept on the ground and another flown on a plane going the way the Earth turns: &ldquo;The clock on the fast-moving airplane was slightly behind the clock on the ground.&rdquo; <strong>CERN Courier</strong> says muon
+            storage rings tested time dilation to 0.1 percent &ldquo;for a &lsquo;muon clock&rsquo; moving at a speed of 0.9994c and the most accurate test of the &lsquo;twin paradox&rsquo;.&rdquo; <strong>An honest limit:</strong> these are tests of clocks and of particles; no person has
+            made a trip like this page&rsquo;s. <strong>Our own reading:</strong> muons in a ring turn all the time, so they come back to where they started, which is what the twin does once. The flown clocks are also in &ldquo;The moving clock&rdquo;; muons that cross a ring or a mountain
+            are in &ldquo;Do fast muons live longer?&rdquo;; real clocks in orbit, with gravity, are in &ldquo;Real clocks in orbit: GPS&rdquo;.
+          </p>
+          <p style={{ margin: '1rem 0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>12. The Kelly brothers&rsquo; clocks.</strong> NASA&rsquo;s study was about bodies, and NASA&rsquo;s pages do not mention clocks. But the same rule applies. The station goes about 28,000 km/h (NASA) and Scott Kelly was aboard for 340 days. Using Einstein&rsquo;s sum, the gap
+            is about <strong>{kellyGap.toFixed(4)} s</strong>: about one hundredth of a second. <strong>Our own calculation, for special relativity only; gravity makes a clock higher up tick a little faster, which pushes the other way and is not counted here</strong> (see &ldquo;Real
+            clocks in orbit: GPS&rdquo;). The tool in &ldquo;The moving clock&rdquo; lets you try other trips.
+          </p>
+          <p style={{ marginBottom: '0', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' }}>
+            <strong>13. What this page did not show.</strong> We drew the twins&rsquo; two clocks and, in the field guide, their two paths. How a clock counts its own path as a formal quantity is <strong>&ldquo;The Interval&rdquo;</strong> (Spacetime Geometry). How the traveling twin&rsquo;s own
+            sense of &ldquo;now&rdquo; changes at the turn is <strong>&ldquo;The Block&rsquo;s Own Axes&rdquo;</strong> (Relativity 11).
           </p>
         </div>
   )
