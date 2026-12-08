@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
+  H0DN_PUBLISHED_TENSION,
+  HUBBLE_TIMELINE,
+  LADDER_LANDMARKS,
+  DISTANCE_LADDER,
+  ladderChain,
+  ladderDistanceFromSlider,
+  rungForDistance,
   combinedUncertainty,
   combinedUncertaintySteps,
   EARLY_MEASUREMENT,
@@ -341,5 +348,75 @@ describe('guess marks and check-up (audit update)', () => {
     expect(stretchedBarsTouch(planck, shoes, 5)).toBe(true)
     // the trial stretch never moves a best value, and the order of the two does not matter
     expect(stretchedBarsTouch(shoes, planck, 5)).toBe(true)
+  })
+})
+
+describe('the distance ladder (NASA 2016 illustration, 3 steps)', () => {
+  it('has the three steps and the ranges written on the picture', () => {
+    expect(DISTANCE_LADDER.map((r) => [r.id, r.fromLightYears, r.toLightYears])).toEqual([
+      ['parallax', 0, 10_000],
+      ['cepheids', 10_000, 100_000_000],
+      ['supernovae', 100_000_000, 1_000_000_000],
+    ])
+  })
+
+  it('puts a distance on the right rung, with each lower end included and each upper end excluded', () => {
+    expect(rungForDistance(1_000)?.id).toBe('parallax')
+    expect(rungForDistance(9_999)?.id).toBe('parallax')
+    expect(rungForDistance(10_000)?.id).toBe('cepheids')
+    expect(rungForDistance(56_000_000)?.id).toBe('cepheids') // M100, about 56 million light-years (NASA StarChild)
+    expect(rungForDistance(72_000_000)?.id).toBe('cepheids') // NGC 5584, 72 million (NASA, 2023)
+    expect(rungForDistance(100_000_000)?.id).toBe('supernovae')
+    expect(rungForDistance(130_000_000)?.id).toBe('supernovae') // NGC 5468, 130 million (NASA, 2024)
+    expect(rungForDistance(1_000_000_000)?.id).toBe('supernovae') // the last rung includes its upper end
+  })
+
+  it('says a distance beyond the drawn ladder, or a nonsense one, is on no rung', () => {
+    expect(rungForDistance(1_000_000_001)).toBeNull()
+    expect(rungForDistance(-1)).toBeNull()
+    expect(rungForDistance(Number.NaN)).toBeNull()
+  })
+
+  it('maps a slider from 1 thousand to 1 billion light-years in equal powers of ten', () => {
+    expect(ladderDistanceFromSlider(0)).toBeCloseTo(1_000, 6)
+    expect(ladderDistanceFromSlider(1)).toBeCloseTo(1_000_000_000, 0)
+    expect(ladderDistanceFromSlider(0.5)).toBeCloseTo(1_000_000, 3) // halfway in powers of ten is 1 million
+    expect(() => ladderDistanceFromSlider(1.1)).toThrow(RangeError)
+    expect(() => ladderDistanceFromSlider(-0.1)).toThrow(RangeError)
+  })
+
+  it('lists the rungs a distance depends on, from its own rung down to parallax', () => {
+    expect(ladderChain(5_000).map((r) => r.id)).toEqual(['parallax'])
+    expect(ladderChain(50_000_000).map((r) => r.id)).toEqual(['cepheids', 'parallax'])
+    expect(ladderChain(500_000_000).map((r) => r.id)).toEqual(['supernovae', 'cepheids', 'parallax'])
+    expect(ladderChain(2_000_000_000)).toEqual([])
+  })
+})
+
+describe('the field guide numbers (re-audit step 3)', () => {
+  it('records the community report\'s own two tensions and keeps them apart from this page\'s sigma against Planck alone', () => {
+    expect(H0DN_PUBLISHED_TENSION.flatLcdmWithCmb).toBe(7.1)
+    expect(H0DN_PUBLISHED_TENSION.withBbnAndBao).toBe(5.0)
+    const h0dn = MEASUREMENTS.find((m) => m.name === 'H0DN 2026')!
+    // 73.50 - 67.4 = 6.10; sqrt(0.5^2 + 0.81^2) = 0.9519; sigma = 6.41, which is neither published figure
+    expect(tensionSigma(EARLY_MEASUREMENT, h0dn)).toBeCloseTo(6.41, 2)
+  })
+
+  it('puts the real landmark distances on the rungs the pages imply', () => {
+    const rung = (name: string) => rungForDistance(LADDER_LANDMARKS.find((l) => l.name.startsWith(name))!.lightYears)?.id
+    expect(rung('The galaxy M100')).toBe('cepheids')
+    expect(rung('NGC 4526')).toBe('cepheids')
+    expect(rung('NGC 5584')).toBe('cepheids')
+    expect(rung('NGC 5468')).toBe('supernovae')
+  })
+
+  it('lists the timeline oldest first, and every measurement it names exists with its value', () => {
+    const keys = HUBBLE_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect(keys).toEqual([...keys].sort((a, b) => a - b))
+    expect(HUBBLE_TIMELINE).toHaveLength(9)
+    const named = HUBBLE_TIMELINE.filter((e) => e.measurement)
+    expect(named.map((e) => e.measurement)).toEqual(['Planck 2018', 'SH0ES 2022', 'CCHP 2024', 'H0DN 2026'])
+    for (const e of named) expect(MEASUREMENTS.some((m) => m.name === e.measurement)).toBe(true)
+    for (const e of HUBBLE_TIMELINE) expect(e.source.length).toBeGreaterThan(0)
   })
 })

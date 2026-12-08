@@ -250,3 +250,91 @@ export function stretchedBarsTouch(a: HubbleMeasurement, b: HubbleMeasurement, s
   const y = stretchedBar(b, stretch)
   return x.low <= y.high && y.low <= x.high
 }
+
+// The distance ladder's three steps with the ranges written on NASA's 2016 illustration "Three steps to the Hubble Constant" (NASA, ESA, A. Feild
+// and A. Riess; checked 2026-12-08): parallax 0 to 10 thousand light-years, Cepheids 10 thousand to 100 million, Type Ia supernovae 100 million to
+// 1 billion. The parallax limit has moved since 2016 (the picture marks an "old" and a "new" limit), so these are rough figures for a drawing, not
+// current limits. The field guide's slider reads this list and never types a range itself.
+export type LadderRungId = 'parallax' | 'cepheids' | 'supernovae'
+export interface LadderRung {
+  id: LadderRungId
+  name: string
+  fromLightYears: number // inclusive
+  toLightYears: number // exclusive, except the last rung, whose upper end is inclusive
+  reliesOn: LadderRungId | null // the rung below it that calibrates it
+}
+export const DISTANCE_LADDER: readonly LadderRung[] = [
+  { id: 'parallax', name: 'Parallax', fromLightYears: 0, toLightYears: 10_000, reliesOn: null },
+  { id: 'cepheids', name: 'Cepheid stars', fromLightYears: 10_000, toLightYears: 100_000_000, reliesOn: 'parallax' },
+  { id: 'supernovae', name: 'Type Ia supernovae', fromLightYears: 100_000_000, toLightYears: 1_000_000_000, reliesOn: 'cepheids' },
+]
+export const LADDER_SLIDER_MIN_LY = 1_000
+export const LADDER_SLIDER_MAX_LY = 1_000_000_000
+
+// The rung a distance (in light-years) falls on, or null if it is not on the drawn ladder (below 0 or beyond 1 billion light-years).
+export function rungForDistance(lightYears: number): LadderRung | null {
+  if (!Number.isFinite(lightYears) || lightYears < 0) return null
+  const last = DISTANCE_LADDER[DISTANCE_LADDER.length - 1]
+  if (lightYears === last.toLightYears) return last
+  return DISTANCE_LADDER.find((r) => lightYears >= r.fromLightYears && lightYears < r.toLightYears) ?? null
+}
+
+// A slider position from 0 to 1 as a distance, spaced evenly in powers of ten (1 thousand to 1 billion light-years), so every rung gets room.
+export function ladderDistanceFromSlider(position: number): number {
+  if (!(position >= 0 && position <= 1)) throw new RangeError('Slider position must be between 0 and 1')
+  const decades = Math.log10(LADDER_SLIDER_MAX_LY / LADDER_SLIDER_MIN_LY)
+  return LADDER_SLIDER_MIN_LY * 10 ** (position * decades)
+}
+
+// The chain of rungs a distance depends on, from the one it falls on down to parallax (for "this rung relies on the one below it").
+export function ladderChain(lightYears: number): LadderRung[] {
+  const chain: LadderRung[] = []
+  let rung = rungForDistance(lightYears)
+  while (rung) {
+    chain.push(rung)
+    rung = rung.reliesOn ? DISTANCE_LADDER.find((r) => r.id === rung!.reliesOn) ?? null : null
+  }
+  return chain
+}
+
+// ---- Re-audit, step 3 (docs/audit/cosmic-horizons/01-reaudit-draft-wording.md, section E): numbers for the field guide ----
+
+// What the community report states about its own tension, from the abstract of arXiv:2510.23823 (read 2026-12-08): 7.1 sigma from flat LCDM with
+// Planck, SPT and ACT, and 5.0 sigma with BBN and BAO (DESI Year 2). These are against combined early-universe data, so they are not the same
+// number as this page's sigma against Planck alone.
+export const H0DN_PUBLISHED_TENSION = { flatLcdmWithCmb: 7.1, withBbnAndBao: 5.0, source: 'The Local Distance Network, arXiv:2510.23823' } as const
+
+// Real distances the field guide's slider can jump to, in light-years, each with the page it comes from (all read 2026-12-08).
+export interface LadderLandmark {
+  name: string
+  lightYears: number
+  source: string
+}
+export const LADDER_LANDMARKS: readonly LadderLandmark[] = [
+  { name: 'The galaxy M100', lightYears: 56_000_000, source: 'NASA StarChild, "Cepheids"' },
+  { name: 'NGC 4526 (home of supernova 1994D)', lightYears: 50_000_000, source: 'ESA/Hubble, opo9919i' },
+  { name: 'NGC 5584', lightYears: 72_000_000, source: 'NASA, 12 September 2023' },
+  { name: 'NGC 5468', lightYears: 130_000_000, source: 'NASA, 11 March 2024' },
+]
+
+// The timeline of the field guide, oldest first. `year` and `month` order it (month 0 = no month given). `measurement` names the entry of MEASUREMENTS
+// whose value the event reports, so the guide reads its number from the module and does not type it.
+export interface TimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  measurement?: string
+  source: string
+}
+export const HUBBLE_TIMELINE: readonly TimelineEvent[] = [
+  { year: 1912, month: 0, label: '1912', what: 'Henrietta Leavitt finds that the slower a Cepheid’s rhythm, the more light it gives off.', source: 'NASA StarChild; NASA, 19 May 2022' },
+  { year: 2013, month: 3, label: 'March 2013', what: 'Planck’s first map of the oldest light gives H₀ = 67.15 (the 2013 data release).', source: 'ESA, 21 March 2013' },
+  { year: 2018, month: 7, label: '2018', what: 'Planck’s final results.', measurement: 'Planck 2018', source: 'Planck Collaboration, arXiv:1807.06209' },
+  { year: 2022, month: 3, label: '2022', what: 'The SH0ES team’s distance-ladder result.', measurement: 'SH0ES 2022', source: 'Riess et al., arXiv:2112.04510; NASA, 19 May 2022' },
+  { year: 2023, month: 9, label: 'September 2023', what: 'Webb’s first check of the Hubble Cepheids.', source: 'NASA, 12 September 2023' },
+  { year: 2024, month: 3, label: 'March 2024', what: 'Webb’s second check: about 1,000 Cepheids in five galaxies.', source: 'NASA and ESA, 11 March 2024' },
+  { year: 2024, month: 8, label: 'August 2024', what: 'The Chicago-Carnegie program reports a third method (updated to its present values in March 2025).', measurement: 'CCHP 2024', source: 'Freedman et al., arXiv:2408.06153 (v3)' },
+  { year: 2025, month: 10, label: 'October 2025', what: 'The Local Distance Network posts a community report that combines many methods.', measurement: 'H0DN 2026', source: 'arXiv:2510.23823' },
+  { year: 2026, month: 4, label: 'April 2026', what: 'The report is published and announced by NSF NOIRLab.', source: 'NSF NOIRLab, April 2026' },
+]
