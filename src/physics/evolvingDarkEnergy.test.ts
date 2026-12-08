@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  DARK_ENERGY_TIMELINE,
   anchoredMagnitudeDifference,
   brightnessPercentChange,
   brightnessSteps,
@@ -382,5 +383,28 @@ describe('guess marks, check-up and Part 2 drawing (audit update)', () => {
     const constant = { name: 'constant', w0: -1, wa: 0, omegaMatter: 0.3, sigma: 5, source: '' }
     const rows = darkEnergyCheckUp(constant, 1)
     expect(rows.map((r) => r.reading)).toEqual(['the same', 'the same', 'the same', 'the same'])
+  })
+})
+
+describe('the field guide timeline (re-audit)', () => {
+  it('lists seven events, oldest first, each with a source', () => {
+    const keys = DARK_ENERGY_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect(keys).toEqual([...keys].sort((a, b) => a - b))
+    expect(DARK_ENERGY_TIMELINE).toHaveLength(7)
+    for (const e of DARK_ENERGY_TIMELINE) {
+      expect(e.source.length).toBeGreaterThan(0)
+      expect(e.month).toBeGreaterThanOrEqual(1)
+      expect(e.month).toBeLessThanOrEqual(12)
+    }
+  })
+
+  it('names, for the three events that report a sigma, an entry that exists, with the published figures 3.1, 3.2 and 2.7', () => {
+    const named = DARK_ENERGY_TIMELINE.filter((e) => e.sigmaName)
+    expect(named.map((e) => PUBLISHED_SIGMAS.find((p) => p.name === e.sigmaName)?.sigma)).toEqual([3.1, 3.2, 2.7])
+  })
+
+  it('gives the Year-6 analysis no sigma, because its release quotes none', () => {
+    const y6 = DARK_ENERGY_TIMELINE.find((e) => e.label === 'January 2026')!
+    expect(y6.sigmaName).toBeUndefined()
   })
 })

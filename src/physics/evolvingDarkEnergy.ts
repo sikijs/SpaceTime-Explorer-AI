@@ -362,3 +362,25 @@ export function darkEnergyCheckUp(fit: DarkEnergyFit, redshift: number): DarkEne
     { label: 'Sigma of the collection you chose', expected: FIVE_SIGMA, found: fit.sigma, reading: compareValues(fit.sigma, FIVE_SIGMA) },
   ]
 }
+
+// ---- Re-audit (docs/audit/cosmic-horizons/02-reaudit-draft-wording.md, section E4): the field guide's timeline, oldest first ----
+// `year` and `month` order it. `sigmaName` names the entry of PUBLISHED_SIGMAS whose figure the event reports, so the guide reads its sigma from
+// this module and does not type it. Dates are those on the pages named (all read 2026-12-08). The Dark Energy Survey's Year-6 event carries no sigma:
+// its press release gives none, and the figures seen for it came from a search summary only.
+export interface DarkEnergyTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  sigmaName?: string
+  source: string
+}
+export const DARK_ENERGY_TIMELINE: readonly DarkEnergyTimelineEvent[] = [
+  { year: 1998, month: 12, label: 'December 1998', what: 'The Supernova Cosmology Project reports that distant supernovae are too far for their redshifts, so the expansion is speeding up.', source: 'Berkeley Lab news item, 17 December 1998; NASA, "Dark Energy"' },
+  { year: 2024, month: 1, label: 'January 2024', what: 'The Dark Energy Survey publishes its final supernova results.', source: 'Fermilab, 8 January 2024' },
+  { year: 2024, month: 4, label: 'April 2024', what: 'DESI publishes its first-year results.', source: 'DESI guide, 4 April 2024' },
+  { year: 2025, month: 3, label: 'March 2025', what: 'DESI’s second data release.', sigmaName: 'DESI + CMB alone', source: 'arXiv:2503.14738; DESI guide, 19 March 2025' },
+  { year: 2025, month: 11, label: 'November 2025', what: 'The Dark Energy Survey recalibrates its supernovae (DES-Dovekie).', sigmaName: 'DES Y5 recalibrated (Dovekie)', source: 'arXiv:2511.07517, 10 November 2025' },
+  { year: 2026, month: 1, label: 'January 2026', what: 'The Dark Energy Survey publishes its Year-6 analysis.', source: 'Fermilab, 22 January 2026 (the release gives no sigma, so none is quoted)' },
+  { year: 2026, month: 7, label: 'July 2026', what: 'DESI’s analysis of the Lyman-alpha forest, with the microwave background.', sigmaName: NEWER_RESULT_NAME, source: 'DESI release, 30 July 2026; arXiv:2607.27410' },
+]
