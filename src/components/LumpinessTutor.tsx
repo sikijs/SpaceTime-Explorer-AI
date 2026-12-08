@@ -193,7 +193,7 @@ export function LumpinessTutor({ focus, shiftPrediction, rangePrediction, onExpl
           <p style={paragraphStyle}>
             <strong>7. Why the status is Contested.</strong> The data are real. Two careful surveys, with different telescopes and different
             teams, now give different answers. The fact that the first tension went away does not tell us whether the second will. And no result here
-            reaches the 5 sigma bar for a discovery. As of October 2026, the question of whether the universe is as lumpy as the microwave background
+            reaches the 5 sigma bar for a discovery. As of December 2026, the question of whether the universe is as lumpy as the microwave background
             predicts is still open.
           </p>
 

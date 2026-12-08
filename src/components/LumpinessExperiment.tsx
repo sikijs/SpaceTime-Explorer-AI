@@ -17,6 +17,8 @@ import {
   tensionSigma,
 } from '../physics/lumpiness'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { LumpinessFieldGuide } from './LumpinessFieldGuide'
+import { BlancoDecamFigure, CosmosMapFigure, KidsDarkMatterFigure, VstFigure } from './LumpinessFigures'
 import { LumpinessTutor } from './LumpinessTutor'
 import type { LumpinessResult, ShiftDirection, TensionRange } from '../physics/lumpiness'
 
@@ -780,6 +782,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
   const [focusIndex, setFocusIndex] = useState(DEFAULT_FOCUS)
+  const [explained, setExplained] = useState(false)
 
   // The numbers all come from the physics module. Which survey is "looked at" comes in a later step, so any survey does for the curves.
   const focusNames = FOCUS_PRESETS[focusIndex].names
@@ -813,6 +816,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
     setStatus('idle')
     setStage(0)
     setFocusIndex(DEFAULT_FOCUS)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -828,7 +832,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
       <h2>Experiment 3 — How Lumpy Is the Universe? A Tension That Went Away, in One Survey</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Where this stands (as of October 2026): Contested.</strong> The measurements below are real and published. Whether they agree is
+          <strong>Where this stands (as of December 2026): Contested.</strong> The measurements below are real and published. Whether they agree is
           not settled.
         </p>
 
@@ -836,6 +840,13 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             detailed, simple terms, everyday examples, links for further reading). It does not say what the KiDS team found in 2025, that its
             value rose, or what the Dark Energy Survey found in 2026 (that is what the predictions ask, §12). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={paragraph}>
+            <strong>A map of something you cannot see.</strong> Most of the matter in the universe is dark matter: it gives off no light at all. Yet astronomers can still map where it is. They do it by watching how it bends the
+            light of galaxies behind it, so slightly that the bending can only be found by averaging the shapes of millions of galaxies. The map says how <em>lumpy</em> matter is today: crowded into clusters in some places, thin in
+            the great gaps between. And the standard model of the universe predicts exactly how lumpy it should be. In 2020, one survey found the universe a little smoother than that prediction. Did it stay that way? As of
+            December 2026, the answer depends on which survey you ask. On this page you will make two guesses, then see the real measurements and judge for yourself.
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> How lumpy is the universe today, and do the different ways of measuring that lumpiness agree?
           </p>
@@ -846,6 +857,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             other patches bare. How <strong>lumpy</strong> the snow is means how much the drifts differ from the bare patches. The matter in the
             universe is lumpy in the same way: crowded in some places (galaxies, clusters) and thin in others (the great empty spaces between them).
           </p>
+          <CosmosMapFigure />
 
           <p style={paragraph}>
             <strong>Why anyone asks.</strong> The standard model of the universe starts from the cosmic microwave background, the afterglow of the Big
@@ -908,6 +920,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             average lean is a map of the matter, including dark matter. And how strong the lean is, overall, tells how lumpy the matter is. That is
             the number S₈ below.
           </p>
+          <KidsDarkMatterFigure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -977,6 +990,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
                   </li>
                   <li>Both are the same survey: KiDS-Legacy uses its complete data, with more sky and improved calibration and image processing.</li>
                 </ul>
+                <VstFigure />
               </li>
               <li>
                 <strong>DES, the Dark Energy Survey.</strong> A different survey, with a different telescope and camera, run by a different team.
@@ -988,6 +1002,7 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
                     analysis, and the paler dot is the second way. This experiment does not explain the effect itself.
                   </li>
                 </ul>
+                <BlancoDecamFigure />
               </li>
               <li>
                 <strong>Why the surveys are compared.</strong> All of them measure the same thing, S₈, by different routes, so if the universe is as
@@ -1015,16 +1030,20 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Links to the original scientific papers and to the surveys’ own pages appear below the results, after
             you press Run, because their summaries state what the predictions ask, and you should get to guess first. Links open in a new tab. This
-            page was written as of October 2026.
+            page was written as of December 2026, and each link was read on 8 December 2026.
           </p>
           <p style={{ marginTop: 0, marginBottom: 0 }}>
-            <strong>Want it explained in plainer words?</strong> This page is written for the public, by the European Space Agency (ESA).
+            <strong>Want it explained in plainer words?</strong> These two pages are written for the public, by the European Space Agency (ESA). Each was read on 8 December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
-              <ExternalLink href="https://sci.esa.int/web/euclid/-/46680-weak-gravitational-lensing">ESA: Weak gravitational lensing</ExternalLink>
-              : how the small distortions of distant galaxies are used to map matter, including dark matter. (ESA’s science pages carry a notice
-              that they are under review and not being updated.)
+              <ExternalLink href="https://esahubble.org/news/heic0701/">ESA/Hubble: First 3D map of the universe’s dark matter scaffolding</ExternalLink>
+              : how the Hubble Space Telescope mapped dark matter by the weak lensing of about half a million galaxies (7 January 2007). It covers 1.6 square degrees of sky, about 9 times the
+              area of the full Moon.
+            </li>
+            <li>
+              <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2023/05/What_Euclid_will_measure_weak_lensing">ESA: What Euclid will measure, weak lensing</ExternalLink>
+              : an illustration with a short caption: weak lensing distorts galaxy shapes by a few percent, so billions of galaxies must be analysed together (16 May 2023).
             </li>
           </ul>
         </div>
@@ -1034,6 +1053,11 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             status === 'complete'
               ? [
                   ...REFERENCE_ENTRIES,
+                  ...(explained
+                    ? [
+                        { term: 'Source galaxies and lens galaxies', meaning: 'in the field guide’s Dark Energy Survey picture, source galaxies are the faraway galaxies whose shapes are measured, and lens galaxies are nearer galaxies whose positions show where matter is.' },
+                      ]
+                    : []),
                   {
                     term: 'S₈ and the curve of equal S₈ (formula)',
                     meaning: `S₈ = σ₈ × √(Ωm ÷ 0.3), so on a curve of equal S₈, σ₈ = S₈ ÷ √(Ωm ÷ 0.3). Example, with ${result.focus.name} (S₈ = ${result.focus.value}) at Ωm = 0.35: √(0.35 ÷ 0.3) = ${Math.sqrt(0.35 / 0.3).toFixed(4)}, so σ₈ = ${result.focus.value} ÷ ${Math.sqrt(0.35 / 0.3).toFixed(4)} = ${sigma8OnCurve(result.focus.value, 0.35).toFixed(3)}.`,
@@ -1118,13 +1142,23 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || status !== 'idle'} style={{ padding: '0.6rem 1.5rem' }}>
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && shiftPrediction === null && rangePrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && status === 'idle' && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {status !== 'idle' && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your prediction is locked while you try other settings. To change it, press Start over.
+          </p>
         )}
 
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -1740,6 +1774,24 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
                   <ExternalLink href="https://arxiv.org/abs/2602.12238">Status of the S₈ tension: a 2026 review of probe discrepancies (Pantos and Perivolaropoulos)</ExternalLink>
                   : a review that compares many measurements, including KiDS-Legacy and DES Year 6 (technical words).
                 </li>
+                <li>
+                  <ExternalLink href="https://www.universiteitleiden.nl/en/news/2025/03/kids-doesnt-shake-up-cold-dark-matter-model-after-all">
+                    Leiden University: KiDS doesn’t shake up the cold dark matter model after all
+                  </ExternalLink>
+                  : the KiDS-Legacy result in plain words (28 March 2025), with 41 million galaxies.
+                </li>
+                <li>
+                  <ExternalLink href="https://news.fnal.gov/2026/01/dark-energy-survey-scientists-release-new-analysis-of-how-the-universe-expands/">
+                    Fermilab: Dark Energy Survey scientists release a new analysis of how the universe expands
+                  </ExternalLink>
+                  : the Dark Energy Survey’s Year 6 result in plain words (22 January 2026).
+                </li>
+                <li>
+                  <ExternalLink href="https://www.aura-astronomy.org/blog/2026/01/22/dark-energy-survey-scientists-release-analysis-of-all-six-years-of-survey-data/">
+                    AURA: Dark Energy Survey scientists release analysis of all six years of survey data
+                  </ExternalLink>
+                  : NSF NOIRLab’s release of the same result, with short plain definitions of weak lensing, galaxy clustering and S₈ (22 January 2026).
+                </li>
               </ul>
             </div>
           </div>
@@ -1757,9 +1809,13 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             focus={focusMeasurements[0]}
             shiftPrediction={shiftPrediction}
             rangePrediction={rangePrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {status === 'complete' && explained && <LumpinessFieldGuide />}
       </div>
     </div>
   )
