@@ -226,3 +226,55 @@ export function antimatterDrawingReference(possibility: number): AntimatterDrawi
   const combined = combinedUncertainty(ALPHA_2023.statSys, ALPHA_2023.simulation)
   return { distanceInOneSecond: fallDistance(1, 1), sigmas: sigmasFrom(ALPHA_2023.ratio, combined, possibility), errorBarNeeded: combined }
 }
+
+// ---- Re-audit (2026-12-09): the field guide's numbers. Draft wording: docs/audit/cosmic-horizons/08-reaudit-draft-wording.md, E and G. ----
+
+// The paper's own upper bound on the chance of its data if antihydrogen fell up with the full pull of 1 g (Nature 621, 716-722: "ruled out below 10^-15",
+// as the specification records it). A bound the paper states, not a number this module computes.
+export const PAPER_CHANCE_REPULSIVE_BELOW = 1e-15
+
+// The guide's "How precise is precise enough?": the same measured ratio, with a different give or take. 0.206 is the page's own combination of the paper's
+// two uncertainties; 0.1 and 0.01 are trial values; 0.00001 is GBAR's aim of one part in 100,000 (from the March 2025 review, through a search summary).
+export const GUIDE_GIVE_OR_TAKES: readonly { sigma: number; label: string }[] = [
+  { sigma: combinedUncertainty(ALPHA_2023.statSys, ALPHA_2023.simulation), label: 'this measurement’s own give or take (about 20 to 25 percent)' },
+  { sigma: 0.1, label: 'a trial value: about 10 percent' },
+  { sigma: 0.01, label: 'a trial value: 1 percent, the aim of the existing machine and of ALPHA’s plans' },
+  { sigma: 0.00001, label: 'one part in 100,000, GBAR’s aim' },
+]
+export interface GuidePrecisionRow {
+  sigma: number
+  label: string
+  sigmasFromMatter: number
+  sigmasFromNone: number
+  sigmasFromUp: number
+}
+export function guidePrecisionRows(measured: number = ALPHA_2023.ratio): GuidePrecisionRow[] {
+  return GUIDE_GIVE_OR_TAKES.map((g) => ({
+    sigma: g.sigma,
+    label: g.label,
+    sigmasFromMatter: sigmasFrom(measured, g.sigma, LIKE_MATTER_RATIO),
+    sigmasFromNone: sigmasFrom(measured, g.sigma, NO_GRAVITY_RATIO),
+    sigmasFromUp: sigmasFrom(measured, g.sigma, FALLS_UP_RATIO),
+  }))
+}
+
+// The guide's timeline, oldest first (read on 2026-12-09 on the pages named, through a summarising tool). `planned` marks something that has not happened yet;
+// `month` is 0 when only the year is known.
+export interface AntimatterTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  planned?: boolean
+  source: string
+}
+export const ANTIMATTER_TIMELINE: readonly AntimatterTimelineEvent[] = [
+  { year: 2011, month: 6, label: 'June 2011', what: 'ALPHA holds antihydrogen in its magnetic trap for over 16 minutes.', source: 'CERN: the ALPHA experiment' },
+  { year: 2023, month: 9, label: '27 September 2023', what: 'ALPHA publishes the first direct measurement of how antihydrogen falls: (0.75 ± 0.13 ± 0.16) g.', source: 'Nature 621, 716-722; CERN news, 27 September 2023' },
+  { year: 2024, month: 0, label: '2024', what: 'ALPHA-g repeats the measurement, according to the March 2025 review. We found no separate paper or 2024 number.', source: 'arXiv:2503.22471' },
+  { year: 2025, month: 3, label: '28 March 2025', what: 'The CERN antimatter groups submit a review of ALPHA-g, GBAR and AEgIS and their plans.', source: 'arXiv:2503.22471' },
+  { year: 2025, month: 12, label: 'December 2025', what: 'A broader review calls the same measurement “about 25 percent” precise.', source: 'review read for the first audit' },
+  { year: 2026, month: 5, label: 'May 2026', what: 'ALPHA reports a hundredfold better measurement of the antihydrogen’s energy gap. This is not a gravity result.', source: 'TRIUMF, 28 May 2026' },
+  { year: 2026, month: 8, label: '31 August 2026', what: 'CERN’s Antimatter Factory sends its last beams for Long Shutdown 3.', source: 'CERN, 31 August 2026' },
+  { year: 2028, month: 0, label: 'From 2028 (planned)', what: 'CERN’s machines restart in stages.', planned: true, source: 'CERN, 31 August 2026' },
+]

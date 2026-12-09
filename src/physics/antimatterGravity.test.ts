@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   ALPHA_2023,
+  ANTIMATTER_TIMELINE,
+  GUIDE_GIVE_OR_TAKES,
+  guidePrecisionRows,
+  PAPER_CHANCE_REPULSIVE_BELOW,
   antimatterCheckUp,
   antimatterDrawingReference,
   antimatterDrawingValues,
@@ -264,5 +268,46 @@ describe('audit update: the guess marks, the check-up and Part 2 drawing', () =>
         }
       }
     }
+  })
+})
+
+// Re-audit: the field guide's numbers.
+describe('the guide precision rows', () => {
+  const rows = guidePrecisionRows()
+  it('has the page\'s own combined give or take first (0.206), then 0.1, 0.01 and one part in 100,000', () => {
+    expect(rows[0].sigma).toBeCloseTo(0.206, 3)
+    expect(rows.slice(1).map((r) => r.sigma)).toEqual([0.1, 0.01, 0.00001])
+  })
+  it('agrees with sigmasFrom and by hand: 0.25 / 0.206 = 1.21 sigma from 1; 0.75 / 0.206 = 3.6 sigma from 0; 1.75 / 0.206 = 8.5 sigma from -1', () => {
+    expect(rows[0].sigmasFromMatter).toBeCloseTo(sigmasFrom(0.75, rows[0].sigma, 1), 12)
+    expect(rows[0].sigmasFromMatter).toBeCloseTo(1.21, 2)
+    expect(rows[0].sigmasFromNone).toBeCloseTo(3.64, 2)
+    expect(rows[0].sigmasFromUp).toBeCloseTo(8.5, 1)
+  })
+  it('a smaller give or take puts every possibility further away (by hand at 0.01: 25, 75 and 175 sigma)', () => {
+    expect(rows[2].sigmasFromMatter).toBeCloseTo(25, 6)
+    expect(rows[2].sigmasFromNone).toBeCloseTo(75, 6)
+    expect(rows[2].sigmasFromUp).toBeCloseTo(175, 6)
+    for (let i = 1; i < rows.length; i++) expect(rows[i].sigmasFromMatter).toBeGreaterThan(rows[i - 1].sigmasFromMatter)
+  })
+  it('is built from the same list the guide shows, and the paper\'s bound is tiny', () => {
+    expect(rows.length).toBe(GUIDE_GIVE_OR_TAKES.length)
+    expect(PAPER_CHANCE_REPULSIVE_BELOW).toBeLessThan(1e-14)
+  })
+})
+
+describe('the guide timeline', () => {
+  it('is in date order, oldest first, and every event names a source', () => {
+    const t = ANTIMATTER_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect([...t].sort((a, b) => a - b)).toEqual(t)
+    for (const e of ANTIMATTER_TIMELINE) expect(e.source.length).toBeGreaterThan(0)
+  })
+  it('marks only the restart from 2028 as planned, and states the 2023 value the page uses', () => {
+    expect(ANTIMATTER_TIMELINE.filter((e) => e.planned).map((e) => e.year)).toEqual([2028])
+    expect(ANTIMATTER_TIMELINE.find((e) => e.year === 2023)?.what).toContain('(0.75 ± 0.13 ± 0.16) g')
+  })
+  it('does not call the May 2026 result a gravity result and says the 2024 repeat has no separate paper', () => {
+    expect(ANTIMATTER_TIMELINE.find((e) => e.year === 2026 && e.month === 5)?.what).toContain('not a gravity result')
+    expect(ANTIMATTER_TIMELINE.find((e) => e.year === 2024)?.what).toContain('no separate paper')
   })
 })
