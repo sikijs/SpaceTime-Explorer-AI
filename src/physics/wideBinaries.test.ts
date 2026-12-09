@@ -14,6 +14,11 @@ import {
   fakeBoostPercent,
   fractionToFake,
   GAMMA_MOND_WIDE_BINARY,
+  guideCalculator,
+  HIDDEN_TRIPLE_SHARES,
+  lightCrossingDays,
+  orbitalPeriodYears,
+  WIDE_BINARY_TIMELINE,
   orbitalSpeed,
   PREDICTION_PAIR,
   PREDICTION_TRIPLES,
@@ -310,6 +315,68 @@ describe('audit update: guess marks, check-up and Part 2 drawing', () => {
           }
         }
       }
+    }
+  })
+})
+
+// Re-audit: the hook's and the field guide's numbers.
+describe('light-crossing time and orbital period (the hook)', () => {
+  it('light takes about 58 days to cross 10,000 AU (10,000 x 499 s, by hand: 4.99 million seconds)', () => {
+    expect(lightCrossingDays(10000)).toBeCloseTo(57.8, 1)
+  })
+  it('light takes 499 seconds to cross 1 AU', () => {
+    expect(lightCrossingDays(1) * 86400).toBeCloseTo(499, 0)
+  })
+  it('one lap of the 1.5-Sun pair at 10,000 AU takes about 816,000 years (Kepler: sqrt(10,000^3 / 1.5))', () => {
+    const kepler = Math.sqrt(1e12 / 1.5)
+    expect(orbitalPeriodYears(1.5, 10000)).toBeGreaterThan(kepler * 0.99)
+    expect(orbitalPeriodYears(1.5, 10000)).toBeLessThan(kepler * 1.01)
+    expect(orbitalPeriodYears(1.5, 10000)).toBeGreaterThan(780000)
+    expect(orbitalPeriodYears(1.5, 10000)).toBeLessThan(850000)
+  })
+  it('the Earth-Sun check: 1 Sun at 1 AU takes about 1 year', () => {
+    expect(orbitalPeriodYears(1, 1)).toBeCloseTo(1, 1)
+  })
+  it('a wider pair takes longer and light takes longer to cross it', () => {
+    expect(orbitalPeriodYears(1.5, 20000)).toBeGreaterThan(orbitalPeriodYears(1.5, 10000))
+    expect(lightCrossingDays(20000)).toBeCloseTo(2 * lightCrossingDays(10000), 6)
+  })
+  it('refuses a separation that is zero or negative', () => {
+    expect(() => lightCrossingDays(0)).toThrow()
+    expect(() => orbitalPeriodYears(1.5, -1)).toThrow()
+  })
+})
+
+describe('the guide calculator', () => {
+  it('agrees with the existing speed and pull functions', () => {
+    const r = guideCalculator(1.5, 10000)
+    expect(r.speed).toBe(orbitalSpeed(1.5, 10000))
+    expect(r.pullInA0).toBe(pullInA0(1.5, 10000))
+    expect(r.lightDays).toBe(lightCrossingDays(10000))
+    expect(r.periodYears).toBe(orbitalPeriodYears(1.5, 10000))
+  })
+})
+
+describe('the guide timeline', () => {
+  it('is in date order, oldest first, and every event names a source', () => {
+    const t = WIDE_BINARY_TIMELINE.map((e) => Date.UTC(e.year, e.month - 1, e.day))
+    expect([...t].sort((a, b) => a - b)).toEqual(t)
+    for (const e of WIDE_BINARY_TIMELINE) expect(e.source.length).toBeGreaterThan(0)
+  })
+  it('ends with Gaia DR4 on 2 December 2026 and has Shepherd et al. the day before', () => {
+    const last = WIDE_BINARY_TIMELINE[WIDE_BINARY_TIMELINE.length - 1]
+    expect([last.year, last.month, last.day]).toEqual([2026, 12, 2])
+    expect(WIDE_BINARY_TIMELINE.some((e) => e.source === 'arXiv:2612.01848' && e.day === 1)).toBe(true)
+  })
+  it('states the 36-binary pair of results the page already uses (1.60 and 1.00)', () => {
+    const text = WIDE_BINARY_TIMELINE.map((e) => e.what).join(' ')
+    expect(text).toContain('γ = 1.60')
+    expect(text).toContain('γ = 1.00')
+  })
+  it('keeps the triple shares between 0 and 100 percent', () => {
+    for (const v of Object.values(HIDDEN_TRIPLE_SHARES)) {
+      expect(v).toBeGreaterThan(0)
+      expect(v).toBeLessThan(100)
     }
   })
 })

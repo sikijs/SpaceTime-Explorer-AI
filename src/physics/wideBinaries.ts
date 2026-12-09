@@ -376,3 +376,62 @@ export function wideBinariesDrawingValues(massSuns: number, separationAu: number
 export function wideBinariesDrawingReference(): WideBinariesDrawingValues {
   return { newtonSpeed: predictionPairSpeeds().newton, pullInA0: 1, fakeBoostPercent: speedBoostPercent(GAMMA_MOND_WIDE_BINARY) }
 }
+
+// ---- Re-audit (2026-12-09): the hook's and the field guide's numbers. Draft wording: docs/audit/cosmic-horizons/07-reaudit-draft-wording.md, A, D and F. ----
+export const SPEED_OF_LIGHT_M_S = 299792458 // exact, by the definition of the metre
+export const SECONDS_PER_DAY = 86400
+export const SECONDS_PER_YEAR = 365.25 * SECONDS_PER_DAY // the Julian year
+
+// How many days a beam of light takes to cross the separation between the two stars.
+export function lightCrossingDays(separationAu: number): number {
+  requirePositive(separationAu, 'The separation')
+  return (separationAu * AU_M) / SPEED_OF_LIGHT_M_S / SECONDS_PER_DAY
+}
+
+// How many years one lap of a circular orbit takes: the circumference of the circle the stars' separation makes (2 pi s) divided by the speed that
+// `orbitalSpeed` gives. (The relative orbit of the two stars, which has radius s, is what completes one lap.)
+export function orbitalPeriodYears(totalMassSuns: number, separationAu: number): number {
+  return (2 * Math.PI * separationAu * AU_M) / orbitalSpeed(totalMassSuns, separationAu) / SECONDS_PER_YEAR
+}
+
+// The field guide's small calculator: one separation, the page's numbers for it.
+export interface GuideCalculatorRow {
+  separationAu: number
+  lightDays: number
+  periodYears: number
+  speed: number
+  pullInA0: number
+}
+export function guideCalculator(totalMassSuns: number, separationAu: number): GuideCalculatorRow {
+  return {
+    separationAu,
+    lightDays: lightCrossingDays(separationAu),
+    periodYears: orbitalPeriodYears(totalMassSuns, separationAu),
+    speed: orbitalSpeed(totalMassSuns, separationAu),
+    pullInA0: pullInA0(totalMassSuns, separationAu),
+  }
+}
+
+// The guide's timeline, oldest first (dates read on 2026-12-09 on the pages named, through a summarising tool; arXiv dates are those of the first version).
+export interface WideBinaryTimelineEvent {
+  year: number
+  month: number
+  day: number
+  label: string
+  what: string
+  source: string
+}
+export const WIDE_BINARY_TIMELINE: readonly WideBinaryTimelineEvent[] = [
+  { year: 2023, month: 11, day: 6, label: '6 November 2023', what: 'Banik and colleagues post their study of 8,611 wide binaries: Newton’s law preferred at 19 sigma.', source: 'arXiv:2311.03436' },
+  { year: 2026, month: 1, day: 29, label: '29 January 2026', what: 'Chae and colleagues post a study of 36 binaries with accurate three-dimensional velocities: γ = 1.60.', source: 'arXiv:2601.21728' },
+  { year: 2026, month: 2, day: 27, label: '27 February 2026', what: 'Cookson and colleagues post a high-purity sample and report no evidence for a boost.', source: 'arXiv:2602.24035' },
+  { year: 2026, month: 3, day: 11, label: '11 March 2026', what: 'Saad and Ting analyse the same 36 binaries by forward-modelling their orbits and find γ = 1.00.', source: 'arXiv:2603.11015' },
+  { year: 2026, month: 7, day: 16, label: '16 July 2026', what: 'Chae and Yoon report that the boost survives their quality checks and triple-star modelling.', source: 'arXiv:2607.14450' },
+  { year: 2026, month: 12, day: 1, label: '1 December 2026', what: 'Shepherd, Sutherland and Pittordis show how triple stars that nobody noticed can mimic a modified-gravity signal.', source: 'arXiv:2612.01848' },
+  { year: 2026, month: 12, day: 2, label: '2 December 2026', what: 'ESA releases Gaia Data Release 4 (about two billion stars, 66 months of observations). We found no wide-binary result from it yet.', source: 'ESA: cosmos.esa.int/web/gaia/dr4' },
+]
+
+// Hidden triples, as the abstract of Shepherd, Sutherland and Pittordis (arXiv:2612.01848) gives them, read through a summarising tool on 2026-12-09
+// (to be rechecked against the abstract before it is printed as a quotation): about 37 percent of triples go undetected; about 18 percent of the
+// systems in the final sample of Pittordis et al. (2025) and about 10 percent in that of Hernandez et al. (2023) are triples.
+export const HIDDEN_TRIPLE_SHARES = { undetectedPercentOfTriples: 37, pittordis2025Percent: 18, hernandez2023Percent: 10 }
