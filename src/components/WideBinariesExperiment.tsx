@@ -12,6 +12,8 @@ import {
   G,
   GAMMA_MOND_WIDE_BINARY,
   gammaCheckUp,
+  lightCrossingDays,
+  orbitalPeriodYears,
   orbitalSpeed,
   PREDICTION_PAIR,
   PREDICTION_TRIPLES,
@@ -31,6 +33,8 @@ import {
 import type { BoostRange, ContaminationRange } from '../physics/wideBinaries'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { WideBinariesTutor } from './WideBinariesTutor'
+import { WideBinariesFieldGuide } from './WideBinariesFieldGuide'
+import { GaiaSkyFigure } from './WideBinariesFigures'
 
 // Cosmic Horizons, Experiment 7 (docs/experiments/cosmic-horizons/07-wide-binary-stars.md).
 // Step 2 built the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of two stars orbiting
@@ -705,9 +709,12 @@ const PAPER_LINKS: { id: string; who: string; what: string }[] = [
   { id: '2502.09373', who: 'Chae, 2025', what: 'a study of 312 binaries whose velocities are known in three dimensions.' },
   { id: '2504.07569', who: 'Pittordis, Sutherland and Shepherd, 2025', what: 'a comparison of Newtonian and MOND models of wide binaries, with a caveat about triple stars.' },
   { id: '2506.05049', who: 'Saglia and colleagues, 2025', what: 'a study of binaries with radial velocities measured by the HARPS instrument (32 usable pairs).' },
-  { id: '2601.21728', who: 'Chae and colleagues, 2026 (revised September 2026)', what: 'a study of 36 binaries with accurate three-dimensional velocities.' },
+  { id: '2601.21728', who: 'Chae and colleagues, 2026 (revised November 2026)', what: 'a study of 36 binaries with accurate three-dimensional velocities.' },
   { id: '2602.24035', who: 'Cookson and colleagues, 2026', what: 'a study of a high-purity sample of wide binaries within 130 parsecs.' },
   { id: '2603.11015', who: 'Saad and Ting, 2026', what: 'a second analysis of the same 36 binaries, with the orbits worked out in two different ways.' },
+  { id: '2512.19652', who: 'Saad and Ting, 2025 (published 2026)', what: 'a study of 57 bound binaries with radial velocities; it reports that the standard MOND boost is excluded at 2.5 sigma.' },
+  { id: '2607.14450', who: 'Chae and Yoon, July 2026', what: 'a reply that the boost survives quality cuts and triple-star modelling.' },
+  { id: '2612.01848', who: 'Shepherd, Sutherland and Pittordis, December 2026', what: 'how triple stars that go undetected can mimic a modified-gravity signal.' },
 ]
 
 // "What to look for": each item says what to look at, what it means and why it matters. The meaning is given after the learner has predicted and
@@ -861,6 +868,7 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
   const [separationLog, setSeparationLog] = useState(Math.log10(P1_PAIR_AU)) // the slider holds the power of ten of the separation
   const [fractionPercent, setFractionPercent] = useState(DEFAULT_FRACTION_PERCENT)
   const [factor, setFactor] = useState(DEFAULT_FACTOR)
+  const [explained, setExplained] = useState(false)
   const hasRun = status !== 'idle'
   const bothPredicted = boostPrediction !== null && contaminationPrediction !== null
 
@@ -879,6 +887,7 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setBoostPrediction(null)
     setContaminationPrediction(null)
     setStatus('idle')
@@ -1039,13 +1048,22 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): Contested. Careful teams read the same kind of data from the Gaia space observatory and do not
+            Where this stands (as of December 2026): Contested. Careful teams read the same kind of data from the Gaia space observatory and do not
             agree on whether gravity changes when it is very weak.
           </strong>{' '}
           Neither answer has won.
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+            <strong>Two suns, two months of light apart.</strong> Picture two stars so far apart that a beam of light takes about{' '}
+            {Math.round(lightCrossingDays(P1_PAIR_AU) / 30)} months to cross the gap between them. Yet they are still tied together by gravity, each slowly circling the other, and one
+            lap takes roughly {(Math.round(orbitalPeriodYears(P1_MASS, P1_PAIR_AU) / 100000) * 100000).toLocaleString('en-US')} years. ESA’s Gaia spacecraft has found thousands of pairs like this. They are
+            a rare test lab: gravity between them is so feeble that if the law of gravity needs changing anywhere, it might show up here. But careful teams, using the same kind of data,
+            have reached opposite answers. In December 2026 Gaia released its biggest batch of data yet. So who is right, and how can two careful teams disagree?
+          </p>
+          <GaiaSkyFigure />
+
           <p style={paragraph}>
             <strong>The question.</strong> Galaxies spin faster than the matter we can see can explain. The usual answer is <strong>dark matter</strong>:
             unseen material whose gravity we feel. But there is another idea: that gravity itself gets a little stronger when it is very weak. How could
@@ -1140,11 +1158,12 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> Banik and colleagues (2024) analysed 8,611 wide binaries and report that Newton’s law is
-            preferred at 19 sigma. Chae and colleagues report a boost: about 5 sigma in a paper on 2,463 binaries (2024), and in January 2026 a gravity boost
-            factor of γ = 1.60 (+0.24, −0.14) from 36 binaries whose velocities were measured in three dimensions. In March 2026, Saad and Ting analysed those same 36 binaries in a different
-            way and found no boost. In February 2026, Cookson and colleagues reported that their cleanest sample shows none either. Because careful teams
-            disagree, the label is <strong>Contested</strong>.
+            <strong>Where the question stands (December 2026).</strong> Banik and colleagues analysed 8,611 wide binaries and report that Newton’s law is
+            preferred at 19 sigma. Chae and colleagues report a boost: about 5 sigma in a paper on 2,463 binaries, and a gravity boost factor of γ = 1.60 (+0.24, −0.14) from 36 binaries
+            whose velocities were measured in three dimensions (revised in November 2026). Saad and Ting analysed those same 36 binaries in a different way and found no boost. Cookson and
+            colleagues reported in February 2026 that their cleanest sample shows none either. In July 2026 Chae and Yoon replied that the boost survives their quality checks, and on
+            1 December 2026 Shepherd, Sutherland and Pittordis showed how triple stars that nobody noticed could mimic a boost. On 2 December 2026 Gaia released its fourth data set; at the
+            time of writing we have not found a wide-binary result from it. Because careful teams disagree, the label is <strong>Contested</strong>.
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -1192,16 +1211,20 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links to the original scientific papers appear below the results,
             after you press Run, because their summaries state what the predictions ask, and you should get to guess first. Links open in a new tab. This
-            page was written as of October 2026.
+            page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
               <ExternalLink href="https://science.nasa.gov/universe/stars/multiple-star-systems/">NASA: Multiple star systems</ExternalLink>: what binary
-              and multiple star systems are, how common they are, and the many kinds there are.
+              and multiple star systems are, how common they are, and the many kinds there are (it does not mention wide binaries).
             </li>
             <li>
-              <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Gaia">ESA: Gaia</ExternalLink>: the observatory that measured the
-              positions and motions of about two billion stars, from the agency that runs it.
+              <ExternalLink href="https://www.cosmos.esa.int/web/gaia/dr4">ESA: Gaia Data Release 4</ExternalLink>: the release of 2 December 2026, from the agency
+              that runs the observatory: what Gaia measured, over what period, and how many stars.
+            </li>
+            <li>
+              <ExternalLink href="https://www.cosmos.esa.int/web/gaia/dr3-non-single-stars">ESA: Gaia DR3 non-single stars</ExternalLink>: the catalogue of more than
+              800,000 double and multiple stars, with drawings of binary orbits.
             </li>
             <li>
               <ExternalLink href="https://home.cern/science/physics/dark-matter">CERN: Dark matter</ExternalLink>: what dark matter is, why galaxies need
@@ -1278,10 +1301,20 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && boostPrediction === null && contaminationPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1496,7 +1529,7 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
             <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
               <p style={paragraph}>
                 <strong>How to read Picture 3.</strong> Unlike Pictures 1 and 2, this picture is <strong>not a model</strong>. It shows what teams of astronomers
-                published, as of October 2026, after studying wide binaries with data from Gaia. Each team reports a number called the{' '}
+                published, as of December 2026, after studying wide binaries with data from Gaia. Each team reports a number called the{' '}
                 <strong>gravity boost factor γ</strong>: how many times stronger than Newton’s law the pull between the stars seems to be.{' '}
                 <strong>γ = 1</strong> means Newton’s law, with no boost. <strong>γ = 1.4</strong> is the boost of Picture 1’s orange line, and it means a pull 1.4
                 times as strong. This experiment does not repeat their analysis.
@@ -1845,6 +1878,20 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
                 </li>
               ))}
             </ul>
+            <p style={{ marginTop: '0.75rem', marginBottom: '0.5rem' }}>
+              <strong>Two plain-words pages, one from each side.</strong> We found no plain page from NASA, ESA or an observatory on MOND or on the wide-binary test. These two university
+              pages explain it in everyday words, and each gives one side&rsquo;s view.
+            </p>
+            <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
+              <li>
+                <ExternalLink href="https://pandamagazine.wp.st-andrews.ac.uk/the-death-of-mond/">University of St Andrews student magazine: “The death of MOND?”</ExternalLink>: a
+                plain-words account written with Dr Banik, one of the authors on the Newton side. It gives that side&rsquo;s view.
+              </li>
+              <li>
+                <ExternalLink href="https://www.eurekalert.org/news-releases/1085227">Sejong University press release (May 2025)</ExternalLink>: a plain-words account from the
+                other side, Chae&rsquo;s group, of what wide binaries are and why they think gravity is stronger than Newton&rsquo;s. It gives that side&rsquo;s view.
+              </li>
+            </ul>
           </div>
         )}
 
@@ -1863,9 +1910,13 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
             factor={mine.factor}
             boostPrediction={boostPrediction}
             contaminationPrediction={contaminationPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {done && explained && <WideBinariesFieldGuide />}
       </div>
     </div>
   )

@@ -244,7 +244,7 @@ export function WideBinariesTutor({ massSuns, separationAu, fraction, factor, bo
             <strong>7. What would settle it.</strong> Cleaner samples, with fewer hidden companions; more binaries whose velocities are measured in all three
             dimensions (for example, with radial velocities for the stars where Gaia has none); a shared way of treating hidden companions; and a clear
             treatment of the pull of the whole Galaxy on a pair (the external field effect, in which the papers expect a boost of about {GAMMA_MOND_WIDE_BINARY}{' '}
-            and not more). Until then, the results as of October 2026 do not agree.
+            and not more). Until then, the results as of December 2026 do not agree. Gaia’s fourth data release came out on 2 December 2026, and we have not found a wide-binary result from it yet.
           </p>
 
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
