@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
+  EARLIEST_GALAXIES_TIMELINE,
+  lightBandForWavelengthNm,
+  lymanAlphaInNircamRange,
+  NIRCAM_LYMAN_ALPHA_REDSHIFT_LIMITS,
   ageAfterBigBangYears,
   ageShareBand,
   ageShareRange,
@@ -357,5 +361,38 @@ describe('audit update: guess marks, check-up and Part 2 drawing', () => {
       expect(d.timeMyr).toBeLessThanOrEqual(DRAWING_SCALES.timeMyr.max)
       expect(d.sharePercent).toBeLessThanOrEqual(DRAWING_SCALES.sharePercent.max)
     }
+  })
+})
+
+describe('re-audit: the field guide\'s numbers', () => {
+  it('names the band of the stretched line', () => {
+    expect(lightBandForWavelengthNm(LYMAN_ALPHA_NM)).toBe('ultraviolet')
+    expect(lightBandForWavelengthNm(399.9)).toBe('ultraviolet')
+    expect(lightBandForWavelengthNm(400)).toBe('visible')
+    expect(lightBandForWavelengthNm(700)).toBe('infrared')
+    expect(lightBandForWavelengthNm(observedWavelengthNm(LYMAN_ALPHA_NM, MOM_Z14_REDSHIFT))).toBe('infrared')
+    expect(() => lightBandForWavelengthNm(0)).toThrow(RangeError)
+  })
+  it('says where Webb\'s camera can still see the line', () => {
+    expect(NIRCAM_LYMAN_ALPHA_REDSHIFT_LIMITS.lowest).toBeCloseTo(3.936, 3)
+    expect(NIRCAM_LYMAN_ALPHA_REDSHIFT_LIMITS.highest).toBeCloseTo(40.13, 2)
+    expect(lymanAlphaInNircamRange(1)).toBe(false)
+    expect(lymanAlphaInNircamRange(MOM_Z14_REDSHIFT)).toBe(true)
+    expect(lymanAlphaInNircamRange(MAX_REDSHIFT)).toBe(true)
+  })
+  it('keeps the timeline in date order, in step with the record table, up to December 2026', () => {
+    const t = EARLIEST_GALAXIES_TIMELINE
+    for (let i = 1; i < t.length; i++) expect(t[i].year * 12 + t[i].month).toBeGreaterThanOrEqual(t[i - 1].year * 12 + t[i - 1].month)
+    expect(t.every((e) => e.year * 12 + e.month <= 2026 * 12 + 12)).toBe(true)
+    for (const e of t) {
+      if (e.recordName && e.redshift !== undefined) {
+        const rec = RECORDS.find((r) => r.name === e.recordName)!
+        expect(rec).toBeDefined()
+        expect(e.redshift).toBe(rec.redshift)
+      }
+    }
+    expect(t.find((e) => e.redshift === 14.32)).toBeDefined()
+    expect(RECORDS.find((r) => r.name === 'JADES-GS-z14-0')!.redshift).toBe(14.18)
+    expect(Math.max(...t.map((e) => e.redshift ?? 0))).toBe(MOM_Z14_REDSHIFT)
   })
 })

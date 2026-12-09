@@ -273,3 +273,46 @@ export function galaxyDrawingValues(redshift: number): GalaxyDrawingValues {
 export function momZ14DrawingValues(): GalaxyDrawingValues {
   return galaxyDrawingValues(MOM_Z14_REDSHIFT)
 }
+
+// ---- Re-audit (2026-12-09): the field guide's numbers ----
+
+// Where the stretched Lyman-alpha line lands, in words: the guide's slider names the band (ultraviolet below 400 nm, visible 400 to 700 nm,
+// infrared above). The band edges are general knowledge (the specification's unchecked claims), as on Picture 1.
+export type LightBand = 'ultraviolet' | 'visible' | 'infrared'
+export function lightBandForWavelengthNm(wavelengthNm: number): LightBand {
+  if (!Number.isFinite(wavelengthNm) || wavelengthNm <= 0) throw new RangeError('The wavelength must be a positive number')
+  if (wavelengthNm < 400) return 'ultraviolet'
+  if (wavelengthNm < 700) return 'visible'
+  return 'infrared'
+}
+
+// Whether Webb's NIRCam range (0.6 to 5 microns, NASA's NIRCam page) contains the line's observed wavelength, and the redshifts at its two ends.
+export function lymanAlphaInNircamRange(redshift: number): boolean {
+  const nm = observedWavelengthNm(LYMAN_ALPHA_NM, redshift)
+  return nm >= WEBB_NIRCAM_RANGE_NM.min && nm <= WEBB_NIRCAM_RANGE_NM.max
+}
+export const NIRCAM_LYMAN_ALPHA_REDSHIFT_LIMITS = {
+  lowest: WEBB_NIRCAM_RANGE_NM.min / LYMAN_ALPHA_NM - 1, // about 3.9
+  highest: WEBB_NIRCAM_RANGE_NM.max / LYMAN_ALPHA_NM - 1, // about 40.1
+}
+
+// The guide's timeline of confirmations, oldest first. `redshift` is the value the named source reported at that time (JADES-GS-z14-0's
+// 14.32 of May 2024 was later refined to 14.18, as the record table says). Dates are those on the pages named, read 2026-12-09 (summaries).
+export interface EarliestGalaxiesTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  redshift?: number
+  recordName?: string // the entry of RECORDS the event reports (its redshift is read from there when it is the current value)
+  source: string
+}
+export const EARLIEST_GALAXIES_TIMELINE: readonly EarliestGalaxiesTimelineEvent[] = [
+  { year: 2022, month: 12, label: 'December 2022', what: 'Four galaxies confirmed with spectra, between redshifts 10.3 and 13.2 (the farthest is JADES-GS-z13-0).', recordName: 'JADES-GS-z13-0', source: 'arXiv:2212.04568' },
+  { year: 2023, month: 2, label: 'February 2023', what: 'GN-z11 confirmed again with Webb, at redshift 10.603.', redshift: 10.603, recordName: 'GN-z11', source: 'arXiv:2302.07256' },
+  { year: 2024, month: 5, label: 'May 2024', what: 'Two galaxies at about redshift 14 announced; JADES-GS-z14-0 first reported at 14.32.', redshift: 14.32, source: 'arXiv:2405.18485; ESA/Webb, 30 May 2024' },
+  { year: 2025, month: 5, label: 'May 2025', what: 'MoM-z14 reported, at redshift 14.44.', redshift: 14.44, recordName: 'MoM-z14', source: 'arXiv:2505.11263' },
+  { year: 2026, month: 1, label: 'January 2026', what: 'ESA and NASA announce MoM-z14 (28 January 2026).', redshift: 14.44, recordName: 'MoM-z14', source: 'ESA/Webb weic2603' },
+  { year: 2026, month: 10, label: 'October 2026', what: 'A review says the farthest galaxy confirmed with a spectrum is still at redshift 14.44; candidates beyond 15 are not confirmed.', redshift: 14.44, source: 'arXiv:2610.12121' },
+  { year: 2026, month: 11, label: 'November 2026', what: 'A new version of a Webb (MIRI) paper gives JADES-GS-z14-0 as about 14.18, from emission lines, in line with ALMA’s value.', redshift: 14.18, recordName: 'JADES-GS-z14-0', source: 'arXiv:2512.19695 (v2, 23 November 2026)' },
+]
