@@ -30,6 +30,8 @@ import {
 import { oneSidedChance } from '../physics/evolvingDarkEnergy'
 import type { Background, CountRange, GlobalEffect } from '../physics/darkMatterSearches'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { GalaxyWithUnseenMatterFigure } from './DarkMatterSearchesFigures'
+import { DarkMatterSearchesFieldGuide } from './DarkMatterSearchesFieldGuide'
 import { DarkMatterSearchesTutor } from './DarkMatterSearchesTutor'
 
 // Cosmic Horizons, Experiment 6 (docs/experiments/cosmic-horizons/06-where-is-the-dark-matter.md).
@@ -433,6 +435,7 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
   const [effectPrediction, setEffectPrediction] = useState<GlobalEffect | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The controls that appear after the run. The sliders hold the power of ten of the value, so that each step multiplies it.
   const [strengthPower, setStrengthPower] = useState(0) // strength: 10^p times today's limit, p from -1 to 1
   const [exposurePower, setExposurePower] = useState(0) // exposure: 10^p times the reference exposure, p from 0 to 3
@@ -497,6 +500,7 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
     setEffectPrediction(null)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
     setStrengthPower(0)
     setExposurePower(0)
     setBackground('none')
@@ -513,7 +517,7 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): Strong evidence about what dark matter is not; Open: what it is, and what one unexplained event
+            Where this stands (as of December 2026): Strong evidence about what dark matter is not; Open: what it is, and what one unexplained event
             means.
           </strong>{' '}
           Searches have ruled out some kinds of dark-matter particle. No search has found one.
@@ -521,6 +525,14 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
 
         {/* Introduction: draft wording for the owner's review (CLAUDE.md §28.1), written to the standard of CLAUDE.md §29. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={paragraph}>
+            <strong>Waiting for one atom to move.</strong> Dark matter is thought to make up most of the matter in the universe, and if it is made of
+            particles, they are passing through you as you read this. Nobody has ever caught one. So physicists built one of the world’s most
+            sensitive detectors, a tank of about ten tonnes of liquid xenon, and put it nearly a mile underground, to wait for a single particle to
+            bump a single atom. In September 2026 they reported that in one search a single flash looked odd. What does a search that finds nothing
+            teach us? And what should we make of one odd flash?
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> If dark-matter particles are passing through the Earth all the time, why has no one caught one? And what
             does it mean when a search finds nothing, or finds a single odd event?
@@ -534,6 +546,8 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
             experiment is about a different kind of search: not looking at the sky, but waiting, deep underground, for a single particle to bump a
             single atom.
           </p>
+
+          <GalaxyWithUnseenMatterFigure />
 
           <p style={paragraph}>
             <strong>What would a dark-matter particle do?</strong> The gravity of dark matter is measured, but what it is made of is not known. One
@@ -661,7 +675,7 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links to the original scientific papers appear below the results,
             after you press Run, because their summaries state what the predictions ask, and you should get to guess first. Links open in a new tab. This
-            page was written as of October 2026.
+            page was written as of December 2026. One page below, Imperial College’s news article, could not be opened again on 9 December 2026; it was read in October.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -681,6 +695,10 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
                 SLAC: LZ sets a world’s best in the hunt for galactic dark matter (8 December 2025)
               </ExternalLink>
               : the announcement of the December 2025 results, with the live days, the masses searched and the solar neutrinos.
+            </li>
+            <li>
+              <ExternalLink href="https://lz.ac.uk/?p=3660">LZ UK: How it works</ExternalLink>: how a liquid-xenon detector sees a bump as a flash of
+              light and a cloud of electrons, and how it tells a bump on an atom’s nucleus from one on an electron (from the team that runs the experiment).
             </li>
             <li>
               <ExternalLink href="https://www.imperial.ac.uk/news/articles/natural-sciences/physics/2025/dark-matter-search-sets-new-limits-and-achieves-neutrino-breakthrough/">
@@ -760,13 +778,23 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && countPrediction === null && effectPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {hasRun && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
         <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
@@ -1579,6 +1607,14 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
                 whether neutrinos bumping a nucleus could account for the event.
               </li>
               <li>
+                <ExternalLink href="https://arxiv.org/abs/2512.08065">LZ Collaboration, December 2025 (arXiv:2512.08065)</ExternalLink>: the collaboration’s own paper for the
+                December 2025 results ({LZ_DECEMBER_2025.liveDays} live days, 3 to 9 GeV/c², and the solar neutrinos).
+              </li>
+              <li>
+                <ExternalLink href="https://www.bnl.gov/newsroom/news.php?a=123133">Brookhaven National Laboratory: the 1 September 2026 announcement</ExternalLink>: a news
+                page on the odd event, in plain words.
+              </li>
+              <li>
                 <ExternalLink href="https://arxiv.org/abs/2410.17036">LZ Collaboration, 2025 (arXiv:2410.17036)</ExternalLink>: the limit of{' '}
                 {formatCm2(LZ_LIMIT_2025.crossSectionCm2)} from {LZ_LIMIT_2025.exposureTonneYears} tonne-years of data.
               </li>
@@ -1605,9 +1641,13 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
             tries={tries}
             countPrediction={countPrediction}
             effectPrediction={effectPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {done && explained && <DarkMatterSearchesFieldGuide />}
       </div>
     </div>
   )
