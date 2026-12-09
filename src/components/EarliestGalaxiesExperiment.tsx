@@ -1,3 +1,5 @@
+import { MomZ14Figure } from './EarliestGalaxiesFigures'
+import { EarliestGalaxiesFieldGuide } from './EarliestGalaxiesFieldGuide'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -416,6 +418,7 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
   const [countPrediction, setCountPrediction] = useState<CountRange | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The galaxy shown: MoM-z14 (the most distant confirmed with a spectrum) for the run, and after the run the learner can choose another
   // record holder or an imaginary galaxy (the control "Look at another galaxy").
   const [redshift, setRedshift] = useState(MOM_Z14_REDSHIFT)
@@ -483,6 +486,7 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
     setCountPrediction(null)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
     setRedshift(MOM_Z14_REDSHIFT)
     setWhatIf(false)
     setSliderZ(20)
@@ -531,12 +535,20 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
       <h2>Experiment 5 — How Early Can Galaxies Form?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Where this stands (as of October 2026): Strong evidence that these galaxies exist; Open: what built them so fast.</strong> The
+          <strong>Where this stands (as of December 2026): Strong evidence that these galaxies exist; Open: what built them so fast.</strong> The
           galaxies have been measured, with spectra, by several teams. What explains them is not settled.
         </p>
 
         {/* Introduction: draft wording for the owner's review (CLAUDE.md §28.1), written to the standard of CLAUDE.md §29. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={paragraph}>
+            <strong>A telescope that looks back in time.</strong> Light takes time to travel. The light the James Webb Space Telescope caught from one
+            small, faint smudge left it more than 13 billion years ago, when the universe was still very young. It has been crossing space ever
+            since, and while it travelled the universe itself stretched, pulling the light’s waves out longer and longer, until what left as
+            ultraviolet arrived as infrared. In 2025 astronomers measured that stretching exactly and gave the smudge a name: MoM-z14. So how
+            early can a galaxy exist, and how do you know the smudge really is that far away?
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> How soon after the Big Bang could galaxies already exist, and how can we know?
           </p>
@@ -622,12 +634,14 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
           </ul>
 
           <p style={paragraph}>
-            <strong>The record, as of October 2026.</strong> JWST’s NIRSpec instrument (a spectrograph, described in the ESA link below) has
+            <strong>The record, as of December 2026.</strong> JWST’s NIRSpec instrument (a spectrograph, described in the ESA link below) has
             confirmed galaxies at redshifts above 14. The most distant confirmed so far is called <strong>MoM-z14</strong>. Its redshift is{' '}
             <strong>14.44</strong>, so its light has been stretched to 15.44 times its original wavelength. It was reported by a team led by
-            Rohan Naidu in 2025 and announced by ESA and NASA in January 2026. As of October 2026 no galaxy farther away has been confirmed with a spectrum. This experiment is about that galaxy and the ones before it: what
+            Rohan Naidu in 2025 and announced by ESA and NASA in January 2026. As of December 2026 no galaxy farther away has been confirmed with a spectrum. This experiment is about that galaxy and the ones before it: what
             a redshift of 14.4 tells us, and what it means that galaxies like this exist.
           </p>
+
+          <MomZ14Figure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -724,7 +738,7 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages, and the one 2026 paper that the introduction cites, are listed here. Links to the
             other scientific papers and to the announcements of the results appear below the results, after you press Run, because their summaries state what the predictions ask,
-            and you should get to guess first. Links open in a new tab. This page was written as of October 2026.
+            and you should get to guess first. Links open in a new tab. This page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -742,6 +756,13 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/webb/nircam/">NASA: NIRCam, Webb’s near-infrared camera</ExternalLink>: the camera
               that takes Webb’s deep pictures of the early universe, and the range of light, {WEBB_NIRCAM_RANGE_NM.min / 1000} to {WEBB_NIRCAM_RANGE_NM.max / 1000} microns, that it is designed to capture.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/asset/webb/webb-spectra-reach-new-milestone-in-redshift-frontier/">
+                NASA: Webb spectra reach a new milestone in the redshift frontier
+              </ExternalLink>
+              : how Webb’s camera finds faint candidates by the “Lyman break” and its spectrograph then measures the exact redshift (written in
+              2022, about an earlier record; updated 2026).
             </li>
             <li>
               <ExternalLink href="https://arxiv.org/abs/2609.28257">JWST evidence for a sharp “Cosmic Daybreak” at z = 15 (Zhang et al., September 2026)</ExternalLink>
@@ -827,13 +848,23 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || status !== 'idle'} style={{ padding: '0.6rem 1.5rem' }}>
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && agePrediction === null && countPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && status === 'idle' && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {status !== 'idle' && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
 
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -1844,9 +1875,13 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
             isImaginary={whatIf}
             agePrediction={agePrediction}
             countPrediction={countPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {status === 'complete' && explained && <EarliestGalaxiesFieldGuide />}
       </div>
     </div>
   )
