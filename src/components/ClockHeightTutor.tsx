@@ -226,7 +226,7 @@ export function ClockHeightTutor({ gapPrediction, heightPrediction, onExplained 
             <strong>6. The plan to redefine the second.</strong> The best optical clocks are now more accurate than the caesium clocks that define the second today. At its 28th
             general conference, on 13 to 15 October 2026, the BIPM’s member states did <em>not</em> adopt a new definition. Their Resolution 4 asks the committee that prepares their
             work to work toward a proposal, with a date, for the conference of 2030, and notes that no consensus has been reached on which atom, or atoms, to use. So this is a
-            plan, and not a result.
+            plan, and not a result. The BIPM’s page on the redefinition was last updated on 13 October 2026, and we found nothing newer by December 2026.
           </p>
 
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>

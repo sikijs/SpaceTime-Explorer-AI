@@ -25,6 +25,8 @@ import {
 } from '../physics/clockHeight'
 import type { LengthScale, TimeScale } from '../physics/clockHeight'
 import { ClockHeightTutor } from './ClockHeightTutor'
+import { ClockHeightFieldGuide } from './ClockHeightFieldGuide'
+import { JilaStrontiumFigure } from './ClockHeightFigures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
@@ -658,6 +660,20 @@ const PAPER_LINKS: { href: string; label: string; what: string }[] = [
     href: 'https://arxiv.org/abs/2207.07145',
     label: 'arXiv:2207.07145: the Wisconsin paper (Nature Communications, 2023)',
     what: 'Zheng and colleagues, “A lab-based test of the gravitational redshift with a miniature clock network”: five clouds of atoms spanning 1 centimetre, with the measured gradient and its give-or-takes.',
+  },  {
+    href: 'https://arxiv.org/abs/2611.27588',
+    label: 'arXiv:2611.27588: Nosske and colleagues (a preprint, 20 November 2026)',
+    what: 'a test of the gravitational redshift between optical clocks at different latitudes, using the Earth’s rotation; it reports consistency with general relativity at twice the precision of earlier ground-based tests. We read only the abstract summary, and it is a preprint.',
+  },
+  {
+    href: 'https://arxiv.org/abs/2502.06104',
+    label: 'arXiv:2502.06104: Shinkai, Takamoto and Katori (a review, February 2025)',
+    what: 'a review of the Tokyo Skytree clock measurements and of transportable optical clocks, from the RIKEN and University of Tokyo team.',
+  },
+  {
+    href: 'https://arxiv.org/abs/2505.06763',
+    label: 'arXiv:2505.06763: ten optical clocks compared (Optica, 2025)',
+    what: 'a comparison of ten optical clocks in six countries, linked by optical fibre and satellite: the kind of clock network that height measurements would use. Written for scientists.',
   },
 ]
 
@@ -795,6 +811,7 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
   const [heightExp, setHeightExp] = useState(0) // the slider holds the power of ten of the height in metres
   const [durationName, setDurationName] = useState<DurationName>('1 year')
   const [precisionExp, setPrecisionExp] = useState(-18) // the slider holds the power of ten of the precision
+  const [explained, setExplained] = useState(false)
   const hasRun = status !== 'idle'
   const bothPredicted = gapPrediction !== null && heightPrediction !== null
 
@@ -813,6 +830,7 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setGapPrediction(null)
     setHeightPrediction(null)
     setStatus('idle')
@@ -873,13 +891,21 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): laboratories have measured the effect that this experiment is about, with optical lattice clocks, and clocks
+            Where this stands (as of December 2026): laboratories have measured the effect that this experiment is about, with optical lattice clocks, and clocks
             have also been carried out of the laboratory for field tests. The full status, with what was found, is shown after you press Run, so that you can guess first.
           </strong>{' '}
           Clocks like these are also part of a plan to redefine the second.
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+            <strong>A clock that would be right to the second for twenty times the age of the universe.</strong> Physicists have built clocks that can compare
+            their ticks to better than one part in ten million trillion ({tenTo(-19)}). A clock that was wrong by only that much would be wrong by one second in
+            about {billionYears.toFixed(0)} billion years, which is about {timesAgeOfUniverse.toFixed(0)} times the age of the universe. Such a clock can do something strange: it can notice that gravity changes as it is lifted. Gravity gets weaker with
+            height, and a clock where gravity is weaker ticks a little faster. So how small a lift can the best clocks in the world now notice?
+          </p>
+          <JilaStrontiumFigure />
+
           <p style={paragraph}>
             <strong>The question.</strong> A clock sits on the floor, and an identical clock sits on a shelf a metre above it. Do they tick at exactly the same
             rate? In everyday life, yes. But in Gravity Experiment 2 you saw that gravity changes the rate of a clock: a clock where gravity is weaker ticks a
@@ -957,14 +983,14 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> Two laboratories have measured the effect with optical lattice clocks: the JILA team in
+            <strong>Where the question stands (December 2026).</strong> Two laboratories have measured the effect with optical lattice clocks: the JILA team in
             2022 and a team at the University of Wisconsin–Madison, in a paper published in 2023. What they found, and over what height, are shown after the run.
             Clocks have also been carried out of the laboratory. In 2018 a transportable clock was compared with a clock that was about 1,000 metres different in
             height, and the result agreed with measurements by conventional methods: a proof of principle, and not yet routine. In 2020 two clocks were compared
             between the foot of Tokyo Skytree and its 450-metre observatory floor. NIST says that ultraprecise clocks could also help to measure the shape and gravity
             of the Earth. Optical clocks are also candidates for a new definition of the second, and that is a plan, not a result. The BIPM’s member states, at
             their 28th general conference on 13 to 15 October 2026, did not adopt a new definition. They asked the committee that prepares their work to work
-            toward a proposal, with a date, to be presented in 2030, and noted that they had not reached a consensus on which atom, or atoms, to use.
+            toward a proposal, with a date, to be presented in 2030, and noted that they had not reached a consensus on which atom, or atoms, to use. Since October 2026 we found nothing newer from the BIPM. A preprint of November 2026 reports a test of the gravitational redshift between two clocks at different latitudes (listed after the results).
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -1007,12 +1033,13 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links to the original scientific papers and to the laboratory’s own release
             appear below the results, after you press Run, because their summaries state what the predictions ask, and you should get to guess first. Links open
-            in a new tab. This page was written as of October 2026.
+            in a new tab. This page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
               <ExternalLink href="https://www.nist.gov/si-redefinition/second-future">NIST: Second, the future</ExternalLink>: what optical lattice clocks are,
-              how much more finely they divide time than caesium clocks, and what they could do for measuring the Earth’s shape and gravity, in plain words.
+              how much more finely they divide time than caesium clocks, and what they could do for measuring the Earth’s shape and gravity, in plain words. (Its sentence
+              that the 2022 conference “voted to redefine” the second is stronger than the BIPM’s own Resolution 4 of 2026; the BIPM pages below are the authority on that.)
             </li>
             <li>
               <ExternalLink href="https://www.nist.gov/si-redefinition/second">NIST: The second</ExternalLink>: what the second is and how it is measured
@@ -1025,6 +1052,18 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
             <li>
               <ExternalLink href="https://www.bipm.org/en/cgpm-2026/resolution-4">BIPM: Resolution 4 of the 28th CGPM (2026)</ExternalLink>: what the general
               conference decided in October 2026 about the future definition of the second.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/atomic-clocks/how-atomic-clocks-work/optical-clocks-future-time">NIST: Optical clocks, the future of time</ExternalLink>: how an
+              optical lattice clock works, in plain words, including the “magic wavelength”.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nist.gov/optical-physics-and-communications/optical-lattices">NIST: Optical lattices, webs of light</ExternalLink>: what an optical
+              lattice is, and how it is used in clocks.
+            </li>
+            <li>
+              <ExternalLink href="https://www.ptb.de/cms/en/ptb/fachabteilungen/abt4/fb-43/ag-432.html">PTB: Optical lattice clocks</ExternalLink>: a national measurement
+              institute’s page on strontium atoms held in a lattice, and on a transportable clock.
             </li>
           </ul>
         </div>
@@ -1095,10 +1134,20 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && gapPrediction === null && heightPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1505,9 +1554,9 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
             <p style={{ fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>Results</p>
             <p style={{ fontSize: '0.875rem', marginTop: 0, marginBottom: '0.75rem' }}>
               <strong>
-                Where this stands (as of October 2026): Settled: a higher clock ticks faster, and laboratories have seen it across about a millimetre, a
+                Where this stands (as of December 2026): Settled: a higher clock ticks faster, and laboratories have seen it across about a millimetre, a
                 centimetre and, in field tests, hundreds of metres to a kilometre. Demonstrated in principle, not yet routine: measuring heights with clocks.
-                Planned: redefining the second (the 28th CGPM of October 2026 asked for a proposal in 2030).
+                Being worked toward: redefining the second (the 28th CGPM of October 2026 did not adopt a new definition; it asked for a proposal for 2030, and notes that there is no consensus yet on which atom to use).
               </strong>
             </p>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: 0, marginBottom: '1rem' }}>
@@ -1770,8 +1819,16 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
           </PartHeader>
         )}
         {done && gapPrediction !== null && heightPrediction !== null && (
-          <ClockHeightTutor gapPrediction={gapPrediction} heightPrediction={heightPrediction} onExplained={() => onTutorComplete?.()} />
+          <ClockHeightTutor
+            gapPrediction={gapPrediction}
+            heightPrediction={heightPrediction}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
+          />
         )}
+        {done && explained && <ClockHeightFieldGuide />}
 
         <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1.5rem', marginBottom: 0 }}>
           A year is {SECONDS_PER_YEAR.toLocaleString('en-US')} seconds in this experiment (365.25 days).
