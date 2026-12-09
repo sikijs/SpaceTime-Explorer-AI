@@ -32,6 +32,10 @@ import {
   sizeAnswer,
   SPEED_OF_LIGHT,
   timeScale,
+  moonDistanceSpaceTerms,
+  ASHBY_PATLA_MOON_DISTANCE,
+  lunarGuidePlaces,
+  LUNAR_TIMELINE,
 } from './lunarClocks'
 
 // Tests for Cosmic Horizons Experiment 10 (docs/experiments/cosmic-horizons/10-does-time-tick-faster-on-the-moon.md, "Required Physics Tests").
@@ -258,5 +262,68 @@ describe('audit update: the guess marks, the check-up and Part 2 drawing', () =>
         }
       }
     }
+  })
+})
+
+describe('the re-audit: a clock in space at the Moon\'s distance (the 58.7)', () => {
+  it('has no gravity of its own, the Earth\'s pull 1.1538e-11 and the Moon\'s motion 5.8107e-12, so a total of 1.7349e-11', () => {
+    const t = moonDistanceSpaceTerms()
+    expect(t.gravityOwn).toBe(0)
+    expect(rel(t.gravityOther, 1.1538e-11)).toBeLessThan(1e-3)
+    expect(rel(t.speed, 5.8107e-12)).toBeLessThan(1e-3)
+    expect(rel(t.total, 1.7349e-11)).toBeLessThan(1e-3)
+  })
+  it('gains 58.68 microseconds a day on the Earth\'s equator: the Moon\'s surface gain plus the Moon\'s own gravity, the same to three figures as the 58.7 that sources quote', () => {
+    const gain = gainMicrosecondsPerDay(earthEquatorTerms(), moonDistanceSpaceTerms())
+    expect(gain).toBeCloseTo(58.68, 1)
+    const ownMicros = moonSurfaceTerms().gravityOwn * SECONDS_PER_DAY * 1e6
+    expect(gain - (predictionGainMicroseconds() + ownMicros)).toBeCloseTo(0, 4)
+    expect(Number(gain.toPrecision(3))).toBe(58.7)
+  })
+  it('is within 0.1 percent of Ashby and Patla\'s 58.721 and lies between their L1 and L4/L5 values to within 0.15 microseconds', () => {
+    const gain = gainMicrosecondsPerDay(earthEquatorTerms(), moonDistanceSpaceTerms())
+    expect(rel(gain, ASHBY_PATLA_MOON_DISTANCE.satelliteAtMoonDistance)).toBeLessThan(1e-3)
+    expect(Math.abs(gain - ASHBY_PATLA_MOON_DISTANCE.l1)).toBeLessThan(0.15)
+    expect(Math.abs(gain - ASHBY_PATLA_MOON_DISTANCE.l4OrL5)).toBeLessThan(0.15)
+  })
+  it('is more than the Moon\'s surface clock by exactly the Moon\'s own gravity (about 2.7 microseconds a day)', () => {
+    const surface = gainMicrosecondsPerDay(earthEquatorTerms(), moonSurfaceTerms())
+    const space = gainMicrosecondsPerDay(earthEquatorTerms(), moonDistanceSpaceTerms())
+    expect(space).toBeGreaterThan(surface)
+    expect(space - surface).toBeCloseTo(LUNAR_TIME_2025.microsecondsPerDay, 1)
+  })
+})
+
+describe('the re-audit: the field guide\'s places and timeline', () => {
+  const places = lunarGuidePlaces()
+  const byId = (id: string) => places.find((p) => p.id === id)!
+  it('lists five places, with the Earth\'s equator as the zero reference', () => {
+    expect(places.map((p) => p.id)).toEqual(['earthEquator', 'moonSurface', 'moonDistanceSpace', 'gps', 'geostationary'])
+    expect(byId('earthEquator').gainMicrosecondsPerDay).toBe(0)
+    expect(byId('earthEquator').gapAfterOneYearSeconds).toBe(0)
+  })
+  it('agrees with runLunarClocks for each place', () => {
+    expect(byId('moonSurface').gainMicrosecondsPerDay).toBeCloseTo(runLunarClocks('moonSurface', 0, SECONDS_PER_DAY).gainMicrosecondsPerDay, 10)
+    expect(byId('gps').gainMicrosecondsPerDay).toBeCloseTo(runLunarClocks('gps', 0, SECONDS_PER_DAY).gainMicrosecondsPerDay, 10)
+    expect(byId('geostationary').gainMicrosecondsPerDay).toBeCloseTo(runLunarClocks('geostationary', 0, SECONDS_PER_DAY).gainMicrosecondsPerDay, 10)
+  })
+  it('has the Moon-distance clock gaining the most, and GPS gaining about 38 microseconds a day (NIST\'s net figure)', () => {
+    expect(byId('moonDistanceSpace').gainMicrosecondsPerDay).toBeGreaterThan(byId('moonSurface').gainMicrosecondsPerDay)
+    expect(byId('moonDistanceSpace').gainMicrosecondsPerDay).toBeGreaterThan(byId('gps').gainMicrosecondsPerDay)
+    expect(Math.abs(byId('gps').gainMicrosecondsPerDay - 38)).toBeLessThan(2)
+  })
+  it('gives the gap after a year as the daily gain times 365.25 days', () => {
+    for (const p of places) expect(p.gapAfterOneYearSeconds).toBeCloseTo((p.gainMicrosecondsPerDay * 1e-6) * DAYS_PER_YEAR, 9)
+  })
+  it('has a timeline in date order, each entry with a source, and the two not-yet items marked', () => {
+    const dates = LUNAR_TIMELINE.map((e) => e.isoStart)
+    expect([...dates].sort()).toEqual(dates)
+    for (const e of LUNAR_TIMELINE) {
+      expect(e.source.length).toBeGreaterThan(0)
+      expect(e.what.length).toBeGreaterThan(20)
+    }
+    expect(LUNAR_TIMELINE[0].date).toBe('2 April 2024')
+    expect(LUNAR_TIMELINE.filter((e) => e.status === 'not yet')).toHaveLength(2)
+    expect(LUNAR_TIMELINE.some((e) => e.date.startsWith('2022'))).toBe(false)
   })
 })

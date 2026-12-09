@@ -192,7 +192,8 @@ export function sizeGuessMicroseconds(scale: TimeScale): number {
 }
 
 // The "Lunar Time" paper (Defraigne, Meynadier and Bourgoin, arXiv:2511.02709): against unscaled Lunar Coordinate Time a clock on the Moon's surface differs by
-// about 3.14e-11 (about 2.7 microseconds a day). Some sources quote 58.7 microseconds a day for the Moon: the clocks' 56 plus that 2.7.
+// about 3.14e-11 (about 2.7 microseconds a day). Some sources quote 58.7 microseconds a day: that is the gain of a clock out in space at the Moon's distance, which the
+// Moon's own gravity does not slow (Ashby and Patla give 58.721 for such a clock), so it is the surface clock's 56 plus that 2.7 (see moonDistanceSpaceTerms below).
 export const LUNAR_TIME_2025 = { fraction: 3.14e-11, microsecondsPerDay: 2.7 }
 export const SOME_SOURCES_MICROSECONDS_PER_DAY = 58.7
 
@@ -242,3 +243,61 @@ export function lunarDrawingValues(place: Place, altitudeM: number, seconds: num
 export function lunarDrawingReference(): LunarDrawingValues {
   return lunarDrawingValues('moonSurface', 0, SECONDS_PER_DAY)
 }
+
+// ---- Re-audit (2026-12-09): the field guide's numbers ----
+
+// A clock out in space at the Moon's distance, not sitting in the Moon's gravity: the Earth's pull at that distance and the same motion round the Earth as the
+// Moon has. It is the Moon's surface clock without the Moon's own gravity and without the Moon's spin (a term of 1.2e-16).
+export function moonDistanceSpaceTerms(): Terms {
+  return terms(0, EARTH.gm / (MOON.meanDistance * c2), (MOON.orbitalSpeed * MOON.orbitalSpeed) / (2 * c2))
+}
+// Ashby and Patla (arXiv:2402.11150, whole text read 2026-12-09): "a standard clock on an Earth satellite at the distance of the Moon would beat faster than a
+// standard clock at rest on Earth by 58.721 microseconds per day, not including any effect from the gravitational potential of the Moon"; for clocks at the Lagrange
+// points L1, L2 and L4 or L5 their table gives 58.612, 58.620 and 58.707. NASA quotes 58.7 (a clock on Earth, seen from the Moon, appears to lose that on average).
+export const ASHBY_PATLA_MOON_DISTANCE = { satelliteAtMoonDistance: 58.721, l1: 58.612420, l2: 58.619639, l4OrL5: 58.707278 }
+
+export type GuidePlaceId = 'earthEquator' | 'moonSurface' | 'moonDistanceSpace' | 'gps' | 'geostationary'
+export interface GuidePlace {
+  id: GuidePlaceId
+  name: string
+  gainMicrosecondsPerDay: number // against the Earth's equator
+  gapAfterOneYearSeconds: number
+}
+// The field guide's picker: five places, each with its gain against the Earth's equator and the gap after a year, from the module's own terms.
+export function lunarGuidePlaces(): GuidePlace[] {
+  const earth = earthEquatorTerms()
+  const entries: { id: GuidePlaceId; name: string; clock: Terms }[] = [
+    { id: 'earthEquator', name: 'The Earth’s equator (the reference)', clock: earth },
+    { id: 'moonSurface', name: 'The Moon’s surface', clock: moonSurfaceTerms() },
+    { id: 'moonDistanceSpace', name: 'In space at the Moon’s distance (not in the Moon’s gravity)', clock: moonDistanceSpaceTerms() },
+    { id: 'gps', name: 'A GPS orbit (20,200 km up)', clock: earthOrbitTerms(GPS_ALTITUDE_M) },
+    { id: 'geostationary', name: 'A geostationary orbit', clock: earthOrbitTerms(GEOSTATIONARY_RADIUS_M - EARTH.equatorialRadius) },
+  ]
+  return entries.map((e) => ({
+    id: e.id,
+    name: e.name,
+    gainMicrosecondsPerDay: gainMicrosecondsPerDay(earth, e.clock),
+    gapAfterOneYearSeconds: gapSeconds(earth, e.clock, SECONDS_PER_DAY * DAYS_PER_YEAR),
+  }))
+}
+
+// The field guide's timeline, in date order. `status` says whether it has happened; every entry names its source (pages read on 2026-12-09, except where noted).
+export type TimelineStatus = 'happened' | 'not yet'
+export interface LunarTimelineEntry {
+  date: string
+  isoStart: string // for ordering
+  what: string
+  source: string
+  status: TimelineStatus
+}
+export const LUNAR_TIMELINE: LunarTimelineEntry[] = [
+  { date: '2 April 2024', isoStart: '2024-04-02', what: 'The White House’s Office of Science and Technology Policy asks NASA, with other departments, for a strategy for a Coordinated Lunar Time by 31 December 2026.', source: 'OSTP release (archived)', status: 'happened' },
+  { date: 'August 2024', isoStart: '2024-08-01', what: 'The International Astronomical Union defines Lunar Coordinate Time (TCL) at its General Assembly in Cape Town.', source: 'IAU resolutions (only the titles were read; NASA’s lunar-time page)', status: 'happened' },
+  { date: '12 August 2024', isoStart: '2024-08-12', what: 'NIST’s Ashby and Patla publish that a clock on the Moon would gain about 56 microseconds a day on one on the Earth.', source: 'NIST news; The Astronomical Journal', status: 'happened' },
+  { date: '21 to 25 April 2025', isoStart: '2025-04-21', what: 'ESA’s ACES clocks launch (21 April) and are installed on the International Space Station (25 April).', source: 'ESA', status: 'happened' },
+  { date: '4 November 2025', isoStart: '2025-11-04', what: 'Defraigne, Meynadier and Bourgoin post “Lunar Time”, a study of how a lunar time scale could be defined.', source: 'arXiv:2511.02709 (a preprint)', status: 'happened' },
+  { date: '1 to 10 April 2026', isoStart: '2026-04-01', what: 'Artemis II: four astronauts fly round the Moon (6 April) and return to Earth (10 April).', source: 'NASA', status: 'happened' },
+  { date: '13 to 15 October 2026', isoStart: '2026-10-13', what: 'The 28th General Conference on Weights and Measures asks for an international lunar reference time scale tied to UTC (Resolution 6) and gives no rate difference.', source: 'BIPM', status: 'happened' },
+  { date: '31 December 2026', isoStart: '2026-12-31', what: 'The end of the White House’s deadline for NASA’s strategy. As of December 2026, NASA’s lunar-time page says it is still coordinating with other agencies.', source: 'OSTP release; NASA, 28 October 2026', status: 'not yet' },
+  { date: 'Not yet', isoStart: '9999-01-01', what: 'A clock on the Moon compared with one on the Earth, and a first ACES result on gravity and clocks: as far as the sources we read say, neither has happened.', source: 'NASA, CNES and ESA pages read in December 2026', status: 'not yet' },
+]
