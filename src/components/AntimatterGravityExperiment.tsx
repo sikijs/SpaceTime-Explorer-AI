@@ -23,6 +23,7 @@ import {
 import type { Compatibility, FallsUpAnswer, ReadingAnswer } from '../physics/antimatterGravity'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { AntimatterGravityTutor } from './AntimatterGravityTutor'
+import { AntimatterGravityFieldGuide } from './AntimatterGravityFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -261,7 +262,7 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'Antiproton', meaning: 'the antimatter partner of the proton. It has the proton’s mass and a negative charge.' },
   { term: 'Antihydrogen', meaning: 'the antimatter version of a hydrogen atom: an antiproton with a positron going round it. It is electrically neutral overall, like an ordinary hydrogen atom.' },
   { term: 'Annihilation', meaning: 'what happens when antimatter meets ordinary matter: both disappear, and their mass turns into energy. It is why antimatter has to be kept away from the walls of its container, in a vacuum, held by magnetic fields.' },
-  { term: 'Long Shutdown 3 (LS3)', meaning: 'a long stop of CERN’s accelerators for maintenance and upgrades. CERN’s schedule page says that it began for the LHC at the start of July 2026, that work on the machines that feed the experiments starts in September 2026, and that they gradually restart in 2028. The antimatter plans in Table 3, after the run, are written as plans for “after” it.' },
+  { term: 'Long Shutdown 3 (LS3)', meaning: 'a long stop of CERN’s accelerators for maintenance and upgrades. CERN says it began for the LHC at the start of July 2026, that the Antimatter Factory (the machines that supply antiprotons to ALPHA, AEgIS and GBAR) sent its last beams on 31 August 2026, and that the machines that feed the experiments restart in stages from 2028. The antimatter plans in Table 3, after the run, are written as plans for “after” it.' },
   { term: 'Atomic interferometry and Moiré interferometry', meaning: 'two very sensitive methods that the antimatter teams plan to use. In outline, each detects a tiny push on a beam of atoms by how the beam shifts a fine pattern. The sources read for this page name the methods but do not explain them, so this is only an outline.' },
   { term: 'AEgIS and GBAR', meaning: 'two other experiments at CERN that plan to measure how antihydrogen falls, by different methods from ALPHA-g. AEgIS plans a horizontal beam of antihydrogen and measures how far it drops. GBAR plans to make antihydrogen ions (an antihydrogen atom with an extra positron), cool them, and remove the extra positron with light so that a very slow atom can fall.' },
   { term: 'Mirror coil', meaning: 'a ring-shaped electromagnet. In the ALPHA-g trap there is one at the top and one at the bottom. Each makes a magnetic field that pushes antihydrogen atoms back in, so it works like a lid. Turning down the current in a coil weakens its field.' },
@@ -674,6 +675,15 @@ const PAPER_LINKS: { href: string; label: string; what: string }[] = [
     href: 'https://arxiv.org/abs/2503.22471',
     label: 'arXiv:2503.22471: the CERN antimatter programme',
     what: 'a review, written for the European strategy for particle physics, of ALPHA-g, GBAR and AEgIS and their plans. It is the source of the 2024 repeat and of the aim of 1 percent.',
+  },  {
+    href: 'https://cerncourier.com/a/alpha-g-clocks-the-freefall-of-antihydrogen/',
+    label: 'CERN Courier, 3 November 2023: ALPHA-g clocks the freefall of antihydrogen',
+    what: 'a plain-words explainer of the measurement. It says that AEgIS and GBAR are complementary and that all three experiments aim for about 1 percent.',
+  },
+  {
+    href: 'https://science.ubc.ca/news/does-antimatter-fall-or-down-physicists-observe-first-gravitational-free-fall-antimatter',
+    label: 'University of British Columbia news: physicists observe the first gravitational free fall of antimatter',
+    what: 'a press page from one of the universities that built part of the experiment, including the 2.5 metre detector.',
   },
 ]
 
@@ -822,6 +832,7 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
   const [possibility, setPossibility] = useState<-1 | 0 | 1>(1)
   const [diffPercent, setDiffPercent] = useState(EXAMPLE_DIFFERENCE * 100)
   const [nSigma, setNSigma] = useState<3 | 5>(EXAMPLE_SIGMAS)
+  const [explained, setExplained] = useState(false)
   const hasRun = status !== 'idle'
   const bothPredicted = fallsUpPrediction !== null && readingPrediction !== null
 
@@ -840,6 +851,7 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setFallsUpPrediction(null)
     setReadingPrediction(null)
     setStatus('idle')
@@ -911,13 +923,21 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): measured directly once, in 2023, and repeated in 2024, to a precision of about 20 percent (some sources say about 25 percent; after the run, Table 3 explains the two). The
+            Where this stands (as of December 2026): measured directly once, in 2023, and repeated in 2024, to a precision of about 20 percent (some sources say about 25 percent; after the run, Table 3 explains the two). The
             full status, with what the measurement found, is shown after you press Run, so that you can guess first.
           </strong>{' '}
           The team that measured it plans to do much better.
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+            <strong>An atom that must never touch anything.</strong> Antimatter is the mirror image of the matter we are made of, and the moment it touches
+            ordinary matter, both vanish in a flash. So to find out whether it falls, physicists at CERN did something delicate. They trapped about 100 atoms of
+            antihydrogen in an upright tube about {Math.round(TRAP_LENGTH_M * 100)} centimetres tall, held by magnetic fields alone, with nothing solid touching them. Then they slowly weakened the magnetic “lids” at the top and the
+            bottom, and counted, flash by flash, which end each atom escaped through. Until 2023 nobody had ever watched antimatter fall. So does it fall down, as
+            ordinary matter does?
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> Drop a ball and it falls. Drop a feather in a vacuum and it falls just as fast. On the Moon, where there is no air,
             the astronauts of Apollo 15 dropped a hammer and a feather together, and they landed at the same moment (NASA has the story). Physicists believe
@@ -1022,11 +1042,11 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> ALPHA published the first direct measurement in 2023, in the journal{' '}
-            <em>Nature</em>. The team repeated it in 2024 and reports that the result was reproduced. Its precision is about 20 percent (some sources say about 25 percent; Table 3, after the run, shows both), and the team expects that
+            <strong>Where the question stands (December 2026).</strong> ALPHA published the first direct measurement in 2023, in the journal{' '}
+            <em>Nature</em>. The team’s review of March 2025 says the measurement was repeated in 2024 and the result reproduced; we found no separate paper or news item on that repeat. Its precision is about 20 percent (some sources say about 25 percent; Table 3, after the run, shows both), and the team expects that
             1 percent or better is possible with the existing machine, with upgrades planned for later. What the measurement found is for you to predict, and
             it is shown after the run. Other CERN experiments, AEgIS and GBAR, are preparing to measure the fall by
-            different methods. This page does not repeat any of these analyses.
+            different methods. As far as we found, no newer free-fall result has come from ALPHA-g, AEgIS or GBAR. Since then CERN’s Antimatter Factory, which makes the antiprotons for all three, sent its last beams on 31 August 2026 for Long Shutdown 3, and the machines restart in stages from 2028. ALPHA’s best-known 2026 result is about something else, the antihydrogen’s energy gap. This page does not repeat any of these analyses.
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -1069,7 +1089,7 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links to the original scientific papers and to CERN’s news item on the
             result appear below the results, after you press Run, because their summaries state what the predictions ask, and you should get to guess first.
-            Links open in a new tab. This page was written as of October 2026.
+            Links open in a new tab. This page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -1081,8 +1101,14 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
               : the astronaut who dropped a hammer and a feather on the Moon, and what it showed about falling.
             </li>
             <li>
-              <ExternalLink href="https://home.cern/updated-schedule-cerns-accelerators">CERN: Updated schedule for CERN’s accelerators</ExternalLink>: what
-              Long Shutdown 3 is, when each machine stops, and when the machines restart, from CERN itself.
+              <ExternalLink href="https://home.cern/all-cern-accelerators-now-on-the-road-to-hilumi/">CERN: All CERN accelerators now on the road to HiLumi (31 August 2026)</ExternalLink>
+              : CERN’s own report of the day the last beams were sent to the Antimatter Factory and the long shutdown began, and when the machines restart.
+            </li>
+            <li>
+              <ExternalLink href="https://home.cern/science/experiments/alpha">CERN: The ALPHA experiment</ExternalLink>: how ALPHA makes, traps and studies antihydrogen, and why a neutral atom needs a magnetic trap.
+            </li>
+            <li>
+              <ExternalLink href="https://home.cern/science/accelerators/antiproton-decelerator">CERN: The Antiproton Decelerator</ExternalLink>: how the antiprotons are slowed down and how antihydrogen is made.
             </li>
           </ul>
         </div>
@@ -1153,10 +1179,20 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && fallsUpPrediction === null && readingPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1593,7 +1629,7 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
             <p style={{ fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>Results</p>
             <p style={{ fontSize: '0.875rem', marginTop: 0, marginBottom: '0.75rem' }}>
               <strong>
-                Where this stands (as of October 2026): strong evidence that antihydrogen is attracted to the Earth, to within about 20 percent. Open: whether
+                Where this stands (as of December 2026): strong evidence that antihydrogen is attracted to the Earth, to within about 20 percent. Open: whether
                 it falls exactly as ordinary matter does.
               </strong>
             </p>
@@ -1893,9 +1929,13 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
           <AntimatterGravityTutor
             fallsUpPrediction={fallsUpPrediction}
             readingPrediction={readingPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {done && explained && <AntimatterGravityFieldGuide />}
       </div>
     </div>
   )

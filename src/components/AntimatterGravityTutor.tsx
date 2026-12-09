@@ -237,8 +237,8 @@ export function AntimatterGravityTutor({ fallsUpPrediction, readingPrediction, o
             sensitive way of measuring a tiny push on atoms) to reach much higher precision. Both terms are in “Words and formulas”. A broader review of December 2025
             describes the same measurement as “about 25 percent” precise and says that reaching 1 percent needs ten-fold cuts in two kinds of systematic error, so the
             sources differ on how hard 1 percent is. Two other experiments at CERN plan to measure the fall by different methods: AEgIS, with a horizontal beam, and
-            GBAR, which aims for a precision of about one part in 100,000. As far as the sources read for this page say, none of these has a result yet. These plans
-            are as stated in March and December 2025. No newer result was found for this page, although the search was limited.
+            GBAR, which aims for a precision of about one part in 100,000. As far as the sources read for this page say, none of these has a result yet. The plans
+            are as stated in March and December 2025. CERN’s report of 31 August 2026 says its Antimatter Factory sent its last beams then, for Long Shutdown 3, and that the machines restart in stages from 2028. No newer result was found for this page, although the search was limited.
           </p>
 
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
