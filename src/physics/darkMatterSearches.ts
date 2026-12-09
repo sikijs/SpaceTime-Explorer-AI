@@ -285,3 +285,39 @@ export function searchDrawingValues(strength: number, exposure: number, backgrou
 export function searchDrawingReference(): SearchDrawingValues {
   return { expected: EXPECTED_AT_LIMIT, chanceNone: ZERO_EVENT_CHANCE, limitCm2: LZ_LIMIT_2025.crossSectionCm2, globalSigma: LZ230616.globalSigma }
 }
+
+// ---- Re-audit (2026-12-09): the field guide's numbers ----
+
+// Three analyses with three different "live days". They must not be mixed (the re-check of 2026-12-09, through a summarising tool): the 4.2 tonne-year limit
+// the page uses (arXiv:2410.17036); the December 2025 search for light dark matter and boron-8 neutrinos (arXiv:2512.08065, and the SLAC release);
+// and the 248 keV event's analysis (arXiv:2609.02823; the 220 live days are BNL's figure for it, from its news page of 1 September 2026).
+export interface LiveDaysAnalysis {
+  name: string
+  liveDays: number
+  exposureTonneYears: number
+  data: string // the period the data were taken, where a page gives it
+  source: string
+}
+export const LIVE_DAYS_ANALYSES: readonly LiveDaysAnalysis[] = [
+  { name: 'The limit this page uses', liveDays: LZ_LIMIT_2025.liveDays, exposureTonneYears: LZ_LIMIT_2025.exposureTonneYears, data: '', source: 'arXiv:2410.17036' },
+  { name: 'Light dark matter and boron-8 neutrinos (December 2025)', liveDays: LZ_DECEMBER_2025.liveDays, exposureTonneYears: 5.7, data: 'March 2023 to April 2025', source: 'arXiv:2512.08065; SLAC release, 8 December 2025' },
+  { name: 'The 248 keV event (September 2026)', liveDays: 220, exposureTonneYears: LZ230616.exposureTonneYears, data: 'March 2023 to April 2024', source: 'arXiv:2609.02823 (exposure); BNL news, 1 September 2026 (live days and period)' },
+]
+
+// The guide's timeline, oldest first (dates are those on the pages named, read 2026-12-09; the arXiv numbers give the month). `planned` marks something
+// that has not happened yet.
+export interface DarkMatterTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  planned?: boolean
+  source: string
+}
+export const DARK_MATTER_TIMELINE: readonly DarkMatterTimelineEvent[] = [
+  { year: 2024, month: 10, label: 'October 2024', what: 'LZ’s 4.2 tonne-year limit: 2.2 × 10⁻⁴⁸ cm² at 40 GeV/c² (280 live days).', source: 'arXiv:2410.17036' },
+  { year: 2025, month: 2, label: 'February 2025', what: 'XENONnT’s 3.1 tonne-year limit: 1.7 × 10⁻⁴⁷ cm² at 30 GeV/c².', source: 'arXiv:2502.18005' },
+  { year: 2025, month: 12, label: 'December 2025', what: 'LZ’s search at 3 to 9 GeV/c² (417 live days) finds no dark matter, and sees solar neutrinos at 4.5 sigma.', source: 'arXiv:2512.08065; SLAC release, 8 December 2025' },
+  { year: 2026, month: 9, label: 'September 2026', what: 'LZ reports one event at about 248 keV (3.4 sigma local, 2.6 sigma global), submitted on 2 September; two theory papers follow on 8 and 9 September.', source: 'arXiv:2609.02823, 2609.08893, 2609.10504; LZ news, 1 September 2026' },
+  { year: 2028, month: 12, label: 'By 2028 (planned)', what: 'LZ plans to have taken over 1,000 live days of data.', planned: true, source: 'SLAC release, 8 December 2025' },
+]

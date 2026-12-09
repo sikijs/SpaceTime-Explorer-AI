@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
+  DARK_MATTER_TIMELINE,
+  LIVE_DAYS_ANALYSES,
   chanceOfAtLeastOneEvent,
   chanceOfNoEvents,
   COUNT_GUESS_VALUES,
@@ -317,5 +319,31 @@ describe('audit update: guess marks, check-up and Part 2 drawing', () => {
     for (const tries of [1, 14, 100]) {
       expect(searchDrawingValues(1, 1, 'none', tries).globalSigma).toBeLessThanOrEqual(DRAWING_SCALES.globalSigma.max)
     }
+  })
+})
+
+describe('re-audit: the field guide\'s numbers', () => {
+  it('keeps the three live-days figures apart and in step with the module\'s constants', () => {
+    expect(LIVE_DAYS_ANALYSES.map((a) => a.liveDays)).toEqual([280, 417, 220])
+    expect(LIVE_DAYS_ANALYSES[0].liveDays).toBe(LZ_LIMIT_2025.liveDays)
+    expect(LIVE_DAYS_ANALYSES[0].exposureTonneYears).toBe(LZ_LIMIT_2025.exposureTonneYears)
+    expect(LIVE_DAYS_ANALYSES[1].liveDays).toBe(LZ_DECEMBER_2025.liveDays)
+    expect(LIVE_DAYS_ANALYSES[2].exposureTonneYears).toBe(LZ230616.exposureTonneYears)
+    expect(new Set(LIVE_DAYS_ANALYSES.map((a) => a.liveDays)).size).toBe(3)
+  })
+  it('keeps the timeline in date order, with only the 2028 target in the future, and its numbers in step with the module', () => {
+    const t = DARK_MATTER_TIMELINE
+    for (let i = 1; i < t.length; i++) expect(t[i].year * 12 + t[i].month).toBeGreaterThanOrEqual(t[i - 1].year * 12 + t[i - 1].month)
+    expect(t.filter((e) => e.year * 12 + e.month > 2026 * 12 + 12).map((e) => e.planned)).toEqual([true])
+    expect(t.filter((e) => e.planned)).toHaveLength(1)
+    expect(t.find((e) => e.label === 'February 2025')!.what).toContain('1.7 × 10⁻⁴⁷')
+    expect(XENONNT_LIMIT.crossSectionCm2).toBe(1.7e-47)
+    expect(t.find((e) => e.label === 'October 2024')!.what).toContain('2.2 × 10⁻⁴⁸')
+    expect(t.find((e) => e.label === 'December 2025')!.what).toContain(`${LZ_DECEMBER_2025.liveDays} live days`)
+    expect(t.find((e) => e.label === 'December 2025')!.what).toContain(`${LZ_DECEMBER_2025.boron8Sigma} sigma`)
+    const sep = t.find((e) => e.label === 'September 2026')!.what
+    expect(sep).toContain(`${LZ230616.localSigma} sigma local`)
+    expect(sep).toContain(`${LZ230616.globalSigma} sigma global`)
+    expect(t.find((e) => e.planned)!.what).toContain(`${LZ_DECEMBER_2025.plannedLiveDaysBy2028.toLocaleString('en-US')} live days`)
   })
 })
