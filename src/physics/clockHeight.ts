@@ -230,3 +230,51 @@ export function clockHeightDrawingValues(heightM: number, seconds: number, preci
 export function clockHeightDrawingReference(): ClockHeightDrawingValues {
   return { rate: rateDifference(1), gapSeconds: timeGap(1, SECONDS_PER_YEAR), smallestM: smallestHeight(JILA_2022.precision) }
 }
+
+// ---- Re-audit (2026-12-09): the field guide's numbers. Draft wording: docs/audit/cosmic-horizons/09-reaudit-draft-wording.md, E and G. ----
+
+// The age of the universe the page already uses in its own sentence ("13.8 billion years").
+export const AGE_OF_UNIVERSE_YEARS = 13.8e9
+
+// The guide's "How long until a clock is wrong by a second?": four clock precisions. 1e-16, 1e-18 and 1e-19 are the page's own trial values (Table 4);
+// the last is JILA's 2022 precision. Every row's years come from `yearsToDrift`.
+export const GUIDE_CLOCK_PRECISIONS: readonly { precision: number; label: string }[] = [
+  { precision: 1e-16, label: 'a good clock of 10⁻¹⁶' },
+  { precision: 1e-18, label: 'a clock of 10⁻¹⁸' },
+  { precision: PREDICTION_PRECISION, label: 'the page’s clock of 10⁻¹⁹' },
+  { precision: JILA_2022.precision, label: 'JILA’s 2022 precision, 7.6 × 10⁻²¹' },
+]
+export interface ClockDriftRow {
+  precision: number
+  label: string
+  years: number
+  timesAgeOfUniverse: number
+}
+export function clockDriftRows(): ClockDriftRow[] {
+  return GUIDE_CLOCK_PRECISIONS.map((c) => {
+    const years = yearsToDrift(c.precision)
+    return { precision: c.precision, label: c.label, years, timesAgeOfUniverse: years / AGE_OF_UNIVERSE_YEARS }
+  })
+}
+
+// The guide's timeline, oldest first (read on 2026-12-09 on the pages named, through a summarising tool). `planned` marks something that has not happened
+// yet; `month` is 0 when only the year is known. The arXiv dates are those of the first version.
+export interface ClockTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  planned?: boolean
+  source: string
+}
+export const CLOCK_TIMELINE: readonly ClockTimelineEvent[] = [
+  { year: 2010, month: 9, label: '28 September 2010', what: 'NIST compares two aluminium-ion clocks one foot (about 33 centimetres) apart in height: the higher clock runs faster.', source: 'NIST news, 28 September 2010' },
+  { year: 2018, month: 10, label: '16 October 2018', what: 'A transportable strontium clock (PTB) is compared with a clock in Turin across a height difference of about 1,000 metres.', source: 'Euramet news, 16 October 2018' },
+  { year: 2020, month: 4, label: '9 April 2020', what: 'Two transportable clocks, at the foot and the 450-metre observatory floor of Tokyo Skytree, confirm the effect.', source: 'RIKEN release, 9 April 2020' },
+  { year: 2022, month: 2, label: '16 February 2022', what: 'NIST and JILA report the effect across about a millimetre, at a precision of 7.6 × 10⁻²¹ (the paper was posted on 24 September 2021).', source: 'NIST release, 16 February 2022; Nature 602, 420' },
+  { year: 2023, month: 0, label: '2023', what: 'A Wisconsin–Madison team measures the effect across 1 centimetre with a miniature network of five atom clouds.', source: 'Nature Communications 14 (2023); arXiv:2207.07145' },
+  { year: 2025, month: 5, label: '10 May 2025', what: 'Ten optical clocks in six countries are compared, linked by optical fibre and satellite.', source: 'Optica 12, 843 (2025); arXiv:2505.06763' },
+  { year: 2026, month: 10, label: '13 to 15 October 2026', what: 'The 28th CGPM does not adopt a new definition of the second. Its Resolution 4 asks for a proposal for 2030.', source: 'BIPM, Resolution 4 of the 28th CGPM' },
+  { year: 2026, month: 11, label: '20 November 2026', what: 'A preprint reports a test of the gravitational redshift between optical clocks at different latitudes, at twice the precision of earlier ground-based tests. It has not been confirmed by a journal as far as we found.', source: 'arXiv:2611.27588 (preprint)' },
+  { year: 2030, month: 0, label: '2030 (planned)', what: 'A proposal for a new definition of the second is to be presented to the 29th CGPM.', planned: true, source: 'BIPM, Resolution 4 and its FAQ' },
+]

@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
+  AGE_OF_UNIVERSE_YEARS,
+  CLOCK_TIMELINE,
+  clockDriftRows,
   clockHeightCheckUp,
   clockHeightDrawingReference,
   clockHeightDrawingValues,
@@ -259,5 +262,44 @@ describe('audit update: the guess marks, the check-up and Part 2 drawing', () =>
         }
       }
     }
+  })
+})
+
+// Re-audit: the field guide's numbers.
+describe('the guide clock-drift rows', () => {
+  const rows = clockDriftRows()
+  it('has the four precisions in order, from a good clock of 1e-16 to JILA\'s 7.6e-21', () => {
+    expect(rows.map((r) => r.precision)).toEqual([1e-16, 1e-18, PREDICTION_PRECISION, JILA_2022.precision])
+  })
+  it('agrees with yearsToDrift and by hand: 1e-19 gives 1 / (1e-19 x 31,557,600) = 3.169e11 years, 317 billion, 23 times 13.8 billion', () => {
+    const r = rows[2]
+    expect(r.years).toBe(yearsToDrift(1e-19))
+    expect(r.years / 1e9).toBeCloseTo(316.9, 1)
+    expect(r.timesAgeOfUniverse).toBeCloseTo(22.96, 1)
+  })
+  it('by hand for the other rows: 1e-16 is 0.023 times the age of the universe, 1e-18 is 2.30 times, 7.6e-21 is 302 times', () => {
+    expect(rows[0].timesAgeOfUniverse).toBeCloseTo(0.0230, 3)
+    expect(rows[1].timesAgeOfUniverse).toBeCloseTo(2.30, 2)
+    expect(rows[3].timesAgeOfUniverse).toBeCloseTo(302, 0)
+  })
+  it('a better clock takes longer to be wrong by a second, and the age of the universe is the page\'s 13.8 billion years', () => {
+    for (let i = 1; i < rows.length; i++) expect(rows[i].years).toBeGreaterThan(rows[i - 1].years)
+    expect(AGE_OF_UNIVERSE_YEARS).toBe(13.8e9)
+  })
+})
+
+describe('the guide timeline', () => {
+  it('is in date order, oldest first, and every event names a source', () => {
+    const t = CLOCK_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect([...t].sort((a, b) => a - b)).toEqual(t)
+    for (const e of CLOCK_TIMELINE) expect(e.source.length).toBeGreaterThan(0)
+  })
+  it('marks only 2030 as planned, and states the JILA precision the page uses', () => {
+    expect(CLOCK_TIMELINE.filter((e) => e.planned).map((e) => e.year)).toEqual([2030])
+    expect(CLOCK_TIMELINE.find((e) => e.year === 2022)?.what).toContain('7.6 × 10⁻²¹')
+  })
+  it('says the 2026 CGPM did not adopt a new definition, and calls the November 2026 result a preprint', () => {
+    expect(CLOCK_TIMELINE.find((e) => e.label.startsWith('13 to 15 October 2026'))?.what).toContain('does not adopt a new definition')
+    expect(CLOCK_TIMELINE.find((e) => e.label === '20 November 2026')?.source).toContain('preprint')
   })
 })
