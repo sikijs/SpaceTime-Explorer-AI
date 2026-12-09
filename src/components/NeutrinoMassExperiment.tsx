@@ -27,6 +27,10 @@ import {
 import type { HeavyTiming, Room, RoomRange } from '../physics/neutrinoMass'
 import { formatTotal, NeutrinoMassTutor } from './NeutrinoMassTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { KatrinSpectrometerFigure } from './NeutrinoMassFigures'
+import { NeutrinoMassFieldGuide } from './NeutrinoMassFieldGuide'
+import { DesiOnMayallFigure } from './EvolvingDarkEnergyFigures'
+import { SatelliteMapsFigure } from './CosmicMicrowaveBackgroundFigures'
 
 // Cosmic Horizons, Experiment 4 (docs/experiments/cosmic-horizons/04-can-the-universe-weigh-a-neutrino.md).
 // Step 2 built the status label, the introduction with its new-word list and its "Want to know more?" links, a drawing of the relic neutrino
@@ -219,6 +223,7 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
 export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: NeutrinoMassExperimentProps) {
   const [timingPrediction, setTimingPrediction] = useState<HeavyTiming | null>(null)
   const [roomPrediction, setRoomPrediction] = useState<RoomRange | null>(null)
+  const [explained, setExplained] = useState(false)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
   const [totalMass, setTotalMass] = useState(RUN_TOTAL_MASS_EV)
@@ -255,6 +260,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
     setStatus('idle')
     setStage(0)
     setTotalMass(RUN_TOTAL_MASS_EV)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -347,7 +353,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
       <h2>Experiment 4 — Can the Universe Weigh a Neutrino?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Where this stands (as of October 2026): Contested.</strong> The limits below are real and published. What they mean is not
+          <strong>Where this stands (as of December 2026): Contested.</strong> The limits below are real and published. What they mean is not
           settled.
         </p>
 
@@ -356,6 +362,13 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
             mass (that is what the predictions ask, §12). It leaves out the number of neutrinos per cubic centimetre and the number passing
             through a hand each second, which have no source check (Decision 14). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          <p style={paragraph}>
+            <strong>Weighing a ghost.</strong> Neutrinos are the ghosts of particle physics. They have no electric charge and almost no mass, so they glide through planets, and through you, without a trace. Yet they are everywhere: the Big
+            Bang left a cold sea of them filling all of space. And they are not quite weightless. Two completely different kinds of experiment are trying to say how much they weigh. One is a laboratory in Germany, where the KATRIN
+            experiment tries to weigh a neutrino directly. The other is the sky itself: the neutrino sea has a tiny effect on how the universe expanded and clumped, so a survey of millions of galaxies can weigh the whole sea at once. Do the
+            laboratory and the sky agree? As of December 2026, that is still being argued. On this page you will make two guesses, then see the real limits and judge for yourself.
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> Can the whole universe, by the way it expands and clumps, tell us how much a neutrino weighs? And does
             that agree with what laboratories find?
@@ -418,6 +431,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
             {CMB_TEMPERATURE_TODAY_KELVIN} K for the light, because the light was warmed a little afterwards, when electrons and their
             antimatter partners (positrons) annihilated into light, and the neutrinos, flying freely, were not.
           </p>
+          <SatelliteMapsFigure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <RelicSeaDrawing />
@@ -462,6 +476,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
               electron and a neutrino (strictly its antimatter partner, an antineutrino) and shares the energy between them. If the neutrino has mass, a tiny bit of the energy is spent on it,
               and the electrons’ top energy falls just short of what it would be otherwise. KATRIN measures that shortfall very carefully. It has
               not yet seen one, so it gives a <strong>ceiling</strong> on a single neutrino’s mass, a ceiling much higher than the floor.
+              <KatrinSpectrometerFigure />
             </li>
             <li>
               <strong>Weighing the whole sea at once, using the sky.</strong> Even a tiny mass changes how the universe expanded and how matter
@@ -480,6 +495,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
             <strong>DR2</strong>, covers more than 14 million of them. (DESI’s own home page says that the survey has now
             observed more than 47 million galaxies and quasars in all.)
           </p>
+          <DesiOnMayallFigure />
           <p style={paragraph}>
             <strong>What DESI measures, and how that weighs a neutrino.</strong> In the map, galaxies are not scattered completely at random.
             There is a preferred spacing between them, left over from sound waves in the early universe, called <strong>BAO</strong> (baryon
@@ -552,7 +568,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. Links to the original scientific papers and to DESI’s own
             pages appear below the results, after you press Run, because their summaries state what the predictions ask, and you should get to
-            guess first. Links open in a new tab. This page was written as of October 2026.
+            guess first. Links open in a new tab. This page was written as of December 2026, and each link was read on 8 December 2026, except three Fermilab pages that could not be opened that day.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -578,9 +594,10 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
               : how the Planck satellite mapped the leftover light of the Big Bang, which is where this experiment’s cosmic picture starts.
             </li>
             <li>
-              <ExternalLink href="https://sci.esa.int/web/euclid/-/46681-baryonic-acoustic-oscillations-bao">ESA: Baryonic acoustic oscillations (BAO)</ExternalLink>
-              : the pattern in how galaxies are spread across the sky, which is used as a standard ruler. (ESA’s science pages carry a notice
-              that they are under review and not being updated.)
+              <ExternalLink href="https://news.fnal.gov/2025/03/desi-opens-access-to-the-largest-3d-map-of-the-universe-yet/">
+                Fermilab: DESI opens access to the largest 3D map of the universe yet
+              </ExternalLink>
+              : how DESI measures redshift to turn millions of galaxies into a 3D map (19 March 2025). It does not mention neutrinos or BAO.
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars/">NASA: Hubble quasars</ExternalLink>
@@ -597,7 +614,17 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
           </ul>
         </div>
 
-        <ReferencePanel entries={status === 'complete' ? [...REFERENCE_ENTRIES, ...formulaEntries] : REFERENCE_ENTRIES} />
+        <ReferencePanel
+          entries={
+            status === 'complete'
+              ? [
+                  ...REFERENCE_ENTRIES,
+                  ...(explained ? [{ term: 'Lightest neutrino', meaning: 'the smallest of the three masses. It can be nearly zero, and the field guide’s slider moves it. Oscillation experiments fix the gaps between the three masses, so once the lightest is chosen the other two follow.' }] : []),
+                  ...formulaEntries,
+                ]
+              : REFERENCE_ENTRIES
+          }
+        />
 
         {/* The two predictions: draft wording for the owner's review (CLAUDE.md §28.1), from the specification's "Prediction Activity". Neither
             says which answer is right, and neither gives DESI's limit. */}
@@ -669,13 +696,23 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || status !== 'idle'} style={{ padding: '0.6rem 1.5rem' }}>
           {status === 'running' ? 'Running...' : 'Run'}
         </button>
-        {status === 'complete' && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && timingPrediction === null && roomPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!bothPredicted && status === 'idle' && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
+        )}
+        {status !== 'idle' && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your prediction is locked while you try other settings. To change it, press Start over.
+          </p>
         )}
 
         {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -1651,7 +1688,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
 
             <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ marginTop: 0, marginBottom: 0 }}>
-                <strong>More to read, now that you have seen the results.</strong> These are the papers and DESI’s own guide, whose summaries state
+                <strong>More to read, now that you have seen the results.</strong> These are the papers, DESI’s own guide and KIT’s press release, whose summaries state
                 what the predictions ask, so they were kept back until now. They open in a new tab. Most of the papers use technical words.
               </p>
               <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -1668,7 +1705,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2503.14738">DESI DR2 Results II: baryon acoustic oscillations and cosmological constraints (2025)</ExternalLink>
-                  : DESI’s main paper for the March 2025 release, with its neutrino-mass limits for the standard model and for a changing dark energy.
+                  : DESI’s main BAO and dark-energy paper for the March 2025 release. It is not a neutrino paper: it mentions the neutrino-mass limit only briefly.
                 </li>
                 <li>
                   <ExternalLink href="https://www.desi.lbl.gov/2025/03/19/desi-dr2-results-march-19-guide/">DESI: DR2 Results, March 19 guide</ExternalLink>
@@ -1680,7 +1717,13 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2406.13516">Direct neutrino-mass measurement based on 259 days of KATRIN data (2024)</ExternalLink>
-                  : the paper behind KATRIN’s laboratory limit of 0.45 eV.
+                  : the paper behind KATRIN’s laboratory limit of 0.45 eV. It was published in the journal <em>Science</em> in April 2025.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.kit.edu/kit/english/pi_2025_029_astroparticle-physics-neutrinos-weigh-less-than-0-45-electronvolts.php">
+                    KIT: Neutrinos weigh less than 0.45 electronvolts
+                  </ExternalLink>
+                  : KATRIN’s result in plain words (11 April 2025). It uses terms such as “beta decay” without explaining them.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/1807.06209">Planck 2018 results VI: cosmological parameters</ExternalLink>: the paper behind the
@@ -1688,7 +1731,7 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2406.14554">Neutrino mass bounds from DESI 2024 are relaxed by Planck PR4 and cosmological supernovae (Allali and Notari)</ExternalLink>
-                  : shows how a different choice of microwave-background data loosens an earlier DESI limit.
+                  : shows how a different choice of microwave-background data loosens an earlier DESI limit. Its limit is 0.10 eV or 0.12 eV, depending on the set of supernovae used.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2605.21456">Negative neutrino mass or negative dark energy? (Kıbrıs et al., 2026)</ExternalLink>
@@ -1711,9 +1754,13 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
             totalMassEv={totalMass}
             timingPrediction={timingPrediction}
             roomPrediction={roomPrediction}
-            onExplained={() => onTutorComplete?.()}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
           />
         )}
+        {status === 'complete' && explained && <NeutrinoMassFieldGuide />}
       </div>
     </div>
   )
