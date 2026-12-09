@@ -28,6 +28,8 @@ import {
 } from '../physics/lunarClocks'
 import type { Direction, Place, Terms, TimeScale } from '../physics/lunarClocks'
 import { LunarClocksTutor } from './LunarClocksTutor'
+import { LunarClocksFieldGuide, LUNAR_LINKS } from './LunarClocksFieldGuide'
+import { HelloMoonFigure } from './LunarClocksFigures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
@@ -214,7 +216,7 @@ const REFERENCE_ENTRIES: { term: string; meaning: string }[] = [
   { term: 'The Moon’s motion', meaning: 'the Moon goes round the Earth once in about a month, at a speed of about 1 kilometre per second. A clock on the Moon goes with it.' },
   { term: 'Fractional rate difference', meaning: 'by what fraction one clock ticks faster or slower than another, written as a power of ten (Experiment 9 of this group): 10⁻⁶ is one part in a million, 10⁻¹⁰ one part in ten thousand million.' },
   { term: 'Microsecond and millisecond', meaning: 'a millionth and a thousandth of a second. A day has 86,400 seconds.' },
-  { term: 'Artemis II', meaning: 'the first crewed flight of NASA’s Artemis programme. Four astronauts (three from NASA, one from the Canadian Space Agency) launched on 1 April 2026, flew round the Moon on 6 and 7 April, and splashed down on 10 April 2026.' },
+  { term: 'Artemis II', meaning: 'the first crewed flight of NASA’s Artemis programme. Four astronauts (three from NASA, one from the Canadian Space Agency) launched on 1 April 2026, flew round the Moon on 6 April, and splashed down on 10 April 2026.' },
   { term: 'ACES', meaning: 'the Atomic Clock Ensemble in Space: two very precise clocks installed on the outside of the International Space Station in April 2025 by ESA, the European Space Agency. They are meant to test how gravity changes the rate of clocks. As of ESA’s page there is no result yet.' },
   { term: 'UTC and a lunar time scale', meaning: 'UTC (Coordinated Universal Time) is the time that the world’s clocks follow. A lunar time scale would be a time kept for the Moon and tied to UTC. The 28th General Conference on Weights and Measures asked for one in October 2026, and left its details open.' },
   { term: 'BIPM and CGPM', meaning: 'the BIPM is the international bureau that looks after the units of measurement. The CGPM is the general conference of its member states (the 28th met on 13 to 15 October 2026). The CIPM is the committee that prepares its work.' },
@@ -785,6 +787,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
   const [earthAltKm, setEarthAltKm] = useState(400)
   const [moonAltExp, setMoonAltExp] = useState(2) // the slider holds the power of ten of the altitude in kilometres
   const [durationName, setDurationName] = useState<DurationName>('1 day')
+  const [explained, setExplained] = useState(false)
   const hasRun = status !== 'idle'
   const bothPredicted = directionPrediction !== null && sizePrediction !== null
 
@@ -811,6 +814,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
     setEarthAltKm(400)
     setMoonAltExp(2)
     setDurationName('1 day')
+    setExplained(false)
   }
   function run() {
     setStage(1)
@@ -885,13 +889,20 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): physicists have worked out what relativity says about a clock on the Moon, space agencies are planning
+            Where this stands (as of December 2026): physicists have worked out what relativity says about a clock on the Moon, space agencies are planning
             for clocks there, and astronauts flew round the Moon in April 2026. The full status, with what the calculation gives and whether any clock has
             measured it, is shown after you press Run, so that you can guess first.
           </strong>
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.0625rem', lineHeight: 1.6 }}>
+            <strong>People have just flown round the Moon, and the world’s timekeepers have just asked for a clock of its own for the Moon.</strong> In April 2026 four astronauts flew round the Moon, the first people to
+            do so in more than 50 years. Six months later, in October 2026, the international conference that looks after the world’s units of measurement asked for a time scale for the Moon, a time of its own that can be
+            tied to the time on the Earth. Why would the Moon need a time of its own? Is a second on the Moon the same length as a second on the Earth? The two predictions below ask you to guess.
+          </p>
+          <HelloMoonFigure />
+
           <p style={paragraph}>
             <strong>The question.</strong> A clock sits on the ground, and an identical clock sits on the Moon. Do they tick at the same rate? In Gravity
             Experiments 2 and 9 you saw that both gravity and motion change the rate of a clock, so the answer depends on how strong gravity is where each
@@ -907,7 +918,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
           </p>
 
           <p style={paragraph}>
-            <strong>Why the Moon, and why now.</strong> On 1 April 2026 four astronauts launched on <strong>Artemis II</strong>, flew round the Moon on 6 and 7 April and
+            <strong>Why the Moon, and why now.</strong> On 1 April 2026 four astronauts launched on <strong>Artemis II</strong>, flew round the Moon on 6 April and
             returned on 10 April: the first crewed flight to the Moon in more than 50 years. Space agencies plan navigation and communication systems for the Moon, and such
             systems depend on clocks. In 2024 two physicists at NIST, the national measurement laboratory of the United States, Neil Ashby and Bijunath Patla,
             worked out what relativity says about the rate of a clock on the Moon. The International Astronomical Union defined a “Lunar Coordinate Time” in
@@ -959,10 +970,10 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> The calculation has been done and published (NIST, 2024), and it uses relativity that has been
+            <strong>Where the question stands (December 2026).</strong> The calculation has been done and published (NIST, 2024), and it uses relativity that has been
             tested with clocks on the Earth, in orbit and across small heights. What it gives, and whether any clock has measured it, are shown after the run. The 28th
             General Conference on Weights and Measures (13 to 15 October 2026) asked for an international lunar time scale and did not give a rate difference. In April
-            2024 the White House’s Office of Science and Technology Policy asked NASA to make a plan for a “Coordinated Lunar Time” by the end of 2026.
+            2024 the White House’s Office of Science and Technology Policy asked NASA, with other departments, for a strategy for a Coordinated Lunar Time by 31 December 2026. Since October 2026 we have found no clock on the Moon that has been compared with one on the Earth, no result from ACES, and no published lunar time standard; NASA’s page of 28 October 2026 says it is still coordinating with other agencies.
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -998,7 +1009,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages are listed here. The link to the original scientific paper appears below the results, after you
             press Run, because its summary states what the predictions ask, and you should get to guess first. Links open in a new tab. This page was written as of
-            October 2026.
+            December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -1019,7 +1030,31 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
             </li>
             <li>
               <ExternalLink href="https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ACES_finds_its_home_in_orbit">ESA: ACES finds its home in orbit</ExternalLink>:
-              the clocks on the International Space Station, what they are meant to test, and when their results are expected.
+              the clocks on the International Space Station and what they are meant to test (ESA’s page gives no date for results).
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.nasaTime.href}>{LUNAR_LINKS.nasaTime.label}</ExternalLink>: {LUNAR_LINKS.nasaTime.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.esaTelling.href}>{LUNAR_LINKS.esaTelling.label}</ExternalLink>: {LUNAR_LINKS.esaTelling.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.bipmUtc.href}>{LUNAR_LINKS.bipmUtc.label}</ExternalLink>: {LUNAR_LINKS.bipmUtc.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.nistUtc.href}>{LUNAR_LINKS.nistUtc.label}</ExternalLink>: {LUNAR_LINKS.nistUtc.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.orbits.href}>{LUNAR_LINKS.orbits.label}</ExternalLink>: {LUNAR_LINKS.orbits.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.lunanet.href}>{LUNAR_LINKS.lunanet.label}</ExternalLink>: {LUNAR_LINKS.lunanet.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.moonlight.href}>{LUNAR_LINKS.moonlight.label}</ExternalLink>: {LUNAR_LINKS.moonlight.what}
+            </li>
+            <li>
+              <ExternalLink href={LUNAR_LINKS.nistEinstein.href}>{LUNAR_LINKS.nistEinstein.label}</ExternalLink>: {LUNAR_LINKS.nistEinstein.what}
             </li>
           </ul>
         </div>
@@ -1090,10 +1125,19 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && directionPrediction === null && sizePrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1500,7 +1544,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
             <p style={{ fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>Results</p>
             <p style={{ fontSize: '0.875rem', marginTop: 0, marginBottom: '0.75rem' }}>
               <strong>
-                Where this stands (as of October 2026): Strong evidence: relativity, which has been tested with clocks on the Earth, in orbit and across small heights,
+                Where this stands (as of December 2026): Strong evidence: relativity, which has been tested with clocks on the Earth, in orbit and across small heights,
                 gives a clock on the Moon a gain of about {gainMoon.toFixed(0)} microseconds a day on a clock on the Earth. Open: as far as the sources read for this page say, no clock on the
                 Moon has yet been compared with one on the Earth, and ACES, on the International Space Station, has not published a result.
               </strong>
@@ -1535,10 +1579,10 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
                 </li>
                 <li>
                   <strong>The “Lunar Time” paper.</strong> <em>What it is:</em> the Moon’s own gravity term, which the paper gives as 3.14 × 10⁻¹¹ (about 2.7 microseconds a day). <em>What it means:</em> this experiment’s lavender part of Picture 1 is the same to those figures.{' '}
-                  <em>Why it matters:</em> it is the part of the Moon’s clock that changes between two time scales, which is why some sources quote a bigger number.
+                  <em>Why it matters:</em> it is the part that the Moon’s own gravity takes off a clock on the Moon, which is why some sources quote a bigger number.
                 </li>
                 <li>
-                  <strong>The 58.7.</strong> <em>What it is:</em> the figure that some sources quote for the Moon. <em>What it means:</em> the 55.97 of the clocks plus the 2.71 of the Moon’s own gravity is {checkUp[3].found} microseconds a day, the same to three figures. <em>Why it matters:</em> the 56 and the 58.7 are not in conflict: they compare different things, two clocks in one case and two coordinate time scales in the other.
+                  <strong>The 58.7.</strong> <em>What it is:</em> a figure that NASA and others quote: about 58.7 microseconds a day. <em>What it means:</em> it is how much faster a clock would tick in space at the Moon’s distance, where the Earth’s gravity is weak and the Moon’s own gravity does not slow it, than a clock on the Earth. A clock sitting on the Moon is slowed by the Moon’s own gravity, which takes off 2.71 microseconds a day, so the surface gain is smaller: 55.97 here, and 56.02 in NIST’s calculation. And 55.97 + 2.71 = {checkUp[3].found} to three figures, the same as 58.7. <em>Why it matters:</em> the 56 and the 58.7 are not in conflict. They answer two different questions: a clock on the Moon’s surface, and a clock out in space at the Moon’s distance. A lunar time scale has to say which one it follows.
                 </li>
               </ul>
             </div>
@@ -1629,9 +1673,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
             />
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0.5rem 0 1.5rem' }}>
               A positive gain means the clock ticks faster than the Earth’s equator clock, and a negative one means slower. A month here is a twelfth of a year of 365.25
-              days. Some sources quote 58.7 microseconds a day for the Moon. That compares two coordinate time scales, TCL and TT, and not two clocks (see “Coordinate time, TCL and TT” in “Words and formulas”). It is the
-              {` ${gainMoon.toFixed(0)}`} microseconds a day of the clocks plus {moonOwnMicros.toFixed(1)} microseconds a day, which is the Moon’s own gravity (the lavender part of Picture 1, {sciText(moon.gravityOwn)} ×{' '}
-              {SECONDS_PER_DAY.toLocaleString('en-US')} s). This matches the “Lunar Time” paper, which gives about 56 and about 2.7 microseconds a day.
+              days. Some sources quote 58.7 microseconds a day. That is the gain of a clock in space at the Moon’s distance, which is not slowed by the Moon’s own gravity. A clock on the Moon’s surface is slowed by that, {moonOwnMicros.toFixed(2)} microseconds a day (the lavender part of Picture 1, {sciText(moon.gravityOwn)} × {SECONDS_PER_DAY.toLocaleString('en-US')} s), so its gain is smaller ({gainMoon.toFixed(2)} here, {NIST_2024.gainMicrosecondsPerDay} in NIST’s calculation). It is the surface clock that this experiment’s Prediction 2 is about. This matches the “Lunar Time” paper, which gives about 56 and about 2.7 microseconds a day.
             </p>
 
             <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
@@ -1688,7 +1730,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
                 ],
                 [
                   'Artemis II',
-                  'launched on 1 April 2026, flew round the Moon on 6 and 7 April (closest approach 4,070 miles above the surface) and splashed down on 10 April 2026. This page does not report any clock result from it.',
+                  'launched on 1 April 2026, flew round the Moon on 6 April (closest approach 4,070 miles above the surface) and splashed down on 10 April 2026. This page does not report any clock result from it.',
                   'NASA, Artemis II page and flight-day-6 blog',
                 ],
                 [
@@ -1759,7 +1801,7 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
             </div>
 
             <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-              <strong>Want to know more?</strong> The scientific papers behind these numbers are listed here now, because their summaries state what the predictions asked.
+              <strong>Want to know more?</strong> The scientific papers behind these numbers are listed here now, because their summaries state what the predictions asked. The 58.7 in the note under Table 3 is the figure on NASA’s lunar-time page (listed above) and in the first paper below.
               They are written for scientists. Links open in a new tab.
             </p>
             <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -1780,8 +1822,12 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
           </PartHeader>
         )}
         {done && directionPrediction !== null && sizePrediction !== null && (
-          <LunarClocksTutor directionPrediction={directionPrediction} sizePrediction={sizePrediction} onExplained={() => onTutorComplete?.()} />
+          <LunarClocksTutor directionPrediction={directionPrediction} sizePrediction={sizePrediction} onExplained={() => {
+            setExplained(true)
+            onTutorComplete?.()
+          }} />
         )}
+        {done && explained && <LunarClocksFieldGuide />}
       </div>
     </div>
   )

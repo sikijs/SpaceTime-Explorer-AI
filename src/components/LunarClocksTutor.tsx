@@ -217,9 +217,8 @@ export function LunarClocksTutor({ directionPrediction, sizePrediction, onExplai
             {NIST_2024.gainMicrosecondsPerDay}; this experiment’s simple version gives {gainMoon.toFixed(2)}, which agrees to within a tenth of a percent. The relativity behind it has been tested with clocks on the
             Earth, in orbit and across small heights (Experiment 9 of this group, and the GPS experiment). What has not happened, as far as the sources read for this page say, is a comparison of a clock on
             the Moon with a clock on the Earth, and ACES, the pair of clocks on the International Space Station built to test how gravity changes a clock’s rate, had not published a result on ESA’s page. Some
-            sources quote 58.7 microseconds a day. That compares two coordinate time scales (a coordinate time is a time kept for a whole place, such as the Earth or the Moon, so that all the clocks there can be compared; see “Words and formulas”), and it is the {gainMoon.toFixed(0)} plus {ownMicros.toFixed(1)}, the Moon’s own gravity. In October 2026 the 28th General
-            Conference on Weights and Measures asked for an international lunar time scale, tied to UTC, and gave no rate difference, and the White House asked NASA to plan a Coordinated Lunar Time by the end
-            of 2026.
+            sources quote 58.7 microseconds a day. That is a clock out in space at the Moon’s distance, which the Moon’s own gravity does not slow; a clock on the Moon’s surface is slowed by that ({ownMicros.toFixed(1)} microseconds a day), and so gains the {gainMoon.toFixed(0)} instead. The two figures are not in conflict. In October 2026 the 28th General
+            Conference on Weights and Measures asked for an international lunar time scale, tied to UTC, and gave no rate difference, and the White House asked NASA, with other departments, for a strategy for a Coordinated Lunar Time by 31 December 2026.
           </p>
 
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
