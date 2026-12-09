@@ -275,3 +275,68 @@ export function neutrinoCheckUp(): NeutrinoCheckUpRow[] {
     }
   })
 }
+
+// ---- Re-audit (docs/audit/cosmic-horizons/04-reaudit-draft-wording.md, sections E3 and E4): numbers for the field guide ----
+
+// The three masses for a given lightest mass and ordering, from the same gaps as the floors (so a lightest mass of 0 reproduces them).
+// Normal ordering: m1 is the lightest, m2^2 = m1^2 + dm21^2 and m3^2 = m1^2 + dm31^2. Inverted ordering: m3 is the lightest, m2^2 = m3^2 + |dm32|^2 and
+// m1^2 = m2^2 - dm21^2. `sum` is their total, the number the cosmological limits constrain.
+export interface NeutrinoMasses {
+  m1: number
+  m2: number
+  m3: number
+  sum: number
+}
+export function massesForLightest(lightest: number, ordering: Ordering): NeutrinoMasses {
+  if (!(Number.isFinite(lightest) && lightest >= 0)) throw new RangeError('The lightest mass must be zero or more')
+  const { solar, atmosphericNormal, atmosphericInverted } = MASS_SQUARED_GAPS
+  if (ordering === 'normal') {
+    const m1 = lightest
+    const m2 = Math.sqrt(lightest ** 2 + solar)
+    const m3 = Math.sqrt(lightest ** 2 + atmosphericNormal)
+    return { m1, m2, m3, sum: m1 + m2 + m3 }
+  }
+  if (ordering === 'inverted') {
+    const m3 = lightest
+    const m2 = Math.sqrt(lightest ** 2 + atmosphericInverted)
+    const m1 = Math.sqrt(m2 ** 2 - solar)
+    return { m1, m2, m3, sum: m1 + m2 + m3 }
+  }
+  throw new RangeError('The ordering must be normal or inverted')
+}
+
+// The largest lightest mass whose total stays at or below a ceiling, by bisection (the total rises with the lightest mass), or null when even a
+// massless lightest neutrino gives a total above the ceiling (the floor is above the ceiling).
+export function largestLightestUnder(ceiling: number, ordering: Ordering): number | null {
+  requirePositive(ceiling, 'The ceiling')
+  if (massesForLightest(0, ordering).sum > ceiling) return null
+  let low = 0
+  let high = ceiling
+  for (let i = 0; i < 200; i++) {
+    const mid = (low + high) / 2
+    if (massesForLightest(mid, ordering).sum <= ceiling) low = mid
+    else high = mid
+  }
+  return low
+}
+
+// The field guide's timeline, oldest first (`year` and `month` order it; dates are those on the pages named, read 2026-12-08). `boundName` names the
+// entry of BOUNDS whose number the event reports, so the guide reads it from this module. NuFIT 6.0 reports the gaps behind the floors; the paper on a
+// negative neutrino mass and JUNO's first result report no limit used here.
+export interface NeutrinoTimelineEvent {
+  year: number
+  month: number
+  label: string
+  what: string
+  boundName?: string
+  source: string
+}
+export const NEUTRINO_TIMELINE: readonly NeutrinoTimelineEvent[] = [
+  { year: 2018, month: 7, label: 'July 2018', what: 'Planck 2018 with baryon acoustic oscillations: the first of the cosmic ceilings shown here.', boundName: 'Planck 2018 + BAO', source: 'arXiv:1807.06209' },
+  { year: 2024, month: 6, label: 'June 2024', what: 'KATRIN’s 259-day result for one kind of neutrino (published in Science in April 2025).', boundName: 'KATRIN (one neutrino kind)', source: 'arXiv:2406.13516; KIT release, 11 April 2025' },
+  { year: 2024, month: 12, label: 'December 2024', what: 'NuFIT 6.0: the oscillation gaps behind the two floors (data to September 2024).', source: 'arXiv:2410.05380' },
+  { year: 2025, month: 3, label: 'March 2025', what: 'DESI’s second data release, with the microwave background.', boundName: 'DESI DR2 + CMB (March 2025)', source: 'arXiv:2503.14744; DESI guide, 19 March 2025' },
+  { year: 2026, month: 5, label: 'May 2026', what: 'A paper asks whether a negative neutrino mass or a negative dark energy fits the data better.', source: 'arXiv:2605.21456' },
+  { year: 2026, month: 6, label: 'June 2026', what: 'The JUNO experiment publishes its first result in Nature (10 June 2026): the two key oscillation parameters are about 1.6 times better known than in the earlier combined results, and the mass ordering is not settled.', source: 'IHEP page, read 2026-12-08 (no link until its address is confirmed)' },
+  { year: 2026, month: 7, label: 'July 2026', what: 'DESI’s analysis with the Lyman-alpha forest, with the microwave background.', boundName: 'DESI DR2 + CMB (July 2026)', source: 'arXiv:2607.27410' },
+]

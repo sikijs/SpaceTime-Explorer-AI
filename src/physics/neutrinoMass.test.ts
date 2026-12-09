@@ -19,6 +19,9 @@ import {
   roomUnder,
   runNeutrinoMass,
   typicalEnergyEv,
+  largestLightestUnder,
+  massesForLightest,
+  NEUTRINO_TIMELINE,
 } from './neutrinoMass'
 
 // Tests for Cosmic Horizons Experiment 4 (docs/experiments/cosmic-horizons/04-can-the-universe-weigh-a-neutrino.md, "Required Physics Tests").
@@ -372,5 +375,75 @@ describe('the inverted floor follows NuFIT\'s definition of the gap (correction 
     expect(roomRange(0.1, 'inverted')).toBe('veryLittle')
     // the ceilings below 0.1 are still below it, so none has room under the inverted ordering
     for (const c of [0.0565, 0.0592, 0.0642]) expect(roomRange(c, 'inverted')).toBe('none')
+  })
+})
+
+describe('the field guide numbers (re-audit)', () => {
+  const dm21 = 7.49e-5
+  const dm31 = 2.513e-3
+  const dm32 = 2.484e-3
+
+  it('gives, for a massless lightest neutrino, exactly the two floors', () => {
+    expect(massesForLightest(0, 'normal').sum).toBeCloseTo(oscillationFloor('normal'), 12)
+    expect(massesForLightest(0, 'inverted').sum).toBeCloseTo(oscillationFloor('inverted'), 12)
+  })
+
+  it('works out the three masses by hand: normal with a lightest of 0.01 eV is 0.01, 0.013225 and 0.051118 (total 0.074342); inverted is 0.050091, 0.050833 and 0.01 (total 0.110924)', () => {
+    const n = massesForLightest(0.01, 'normal')
+    expect([n.m1, n.m2, n.m3, n.sum].map((x) => Number(x.toFixed(6)))).toEqual([0.01, 0.013225, 0.051118, 0.074342])
+    const i = massesForLightest(0.01, 'inverted')
+    expect([i.m1, i.m2, i.m3, i.sum].map((x) => Number(x.toFixed(6)))).toEqual([0.050091, 0.050833, 0.01, 0.110924])
+  })
+
+  it('reproduces the mass-squared gaps at any lightest mass, in each ordering', () => {
+    for (const lightest of [0, 0.003, 0.02, 0.05]) {
+      const n = massesForLightest(lightest, 'normal')
+      expect(n.m2 ** 2 - n.m1 ** 2).toBeCloseTo(dm21, 12)
+      expect(n.m3 ** 2 - n.m1 ** 2).toBeCloseTo(dm31, 12)
+      const i = massesForLightest(lightest, 'inverted')
+      expect(i.m2 ** 2 - i.m3 ** 2).toBeCloseTo(dm32, 12)
+      expect(i.m2 ** 2 - i.m1 ** 2).toBeCloseTo(dm21, 12)
+    }
+  })
+
+  it('has the total rise with the lightest mass, and the inverted total above the normal one at the same lightest mass', () => {
+    let previous = 0
+    for (const lightest of [0, 0.001, 0.01, 0.05]) {
+      const total = massesForLightest(lightest, 'normal').sum
+      expect(total).toBeGreaterThan(previous)
+      previous = total
+      expect(massesForLightest(lightest, 'inverted').sum).toBeGreaterThan(total)
+    }
+  })
+
+  it('refuses a negative or non-finite lightest mass and an unknown ordering', () => {
+    expect(() => massesForLightest(-0.001, 'normal')).toThrow(RangeError)
+    expect(() => massesForLightest(Number.NaN, 'normal')).toThrow(RangeError)
+    expect(() => massesForLightest(0.01, 'sideways' as never)).toThrow(RangeError)
+  })
+
+  it('finds the largest lightest mass a ceiling allows: 0.0592 gives about 0.0004 eV and 0.0642 about 0.0042 eV (normal ordering), and the total there equals the ceiling', () => {
+    expect(largestLightestUnder(0.0592, 'normal')).toBeCloseTo(0.000405, 5)
+    expect(largestLightestUnder(0.0642, 'normal')).toBeCloseTo(0.004249, 5)
+    for (const c of [0.0592, 0.0642, 0.12, 0.163]) expect(massesForLightest(largestLightestUnder(c, 'normal')!, 'normal').sum).toBeCloseTo(c, 9)
+    expect(largestLightestUnder(0.12, 'inverted')).toBeCloseTo(0.016019, 5)
+  })
+
+  it('says null where even a massless lightest neutrino is above the ceiling: every DESI ceiling for the inverted ordering, and 0.0565 for the normal one', () => {
+    for (const c of [0.0565, 0.0592, 0.0642]) expect(largestLightestUnder(c, 'inverted')).toBeNull()
+    expect(largestLightestUnder(0.0565, 'normal')).toBeNull()
+    expect(largestLightestUnder(oscillationFloor('normal'), 'normal')).toBeCloseTo(0, 9)
+    expect(() => largestLightestUnder(0, 'normal')).toThrow(RangeError)
+  })
+
+  it('lists seven timeline events, oldest first, each with a source, and every named bound existing with its value', () => {
+    const keys = NEUTRINO_TIMELINE.map((e) => e.year * 100 + e.month)
+    expect(keys).toEqual([...keys].sort((a, b) => a - b))
+    expect(NEUTRINO_TIMELINE).toHaveLength(7)
+    for (const e of NEUTRINO_TIMELINE) {
+      expect(e.source.length).toBeGreaterThan(0)
+      if (e.boundName) expect(BOUNDS.some((b) => b.name === e.boundName)).toBe(true)
+    }
+    expect(NEUTRINO_TIMELINE.filter((e) => e.boundName).map((e) => BOUNDS.find((b) => b.name === e.boundName)!.value)).toEqual([0.12, 0.45, 0.0642, 0.0592])
   })
 })
