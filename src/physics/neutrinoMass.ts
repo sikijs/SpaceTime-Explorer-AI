@@ -14,12 +14,14 @@ import { PLANCK_LIKE_DARK_ENERGY_FRACTION } from './universeAgeExperiment'
 
 export type Ordering = 'normal' | 'inverted'
 
-// The oscillation experiments' mass-squared gaps (NuFIT 6.0, arXiv:2410.05380), in eV squared. The numbers were taken from a search
-// result, not read at the paper's table (the specification's source table): re-check before the wording is approved.
+// The oscillation experiments' mass-squared gaps (NuFIT 6.0, arXiv:2410.05380), in eV squared: the "with SK-atmospheric data" column of the paper's
+// Table 1, read at the table (arxiv.org/html/2410.05380) on 2026-12-08. The paper's note says Δm²₃ℓ ≡ Δm²₃₁ > 0 for the normal ordering and
+// Δm²₃ℓ ≡ Δm²₃₂ < 0 for the inverted ordering, so the inverted value below is a Δm²₃₂, not a Δm²₃₁ (corrected on 2026-12-08; before that the
+// inverted floor was computed as if it were Δm²₃₁, which gave 0.1004 instead of 0.0989 eV).
 export const MASS_SQUARED_GAPS = {
   solar: 7.49e-5, // delta m^2_21
   atmosphericNormal: 2.513e-3, // delta m^2_31, normal ordering
-  atmosphericInverted: 2.484e-3, // |delta m^2_31|, inverted ordering (the gap is negative there)
+  atmosphericInverted: 2.484e-3, // |delta m^2_32|, inverted ordering (NuFIT tabulates it as -2.484e-3: the gap is negative there)
 }
 
 export interface NeutrinoBound {
@@ -38,8 +40,9 @@ export function oscillationFloor(ordering: Ordering): number {
     return Math.sqrt(MASS_SQUARED_GAPS.solar) + Math.sqrt(MASS_SQUARED_GAPS.atmosphericNormal)
   }
   if (ordering === 'inverted') {
+    // Inverted ordering, lightest (m3) massless: m2 = sqrt(|dm32|^2) and m1 = sqrt(|dm32|^2 - dm21^2), because m1^2 = m2^2 - dm21^2.
     const heavy = MASS_SQUARED_GAPS.atmosphericInverted
-    return Math.sqrt(heavy) + Math.sqrt(heavy + MASS_SQUARED_GAPS.solar)
+    return Math.sqrt(heavy) + Math.sqrt(heavy - MASS_SQUARED_GAPS.solar)
   }
   throw new RangeError('The ordering must be normal or inverted')
 }

@@ -123,15 +123,18 @@ describe('the matter share and the smoothing (tests 6 and 7)', () => {
 })
 
 describe('the oscillation floors (tests 8 and 13)', () => {
-  it('are 0.0588 and 0.1004 eV', () => {
+  // Worked by hand from NuFIT 6.0's Table 1 (the "with SK-atmospheric data" column): normal = sqrt(7.49e-5) + sqrt(2.513e-3) = 0.008654 + 0.050130 = 0.058784;
+  // inverted, where the tabulated -2.484e-3 is dm32^2 (not dm31^2): sqrt(2.484e-3) + sqrt(2.484e-3 - 7.49e-5) = 0.049840 + 0.049088 = 0.098928.
+  // (Before 2026-12-08 the inverted floor was computed as if the gap were dm31^2, which gave 0.1004.)
+  it('are 0.0588 and 0.0989 eV', () => {
     expect(oscillationFloor('normal')).toBeCloseTo(0.0588, 4)
-    expect(oscillationFloor('inverted')).toBeCloseTo(0.1004, 4)
+    expect(oscillationFloor('inverted')).toBeCloseTo(0.0989, 4)
   })
 
-  it('has the inverted floor above the normal one, and each within 0.001 of the value the DESI papers quote', () => {
+  it('has the inverted floor above the normal one, and each rounding to the value the DESI papers quote (0.059 and 0.10)', () => {
     expect(oscillationFloor('inverted')).toBeGreaterThan(oscillationFloor('normal'))
     expect(Math.abs(oscillationFloor('normal') - 0.059)).toBeLessThan(0.001)
-    expect(Math.abs(oscillationFloor('inverted') - 0.1)).toBeLessThan(0.001)
+    expect(Number(oscillationFloor('inverted').toFixed(2))).toBe(0.1)
   })
 
   it('are made of the two gaps and nothing else (the lightest neutrino is massless)', () => {
@@ -254,7 +257,7 @@ describe('the result for a chosen total', () => {
     expect(july.inverted.range).toBe('none')
     const planck = r.rooms.find((x) => x.bound.value === 0.12)!
     expect(planck.normal.range).toBe('plenty')
-    expect(planck.inverted.range).toBe('veryLittle') // 0.12 / 0.1004 = 1.195
+    expect(planck.inverted.range).toBe('plenty') // 0.12 / 0.0989 = 1.213, above the 1.2 line (it was 'veryLittle' when the floor was 0.1004, ratio 1.195)
   })
 })
 
@@ -275,7 +278,7 @@ describe('out-of-range inputs (test 15)', () => {
 })
 
 // Audit update: numbers for the guess marks and the check-up. Expected values were worked out by hand: floor normal = sqrt(7.49e-5) + sqrt(2.513e-3) =
-// 0.008655 + 0.050130 = 0.058785; floor inverted = sqrt(2.484e-3) + sqrt(2.484e-3 + 7.49e-5) = 0.049840 + 0.050585 = 0.100425.
+// 0.008655 + 0.050130 = 0.058785; floor inverted = sqrt(2.484e-3) + sqrt(2.484e-3 - 7.49e-5) = 0.049840 + 0.049088 = 0.098928 (the inverted gap is dm32^2; see the test of the floors).
 describe('guess marks and check-up (audit update)', () => {
   it('gives each Prediction 2 answer its band along the eV line: 0 to the floor, floor to 1.2 floor, above', () => {
     const floor = 0.058785
@@ -314,15 +317,15 @@ describe('guess marks and check-up (audit update)', () => {
     expect(timingGuessSide('after')).toBe(1)
   })
 
-  it('the check-up has four rows with the ratios 1.007, 0.589, 1.092 and 2.041, and no cut-off invented', () => {
+  it('the check-up has four rows with the ratios 1.007, 0.598, 1.092 and 2.041, and no cut-off invented', () => {
     const rows = neutrinoCheckUp()
     expect(rows).toHaveLength(4)
     expect(rows[0].floor).toBeCloseTo(0.0588, 4)
     expect(rows[0].ceiling).toBe(0.0592)
     expect(rows[0].ratio).toBeCloseTo(1.007, 3)
     expect(rows[0].reading).toBe('more')
-    expect(rows[1].floor).toBeCloseTo(0.1004, 4)
-    expect(rows[1].ratio).toBeCloseTo(0.589, 3)
+    expect(rows[1].floor).toBeCloseTo(0.0989, 4)
+    expect(rows[1].ratio).toBeCloseTo(0.598, 3) // 0.0592 / 0.098922
     expect(rows[1].reading).toBe('less')
     expect(rows[2].ratio).toBeCloseTo(1.092, 3)
     expect(rows[2].reading).toBe('more')
@@ -347,5 +350,27 @@ describe('guess marks and check-up (audit update)', () => {
     expect(r.heavyRedshift).toBeCloseTo(36.4, 1)
     expect(r.share * 100).toBeCloseTo(0.44, 2)
     expect(r.smoothing * 100).toBeCloseTo(3.55, 2)
+  })
+})
+
+describe('the inverted floor follows NuFIT\'s definition of the gap (correction of 2026-12-08)', () => {
+  it('uses the tabulated gap as dm32^2, so the lighter of the two heavy masses is sqrt(dm32^2 - dm21^2)', () => {
+    const dm21 = 7.49e-5
+    const dm32 = 2.484e-3
+    const m2 = Math.sqrt(dm32)
+    const m1 = Math.sqrt(dm32 - dm21)
+    expect(oscillationFloor('inverted')).toBeCloseTo(m1 + m2, 12)
+    // m2^2 - m1^2 is the solar gap dm21^2, as it must be: the two heavy masses differ by it
+    expect(m2 ** 2 - m1 ** 2).toBeCloseTo(dm21, 12)
+  })
+
+  it('moves two classifications across their lines, and nothing else: Planck 0.12 eV against the inverted floor is now "plenty" (1.213), and 0.10 eV is now above the inverted floor (1.011)', () => {
+    const floor = oscillationFloor('inverted')
+    expect(0.12 / floor).toBeCloseTo(1.213, 3)
+    expect(roomRange(0.12, 'inverted')).toBe('plenty')
+    expect(0.1 / floor).toBeCloseTo(1.011, 3)
+    expect(roomRange(0.1, 'inverted')).toBe('veryLittle')
+    // the ceilings below 0.1 are still below it, so none has room under the inverted ordering
+    for (const c of [0.0565, 0.0592, 0.0642]) expect(roomRange(c, 'inverted')).toBe('none')
   })
 })
