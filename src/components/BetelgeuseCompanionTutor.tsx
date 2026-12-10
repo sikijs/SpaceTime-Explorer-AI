@@ -20,8 +20,7 @@ import {
   sigmaAnswer,
   SOLAR_RADII_PER_AU,
   sizeAnswer,
-  widthAU,
-} from '../physics/betelgeuseCompanion'
+  widthAU, COMPANION_MASS_CLAIMS } from '../physics/betelgeuseCompanion'
 import type { Reach, SigmaAnswer } from '../physics/betelgeuseCompanion'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -238,7 +237,7 @@ export function BetelgeuseCompanionTutor({ reachPrediction, sigmaPrediction, onE
             repeats with the cycle, which the Center for Astrophysics calls “direct evidence” of the companion. <em>The radio shape</em> (Matthews and others, 2026) is a slight change in Betelgeuse’s shape that follows the orbit, which they describe as “consistent with”
             the companion. Two further studies looked for light from the companion and saw none (Goldberg and others, and O’Grady and others, 2025): that rules out an accreting compact object and masses above about 1.5 solar masses, and points to a young star, so it limits what the
             companion can be without showing whether it exists. The mass is the part still open: about 1.17 (a minimum mass, from the star’s motion, with a large uncertainty), about {COMPANION.massSolar} (from a star-model analysis that assumes an age of 10 million years, in a range of 1.4 to 2.0), and
-            “below about 1.5” (from the ultraviolet spectra). These come from different methods, they are not reconciled here, and the likeliest value in one paper is a little above the limit in another, though the ranges overlap. That is why this experiment calls the companion “strong evidence” and the mass
+            “below about {COMPANION_MASS_CLAIMS.goldberg2025UpperLimit}” (from the ultraviolet spectra). In July 2026 ESO added a fourth claim: a new image from the Very Large Telescope, with a mass of about {COMPANION_MASS_CLAIMS.eso2026.range[0]} to {COMPANION_MASS_CLAIMS.eso2026.range[1]} Suns, above that limit and above the likeliest values of the other two. We did not find a paper that sets them side by side. These come from different methods, they are not reconciled here, and the likeliest value in one paper is a little above the limit in another, though the ranges overlap. That is why this experiment calls the companion “strong evidence” and the mass
             “open”: several different kinds of data (the cycle, the spot, the wake and the radio shape) point the same way, and no clear picture has yet confirmed it. The sources’ own words range from “probable” to “direct evidence”, and the label is this project’s reading of them.
           </p>
 

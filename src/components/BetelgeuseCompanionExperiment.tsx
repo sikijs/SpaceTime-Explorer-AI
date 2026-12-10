@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { BETELGEUSE, brightnessRatio, chanceOfSigma, chancePercent, COMPANION, compareWithPublished, distanceToLookThisWideMetres, HAIR_WIDTH_MM, keplerWorking, LIGHT_YEARS_PER_PARSEC, oneInChance, periodAgreementPercent, PLANETS, radiusRangeAU, runBetelgeuseCompanion, separationMismatchPercent, SOLAR_RADII_PER_AU, widthAU, guessSigma, reachRangeAU, DAYS_PER_YEAR } from '../physics/betelgeuseCompanion'
+import { BETELGEUSE, brightnessRatio, chanceOfSigma, chancePercent, COMPANION, compareWithPublished, distanceToLookThisWideMetres, HAIR_WIDTH_MM, keplerWorking, LIGHT_YEARS_PER_PARSEC, oneInChance, periodAgreementPercent, PLANETS, radiusRangeAU, runBetelgeuseCompanion, separationMismatchPercent, SOLAR_RADII_PER_AU, widthAU, guessSigma, reachRangeAU, DAYS_PER_YEAR, COMPANION_MASS_CLAIMS } from '../physics/betelgeuseCompanion'
 import type { Reach, SigmaAnswer } from '../physics/betelgeuseCompanion'
+import { WakeArtistsConceptFigure } from './BetelgeuseCompanionFigures'
+import { BetelgeuseCompanionFieldGuide } from './BetelgeuseCompanionFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BetelgeuseCompanionTutor } from './BetelgeuseCompanionTutor'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -722,6 +724,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
   const [sigmaPrediction, setSigmaPrediction] = useState<SigmaAnswer | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The controls that appear after the run.
   const [distanceChoice, setDistanceChoice] = useState<number>(BETELGEUSE.distancePc)
   const [betelgeuseMassChoice, setBetelgeuseMassChoice] = useState<number>(BETELGEUSE.massSolar)
@@ -745,6 +748,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setReachPrediction(null)
     setSigmaPrediction(null)
     setStatus('idle')
@@ -882,11 +886,21 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
     <div>
       <h2>Experiment 12 — A Star Near the End of Its Life: What Is Betelgeuse, and Does It Have a Companion?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+            <strong>Hidden in the glare of one of the brightest stars in the sky, there may be a second star.</strong>
+          </p>
+          <p style={paragraph}>
+            Betelgeuse is the orange-red star on Orion’s shoulder, a red supergiant near the end of its life. For years astronomers have suspected that something small circles it, so
+            close that it moves through the star’s outer atmosphere. In 2025 a team announced that they had probably seen it, and in 2026 more teams reported signs of it. We are about
+            to ask you two questions about the star, and then show you how sure anyone can be.
+          </p>
+        </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): Betelgeuse is a red supergiant, near the end of its life. Whether it has a companion star is still being tested, with
-            reports in 2025 and 2026 and the next good chance for a direct look on 26 November 2027. What the evidence adds up to is shown after you press Run, so that
-            you can guess first.
+            Where this stands (as of December 2026): Betelgeuse is a red supergiant, near the end of its life. Whether it has a companion star is still being tested, with
+            reports in 2025 and 2026 and the next good chance for a direct look on 26 November 2027 (the date comes from a 2025 paper). What the evidence adds up to is shown
+            after you press Run, so that you can guess first.
           </strong>
         </p>
 
@@ -896,6 +910,8 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
             a very large star, near the end of its life. Two questions come up about it. How big is it, really, compared with our own solar system? And does it have a smaller star
             circling it, hidden in its glare, as some astronomers have suspected for years?
           </p>
+
+          <WakeArtistsConceptFigure />
 
           <p style={paragraph}>
             <strong>Where we left off.</strong> In Experiment 1 of this group you learned what “sigma” means, how many give-or-takes bigger than the noise a result is. In
@@ -985,7 +1001,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
           </div>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That Betelgeuse is a red supergiant near the end of its life is well established. Whether it has a
+            <strong>Where the question stands (December 2026).</strong> That Betelgeuse is a red supergiant near the end of its life is well established. Whether it has a
             companion is not yet settled, and how the evidence stands, and how heavy the companion would be, is shown after the run, with each source’s own words.
           </p>
 
@@ -1031,7 +1047,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
@@ -1070,6 +1086,10 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
                 Center for Astrophysics | Harvard &amp; Smithsonian: scientists detect the “wake” of Betelgeuse’s elusive companion
               </ExternalLink>
               : the January 2026 report of the trail of denser gas.
+            </li>
+            <li>
+              <ExternalLink href="https://esahubble.org/images/opo2602/">ESA/Hubble: Betelgeuse and wake of its companion star (artist’s concept)</ExternalLink>: the picture above, with
+              ESA/Hubble’s own description of it.
             </li>
           </ul>
         </div>
@@ -1146,10 +1166,19 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && reachPrediction === null && sigmaPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1408,10 +1437,13 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
             <strong>What we are about to do.</strong> Here are the numbers behind the pictures, set out in tables, each with a short guide to reading it. Tables 1 to 3 and the check-up are the real numbers, so they never change with your guesses or with your settings in Part 2. Table 4 follows your settings in Part 2, and never your guesses.
           </p>
             <p style={{ ...paragraph, padding: '0.75rem 1rem', border: '2px solid var(--border-color, #ccc)', borderRadius: '8px', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong> <strong>Settled:</strong> Betelgeuse is a red supergiant, near the end of its life.{' '}
-              <strong>Strong evidence:</strong> it has a companion (several independent signs agree with an orbit of about 6 years), but no clear direct image has
-              confirmed it. <strong>Open:</strong> the companion’s mass (estimates run from about 1.2 to 1.6 solar masses, and one analysis excludes more than about
-              1.5) and its exact nature. The next good chance to see it directly is 26 November 2027.
+              <strong>Where this stands (as of December 2026).</strong> <strong>Settled:</strong> Betelgeuse is a red supergiant, near the end of its life.{' '}
+              <strong>Strong evidence:</strong> it has a companion. Several independent signs agree with an orbit of about 6 years, and a new image from ESO’s Very Large
+              Telescope (July 2026) is described by ESO as the strongest evidence yet. No view has yet been confirmed by a second look. <strong>Open:</strong> the companion’s
+              mass and its exact nature. Estimates differ: about 1.2 solar masses (Goldberg and others 2024, a minimum from the star’s wobble), about 1.4 to 2.0 (Howell and
+              others 2025) and about two to three (ESO’s announcement of 28 July 2026). One analysis of ultraviolet light excludes masses above about 1.5 (Goldberg and others
+              2025), so the newest claim and that limit sit uneasily together, and we did not find a paper that sets them side by side. ESO says a second look, about a year
+              later and on the other side of the star, is still needed. The next good chance to see the companion directly is 26 November 2027 (from Howell and others 2025).
             </p>
             <div style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem' }}>
@@ -1468,7 +1500,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
                 [
                   'How heavy the companion is',
                   'One agreed value',
-                  `Three estimates from three methods: ${COMPANION.massChoicesSolar[0]}, about ${COMPANION.massSolar} and “not above about 1.5” solar masses`,
+                  `Four claims from different methods: ${COMPANION_MASS_CLAIMS.goldberg2024MSini}, about ${COMPANION_MASS_CLAIMS.howell2025.likeliest}, “not above about ${COMPANION_MASS_CLAIMS.goldberg2025UpperLimit}” and “${COMPANION_MASS_CLAIMS.eso2026.range[0]} to ${COMPANION_MASS_CLAIMS.eso2026.range[1]}” solar masses`,
                   'Not settled. The methods have not been reconciled.',
                 ],
               ]}
@@ -1534,6 +1566,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
                 ['Companion mass, estimate 1', '1.17 solar masses (M sin i), with an uncertainty of ± 0.7', 'Goldberg and others 2024, from the long cycle and the star’s velocities (M sin i is the mass times the sine of the tilt of the orbit; it is the least the mass can be)'],
                 ['Companion mass, estimate 2', `between 1.4 and 2.0, likeliest ${COMPANION.massSolar} solar masses`, 'Howell and others 2025, from a star-model (isochrone) analysis, assuming a 10-million-year age'],
                 ['Companion mass, a limit', 'masses above about 1.5 solar masses excluded', 'Goldberg and others 2025, far-ultraviolet Hubble spectra'],
+                ['Companion mass, estimate 3', 'around two to three times the mass of the Sun', 'ESO, 28 July 2026 (the release for Montargès and others, VLT/SPHERE; the paper was not read)'],
               ]}
             />
 
@@ -1555,7 +1588,7 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
                   something else in the star could repeat on a similar schedule.
                 </li>
                 <li>
-                  <strong>The three masses.</strong> They come from different methods and give different answers. That is a real open question, not an error in the table.
+                  <strong>The four masses.</strong> They come from different methods and give different answers. That is a real open question, not an error in the table.
                 </li>
               </ul>
             </div>
@@ -1731,6 +1764,11 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.875rem' }}>
               <li>
+                <ExternalLink href="https://www.eso.org/public/news/eso2611/">ESO: astronomers find strongest evidence yet that Betelgeuse has a companion</ExternalLink> (28 July 2026): ESO’s
+                account of a new VLT/SPHERE image and a mass of about two to three Suns, with its call for a second look. It is a press release, not the paper (Montargès and others,
+                Astronomy &amp; Astrophysics, 2026), which we have not read.
+              </li>
+              <li>
                 <ExternalLink href="https://arxiv.org/abs/2507.15749">Howell and others, “The probable direct-imaging detection of the stellar companion to Betelgeuse”</ExternalLink>{' '}
                 (The Astrophysical Journal Letters, 2025): the speckle pictures. Also <ExternalLink href="https://iopscience.iop.org/article/10.3847/2041-8213/adeaaf">the journal’s page</ExternalLink>.
               </li>
@@ -1771,9 +1809,13 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
                 <strong>No verdict until you have replied.</strong> The tutor will not say whether your guesses matched until you have answered all three, so you can think it through first.
               </li>
             </ul>
-            <BetelgeuseCompanionTutor reachPrediction={reachPrediction} sigmaPrediction={sigmaPrediction} onExplained={onTutorComplete} />
+            <BetelgeuseCompanionTutor reachPrediction={reachPrediction} sigmaPrediction={sigmaPrediction} onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }} />
           </div>
         )}
+        {done && explained && <BetelgeuseCompanionFieldGuide />}
       </div>
     </div>
   )
