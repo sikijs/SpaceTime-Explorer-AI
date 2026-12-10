@@ -226,7 +226,7 @@ export function FastestSpacecraftTutor({ effectsPrediction, sizePrediction, onEx
 
           <p style={paragraphStyle}>
             <strong>6. What is calculation, and what is measurement.</strong> The speed and distance are NASA’s: {(PARKER.closestApproachAltitude / 1e9).toFixed(3)} million kilometres above the Sun’s surface at{' '}
-            {(PARKER.closestApproachSpeed / 1000).toFixed(2)} kilometres a second on 24 December 2024, matched on the passes since, the 29th on 4 September 2026. The formula is the one that has been tested with clocks on the Earth and in orbit
+            {(PARKER.closestApproachSpeed / 1000).toFixed(2)} kilometres a second on 24 December 2024, matched on the passes since (the distance on every one, and the speed on seven up to the 29th, on 4 September 2026; NASA’s post on the 30th, on 1 December 2026, gives no speed). The formula is the one that has been tested with clocks on the Earth and in orbit
             (Gravity Experiments 2 and 9, and Experiment 9 of this group). The lag of {lagDay.toFixed(0)} milliseconds a day is what that formula gives for those numbers. As far as the sources read for this page say, no one has reported a measurement
             of it with the probe’s own clock, and this experiment does not say whether, or how, the mission accounts for it. For scale only: light travels about {(SPEED_OF_LIGHT / 1000).toLocaleString('en-US')} kilometres a
             second, so a timing error of {lagDay.toFixed(0)} milliseconds is the time light takes to travel about {kmOfLight.toLocaleString('en-US', { maximumFractionDigits: 0 })} kilometres. The oval is also only a model: the real orbit is not exactly an oval, and NASA’s speed at the

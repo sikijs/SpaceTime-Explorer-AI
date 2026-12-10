@@ -27,6 +27,8 @@ import {
   SUN,
 } from '../physics/fastestSpacecraft'
 import type { Effects, TimeScale } from '../physics/fastestSpacecraft'
+import { ProbeOnTheGroundFigure } from './FastestSpacecraftFigures'
+import { FastestSpacecraftFieldGuide } from './FastestSpacecraftFieldGuide'
 import { FastestSpacecraftTutor } from './FastestSpacecraftTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -793,6 +795,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
   const [sizePrediction, setSizePrediction] = useState<TimeScale | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The controls that appear after the run: the point on the orbit (0 is the closest point, 100 the far end, on a log scale) and the time.
   const [orbitPosition, setOrbitPosition] = useState(0)
   const [durationName, setDurationName] = useState<DurationName>('1 day')
@@ -814,6 +817,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setEffectsPrediction(null)
     setSizePrediction(null)
     setStatus('idle')
@@ -943,11 +947,23 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
     <div>
       <h2>Experiment 11 — The Fastest Spacecraft: How Much Does Its Clock Lag?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+            <strong>A spacecraft has now flown past the Sun thirty times, closer and faster than anything we have ever built.</strong>
+          </p>
+          <p style={paragraph}>
+            On 24 December 2024 NASA’s Parker Solar Probe passed {closestKm.toLocaleString('en-US', { maximumFractionDigits: 0 })} kilometres above the Sun’s surface, moving at about{' '}
+            {speedKmS.toFixed(0)} kilometres every second. No human-made object has ever gone faster, or flown closer to a star. Out there, two things are acting on its clock at
+            once: how fast it moves and how strong the Sun’s gravity is. In the last experiment you met both on the Moon. Here they are pushed to the most extreme values we have
+            ever sent anything to. We are about to ask you to guess what that does to the probe’s clock.
+          </p>
+        </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): NASA’s Parker Solar Probe is still flying close to the Sun. Its most recent record-matching close approach was on 4
-            September 2026, and its mission has been extended into 2029. What relativity says about its clock, and whether anyone has measured it, is shown after you
-            press Run, so that you can guess first.
+            Where this stands (as of December 2026): NASA’s Parker Solar Probe is still flying close to the Sun. On 1 December 2026 it completed its 30th close approach, again
+            within 3.8 million miles of the Sun’s surface (NASA’s post of 9 December 2026; the post gives no speed for this pass). Its record speed, about 430,000 miles an hour,
+            was set on 24 December 2024 and, NASA says, matched on seven flybys up to 4 September 2026. The mission has been extended into 2029. What relativity says about its
+            clock, and whether anyone has measured it, is shown after you press Run, so that you can guess first.
           </strong>
         </p>
 
@@ -970,9 +986,11 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
             <strong>Why this spacecraft, and why now.</strong> <strong>Parker Solar Probe</strong> is a NASA mission that flies close to the Sun to study it. On 24
             December 2024 it passed {closestKm.toLocaleString('en-US', { maximumFractionDigits: 0 })} kilometres above the Sun’s surface (about 3.8 million miles), moving at about{' '}
             {speedKmS.toFixed(0)} kilometres a second (about 430,000 miles an hour). Those are the closest approach to the Sun, and the highest speed, of any spacecraft
-            so far. NASA reports that it has matched both records on every close approach since, most recently on 4 September 2026, its 29th close approach, and the
-            mission has been extended into 2029. It goes round the Sun about every 88 days.
+            so far. NASA reports that it has matched the record distance on every close approach since, and the record speed on seven of them up to 4 September 2026 (the 29th). The 30th,
+            on 1 December 2026, was again within 3.8 million miles; NASA’s post gives no speed for it. The mission has been extended into 2029. It goes round the Sun about every 88 days.
           </p>
+
+          <ProbeOnTheGroundFigure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <OrbitDrawing />
@@ -1030,7 +1048,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> The speed and the distance are NASA’s. What relativity says about the probe’s clock is a
+            <strong>Where the question stands (December 2026).</strong> The speed and the distance are NASA’s. What relativity says about the probe’s clock is a
             calculation, with the same formula that has been tested with clocks on the Earth and in orbit, and the status label, shown after the run, says how it stands.
           </p>
 
@@ -1064,9 +1082,15 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026.
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/blogs/parker-solar-probe/2026/12/09/nasas-parker-solar-probe-marks-30th-solar-encounter/">
+                NASA: Parker Solar Probe marks its 30th solar encounter
+              </ExternalLink>
+              : NASA’s account of the close approach of 1 December 2026 (the 30th), with its distance and what the team did.
+            </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/blogs/parker-solar-probe/2026/09/10/after-latest-swing-past-sun-nasas-parker-solar-probe-checks-in/">
                 NASA: after its latest swing past the Sun, Parker Solar Probe checks in
@@ -1080,8 +1104,8 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
               : NASA’s account of the probe matching its record speed and distance.
             </li>
             <li>
-              <ExternalLink href="https://www.nasa.gov/reference/parker-solar-probe">NASA: Parker Solar Probe</ExternalLink>: the mission in NASA’s words, with its purpose and
-              its launch in 2018.
+              <ExternalLink href="https://www.nasa.gov/reference/parker-solar-probe">NASA: Parker Solar Probe</ExternalLink>: an older page (last updated in 2023) with the mission in NASA’s
+              words, its purpose and its launch in 2018. It does not have the newest records.
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/sun/">NASA: The Sun</ExternalLink>: a plain account of the star the probe is flying to.
@@ -1089,6 +1113,10 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
             <li>
               <ExternalLink href="https://svs.gsfc.nasa.gov/5534">NASA: Parker Solar Probe, the extended mission</ExternalLink>: an animation of the probe’s orbit as NASA
               projects it through 2029, to compare with the drawing above.
+            </li>
+            <li>
+              <ExternalLink href="https://svs.gsfc.nasa.gov/12997">NASA: Parker Solar Probe Beauty Images</ExternalLink>: NASA’s own set of photographs and artists’ drawings of the probe,
+              with their credits. The photograph above comes from it.
             </li>
             <li>
               <ExternalLink href="https://www.nist.gov/news-events/news/2024/08/what-time-it-moon">NIST: What time is it on the Moon?</ExternalLink>: the national
@@ -1165,10 +1193,19 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && effectsPrediction === null && sizePrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1414,7 +1451,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
             <p style={{ fontWeight: 'bold', marginTop: 0, marginBottom: '0.5rem' }}>Results</p>
             <p style={{ fontSize: '0.875rem', marginTop: 0, marginBottom: '0.75rem' }}>
               <strong>
-                Where this stands (as of October 2026): Settled: the probe’s distance and speed (NASA’s) and the physics (the formula has been tested with clocks on the
+                Where this stands (as of December 2026): Settled: the probe’s distance and speed (NASA’s) and the physics (the formula has been tested with clocks on the
                 Earth and in orbit). A calculation: the lag of {lagDay.toFixed(0)} milliseconds a day at the closest point is worked out here from relativity, and the
                 sources read for this page do not report the mission measuring it.
               </strong>
@@ -1546,7 +1583,8 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
               rows={[
                 ['Closest approach, 24 December 2024', `6,167,590 km from the Sun’s surface, 192.22 km/s relative to the Sun, at 11:53:48 UTC`, 'Guinness World Records entry', `${(PARKER.closestApproachAltitude / 1e9).toFixed(3)} × 10⁶ km and ${(PARKER.closestApproachSpeed / 1000).toFixed(2)} km/s`],
                 ['The records matched since', 'set on 24 December 2024 and matched on 22 March, 19 June and 16 September (2025); about 3.8 million miles from the surface at 430,000 miles per hour', 'NASA, 18 December 2025', 'the same distance and speed'],
-                ['The latest pass', 'its 29th close approach, on 4 September 2026; the mission is extended into 2029', 'NASA, 10 September 2026', 'named in the introduction'],
+                ['The 29th pass', 'its 29th close approach, on 4 September 2026, again matching the record speed and distance; the mission is extended into 2029', 'NASA, 10 September 2026', 'named in the introduction'],
+                ['The latest pass', 'its 30th close approach, on 1 December 2026, within 3.8 million miles of the Sun’s surface for the ninth time; the post gives no speed for this pass', 'NASA, 9 December 2026', 'named in the introduction'],
                 ['The mission’s plan', 'the final orbits come below 10 solar radii from the Sun (24 orbits over seven years, with Venus gravity assists)', 'Fox and others, Space Science Reviews, 2016 (abstract)', `the closest point is ${solarRadii.toFixed(2)} solar radii from the Sun’s centre`],
                 ['Fastest and closest', 'closer to the Sun than any previous human-made object; the page calls the probe the fastest human-made object and quotes 244,225 mph from 2020 (NASA’s later pages give 430,000 mph)', 'NASA, Parker Solar Probe page', 'the introduction’s claim'],
               ]}
@@ -1627,8 +1665,12 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
           </PartHeader>
         )}
         {done && effectsPrediction !== null && sizePrediction !== null && (
-          <FastestSpacecraftTutor effectsPrediction={effectsPrediction} sizePrediction={sizePrediction} onExplained={() => onTutorComplete?.()} />
+          <FastestSpacecraftTutor effectsPrediction={effectsPrediction} sizePrediction={sizePrediction} onExplained={() => {
+            setExplained(true)
+            onTutorComplete?.()
+          }} />
         )}
+        {done && explained && <FastestSpacecraftFieldGuide />}
       </div>
     </div>
   )
