@@ -34,6 +34,8 @@ import {
   joulesFromErg,
 } from '../physics/catchingASupernova'
 import type { LightTravelAnswer, VisibleShareAnswer } from '../physics/catchingASupernova'
+import { PinwheelGalaxyFigure } from './CatchingASupernovaFigures'
+import { CatchingASupernovaFieldGuide } from './CatchingASupernovaFieldGuide'
 import { CatchingASupernovaTutor } from './CatchingASupernovaTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
@@ -687,6 +689,7 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
   const [travelPrediction, setTravelPrediction] = useState<LightTravelAnswer | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The controls that appear after the run.
   const [coreMassChoice, setCoreMassChoice] = useState<number>(SUPERNOVA.coreMassSolar)
   const [coreRadiusChoice, setCoreRadiusChoice] = useState<number>(SUPERNOVA.coreRadiusKm)
@@ -711,6 +714,7 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
   }, [status, stage, onComplete])
 
   function startOver() {
+    setExplained(false)
     setSharePrediction(null)
     setTravelPrediction(null)
     setStatus('idle')
@@ -845,9 +849,19 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
     <div>
       <h2>Experiment 13 — Catching a Supernova in the Act: What Exploded, and Where Did the Energy Go? (SN 2023ixf)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <div style={{ marginBottom: '1.5rem' }}>
+          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+            <strong>A star was caught dying, and astronomers had its picture from before.</strong>
+          </p>
+          <p style={paragraph}>
+            On 19 May 2023 a Japanese amateur astronomer, Kōichi Itagaki, spotted a new bright point of light in the Pinwheel Galaxy. It was a star exploding. Because that galaxy has been
+            photographed again and again, astronomers could go back through old pictures and find the star as it was before the end. In the first days, telescopes round the world showed that it
+            had been shedding gas for years. We are about to ask you two questions about the explosion, then show you what the evidence says and where it still disagrees.
+          </p>
+        </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): in May 2023 a red supergiant exploded in a galaxy called M101, and astronomers had photographed the star before it blew
+            Where this stands (as of December 2026): in May 2023 a red supergiant exploded in a galaxy called M101, and astronomers had photographed the star before it blew
             up. How heavy it was is still debated. What the evidence adds up to is shown after you press Run, so that you can guess first.
           </strong>
         </p>
@@ -931,6 +945,8 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
             just before the end.
           </p>
 
+          <PinwheelGalaxyFigure />
+
           <div style={{ marginBottom: '0.75rem' }}>
             <CollapseDrawing />
           </div>
@@ -972,7 +988,7 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
           </div>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That a red supergiant exploded in M101 in May 2023 is well established. How heavy the star was is
+            <strong>Where the question stands (December 2026).</strong> That a red supergiant exploded in M101 in May 2023 is well established. How heavy the star was is
             still contested, and why it shed so much gas in its last years is still open. Where the energy of the explosion goes is shown after the run, with each number’s source.
           </p>
           <div style={{ marginBottom: '0.75rem' }}>
@@ -1018,7 +1034,7 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers behind
             the numbers are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -1045,6 +1061,13 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
             <li>
               <ExternalLink href="https://scienceinschool.web.cern.ch/article/2011/neutrinos">CERN, Science in School: Neutrinos, an introduction</ExternalLink>: what
               neutrinos are, why they are so hard to detect, and how supernovae make them.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/universe/stars/">NASA: Star basics</ExternalLink>: a plain account of how a heavy star’s core collapses and it explodes, leaving a neutron star or a black hole
+              (updated 12 August 2026).
+            </li>
+            <li>
+              <ExternalLink href="https://esahubble.org/images/heic0602a/">ESA/Hubble: Largest ever galaxy portrait, the Pinwheel Galaxy</ExternalLink>: where the picture above comes from, with ESA/Hubble’s description of it.
             </li>
           </ul>
         </div>
@@ -1115,10 +1138,19 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && sharePrediction === null && travelPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1333,10 +1365,10 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
           <div style={{ marginTop: '2rem' }}>
             <h3 style={{ marginTop: 0 }}>The numbers behind the pictures</h3>
             <p style={{ ...paragraph, padding: '0.75rem 1rem', border: '2px solid var(--border-color, #ccc)', borderRadius: '8px', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong> <strong>Strong evidence:</strong> a red supergiant exploded in M101 in May 2023 (the star was photographed
+              <strong>Where this stands (as of December 2026).</strong> <strong>Strong evidence:</strong> a red supergiant exploded in M101 in May 2023 (the star was photographed
               before it blew up, and the first spectra showed gas it had shed). <strong>Strong evidence from theory and from one earlier supernova (SN 1987A):</strong> almost all
               of a collapse’s energy leaves as neutrinos, although none were reported from SN 2023ixf itself. <strong>Contested:</strong> how heavy the star was (estimates run from about{' '}
-              {overallLow} to about {overallHigh} solar masses). <strong>Open:</strong> why the star shed so much gas in its last years.
+              {overallLow} to about {overallHigh} solar masses). <strong>Open:</strong> why the star shed so much gas in its last years. An analysis posted in August 2026 (Aghaei Abchouyeh and others) searched LIGO data from the 2.5 days before the discovery, found no gravitational-wave signal, and read that as no black hole forming, consistent with a neutron star and with the “below about 20 Suns” that light-based estimates give. That is an interpretation, and it does not by itself weigh the star.
             </p>
             <div style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem' }}>
@@ -1678,8 +1710,12 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
         )}
         {/* The tutor, after the results: observe, compare with the predictions, a conceptual question, then the explanation. */}
         {done && sharePrediction !== null && travelPrediction !== null && (
-          <CatchingASupernovaTutor sharePrediction={sharePrediction} travelPrediction={travelPrediction} onExplained={onTutorComplete} />
+          <CatchingASupernovaTutor sharePrediction={sharePrediction} travelPrediction={travelPrediction} onExplained={() => {
+            setExplained(true)
+            onTutorComplete?.()
+          }} />
         )}
+        {done && explained && <CatchingASupernovaFieldGuide />}
       </div>
     </div>
   )
