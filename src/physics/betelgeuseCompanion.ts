@@ -54,6 +54,17 @@ export const COMPANION = {
   greatestElongations: ['2024 Dec 6', '2027 Nov 26', '2030 Nov 15', '2033 Nov 4'] as const,
 }
 
+// The published claims about the companion's mass, in solar masses (added 2026-12-10 for the second-pass wording; nothing above or below changes). Goldberg and others
+// 2024: M sin i of 1.17 (a minimum, from the star's wobble). Howell and others 2025: about 1.6, between 1.4 and 2.0 (a 10-million-year isochrone). Goldberg and others
+// 2025: masses above about 1.5 excluded (far-ultraviolet Hubble spectra). ESO, 28 July 2026 (Montargès and others, VLT/SPHERE): "around two to three" (the release;
+// the paper was not read).
+export const COMPANION_MASS_CLAIMS = {
+  goldberg2024MSini: 1.17,
+  howell2025: { likeliest: 1.6, range: [1.4, 2.0] as const },
+  goldberg2025UpperLimit: 1.5,
+  eso2026: { range: [2, 3] as const },
+}
+
 function requirePositive(value: number, what: string): void {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${what} must be positive`)
 }

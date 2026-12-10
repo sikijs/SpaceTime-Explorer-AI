@@ -38,8 +38,7 @@ import {
   sigmaForChance,
   sizeAnswer,
   SOLAR_RADII_PER_AU,
-  widthAU,
-} from './betelgeuseCompanion'
+  widthAU, COMPANION_MASS_CLAIMS } from './betelgeuseCompanion'
 
 // Tests for Cosmic Horizons Experiment 12 (docs/experiments/cosmic-horizons/12-betelgeuse-and-its-companion.md, "Required Physics Tests").
 // The expected values are worked out by hand, so a wrong formula in the module cannot make a test pass. One milliarcsecond at one parsec is 0.001 astronomical units, so a
@@ -451,5 +450,19 @@ describe('Betelgeuse: the guess marks', () => {
       expect(guessSigma('1 in 3.5 million')).toBeCloseTo(5, 2)
       expect(Math.abs(guessSigma('1 in 15') - COMPANION.reportedSigma)).toBeLessThan(0.01)
     })
+  })
+})
+
+describe('the published claims about the companion\'s mass (second pass, 2026-12-10)', () => {
+  it('keeps Howell and others\' likeliest mass equal to the page\'s default and inside the mass choices', () => {
+    expect(COMPANION_MASS_CLAIMS.howell2025.likeliest).toBe(COMPANION.massSolar)
+    expect(COMPANION_MASS_CLAIMS.howell2025.range).toEqual([COMPANION.massChoicesSolar[1], COMPANION.massChoicesSolar[3]])
+    expect(COMPANION_MASS_CLAIMS.goldberg2024MSini).toBe(COMPANION.massChoicesSolar[0])
+  })
+  it('puts ESO\'s two to three solar masses above the ultraviolet limit of about 1.5, and above the largest mass choice for the controls', () => {
+    const [low, high] = COMPANION_MASS_CLAIMS.eso2026.range
+    expect(low).toBeGreaterThan(COMPANION_MASS_CLAIMS.goldberg2025UpperLimit)
+    expect(low).toBeGreaterThan(COMPANION_MASS_CLAIMS.howell2025.likeliest)
+    expect(high).toBeGreaterThan(Math.max(...COMPANION.massChoicesSolar))
   })
 })
