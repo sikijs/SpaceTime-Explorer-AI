@@ -1,0 +1,42 @@
+# Re-audit gap report: Cosmic Horizons Experiment 11 (The fastest spacecraft)
+Date: 2026-12-10 | Specification: `docs/experiments/cosmic-horizons/11-the-fastest-spacecraft.md` | Components: `src/components/FastestSpacecraftExperiment.tsx` (1635 lines), `FastestSpacecraftTutor.tsx` (245 lines) | Physics module: `src/physics/fastestSpacecraft.ts` (+ `.test.ts`, 305 lines) | Status: read-only, nothing changed, no tests run
+
+## Why a second audit
+Experiment 11 was audited on 2026-11-02 and 2026-11-03 (`11-gap-report.md`, `11-draft-wording.md`; commits `8a02c63`, `f450753`) and met Rules A to E as they stood. The owner set further rules after that: Start over always visible and the lock note (2026-11-07), links and words (2026-11-07), Gravity 7 as the standard (2026-11-28) and exciting introductions (2026-12-06). This report checks the page against those. It follows the re-audits of Experiments 1 to 10.
+
+## Gaps
+| # | Rule (date set) | Result | Evidence |
+|---|---|---|---|
+| 1 | Start over always visible, disabled until there is something to clear (a chosen guess or a run) and while a run plays (2026-11-07) | **Not met.** The button renders only after the first Run (`hasRun`), and is not disabled while the run plays. | `FastestSpacecraftExperiment.tsx:1168`-`1172` |
+| 2 | Locked-prediction note (2026-11-07) | **Partly met.** The answer buttons are disabled after Run (`disabled={hasRun}`, `:1149`), but the page only says "Your predictions are recorded and not marked here" and never that they are locked until Start over. | `:1185`, `:1149` |
+| 3 | Introduction hooks and excites the learner (2026-12-06) | **Not met.** It opens with a status line ("Where this stands (as of October 2026)...") and then "The question. A spacecraft flies closer to the Sun, and faster, than any other...". Clear, not a hook. The topic has natural ones: a machine built to fly through the Sun's outer atmosphere at about 190 km a second, and the earlier question of Experiment 10, whose answer here turns out to be the opposite sign for a different reason. A hook must not give the sign or size of the lag (Predictions 1 and 2, §12). | `:946`-`:962` |
+| 4 | Gravity 7 standard: credited public images, per-picture captions, a generous link list, a field guide after the tutor (2026-11-28) | **Not met.** No photographs (no `public/images/cosmic-horizons-11` folder) and no field guide (there is no `FastestSpacecraftFieldGuide.tsx`; Experiments 9 and 10 have one). Links before the run: six (four NASA pages, a NASA animation, NIST); after the results: one (Fox and others 2016, Space Science Reviews). Per-picture captions and "Where the real picture comes from" lines exist from the first audit (Drawing, Pictures 1 to 3, Drawing A) and are not re-read here. | `:1066`-`:1099`, `:1611`-`:1620` |
+| 5 | Parts 2 to 4 appear after the first Run (2026-11-07) | **Met.** Parts 2 and 3 are gated on `done`, which is the end of the first run (`:1405`); the tutor sits in Part 4 (`:1625`). Part 2's gate was not read line by line. | `:1348`, `:1405`, `:1625` |
+| 6 | Links and Words above Part 1 (2026-11-07) | **Met.** The "Want to know more?" list and the collapsed "Words and formulas" panel (`ReferencePanel`) sit above Part 1. The mission paper waits until after the results (`:1611`) because it states the answer (§12). | `:1067`, `:1101` |
+| 7 | "As of" dates | **Stale.** "As of October 2026" appears in the status line, the links line and the Results status label. | `:948`, `:1067`, `:1417` |
+| 8 | Predictions (Rule A, 2026-10-24 and the audit of 2026-11-03) | **Met as built** (white YOUR GUESS marks on Pictures 1 and 3, "Where the real picture comes from" under each, the tutor marks both guesses in its explanation). Not re-read this time. | `:1232`, `:1264`, `:1320`, `:1340`; `FastestSpacecraftTutor.tsx:119`-`121` |
+| 9 | Reading the results (Rule B) | **Met as built**: a check-up of the closest-approach numbers against NASA's words, four tables, "What this table tells us" notes, Table 4 following the controls, predictions beside the results. Not re-read. | `:1405`-`:1440` |
+
+## Other findings
+- **This experiment is time-sensitive.** The page's status rests on claims about the world as of October 2026: the 29th close approach on 4 September 2026, the records matched on every pass since 24 December 2024, the mission extended into 2029, and that no source read reports the probe's clock being compared with one on the Earth. By arithmetic alone (4 September 2026 plus about 88 days is about 1 December 2026), a 30th close approach should have happened a few days before today. That is an inference, not a source; the re-check should fetch NASA's mission pages and say what was reported. A newer NASA post would also change the "most recent" date and the count.
+- **The status label** ("Settled" for distance, speed and the formula; "A calculation" for the lag) is the sentence most likely to need a change if a measurement or a paper on the probe's clock has appeared. The owner decides the wording.
+- **Open source items recorded in the specification:** the Sun's radius (695,700 km) and the 88-day period were "not yet source-checked" at build (`11-the-fastest-spacecraft.md:177`). The first-pass sources were read "through fetch summaries; no mission paper was read in full". The re-check should read them whole, as was done for Experiment 10, and say whether any figure changes.
+- **Links not re-fetched.** None of the page's links was fetched this time. The two NASA blog pages and the SVS animation (which shows NASA's projection "through 2029") are the most likely to have changed or been superseded.
+- **No §29 rule 3(c) rows** appear in the specification for the ideas the introduction explains (for example the AU, the orbit's shape and period, "tiny differences as powers of ten"). The re-check should search again and record each as "found" or "no plain official page found". NIST's lunar-time page is already linked for clocks in different places and is the nearest plain official page for the clock effect itself.
+- **Image candidates (none fetched, so no licence known):** NASA's Parker Solar Probe photographs and artist's impressions (NASA/Johns Hopkins APL; NASA media is usually not copyrighted, to be confirmed on each page), NASA's heat-shield and close-approach images, NASA SVS visualisations. No existing image in `public/images/` fits.
+- **Overlap with other experiments.** Gravity 2 and 9, Cosmic Horizons 9 and 10 (clocks, height, the Moon) come before; the field guide should point to them, not repeat them. Experiment 12 (Betelgeuse) follows. Experiment 10's "What's next" line points here and was written to this page's question; it should be re-read after any change.
+- **§12 check on the title and recap.** The title ("The Fastest Spacecraft: How Much Does Its Clock Lag?") says "lag", so it already gives the sign of the answer to Prediction 1's "slow / speed up" part. It was approved in the first audit and is the owner's to keep or change; flagged here so it is a decision and not an oversight.
+
+## Smaller points, not re-verified
+- The worked numbers in the picture captions, the four tables and the "Words and formulas" entries (the lag per day at the closest point, the orbit-average figures, the 35 microsecond, millisecond and second answer choices).
+- The tutor in full, including whether its observe and compare prompts name the white YOUR GUESS marks (the lines at `FastestSpacecraftTutor.tsx:119`-`121` suggest they do).
+- The Part 2 gate and Drawing A.
+
+## Decisions for the owner
+1. **Scope.** Items 1 and 2 first as one small step (Start over always visible and the lock note); items 3, 4 and 7 later as separate steps, each with wording drafted and approved first. (Recommended, as for Experiments 1 to 10.)
+2. **Source re-check** (read-only) before any wording: any NASA post since 4 September 2026 (the probable 30th close approach), the mission-extension and record claims, the Sun's radius and the 88-day period, any report of the probe's clock being compared or corrected, the Fox and others paper read whole, plain pages for the ideas above (§29 rule 3(c)), and image candidates with licences for the hook. (Recommended.)
+3. **The title's word "lag"** (see Other findings): keep or change?
+4. **Save this report:** done (this file). Nothing is committed.
+
+## Not checked
+The page in a browser, the tutor in full, the picture captions, the tables' numbers, narrow widths, other browsers, keyboard use, the test suite, and every link.
