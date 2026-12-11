@@ -123,26 +123,29 @@ describe('climbing', () => {
 
 describe('the real event (test 5)', () => {
   it('holds the published values', () => {
-    expect(GW231123.masses[0]).toEqual({ value: 137, plus: 22, minus: 17 })
-    expect(GW231123.masses[1]).toEqual({ value: 103, plus: 20, minus: 52 })
+    expect(GW231123.masses[0]).toEqual({ value: 137, plus: 23, minus: 18 })
+    expect(GW231123.masses[1]).toEqual({ value: 101, plus: 22, minus: 50 })
     expect(GW231123.spins[0].value).toBe(0.9)
     expect(GW231123.spins[1].value).toBe(0.8)
-    expect(GW231123.redshift.value).toBe(0.39)
+    expect(GW231123.redshift.value).toBe(0.4)
+    expect(GW231123.heavierInGapPercent).toBe(28)
+    expect(GW231123.signalToNoise).toBe(20.7)
+    expect(GW231123.finalBestFitSolar).toBe(222)
     expect(GW231123.lighterInGapPercent).toBe(83)
     expect(GW231123.totalRangeSolar).toEqual([190, 265])
-    expect(GW231123.finalRangeSolar).toEqual([182, 251])
+    expect(GW231123.finalRangeSolar).toEqual([180, 250])
   })
 
-  it('the two masses sum to 240, inside the published total range', () => {
+  it('the two masses sum to 238, inside the published total range', () => {
     const c = mergerCheckUp()
-    expect(realTotalSolar()).toBe(240)
-    expect(c.totalSolar).toBe(240)
+    expect(realTotalSolar()).toBe(238)
+    expect(c.totalSolar).toBe(238)
     expect(c.totalInRange).toBe(true)
   })
 
-  it('the arithmetic on the real masses gives 228, inside the published final range', () => {
+  it('the arithmetic on the real masses gives 226.1, inside the published final range', () => {
     const c = mergerCheckUp()
-    expect(mergedRealSolar()).toBeCloseTo(228, 6)
+    expect(mergedRealSolar()).toBeCloseTo(226.1, 6)
     expect(c.mergedInRange).toBe(true)
   })
 
@@ -150,10 +153,10 @@ describe('the real event (test 5)', () => {
     expect(mergedRealSolar(0.25)).toBeLessThan(GW231123.finalRangeSolar[0])
   })
 
-  it('the rough subtraction of best fits gives 15 Suns, 6.25 percent of 240', () => {
+  it('the rough subtraction of best fits gives 16 Suns, 6.72 percent of 238', () => {
     const c = mergerCheckUp()
-    expect(c.impliedRadiatedSolar).toBe(15)
-    expect(c.impliedRadiatedShare).toBeCloseTo(0.0625, 9)
+    expect(c.impliedRadiatedSolar).toBe(16)
+    expect(c.impliedRadiatedShare).toBeCloseTo(16 / 238, 9)
   })
 })
 
@@ -166,12 +169,12 @@ describe('the spins (test 6)', () => {
     expect(g.measured).toEqual([0.9, 0.8])
   })
 
-  it('the measured ranges run 0.71 to 1.0 and 0.29 to 1.0, and never pass 1', () => {
+  it('the measured ranges run 0.71 to 1.0 and 0.28 to 1.0, and never pass 1', () => {
     const a = spinRange(0)
     const b = spinRange(1)
     expect(a[0]).toBeCloseTo(0.71, 9)
     expect(a[1]).toBe(1)
-    expect(b[0]).toBeCloseTo(0.29, 9)
+    expect(b[0]).toBeCloseTo(0.28, 9)
     expect(b[1]).toBe(1)
   })
 })
@@ -279,7 +282,7 @@ describe('the pictures', () => {
     const s = spinScale()
     expect(s.simple).toBe(0.686)
     expect(s.measured.map((m) => m.value)).toEqual([0.9, 0.8])
-    expect(s.measured[1].low).toBeCloseTo(0.29, 9)
+    expect(s.measured[1].low).toBeCloseTo(0.28, 9)
   })
 })
 
@@ -291,7 +294,7 @@ describe('Picture 2: the spins', () => {
     expect(p.rows.map((r) => r.value)).toEqual([0.9, 0.8])
     expect(p.rows[0].low).toBeCloseTo(0.71, 9)
     expect(p.rows[0].high).toBe(1)
-    expect(p.rows[1].low).toBeCloseTo(0.29, 9)
+    expect(p.rows[1].low).toBeCloseTo(0.28, 9)
     expect(p.rows[0].gapFromSimple).toBeCloseTo(0.214, 9)
     expect(p.rows[1].gapFromSimple).toBeCloseTo(0.114, 9)
   })
@@ -368,7 +371,7 @@ describe('Drawing A: the learner’s climb', () => {
     const p = trialPicture(40, 1)
     expect(p.gapPositions.low).toBeCloseTo(logPosition(60), 9)
     expect(p.gapPositions.high).toBeCloseTo(logPosition(130), 9)
-    expect(p.realTicks.map((t) => t.massSolar)).toEqual([103, 137, 225])
+    expect(p.realTicks.map((t) => t.massSolar)).toEqual([101, 137, 222])
     expect(p.realTicks[0].position).toBeLessThan(p.realTicks[1].position)
     expect(p.realTicks[1].position).toBeLessThan(p.realTicks[2].position)
   })
@@ -393,11 +396,11 @@ describe('Drawing A: the learner’s climb', () => {
 
 describe('Part 3: the results', () => {
   it('places each mass against the theory band and the measured lower edge', () => {
-    const lighter = gapPosition(103)
+    const lighter = gapPosition(101)
     expect(lighter.zone).toBe('in')
     expect(lighter.aboveBandSolar).toBeNull()
     expect(lighter.belowBandSolar).toBeNull()
-    expect(lighter.overMeasuredEdgeSolar).toBe(59)
+    expect(lighter.overMeasuredEdgeSolar).toBe(57)
     const heavier = gapPosition(137)
     expect(heavier.zone).toBe('above')
     expect(heavier.aboveBandSolar).toBe(7)
@@ -405,26 +408,26 @@ describe('Part 3: the results', () => {
     expect(gapPosition(40).overMeasuredEdgeSolar).toBe(-4)
   })
 
-  it('says whether a range overlaps the band: the heavier 120 to 159 and the lighter 51 to 123 do, the final 182 to 251 does not', () => {
-    expect(rangeOverlapsGap(120, 159)).toBe(true)
+  it('says whether a range overlaps the band: the heavier 119 to 160 and the lighter 51 to 123 do, the final 180 to 250 does not', () => {
+    expect(rangeOverlapsGap(119, 160)).toBe(true)
     expect(rangeOverlapsGap(51, 123)).toBe(true)
-    expect(rangeOverlapsGap(182, 251)).toBe(false)
+    expect(rangeOverlapsGap(180, 250)).toBe(false)
     expect(rangeOverlapsGap(10, 59.9)).toBe(false)
     expect(rangeOverlapsGap(10, 60)).toBe(true)
   })
 
   it('the three real black holes, in rows', () => {
     const rows = massGapRows()
-    expect(rows.map((r) => r.massSolar)).toEqual([137, 103, 225])
+    expect(rows.map((r) => r.massSolar)).toEqual([137, 101, 222])
     expect(rows.map((r) => r.position.zone)).toEqual(['above', 'in', 'above'])
     expect(rows.map((r) => r.rangeOverlapsBand)).toEqual([true, true, false])
   })
 
-  it('compares the assumed 5 percent with the 6.25 percent from the best estimates: 1.25 points apart', () => {
+  it('compares the assumed 5 percent with the 6.72 percent from the best estimates: 1.72 points apart', () => {
     const c = shareComparison()
     expect(c.assumedPercent).toBeCloseTo(5, 9)
-    expect(c.impliedPercent).toBeCloseTo(6.25, 9)
-    expect(c.differencePoints).toBeCloseTo(1.25, 9)
+    expect(c.impliedPercent).toBeCloseTo((16 / 238) * 100, 9)
+    expect(c.differencePoints).toBeCloseTo((16 / 238) * 100 - 5, 9)
   })
 
   it('for the four starting masses of Part 2, the first merged black hole is in the same zone at the implied share as at the assumed one', () => {

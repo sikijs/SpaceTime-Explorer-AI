@@ -161,8 +161,8 @@ describe('frontier recap: the figures the specification quotes, each read from t
     expect(figureOf(19).value).toBeCloseTo(251.7, 1)
   })
 
-  it('Experiment 20: the final black hole’s best-fit mass is 225 Suns', () => {
-    expect(figureOf(20).value).toBe(225)
+  it('Experiment 20: the final black hole’s best-fit mass is 222 Suns', () => {
+    expect(figureOf(20).value).toBe(222)
   })
 
   it('Experiment 21: M87*’s measured ring is 42 µas', () => {

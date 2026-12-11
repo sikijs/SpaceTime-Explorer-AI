@@ -16,32 +16,36 @@ export interface Ranged {
 }
 
 export const GW231123 = {
-  // Source-frame masses in Suns, with 90% ranges (a search summary of arXiv:2507.08219's abstract; LIGO's summary says "approximately 137 and 103").
+  // Source-frame masses in Suns, with 90% ranges: Table 2 of the published version (version 3, 10 November 2025; ApJL 993, L25), read as raw text on 2026-12-11.
+  // Version 1 had 137 (+22, -17) and 103 (+20, -52), and the page used those until the re-audit of 2026-12-11. LIGO's summary still says "approximately 137 and 103".
   masses: [
-    { value: 137, plus: 22, minus: 17 },
-    { value: 103, plus: 20, minus: 52 },
+    { value: 137, plus: 23, minus: 18 },
+    { value: 101, plus: 22, minus: 50 },
   ] as const satisfies readonly Ranged[],
-  // LIGO's science summary: the total is "likely between 190 and 265", the final mass "likely between 182 and 251"; LIGO's detection page: "more than 225".
+  // The paper's title: the total mass is 190 to 265 Suns. The final mass is 222 (+28, -42) in version 3, so 180 to 250 (version 1: 225, 182 to 251, which is still LIGO's summary).
   totalRangeSolar: [190, 265] as const,
-  finalRangeSolar: [182, 251] as const,
-  finalBestFitSolar: 225,
+  finalRangeSolar: [180, 250] as const,
+  finalBestFitSolar: 222,
   // The spins (the same summary); the upper ends stop at 1.0.
   spins: [
     { value: 0.9, plus: 0.1, minus: 0.19 },
-    { value: 0.8, plus: 0.2, minus: 0.51 },
+    { value: 0.8, plus: 0.2, minus: 0.52 },
   ] as const satisfies readonly Ranged[],
-  // LIGO's science summary: the lighter black hole has an 83 percent chance of lying in the gap.
+  // The paper (all versions) for the putative gap of 60 to 130 Suns: the lighter black hole has an 83 percent chance of lying in the gap; the heavier one 28 percent (26 in
+  // version 1), and 72 percent of lying above it.
   lighterInGapPercent: 83,
-  redshift: { value: 0.39, plus: 0.27, minus: 0.24 } as Ranged,
-  // Not shown on the page until read at the paper (specification, open item a).
+  heavierInGapPercent: 28,
+  redshift: { value: 0.4, plus: 0.27, minus: 0.25 } as Ranged,
+  // The luminosity distance is 2.2 (+1.9, -1.5) gigaparsecs in the paper; this range is the abstract's.
   luminosityDistanceGpcRange: [0.7, 4.1] as const,
-  signalToNoise: 22.5,
+  signalToNoise: 20.7,
   detected: '23 November 2023',
   announced: '14 July 2025',
 }
 
-// The mass gap, in Suns. Theory (LIGO's summary): "approximately 60 and 130". The edge LIGO's 2025 catalogue analysis measured (through search
-// summaries): about 44, +5, -4. Both are held; the page says which is which.
+// The mass gap, in Suns. Theory (LIGO's summary and the discovery paper): "approximately 60 and 130". The lower edge measured from the black holes of the fourth catalogue
+// (GWTC-4) by an outside analysis, Tong, Fishbach and Thrane, Nature, 1 April 2026 (arXiv:2509.04151): about 44, +5, -4. It is NOT from LIGO's own catalogue paper, which says the
+// gap is predicted to begin at about 45 to 50. Both edges are held; the page says which is which.
 export const GAP_THEORY_SOLAR = { low: 60, high: 130 } as const
 export const GAP_MEASURED_LOW_SOLAR: Ranged = { value: 44, plus: 5, minus: 4 }
 
@@ -49,7 +53,8 @@ export const GAP_MEASURED_LOW_SOLAR: Ranged = { value: 44, plus: 5, minus: 4 }
 // share for GW231123 is not read (specification, open item b).
 export const RADIATED_SHARE = 0.05
 
-// The remnant spin of two equal, non-spinning black holes: about 0.686 (numerical relativity, from a search summary; not read at a paper).
+// The remnant spin of two equal, non-spinning black holes: 0.68646 +/- 0.00004, with 4.84 percent of the mass radiated (numerical relativity: Scheel et al., arXiv:0810.1767,
+// Phys. Rev. D 79, 024003, read as raw text on 2026-12-11). The specification had cited gr-qc/0701164, which is about recoil kicks and does not contain it.
 export const SIMPLE_MERGER_SPIN = 0.686
 
 // ---- The learner's trial choices ----
@@ -495,7 +500,7 @@ export interface ShareComparison {
   differencePoints: number
 }
 
-// The assumed share against the rough subtraction of GW231123's best estimates (240 before, about 225 after).
+// The assumed share against the rough subtraction of GW231123's best estimates (236 before, about 222 after, the paper's version 3).
 export function shareComparison(): ShareComparison {
   const c = mergerCheckUp()
   const assumed = RADIATED_SHARE * 100
@@ -505,7 +510,8 @@ export function shareComparison(): ShareComparison {
 
 // The published figures behind the proposed explanations, held as data (read 2026-10-26 through abstracts and search summaries, no paper in full).
 export const ORIGIN_FIGURES = {
-  // arXiv:2510.14363's abstract: "possible (p about 5 percent)" that a binary with spins like these forms in a cluster by hierarchical assembly.
+  // arXiv:2510.14363: "possible (p about 5 percent)" that a binary with spins like these forms in a cluster by hierarchical assembly. This holds for one waveform model (NRSur);
+  // with the other (XO4a) the paper finds p much less than 1 percent.
   hierarchicalClusterChancePercent: 5,
   // A search summary of papers on hierarchical assembly: successive mergers of about 6 and about 4 first-generation black holes behind the two.
   firstGenerationCounts: [6, 4] as const,
@@ -515,6 +521,12 @@ export const ORIGIN_FIGURES = {
   lensedTotalRangeSolar: [100, 180] as const,
   // arXiv:2512.17550: two overlapping signals favoured over one, with Bayes factors of about 100 to 10,000.
   overlappingBayesFactorRange: [100, 10_000] as const,
+  // Read as raw text on 2026-12-11: arXiv:2510.14363's body gives p much less than 1 percent with the other waveform model (XO4a), against about 5 percent with NRSur.
+  hierarchicalOtherModelBelowPercent: 1,
+  // arXiv:2611.31389 (23 November 2026, not yet published): lensing at 3.96 sigma, "compelling but insufficient for a definitive claim"; arXiv:2512.16916 (the DINGO-lensing analysis):
+  // significance "below 4 sigma", the event "cannot be claimed as lensed".
+  lensingLaterSigma: 3.96,
+  lensingDingoBelowSigma: 4,
 }
 
 // ---- Part 4: the tutor ----
