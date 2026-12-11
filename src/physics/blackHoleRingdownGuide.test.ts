@@ -62,7 +62,7 @@ describe('Cosmic Horizons 18 (specification 19) field guide: published figures',
 describe('Cosmic Horizons 18 (specification 19) field guide: the timeline', () => {
   it('is in date order, every row naming a source and how it was read', () => {
     const keys = RINGDOWN_TIMELINE.map((e) => e.sortKey)
-    expect(keys.slice(0, 7)).toEqual([...keys.slice(0, 7)].sort())
+    expect(keys).toEqual([...keys].sort())
     RINGDOWN_TIMELINE.forEach((e) => {
       expect(e.source.length).toBeGreaterThan(0)
       expect(e.readHow.length).toBeGreaterThan(0)
@@ -71,6 +71,6 @@ describe('Cosmic Horizons 18 (specification 19) field guide: the timeline', () =
   it('states the revision from 82.5 to 86.2 and the unread published text', () => {
     const all = RINGDOWN_TIMELINE.map((e) => e.what).join(' ')
     expect(all).toContain('82.5 to 86.2')
-    expect(all).toContain('published text was not read')
+    expect(all).toContain('full published text was not read')
   })
 })

@@ -281,7 +281,7 @@ export function BlackHoleRingdownFieldGuide() {
           <li>The second tone is only {c.secondToneSigma} sigma at {c.secondToneStartTM} light-crossing times, and a paper from 19 November 2026 questions what it is.</li>
           <li>The {c.secondToneLaterPercent} percent figure comes from one method and its own choices, not a sigma.</li>
           <li>This page’s formula is a fit with a small error of its own ({c.fitMaxErrorPitchPercent} and {c.fitMaxErrorQualityPercent} percent at most).</li>
-          <li>The published text of the LIGO paper and of the 2026 re-analysis was not read; the arXiv text was. The November paper and the October analysis were read only as abstracts.</li>
+          <li>The full published text of the LIGO paper (only its abstract page at the journal) and of the 2026 re-analysis was not read; the arXiv text of both was. The November paper and the October analysis were read only as abstracts.</li>
         </ul>
         <p style={paragraph}>
           <strong>What would settle it, as questions.</strong> Will another loud event give the same match? Will a model of the second tone that includes the infalling matter agree with the free-ringing model? Will a better measurement of the second tone appear?

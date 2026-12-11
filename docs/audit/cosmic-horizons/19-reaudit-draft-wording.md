@@ -62,6 +62,6 @@ For the introduction I have not found a bell or struck-glass photograph; I can s
 1. **Hook** wording (section 1). 2. **Status wording** (sections 3 and 4), including whether to mention the 19 November paper and "3.5 sigma". 3. **Link list** (section 6), including the 19 November paper. 4. **Pictures** (section 7): approve the three candidates, with me viewing each before it is built. 5. **Field guide** sections (section 8). Say "all defaults" to take everything as drafted. Nothing will be built, and nothing committed, until you approve.
 
 ## 10. What changed while building (owner approved "all defaults", then "add the artist's picture in the intro")
-- The artist's picture moved from the field guide to the introduction, under the hook, with a caption of our own (labelled imagined); the guide keeps the overtone plot, so it has **seven** sections (the "Picture" section replaced "Pictures"), not eight.
+- The artist's picture moved from the field guide to the introduction, under the hook, with a caption of our own (labelled imagined); the guide keeps the overtone plot, so it has **eight** sections, as drafted (the "Picture" section replaced "Pictures"; the draft's 8 was kept).
 - The merger-simulation still was **dropped**: LIGO offers a video only and no still was viewed.
 - The 3.5 sigma figure is used and defined (a measure of how far a result is from "nothing there").

@@ -1,6 +1,6 @@
 // Cosmic Horizons, Experiment 19 in the specification's numbering (the learner's 18), re-audit (2026-12-11): the data for the field guide shown after the tutor's explanation.
 // Draft wording: docs/audit/cosmic-horizons/19-reaudit-draft-wording.md (owner's "all defaults", 2026-12-11). No new physics: the picker's rows are blackHoleRingdown.ts's own
-// ringing() for three masses at GW250114's spin; the published figures and the timeline are written down here with the source and how it was read. Sources read on 2026-12-11:
+// ringing() for three masses at GW250114's spin; the published figures and the timeline are written down here with the source and how it was read. Sources read on 2026-12-11 (the PRL abstract page in a browser, the same day):
 // arXiv:2509.08099 and arXiv:2605.03576 (both versions) as raw HTML; Berti, Cardoso and Will's Table 8 as raw HTML; LIGO Caltech's news release as raw page text; the later
 // 2026 papers as abstracts only (see docs/audit/cosmic-horizons/19-reaudit-source-recheck.md).
 
@@ -81,8 +81,8 @@ export const RINGDOWN_TIMELINE: readonly RingdownTimelineEntry[] = [
   { sortKey: '2006', when: '2006', what: 'Berti, Cardoso and Will publish the fit this page uses for the pitch and the fade (Table 8).', source: 'gr-qc/0512160', readHow: 'table (raw)' },
   { sortKey: '2025-01-14', when: '14 January 2025', what: 'GW250114 is recorded.', source: 'the LIGO, Virgo and KAGRA papers; LIGO', readHow: 'paper (raw)' },
   { sortKey: '2025-09-09', when: '9 and 10 September 2025', what: 'The spectroscopy paper is posted, and LIGO, Caltech and others announce that two distinct tones were picked out of the ringdown.', source: 'arXiv:2509.08099; LIGO Caltech news', readHow: 'paper (raw); page (raw)' },
+  { sortKey: '2026-01-29', when: '29 January 2026', what: 'The spectroscopy paper is published in Physical Review Letters 136, 041403 (open access, an Editors’ Suggestion, featured in Physics). Only its abstract page was read; the full published text was not read.', source: 'the journal’s abstract page', readHow: 'page (raw, in a browser)' },
   { sortKey: '2026-05-05', when: '5 May 2026', what: 'An independent re-analysis of the ringing (orthonormal modes) is posted; revised on 28 August 2026, when the earlier figure changes from 82.5 to 86.2 percent, and published in Physical Review D.', source: 'arXiv:2605.03576, both versions', readHow: 'full text (raw)' },
   { sortKey: '2026-10-07', when: '7 October 2026', what: 'A second independent analysis (RingCWB) finds the main tone consistent with the prediction.', source: 'arXiv:2610.09503', readHow: 'abstract' },
   { sortKey: '2026-11-19', when: '19 November 2026', what: 'A paper argues that a second tone fitted very near the peak may not be a free ringing at all, because the falling-in matter drives the space outside.', source: 'arXiv:2611.26591', readHow: 'abstract' },
-  { sortKey: '2026-pub', when: '2026', what: 'The spectroscopy paper is published in Physical Review Letters 136, 041403. Its published text was not read.', source: 'Inspire record', readHow: 'record only (the journal page refused)' },
 ]
