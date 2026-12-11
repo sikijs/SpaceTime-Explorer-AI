@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { HORIZON_CHOICES, SIZE_CHOICES, massRatio, distanceRatio, pictureOne, pictureTwo, horizonGuessMarker, ratioRulerPosition, sizeGuessMarker, RATIO_RULER_MIN, RATIO_RULER_MAX, TRIAL_MASS_CHOICES_SOLAR, TRIAL_DISTANCE_CHOICES_PC, TRIAL_RULER_MIN_MICROARCSEC, TRIAL_RULER_MAX_MICROARCSEC, trialPicture, trialRulerPosition, checkUpRows, readingOf, ratioRow, fromMassRows, rangeRows, predictionsBeside } from '../physics/blackHoleShadow'
+import { HORIZON_CHOICES, SIZE_CHOICES, massRatio, distanceRatio, pictureOne, pictureTwo, horizonGuessMarker, ratioRulerPosition, sizeGuessMarker, RATIO_RULER_MIN, RATIO_RULER_MAX, TRIAL_MASS_CHOICES_SOLAR, TRIAL_DISTANCE_CHOICES_PC, TRIAL_RULER_MIN_MICROARCSEC, TRIAL_RULER_MAX_MICROARCSEC, trialPicture, trialRulerPosition, checkUpRows, readingOf, ratioRow, fromMassRows, rangeRows, predictionsBeside, sgrAShadowAgainstEht, SGR_A_EHT_SHADOW, roughResolutionMicroarcsec, EHT_WAVELENGTH_METRES, EHT_LONGEST_BASELINE_M87_KM } from '../physics/blackHoleShadow'
 import type { HorizonChoice, SizeChoiceId } from '../physics/blackHoleShadow'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BlackHoleShadowTutor } from './BlackHoleShadowTutor'
+import { BlackHoleShadowFieldGuide } from './BlackHoleShadowFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -105,6 +106,9 @@ function massPhrase(m: number): string {
 }
 function distancePhrase(pc: number): string {
   return pc >= 1e6 ? `${pc / 1e6} Mpc` : `${pc / 1e3} kpc`
+}
+function n0(x: number): string {
+  return x.toFixed(0)
 }
 function n1(x: number): string {
   return x.toFixed(1)
@@ -457,6 +461,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
   const [sizeGuess, setSizeGuess] = useState<SizeChoiceId | null>(null)
   const [horizonGuess, setHorizonGuess] = useState<HorizonChoice | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
+  const [explained, setExplained] = useState(false)
   const [stage, setStage] = useState(0)
   const [trialMass, setTrialMass] = useState<number>(TRIAL_MASS_CHOICES_SOLAR[0])
   const [trialDistance, setTrialDistance] = useState<number>(TRIAL_DISTANCE_CHOICES_PC[0])
@@ -484,6 +489,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
     setTrialDistance(TRIAL_DISTANCE_CHOICES_PC[0])
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -494,6 +500,8 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
   const pic2 = pictureTwo()
   const trial = trialPicture(trialMass, trialDistance)
   const checkUp = checkUpRows()
+  const sgrEht = sgrAShadowAgainstEht()
+  const sgrEhtReading = readingOf(sgrEht)
   const ratios = ratioRow()
   const fromMass = fromMassRows()
   const ranges = rangeRows()
@@ -502,13 +510,42 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
     <div>
       <h2>Experiment 20 — Can We Photograph a Black Hole’s Shadow? (Event Horizon Telescope)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): there is strong evidence that the Event Horizon Telescope has imaged the glowing rings around two black holes, one in the galaxy M87 and one at
-            the centre of our own Milky Way, and that the sizes of those rings are close to what general relativity gives for the black holes’ masses. How closely they match, and so how tightly this tests gravity, is still open,
-            because the masses and the link between a ring and a shadow carry their own uncertainty. The numbers, and where each comes from, are shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
+          <strong>You cannot photograph a black hole, but in 2019 astronomers photographed what it does to the glow around it.</strong> The picture is a bright ring of glowing gas round a dark patch. It was
+          taken by a telescope as wide as the Earth, of a black hole 55 million light-years away. In 2022 the same team did it again for the black hole at the centre of our own galaxy. This experiment asks two
+          things: how big should such a dark patch look in our sky, and does the size that was measured match what Einstein’s theory says?
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-21/eso1907a-m87-first-image.jpg`}
+            alt="A blurred, glowing ring of orange and yellow light on a black background, brightest along its lower side, with a dark round patch in the middle."
+            width={1280}
+            height={746}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>The first picture of a black hole’s surroundings (M87*, made from 2017 observations and released in 2019).</strong> This is a picture made from radio waves that our eyes cannot see. The
+            colours were added to show brightness: the brighter the radio signal, the yellower the colour.
+            <br />
+            <strong>What to look for</strong>
+            <br />
+            &bull; <strong>Look at</strong> the dark patch in the middle. <strong>What it means:</strong> a part of the sky from which almost no light reaches the telescope. <strong>Why it matters:</strong> this dark patch is the black
+            hole’s shadow, the thing this page calculates and asks you about.
+            <br />
+            &bull; <strong>Look at</strong> the bright ring round it. <strong>What it means:</strong> hot gas, swirling round the black hole, glowing in radio waves. <strong>Why it matters:</strong> the telescope measures this ring. The ring is
+            the glowing gas, and it is not the same thing as the shadow (see “The ring and the shadow are two different things” below).
+            <br />
+            &bull; <strong>Look at</strong> the lower part of the ring, which is brighter than the top. <strong>What it means:</strong> the gas does not glow evenly all round. <strong>Why it matters:</strong> this bright patch moves from year
+            to year while the ring’s size stays the same, as the introduction explains.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> by the Event Horizon Telescope (EHT) Collaboration, in 2017, then turned into a picture by computer methods. <em>Calculated here:</em> nothing.{' '}
+            <em>Imagined:</em> nothing; the colours are a way of showing brightness. The black space round the ring is part of the frame and does not show the size of anything.
+            <br />
+            <em>Credit: EHT Collaboration, from ESO’s release of 10 April 2019 (eso1907a). ESO’s pictures may be used with this credit under the Creative Commons Attribution 4.0 licence.</em>
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -552,7 +589,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
             <strong>How big something looks.</strong> How wide something looks in the sky, its <strong>angular size</strong>, depends on two things: how wide it really is, and how far away it is.
             Hold a coin close to your eye and it hides the Moon. Put the same coin on a table across the street and it looks tiny. The coin has not changed, only its distance. Astronomers measure
             angular size in angles. A full circle is 360 degrees, a degree is 3,600 arcseconds, and a <strong>microarcsecond</strong> (µas) is a millionth of an arcsecond. That is a very small angle.
-            For comparison, the European Southern Observatory says that the black hole at the centre of our galaxy looks, from Earth, no bigger than a doughnut would on the surface of the Moon.
+            For comparison, the European Southern Observatory says that the black hole at the centre of our galaxy looks, from Earth, about the same size as a doughnut would on the Moon.
           </p>
           <p style={paragraph}>
             So the size of a black hole’s shadow in our sky depends on <em>both</em> of these: how big the shadow really is, and how far away the black hole is.
@@ -561,16 +598,16 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
             <strong>Why an Earth-sized telescope.</strong> A telescope’s sharpness depends on how wide it is compared with the wavelength it observes. A rough rule is that the smallest angle it can
             separate is the wavelength divided by the width (in the same units, giving an angle in radians). The EHT observes radio waves with a wavelength of about 1.3 millimetres (a frequency of
-            230 gigahertz). A single dish tens of metres wide is far too blurry. But dishes on several continents, with their signals combined, act like one telescope as wide as the Earth,
-            about 12,700 kilometres. Put in numbers:
+            230 gigahertz). A single dish tens of metres wide is far too blurry. But dishes on several continents, with their signals combined, act like one telescope nearly as wide as the Earth (the Earth is
+            about 12,700 kilometres across). What counts is the longest distance between two of the dishes. In the 2017 observations of M87* it was <strong>10,700 kilometres</strong>. Put in numbers:
           </p>
           <ul style={list}>
-            <li>1.3 millimetres is 0.0013 metres, and 12,700 kilometres is 12,700,000 metres;</li>
-            <li>0.0013 ÷ 12,700,000 is about 1 × 10⁻¹⁰ in radians, which is about 20 millionths of an arcsecond.</li>
+            <li>1.3 millimetres is 0.0013 metres, and 10,700 kilometres is 10,700,000 metres;</li>
+            <li>0.0013 ÷ 10,700,000 is about 1.2 × 10⁻¹⁰ in radians, which is about {n0(roughResolutionMicroarcsec(EHT_WAVELENGTH_METRES, EHT_LONGEST_BASELINE_M87_KM))} millionths of an arcsecond.</li>
           </ul>
           <p style={paragraph}>
             So an Earth-sized telescope at this wavelength can just pick out features a few tens of microarcseconds across. Nothing smaller than the Earth would do. (This is a rough rule, not
-            the EHT’s own calculation.)
+            the EHT’s own calculation; the EHT’s paper gives about 25 microarcseconds.)
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -626,8 +663,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
             </li>
           </ul>
           <p style={paragraph}>
-            <strong>One thing to keep separate.</strong> The black hole’s edge (the event horizon) and the dark patch are two different things. Light has to be captured from some distance out from
-            the black hole, not only at the edge itself. How the size of the dark patch compares with the size of the edge is one of the questions you will be asked to guess.
+            <strong>One thing to keep separate.</strong> The black hole’s edge (the event horizon) and the dark patch are two different things. How the two compare in width is one of the questions you will be asked to guess.
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -655,9 +691,15 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> The two rings have been measured, and their sizes are close to general relativity’s predictions for those masses. How close, in
+            <strong>Where the question stands (December 2026).</strong> The two rings have been measured, and their sizes are close to general relativity’s predictions for those masses. How close, in
             terms of the measurements’ own give-or-takes, is shown in the results. Later EHT results (2017, 2018 and 2021 data of M87*) show the ring’s size staying the same while its pattern of bright patches changes. How exactly this
             tests gravity is still being worked out, because the masses and the link between ring and shadow have their own uncertainties. This page says which is which.
+          </p>
+
+          <p style={paragraph}>
+            <strong>New in the last year.</strong> In 2026 the EHT team observed M87* many times from March to May and took a first-look picture within months, not years (<em>Research Notes of the AAS</em>, November 2026).
+            It shows the same lopsided ring as 2017, 2018 and 2021, and no 2026 ring size has been published yet. A separate group, working from the 2017 data with a different method, also found a ring about 42 microarcseconds
+            across (arXiv, November 2026; it is not an EHT paper). No new mass, distance or ring size has been published for either black hole.
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -696,7 +738,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The EHT’s papers and the pages that show
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The EHT’s papers and the pages that show
             both pictures side by side are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -780,10 +822,19 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (sizeGuess === null && horizonGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1036,7 +1087,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
             </p>
 
             <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong>
+              <strong>Where this stands (as of December 2026).</strong>
               <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Strong evidence</strong> that the Event Horizon Telescope has imaged the rings of glowing gas round two black holes, and that their sizes are close to what the black holes’ masses and distances give.
@@ -1045,7 +1096,7 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
                   <strong>Open:</strong> how tightly this tests gravity, because the masses and the link between a ring and a shadow carry their own give-or-take.
                 </li>
                 <li>
-                  The numbers come from the abstracts and summaries of the Event Horizon Telescope’s papers. No paper was read in full for this page, so each number should be checked against its paper.
+                  The numbers come from the Event Horizon Telescope’s papers, whose full text was read for this page (December 2026). The 2026 items in the links were read through page summaries only.
                 </li>
               </ul>
             </div>
@@ -1088,6 +1139,14 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
                   ]
                 }),
                 [
+                  'Sagittarius A*, the EHT’s own estimate of its shadow',
+                  `${n1(sgrEht.calculated)} µas`,
+                  `${SGR_A_EHT_SHADOW.shadowMicroarcsec} ± ${SGR_A_EHT_SHADOW.uncertainty.toFixed(1)} µas (an estimate of the shadow, not a ring)`,
+                  `${n1(Math.abs(sgrEht.differenceMicroarcsec))} µas ${sgrEhtReading.side === 'smaller' ? 'smaller' : sgrEhtReading.side === 'larger' ? 'larger' : 'the same'} than the EHT’s estimate (${n1(Math.abs(sgrEht.differencePercent))} percent, ${n1(Math.abs(sgrEht.differenceInUncertainties))} give-or-takes). ${
+                    sgrEhtReading.withinOneGiveOrTake ? 'Inside' : 'Outside'
+                  } the estimate’s give-or-take.`,
+                ],
+                [
                   `Size ratio, M87* ÷ Sagittarius A*${sizeGuess && beside ? ` [your guess for Prediction 1: ${n2(beside.sizeGuessRatio)}]` : ''}`,
                   n2(ratios.calculated),
                   `${n2(ratios.measured2019)} (2019 ring), ${n2(ratios.measuredLater)} (later ring)`,
@@ -1110,7 +1169,14 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
                 </li>
                 <li>
                   <strong>Why it matters:</strong> the ring is glowing gas, not the shadow itself, and the formula is the simple one that leaves out spin. So a gap of this size does not by itself show the formula is wrong. Table 3 shows
-                  how sure the calculated shadow is.
+                  how sure the calculated shadow is. The EHT teams know the ring is not the shadow. Their ring measurements describe “the emitting regions that surround the shadows and not the sizes of the shadows themselves”
+                  (M87* Paper I), so they use computer models of the gas to turn a ring size into a shadow size. For M87* the models put the ring about 10 percent wider than the shadow (a scaling of about 11, against about 10 for the
+                  thinnest ring of light alone). Our calculated shadows are about {n0(Math.abs(checkUp[2].comparison.differencePercent))} percent (M87*, later ring) and {n0(Math.abs(checkUp[0].comparison.differencePercent))} percent (Sagittarius A*)
+                  smaller than the rings, so gaps of this size are what the teams expect.
+                </li>
+                <li>
+                  <strong>The row for the EHT’s own estimate:</strong> this sets our calculated Sagittarius A* shadow ({n1(sgrEht.calculated)} µas) beside the shadow size the EHT team estimates from its ring ({SGR_A_EHT_SHADOW.shadowMicroarcsec} ±{' '}
+                  {SGR_A_EHT_SHADOW.uncertainty.toFixed(1)} µas, Sagittarius A* Paper I). It is an estimate the team makes from the ring, with its own give-or-take, and not a measurement of the shadow. No such published shadow size was found for M87*.
                 </li>
                 <li>
                   <strong>How sure the numbers are:</strong> the rings are measured, and the calculated shadows depend on masses and distances that carry their own give-or-take. M87*’s ring size was the same in the 2017, 2018 and 2021 observations
@@ -1189,6 +1255,54 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
               </ul>
             </div>
 
+            <div style={{ marginTop: '1.5rem' }}>
+              <p style={{ marginTop: 0, marginBottom: '0.5rem', fontWeight: 'bold' }}>The two photographs</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+                <figure style={{ margin: 0, padding: 0, flex: '1 1 260px', maxWidth: '300px' }}>
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/cosmic-horizons-21/eso1907a-m87-first-image.jpg`}
+                    alt="The first picture of M87*: a glowing orange and yellow ring, brightest along its lower side, small in the middle of a large black frame, with a dark patch in its centre."
+                    width={1280}
+                    height={746}
+                    decoding="async"
+                    style={{ display: 'block', width: '100%', height: 'auto', borderRadius: '6px' }}
+                  />
+                  <figcaption style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>M87*, released 2019 (2017 data).</figcaption>
+                </figure>
+                <figure style={{ margin: 0, padding: 0, flex: '1 1 260px', maxWidth: '300px' }}>
+                  <img
+                    src={`${import.meta.env.BASE_URL}images/cosmic-horizons-21/eso2208-sgra-first-image.jpg`}
+                    alt="The first picture of Sagittarius A*: a lumpy orange ring with two bright patches, one at the upper right and one at the lower right, filling a square frame, with a dark patch just off its centre."
+                    width={1280}
+                    height={1280}
+                    decoding="async"
+                    style={{ display: 'block', width: '100%', height: 'auto', borderRadius: '6px' }}
+                  />
+                  <figcaption style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>Sagittarius A*, released 2022 (2017 data).</figcaption>
+                </figure>
+              </div>
+              <div style={{ fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+                <strong>How to read these two photographs.</strong> They are the two pictures the Event Horizon Telescope made, each cropped to a frame of its own. <strong>The two frames are not the same size</strong>, so how big a
+                ring looks in its frame says nothing about how big it is in the sky. The sizes in the sky are in Table 1: the M87* ring is {n1(checkUp[2].comparison.measured)} µas across (later analysis) and the Sagittarius A* ring is{' '}
+                {n1(checkUp[0].comparison.measured)} µas.
+                <br />
+                <strong>What to look for</strong>
+                <br />
+                &bull; <strong>Look at</strong> how much of its frame each ring fills. <strong>What it means:</strong> the frames were cropped differently, so the Sagittarius A* ring fills its frame and the M87* ring sits small in
+                its frame. <strong>Why it matters:</strong> this is why the field guide shows a version with both on the same scale; Prediction 1 was about the sizes in the sky, not in the photographs.
+                <br />
+                &bull; <strong>Look at</strong> the dark patch in each. <strong>What it means:</strong> the place where almost no light arrives. <strong>Why it matters:</strong> its size is what the cyan circles in Picture 1 calculate.
+                <br />
+                &bull; <strong>Look at</strong> the bright lumps on each ring. <strong>What it means:</strong> the glow is uneven round the ring, and the Sagittarius A* picture is an average of several pictures made from the 2017
+                observations. <strong>Why it matters:</strong> the lumps change from year to year while the ring’s size stays about the same (Part 3’s links, and the introduction).
+                <br />
+                <strong>Where the real pictures come from.</strong> <em>Measured:</em> by the EHT Collaboration, from its 2017 observations, then turned into pictures by computer methods. <em>Calculated here:</em> nothing. <em>Imagined:</em>{' '}
+                nothing; the colours show brightness.
+                <br />
+                <em>Credit: EHT Collaboration, from ESO’s releases eso1907a and eso2208-eht-mwa (Creative Commons Attribution 4.0).</em>
+              </div>
+            </div>
+
             <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
                 <strong>The papers and releases behind these numbers.</strong> They are listed here, after the run, because they show both results. Links open in a new tab.
@@ -1196,19 +1310,42 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
               <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/1906.11238">First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole</ExternalLink> (2019, The Astrophysical Journal Letters): the first
-                  paper on M87*, with its ring of 42 ± 3 µas and its mass of 6.5 ± 0.7 billion Suns. Only its abstract was read for this page.
+                  paper on M87*, with its ring of 42 ± 3 µas, its mass of 6.5 ± 0.7 billion Suns, and the longest baseline (10,700 km). Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/1906.11243">M87* Paper VI (arXiv:1906.11243)</ExternalLink> (2019, The Astrophysical Journal Letters): how a ring size is turned into a shadow size, which is where the
+                  “about 10 percent” in the note under Table 1 comes from. Its full text was read for this page.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2311.08680">First Sagittarius A* Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole in the Center of the Milky Way</ExternalLink>{' '}
-                  (2022, The Astrophysical Journal Letters): the first paper on Sagittarius A*, with its ring of 51.8 ± 2.3 µas and its mass of about 4 million Suns. Only its abstract was read for this page.
+                  (2022, The Astrophysical Journal Letters): the first paper on Sagittarius A*, with its ring of 51.8 ± 2.3 µas, its mass of about 4 million Suns and the shadow estimate of 48.7 ± 7.0 µas in Table 1. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2311.09484">Sagittarius A* Paper VI (arXiv:2311.09484)</ExternalLink> (2022, The Astrophysical Journal Letters): how well the ring sizes test the shape of a black hole’s shadow, and why
+                  the observed size is within about 10 percent of the predictions. Its full text was read for this page.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2509.24593">Horizon-scale variability of M87* from 2017–2021 EHT observations</ExternalLink> (accepted by Astronomy &amp; Astrophysics): the 43.9 ± 0.6 µas
-                  ring of the later analysis, and how the brightness pattern round it changes from year to year. Only its abstract was read for this page.
+                  ring of the later analysis, and how the brightness pattern round it changes from year to year. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.mpifr-bonn.mpg.de/pressreleases/2024/1">Max Planck Institute for Radio Astronomy: New EHT observations of M87 reveal persistent black hole shadow</ExternalLink> (18 January 2024): a plain
+                  account of the 2018 picture, whose ring is the same size as in 2017 while its brightest part has moved by about 30 degrees.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.eso.org/public/news/eso1907/">ESO: Astronomers capture first image of a black hole</ExternalLink> (10 April 2019): a plain account of the M87* picture and how the Earth-sized virtual telescope works.
                 </li>
                 <li>
                   <ExternalLink href="https://www.eso.org/public/news/eso2208/">ESO: Astronomers reveal first image of the black hole at the heart of our galaxy</ExternalLink>: a plain account of the
                   Sagittarius A* image, which is where the doughnut-on-the-Moon comparison in the introduction comes from.
+                </li>
+                <li>
+                  <ExternalLink href="https://iopscience.iop.org/article/10.3847/2515-5172/aebd91">A First-look Image of M87* from the 2026 EHT Monitoring Campaign</ExternalLink> (Research Notes of the AAS, November 2026): the 2026 picture,
+                  made within months of the observations. Read through a page summary only.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2611.20418">Independent interferometric observable confirms black hole shadow in M87* (arXiv:2611.20418)</ExternalLink> (November 2026): a different method, not by the EHT team,
+                  that also finds a ring about 42 µas across. Its abstract page was read through a page summary only.
                 </li>
               </ul>
             </div>
@@ -1235,9 +1372,17 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
                 not show. Some parts use a worked sum or an everyday comparison.
               </li>
             </ul>
-            <BlackHoleShadowTutor sizePrediction={sizeGuess} horizonPrediction={horizonGuess} onExplained={onTutorComplete} />
+            <BlackHoleShadowTutor
+              sizePrediction={sizeGuess}
+              horizonPrediction={horizonGuess}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </div>
         )}
+        {done && explained && <BlackHoleShadowFieldGuide />}
       </div>
     </div>
   )

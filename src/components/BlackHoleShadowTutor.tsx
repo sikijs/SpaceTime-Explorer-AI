@@ -159,8 +159,8 @@ export function BlackHoleShadowTutor({ sizePrediction, horizonPrediction, onExpl
             <strong>4. How good is the match?</strong> Against the 2019 ring, the gaps are smaller than the measurements’ own give-or-take. Against M87*’s later ring, measured more precisely (± {checkUp[2].comparison.uncertainty} µas), the gap is
             about {n1(Math.abs(checkUp[2].comparison.differenceInUncertainties))} give-or-takes. That sounds large, but the calculated shadow has a give-or-take of its own, because the masses and distances do. In Table 3, M87*’s calculated shadow runs from about{' '}
             {n1(ranges[1].range.both.low)} to {n1(ranges[1].range.both.high)} µas and Sagittarius A*’s from about {n1(ranges[0].range.both.low)} to {n1(ranges[0].range.both.high)} µas, and every measured ring sits inside its range. Think of weighing a
-            parcel on scales that read to the nearest kilogram: you cannot say it is exactly 10.2 kilograms. So the match is a real test, but only as tight as the masses are known. This page does not say why the calculated shadows come out a little
-            smaller than the rings.
+            parcel on scales that read to the nearest kilogram: you cannot say it is exactly 10.2 kilograms. So the match is a real test, but only as tight as the masses are known. The note under Table 1 says why the teams expect it: the glowing gas shines from outside the thinnest ring of light, so
+            the ring comes out about a tenth wider than the shadow.
           </p>
           <p style={paragraphStyle}>
             <strong>5. What was left out.</strong> The formula is for a black hole that does not spin. A spinning one has a shadow that is slightly smaller and not quite round. The page also leaves out the glow of the gas, the link between ring and shadow, and the telescope itself. M87*’s ring size
@@ -168,11 +168,11 @@ export function BlackHoleShadowTutor({ sizePrediction, horizonPrediction, onExpl
           </p>
           <p style={paragraphStyle}>
             <strong>6. How sure we are.</strong> That the Event Horizon Telescope has imaged rings round two black holes, and that their sizes are close to what the masses and distances give, is strong evidence. How tightly that tests gravity is open, because of the give-or-take on the
-            masses and on the link between a ring and a shadow. The numbers on this page come from abstracts and summaries, and no paper was read in full.
+            masses and on the link between a ring and a shadow. The numbers on this page come from the Event Horizon Telescope’s papers, whose full text was read for this page; the 2026 items in the links were read through page summaries only.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>7. What was shown, and what was not.</strong> You saw that a black hole’s shadow is {n2(sgrRow.shadowOverHorizon)} times as wide as its edge, that how big it looks depends on the mass and the distance together, and that for two very different black holes
-            the calculated and measured sizes are close, within a tenth. You did not see the shadow itself, a test of any rival to general relativity, or a reason for the gap in Table 1. Try the settings in Part 2 again if you like: they show how other masses and distances would look, and the real
+            the calculated and measured sizes are close, within a tenth. You did not see the shadow itself, or a test of any rival to general relativity. Try the settings in Part 2 again if you like: they show how other masses and distances would look, and the real
             pictures and tables will not change.
           </p>
         </div>

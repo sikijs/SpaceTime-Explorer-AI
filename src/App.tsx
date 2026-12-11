@@ -280,7 +280,7 @@ function blackHoleShadowSummary(): string {
     `The measured rings are ${check[0].comparison.measured} ± ${check[0].comparison.uncertainty} µas and ${check[1].comparison.measured} ± ${check[1].comparison.uncertainty} µas (${check[2].comparison.measured} ± ${check[2].comparison.uncertainty} in a later analysis). ` +
     `The calculated shadows are ${n1(Math.abs(check[0].comparison.differencePercent))} to ${n1(Math.abs(check[2].comparison.differencePercent))} percent narrower than the rings, and each ring lies inside the calculated shadow’s own range, which comes from the give-or-take on the mass ` +
     `and the distance (${n1(ranges[1].range.both.low)} to ${n1(ranges[1].range.both.high)} µas for M87*). This is strong evidence that the ring sizes are close to what the masses and distances give; how tightly it tests gravity is open. ` +
-    `The formula is for a black hole that does not spin, the ring is glowing gas and not the shadow, the link between them is not modelled, and the numbers come from abstracts and summaries, with no paper read in full.`
+    `The formula is for a black hole that does not spin, the ring is glowing gas and not the shadow, the link between them is not modelled here (the Event Horizon Telescope teams put it at about 10 percent), and the numbers come from the teams’ papers, whose full text was read for this page.`
   )
 }
 
