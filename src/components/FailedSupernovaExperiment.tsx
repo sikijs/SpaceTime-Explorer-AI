@@ -24,6 +24,8 @@ import {
 import type { CountAnswer, FailedSupernovaResult, PushAnswer } from '../physics/failedSupernova'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { FailedSupernovaTutor } from './FailedSupernovaTutor'
+import { AndromedaFigure } from './FailedSupernovaFigures'
+import { FailedSupernovaFieldGuide } from './FailedSupernovaFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -354,7 +356,7 @@ function PictureTwo({ stage, guess }: { stage: number; guess: PushAnswer | null 
     {
       y0: axisY + 214,
       color: OTHER_PAPER_COLOR,
-      lines: wrap(`the other 2026 paper’s wording (AAS Nova’s summary): about one hundred-millionth to one ten-thousandth of a typical supernova’s, ${pow10Label(43)} to ${pow10Label(47)} erg`, 84),
+      lines: wrap(`the discovery team’s March 2026 paper, as AAS Nova summarises it: about one hundred-millionth to one ten-thousandth of a typical supernova’s, ${pow10Label(43)} to ${pow10Label(47)} erg`, 84),
       low: apjl[0],
       high: apjl[1],
     },
@@ -705,7 +707,7 @@ function lookForPictureTwoPush(): LookFor[] {
     },
     {
       look: 'the grey bar, which reaches further left than the orange one.',
-      means: `another 2026 paper’s wording, as AAS Nova summarises it, puts the push lower still, ${pow10Label(Math.round(Math.log10(apjl[0])))} to ${pow10Label(Math.round(Math.log10(apjl[1])))} erg. The two sources differ about how small the push was.`,
+      means: `the discovery team’s March 2026 paper, as AAS Nova summarises it, puts the push lower still, ${pow10Label(Math.round(Math.log10(apjl[0])))} to ${pow10Label(Math.round(Math.log10(apjl[1])))} erg. The two sources differ about how small the push was.`,
       matters: 'the exact size of the push is an estimate from a model, and it is not settled. Both sources put it far below a typical supernova’s.',
     },
     {
@@ -805,6 +807,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
   const countLabel = COUNT_CHOICES.find((c) => c.value === countPrediction)?.label.toLowerCase() ?? ''
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   const hasRun = status !== 'idle'
   const done = status === 'complete'
   const bothPredicted = pushPrediction !== null && countPrediction !== null
@@ -828,6 +831,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
     setThrownOffChoice(FAILED_SUPERNOVA_DATA.thrownOffSolar)
     setFailedChoice(failedRange().central)
     setStatus('idle')
+    setExplained(false)
     setStage(0)
   }
   function run() {
@@ -844,9 +848,14 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
     <div>
       <h2>Experiment 16 — A Star That Vanished: Can a Star Become a Black Hole Without Exploding? (M31-2014-DS1)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <strong>A star in the next big galaxy grew a little brighter, then faded away, and no explosion was seen.</strong> The Andromeda galaxy is our nearest large neighbour, and in 2014
+          astronomers noticed one of its stars change. By 2023 it had all but vanished from view. Did it collapse straight into a black hole, with no flash at all? Or is something else hiding
+          there? Some astronomers say one thing, and others say the other. You will make two guesses before you see any numbers.
+        </p>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): a bright star in the Andromeda galaxy grew a little brighter in infrared light, then faded from view, and no bright supernova was
+            Where this stands (as of December 2026): a bright star in the Andromeda galaxy grew a little brighter in infrared light, then faded from view, and no bright supernova was
             seen. That is strong evidence of what happened to its light. What it became is contested: the team that found it says a black hole, and two other 2026 papers read it as
             two stars that merged. How often stars end this way is open. What the numbers add up to is shown after you press Run, so that you can guess first.
           </strong>
@@ -939,9 +948,11 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
             left is a dust-covered star. The team that found it replies that dust would hide the X-rays too, and that they should become visible in time.
           </p>
 
+          <AndromedaFigure />
+
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That the star brightened a little in infrared and then faded from sight, with no bright supernova, is strong
-            evidence: it was seen by several telescopes. What it became is contested. How often stars end in a failed supernova is open: only a few candidates exist, and an estimate
+            <strong>Where the question stands (December 2026).</strong> That the star brightened a little in infrared and then faded from sight, with no bright supernova, is strong
+            evidence: it was seen by several telescopes. What it became is contested (the two papers that read it as a merger are now published). How often stars end in a failed supernova is open: only a few candidates exist, and an estimate
             built on so few has a large give-or-take. What the numbers add up to is shown after the run, with each number’s source.
           </p>
 
@@ -990,7 +1001,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers and news releases
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers and news releases
             behind the numbers are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -1000,7 +1011,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
             </li>
             <li>
               <ExternalLink href="https://spaceplace.nasa.gov/supernova/en/">NASA Space Place: What is a supernova?</ExternalLink>: why a very heavy star’s core
-              gives way and what the explosion is like.
+              gives way and what the explosion is like (an older page, from 2021).
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/universe/black-holes/">NASA: Black holes</ExternalLink>: what a black hole is, how one forms from a massive star, and what
@@ -1012,7 +1023,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
             </li>
             <li>
               <ExternalLink href="https://spaceplace.nasa.gov/light-year/en/">NASA Space Place: What is a light-year?</ExternalLink> What a light-year is, and why looking far away is
-              looking into the past.
+              looking into the past (an older page, from 2020).
             </li>
           </ul>
         </div>
@@ -1101,10 +1112,19 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && pushPrediction === null && countPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1265,18 +1285,26 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
               </li>
               <li>
                 <ExternalLink href="https://aasnova.org/2026/03/04/black-hole-baby-photos-jwst-and-chandra-observe-m31-2014-ds1/">AAS Nova: “Black Hole Baby Photos: JWST and Chandra Observe M31-2014-DS1”</ExternalLink>: a plain summary of
-                the same team’s JWST and Chandra paper, with the 7 percent and the other paper’s wording for the push.
+                the discovery team’s own JWST and Chandra paper (De and others, ApJ Letters, March 2026), with the 7 percent and a push weaker than in the <em>Science</em> paper. It is not a summary of the merger papers.
               </li>
               <li>
                 <ExternalLink href="https://www.jpl.nasa.gov/news/archival-data-from-nasas-neowise-tracks-star-turning-into-black-hole/">NASA JPL: Archival data from NASA’s NEOWISE tracks star turning into black hole</ExternalLink>: the
                 February 2026 release on the star’s infrared brightening and fade.
               </li>
               <li>
-                <ExternalLink href="https://arxiv.org/abs/2601.05317">Beasor and others, “The fate of the failed supernova candidate M31-2014-DS1” (2026)</ExternalLink>: JWST, Submillimeter Array and Chandra data, read as a
+                <ExternalLink href="https://arxiv.org/abs/2601.05317">Beasor and others, “The fate of the failed supernova candidate M31-2014-DS1” (<em>Monthly Notices of the Royal Astronomical Society</em>, January 2026)</ExternalLink>: JWST, Submillimeter Array and Chandra data, read as a
                 possible stellar merger.
               </li>
               <li>
-                <ExternalLink href="https://arxiv.org/abs/2601.14497">Soker, “The failed failed-supernova scenario of M31-2014-DS1” (2026)</ExternalLink>: an argument against the black-hole reading.
+                <ExternalLink href="https://arxiv.org/abs/2601.14497">Soker, “The failed failed-supernova scenario of M31-2014-DS1” (<em>Open Journal of Astrophysics</em>, July 2026)</ExternalLink>: an argument against the black-hole reading.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2601.05774">De and others, “Fading into darkness: A weak mass ejection and low-efficiency fallback accompanying black hole formation in M31-2014-DS1”</ExternalLink>{' '}
+                (ApJ Letters, March 2026): the discovery team’s JWST and Chandra paper, with a push of about 10⁴⁶ erg. We read only its abstract.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2604.05019">Fores-Toribio and Kochanek, “Distinguishing failed supernovae from stellar mergers” (2026)</ExternalLink>: a study of how bright each kind of remnant should be;
+                it finds merger remnants 10 to 100 times brighter than their stars and failed-supernova remnants about 10 times dimmer, which favours the black-hole reading. We read only its abstract.
               </li>
               <li>
                 <ExternalLink href="https://arxiv.org/abs/2104.03318">Neustadt and others, “The search for failed supernovae with the Large Binocular Telescope” (2021)</ExternalLink>: the survey whose count of 16 in 100
@@ -1416,10 +1444,12 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
             }
           >
             <p style={{ ...paragraph, padding: '0.75rem 1rem', border: '2px solid var(--border-color, #ccc)', borderRadius: '8px', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong> <strong>Strong evidence:</strong> the star M31-2014-DS1 in the Andromeda galaxy brightened a little in infrared light from
+              <strong>Where this stands (as of December 2026).</strong> <strong>Strong evidence:</strong> the star M31-2014-DS1 in the Andromeda galaxy brightened a little in infrared light from
               2014, then faded in visible light by a factor of more than {thousands(check.visibleFadeFactor)}, and no bright supernova was seen. <strong>Contested:</strong> what it became. The
-              team that found it says a black hole (<em>Science</em>, February 2026); two other 2026 papers read it as two stars that merged. <strong>Open:</strong> how often massive stars end
-              without exploding: published estimates run from about {check.failedRange.low.toFixed(0)} in 100 to about {check.failedRange.high.toFixed(0)} in 100.
+              team that found it says a black hole (<em>Science</em>, February 2026, and a follow-up with JWST and Chandra in March 2026); two other 2026 papers, both now published, read it as two stars
+              that merged. <strong>Open:</strong> how often massive stars end without exploding: published estimates run from about {check.failedRange.low.toFixed(0)} in 100 to about {check.failedRange.high.toFixed(0)} in 100.{' '}
+              <strong>A note on the push:</strong> this page’s range for the push, {pow10Label(47)} to {pow10Label(48)} erg, is from the <em>Science</em> paper. The same team’s March 2026 paper gives about{' '}
+              {pow10Label(46)} erg, which is weaker still. Either way, “about 1 in 10,000” is the nearest of the three answers you were given.
             </p>
             <div style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem' }}>
@@ -1532,7 +1562,7 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
               <p style={{ margin: '0 0 0.5rem' }}>
                 <strong>The push.</strong> What it is: the energy the shock gave the star’s outer layers. What it means: {pow10Label(47)} to {pow10Label(48)} erg, against {pow10Label(51)} for a typical supernova. That is {thousands(check.pushTimesWeaker.low)} to {thousands(check.pushTimesWeaker.high)} times less. For example, {thousands(check.pushTimesWeaker.low)} times less is like a full bathtub (about 200 litres) set beside one cup of water (about 0.2 litre), and the
                 push is even smaller than that. Why it matters: a push this small does not throw the outer layers away, so there is no bright flash, which is what the telescopes saw. How sure
-                the number is: the two 2026 papers give different ranges, and nobody measured the push directly.
+                the number is: the discovery team’s two 2026 papers give different ranges (the <em>Science</em> paper’s {pow10Label(47)} to {pow10Label(48)} erg, and about {pow10Label(46)} erg in the March paper), they may not measure exactly the same thing, and nobody measured the push directly.
               </p>
               <p style={{ margin: '0 0 0.5rem' }}>
                 <strong>The fade.</strong> What it is: how much of the star’s light was left. What it means: in visible light it dropped by more than {thousands(check.visibleFadeFactor)} times, but a space telescope still found about {check.jwstPercent.toFixed(0)} percent of the old light in infrared, like a
@@ -1553,8 +1583,8 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
               rows={[
                 ['De and others, Science (12 February 2026; arXiv:2410.14778)', `the star’s history; about ${d.initialMassSolar} Suns at birth and about ${d.terminalMassSolar} at the end; the push of ${pow10Label(Math.round(Math.log10(d.weakShockErgRange[0])))} to ${pow10Label(Math.round(Math.log10(d.weakShockErgRange[1])))} erg; at most about ${d.thrownOffSolar} Sun thrown off; about ${check.collapsedPercent.toFixed(0)} percent collapsed or fell back`, 'the discovery team’s own paper. Read through its abstract and the first half only. The weights and the push are estimates from a model'],
                 ['De and others, ApJ Letters 999, L25 (2026)', `about ${check.jwstPercent.toFixed(0)} percent of the old light left in 2024; a push “one hundred-millionth to one ten-thousandth” of a typical supernova’s; X-rays “no sooner than about ${d.xrayWaitYears} years”`, 'read only through AAS Nova’s summary'],
-                ['Beasor and others (arXiv:2601.05317, 2026)', 'a luminous mid-infrared source persists at the same place; no X-rays; asymmetric dust; a merger “also seems to provide a plausible explanation”', 'a different team’s paper, accepted to a journal; read through its abstract only'],
-                ['Soker (arXiv:2601.14497, 2026)', 'argues that the black-hole reading needs less than 1 percent of the bound material accreted and predicts about ten times too much radiation; favours dust ejected by a pair of stars', 'one author’s argument; read through its abstract only'],
+                ['Beasor and others (arXiv:2601.05317; MNRAS, January 2026)', 'a luminous mid-infrared source persists at the same place; no X-rays; asymmetric dust; a merger “also seems to provide a plausible explanation”', 'a different team’s paper, accepted to a journal; read through its abstract only'],
+                ['Soker (arXiv:2601.14497; Open Journal of Astrophysics, July 2026)', 'argues that the black-hole reading needs less than 1 percent of the bound material accreted and predicts about ten times too much radiation; favours dust ejected by a pair of stars', 'one author’s argument; read through its abstract only'],
                 ['Neustadt and others, MNRAS 508, 516 (2021)', `about ${check.failedRange.central.toFixed(0)} in 100 massive stars (${check.failedRange.low.toFixed(0)} to ${check.failedRange.high.toFixed(0)}, 90 percent range), from ${d.survey.galaxies} galaxies over ${d.survey.years} years`, 'a survey; its abstract says it found only one clearly detected failed supernova'],
                 ['NASA JPL release (12 February 2026)', `the star brightened in infrared in 2014 and by 2023 was more than ${thousands(check.visibleFadeFactor)} times fainter in visible light; ${d.m31DistanceMillionLightYears} million light-years away`, 'an official release; a plain summary of the discovery team’s work'],
                 ['Ohio State University news (25 May 2017)', `the first candidate, NGC 6946-BH1: ${d.ngc6946.massSolar} Suns, brightened in ${d.ngc6946.brightenedYear}, gone by ${d.ngc6946.goneYear}; “as many as ${check.press2017Percent.toFixed(0)} percent” of massive stars may collapse quietly`, 'a 2017 news release; it says it is “too early” to know for sure'],
@@ -1617,9 +1647,17 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
               </>
             }
           >
-            <FailedSupernovaTutor pushPrediction={pushPrediction} countPrediction={countPrediction} onExplained={onTutorComplete} />
+            <FailedSupernovaTutor
+              pushPrediction={pushPrediction}
+              countPrediction={countPrediction}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </PageSection>
         )}
+        {done && explained && <FailedSupernovaFieldGuide />}
     </div>
   )
 }

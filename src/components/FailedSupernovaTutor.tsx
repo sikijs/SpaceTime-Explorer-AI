@@ -112,7 +112,7 @@ export function FailedSupernovaTutor({ pushPrediction, countPrediction, onExplai
               <ul style={{ ...paragraphStyle, paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Lower half of Picture 2:</strong> the white triangle is your guess for Prediction 1. The orange bar is the discovery paper’s estimate of the failed supernova’s push, the yellow bar is
-                  a typical supernova’s, and the grey bar is the other 2026 paper’s wording. How far along the scale is your triangle from the orange bar? Remember that each tick is 10 times more, so a
+                  a typical supernova’s, and the grey bar is the wording of the discovery team’s March 2026 paper. How far along the scale is your triangle from the orange bar? Remember that each tick is 10 times more, so a
                   short gap on the line can mean a big difference in energy.
                 </li>
                 <li>
@@ -203,7 +203,7 @@ export function FailedSupernovaTutor({ pushPrediction, countPrediction, onExplai
             <strong>3. Why the push is so weak, and why there is no flash.</strong> A typical supernova gives its gas about {sci(d.supernovaGasErg)} erg. The discovery paper estimates the failed supernova’s
             shock at {sci(d.weakShockErgRange[0])} to {sci(d.weakShockErgRange[1])} erg. Worked sum: {sci(d.weakShockErgRange[0])} ÷ {sci(d.supernovaGasErg)} = 1 in {thousands(check.pushOneIn.highOneIn)}, and {sci(d.weakShockErgRange[1])} ÷ {sci(d.supernovaGasErg)} = 1 in{' '}
             {thousands(check.pushOneIn.lowOneIn)}. That is like a full bathtub (about 200 litres) set beside one cup of water (about 0.2 litre), for the stronger end. Too little push means the outer layers are not thrown out,
-            so there is no bright flash. The other 2026 paper words it even lower (1 in {thousands(check.apjlPushOneIn.lowOneIn)} to 1 in {thousands(check.apjlPushOneIn.highOneIn)}), so the sources differ, and nobody measured the push directly.
+            so there is no bright flash. The discovery team’s March 2026 paper words it even lower (1 in {thousands(check.apjlPushOneIn.lowOneIn)} to 1 in {thousands(check.apjlPushOneIn.highOneIn)}), so the sources differ, and nobody measured the push directly. That paper’s own abstract gives about 10⁴⁶ erg of ejection, weaker still; we did not establish whether it measures exactly the same thing as the shock energy. Either way, “about 1 in 10,000” is the nearest of the three answers you were given.
           </p>
           <p style={paragraphStyle}>
             <strong>4. What the telescopes saw.</strong> Picture 1 is only the published marks:
