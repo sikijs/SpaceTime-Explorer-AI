@@ -4,6 +4,7 @@ import { CYCLE_CHOICES, SHIFT_CHOICES_NANOSECONDS, PICTURE_ONE_TICKS_SECONDS, cy
 import type { CycleChoiceId, ShiftChoice, TrialPicture } from '../physics/pulsarTimingBackground'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PulsarTimingBackgroundTutor } from './PulsarTimingBackgroundTutor'
+import { PulsarTimingBackgroundFieldGuide } from './PulsarTimingBackgroundFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -478,6 +479,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
   const [trialMass, setTrialMass] = useState<number>(1e9)
   const [trialSeparation, setTrialSeparation] = useState<number>(0.01)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
+  const [explained, setExplained] = useState(false)
   const [stage, setStage] = useState(0)
   const recorded = status !== 'idle'
   const done = status === 'complete'
@@ -503,6 +505,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
     setTrialSeparation(0.01)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -526,13 +529,40 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
     <div>
       <h2>Experiment 21 — Does the Universe Hum? (Pulsar Timing Arrays)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): there is strong evidence, at about 3 to 4 sigma in the best-known data set, for a faint background of gravitational waves of a different kind
-            from the ones LIGO detects. No team has yet announced the 5 sigma that is the usual bar for a discovery, and the teams are combining their data to try to reach it. The most likely source is
-            many pairs of supermassive black holes, but this is not proven. The numbers, and where each comes from, are shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
+          <strong>Dozens of dead stars, each spinning hundreds of times a second, are being used as clocks to listen for a hum in space itself.</strong> Astronomers have timed their radio flashes for 15 years, looking for a
+          pattern in the tiny early and late arrivals. In 2023 teams around the world reported finding one. This experiment asks what could make a pattern like that, and how big the changes are.
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-22/nanograv-pta-artists-concept.jpg`}
+            alt="An artist's picture of deep space in blues and greens. At the top left, a swirling disc of light around two small black holes. Across the lower half, a glowing blue grid like a rippled sheet. Scattered across it, several bright points with streaks of light."
+            width={1600}
+            height={889}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '640px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>An artist’s picture of the idea.</strong> Nobody has photographed this. The artist has drawn two supermassive black holes orbiting each other in a far galaxy (top left), the ripples in space they send out, shown as a
+            rippled grid, and several pulsars (the bright points), whose radio flashes are timed from Earth. The shapes are the artist’s; real gravitational waves are not a visible grid.
+            <br />
+            <strong>What to look for</strong>
+            <br />
+            &bull; <strong>Look at</strong> the two black holes in the swirling disc, top left. <strong>What it means:</strong> a pair of supermassive black holes in orbit, the kind of source this page asks about. <strong>Why it matters:</strong> each such pair
+            sends out gravitational waves; the page asks what those waves are like.
+            <br />
+            &bull; <strong>Look at</strong> the rippled grid. <strong>What it means:</strong> space being stretched and squeezed, drawn as a bendy sheet. <strong>Why it matters:</strong> a passing wave changes the length of the path between us and each pulsar very
+            slightly, which is what the timing experiment looks for.
+            <br />
+            &bull; <strong>Look at</strong> the bright points with streaks. <strong>What it means:</strong> pulsars, each sweeping a beam of radio waves round the sky. <strong>Why it matters:</strong> their flashes are the clocks; many of them, in different directions, are
+            watched together, which is called a pulsar timing array.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> nothing. <em>Calculated here:</em> nothing. <em>Imagined:</em> everything, the shapes, the colours and the number of black holes and pulsars.
+            <br />
+            <em>Credit: Aurore Simonnet for the NANOGrav Collaboration, from NANOGrav’s image gallery (used with credit).</em>
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -628,6 +658,18 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
           </p>
 
           <p style={paragraph}>
+            <strong>Where the question stands (December 2026).</strong> <strong>Strong evidence, not yet a discovery.</strong> In 2023 four teams (NANOGrav in North America, the EPTA with the InPTA in Europe and India, the PPTA in
+            Australia, and the CPTA in China) each reported signs of a faint background of very slow gravitational waves. The best-known is NANOGrav’s 15 years of timing of 67 pulsars, at about 3 to 4 sigma. Since then the MeerKAT
+            array found {sigmaText(check.arrays[4].sigmaLow, check.arrays[4].sigmaHigh)} sigma in 4.5 years, and a search that merges the data of five arrays (121 pulsars; version 4, 6 December 2026) finds{' '}
+            {sigmaText(check.arrays[5].sigmaLow, check.arrays[5].sigmaHigh)} sigma depending on the method, still below the 5 sigma that is the usual bar for a discovery. Nothing has been announced at 5 sigma. The most likely source is many pairs of
+            supermassive black holes, but that is not proven.
+          </p>
+          <p style={paragraph}>
+            <strong>Where scientists disagree.</strong> One team argues (October 2026, one paper) that the usual statistical settings make the background look stronger than it is, by more than 2 sigma, and that other methods bring it in line with
+            what black holes would give. MeerKAT’s strength is higher than the other arrays’, and a search with the Fermi gamma-ray telescope finds a lower upper limit. How strong the hum is, and what makes it, are still open.
+          </p>
+
+          <p style={paragraph}>
             <strong>What this page does and does not model.</strong> It works out, with one law and two short formulas, what the waves from a pair of supermassive black holes are like and how big the shift in
             a pulse’s arrival time is. It does not model the pulsars’ own irregularities, the data analysis that picks the signal out of the noise, how many pairs there are, how pairs come to be so close,
             or the other explanations that have been proposed for the signal. The numbers for the real results are published ones.
@@ -644,7 +686,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The pages of the teams themselves, and the papers, are listed
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The pages of the teams that show the answers, and the papers, are listed
             after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -653,12 +695,15 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
               beams sweep across space like a lighthouse, how the beams are made, and the fastest ones, the millisecond pulsars.
             </li>
             <li>
-              <ExternalLink href="https://public.nrao.edu/radio-astronomy/pulsars/">NRAO: Pulsars</ExternalLink>: the National Radio Astronomy Observatory’s plain account of how a collapsing star’s
-              magnetic field is squeezed stronger, and how the magnetic poles act like fountains whose beam sweeps past us like a lighthouse.
-            </li>
-            <li>
               <ExternalLink href="https://science.nasa.gov/universe/black-holes/">NASA: Black Holes</ExternalLink>: NASA’s overview of black holes, including the supermassive ones at the centres of
               galaxies, with links to their types.
+            </li>
+            <li>
+              <ExternalLink href="https://nanograv.org/15yr/Summary/Background">NANOGrav: Evidence for a Gravitational-Wave Background</ExternalLink>: a short plain account of the result, from the team that found it.
+            </li>
+            <li>
+              <ExternalLink href="https://www.epta.eu.org/news/ipta-dr2-gw.html">EPTA: IPTA reports evidence for low-frequency gravitational waves</ExternalLink> (2022): the European team’s news item on the first combined data set of the arrays,
+              using the idea of a crowd of voices.
             </li>
           </ul>
         </div>
@@ -732,10 +777,19 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (cycleGuess === null && shiftGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -828,7 +882,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
                 ]}
                 whereFrom={
                   <>
-                    <strong>Measured:</strong> LIGO’s range, 35 to 250 hertz, is from the abstract of the discovery paper of its first event (Physical Review Letters, 2016), which was read as an abstract only. <strong>Calculated here:</strong> the orbit and the
+                    <strong>Measured:</strong> LIGO’s range, 35 to 250 hertz, is from the abstract of the discovery paper of its first event (Physical Review Letters, 2016), which was read as an abstract only. LIGO’s own summary page says the signal climbs from 35 hertz to about 150 hertz in two tenths of a second, so most of its strength is near 150 hertz. <strong>Calculated here:</strong> the orbit and the
                     wave’s cycle, from Kepler’s law, and the band that {pic.span.years} years can pick out, from a rough rule (the longest cycle is about the length of the data; the {pic.span.years}-year length is the NANOGrav data set’s). <strong>Imagined for the question:</strong>{' '}
                     the pair itself: two black holes of a billion Suns each, {b.separationPc} parsecs apart, chosen for the question, not a pair known to exist. Your guess is drawn in white and never changes the real picture.
                   </>
@@ -997,7 +1051,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
             </p>
 
             <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong>
+              <strong>Where this stands (as of December 2026).</strong>
               <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Strong evidence</strong> that pulsar timing contains a faint background of very slow gravitational waves: about 3 to 4 sigma in the best-known data set (NANOGrav’s 15 years). No team has announced the
@@ -1007,7 +1061,7 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
                   <strong>Open:</strong> what makes the background. Many pairs of supermassive black holes is the most likely source, but this is not proven, and the NANOGrav abstract also names new physics in the early universe.
                 </li>
                 <li>
-                  The numbers come from abstracts and summaries. No paper was read in full for this page, so each number should be checked against its paper.
+                  The numbers come from the teams’ papers, whose full text was read for this page (December 2026): NANOGrav, EPTA, PPTA, CPTA, MeerKAT and the five-array search. The later items (the criticism of the amplitude, the Fermi and Indian-array limits, the 2026 reviews) were read through page summaries only.
                 </li>
               </ul>
             </div>
@@ -1053,13 +1107,13 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
                   `Timing shift${tag2}`,
                   `${n1(check.shiftNanoseconds)} nanoseconds (${n1(check.shiftLowNanoseconds)} to ${n1(check.shiftHighNanoseconds)})`,
                   `the published strength of the wave, ${(check.strain * 1e15).toFixed(1)} (+${(check.strainPlus * 1e15).toFixed(1)}, −${(check.strainMinus * 1e15).toFixed(1)}) × 10⁻¹⁵ at 1 per year (the paper gives the strength, not a shift)`,
-                  'Worked out from the published strength by a rough estimate, so this row is not a separate check. The range comes from the strength’s give-or-take.',
+                  'Our own rough estimate, not a number from any paper: the timing shift is about the strength divided by 2π times the frequency. The papers give the strength, and describe the signal by its total power, so a fuller calculation gives a different-looking figure (the European team says the pulses arrive “less than 100 nanoseconds” off). Treat this as the size of the shift for a single wave of that strength, to within a few times. The range comes from the strength’s give-or-take.',
                 ],
                 ...check.arrays.map((a) => [
                   `Reported significance, ${a.array}`,
                   'not calculated here',
                   `${sigmaText(a.sigmaLow, a.sigmaHigh)} sigma`,
-                  a.belowFiveSigma ? 'Below the 5 sigma that is the usual bar for a discovery.' : 'At or above the 5 sigma that is the usual bar for a discovery.',
+                  `${a.belowFiveSigma ? 'Below the 5 sigma that is the usual bar for a discovery.' : 'At or above the 5 sigma that is the usual bar for a discovery.'}${a.note ? ` ${a.note}` : ''}`,
                 ]),
               ]}
             />
@@ -1074,15 +1128,15 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
                 <li>
                   <strong>What it means:</strong> the example pair’s wave goes through one cycle in {n2(check.cycleYears)} years, which is {n1(check.frequencyNanohertz)} nHz, {n1(check.frequencyOverLowest)} times the lowest frequency that{' '}
                   {OBSERVING_SPAN_YEARS} years can pick out. The shift is about {n1(check.shiftNanoseconds)} billionths of a second, between {n1(check.shiftLowNanoseconds)} and {n1(check.shiftHighNanoseconds)} for the published strength’s
-                  give-or-take. The four arrays report different numbers ({check.arrays.map((a) => sigmaText(a.sigmaLow, a.sigmaHigh)).join(', ')} sigma), and none reaches 5.
+                  give-or-take. The six searches report different numbers ({check.arrays.map((a) => sigmaText(a.sigmaLow, a.sigmaHigh)).join(', ')} sigma), and none reaches 5. The sigma values are not all the same kind: each team uses its own test, so a 4.6 from one array and a 3 from another cannot be lined up as if they came from one ruler.
                 </li>
                 <li>
                   <strong>Why it matters:</strong> a pair like this one would give a wave that the timing can pick out, and the shift is the size of change that has to be noticed: about {commas(Math.round(pic2.pulsePeriodOverShift / 1000) * 1000)} times smaller than the
                   gap between pulses a millisecond apart. The last rows show that this is evidence, not yet a confirmed discovery, and that the arrays do not all report the same strength of evidence.
                 </li>
                 <li>
-                  <strong>How sure the numbers are:</strong> the shift is a rough standard estimate that has no source read, and the lowest frequency is a rough rule, not the papers’ own value. The significance of each array is from an abstract or a
-                  summary (the 2, 3 and 4.6 sigma values only from a search summary). Different arrays use different data and methods, so their numbers are not for comparing like for like.
+                  <strong>How sure the numbers are:</strong> the shift is our own rough estimate, and it is in none of the papers. The lowest frequency is the papers’ own rule, one cycle in the whole data set (NANOGrav’s first frequency is about 2 nHz). The
+                  significance values are from the teams’ papers, whose full text was read for this page. Different arrays use different data and methods, so their numbers are not for comparing like for like.
                 </li>
               </ul>
             </div>
@@ -1168,11 +1222,48 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
               <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2306.16213">The NANOGrav 15-year Data Set: Evidence for a Gravitational-Wave Background</ExternalLink> (2023, The Astrophysical Journal Letters): the paper behind the 3.5
-                  to 4 sigma, the strength of 2.4 (+0.7, −0.6) × 10⁻¹⁵ and the 67 pulsars. Only its abstract was read for this page.
+                  to 4 sigma, the strength of 2.4 (+0.7, −0.6) × 10⁻¹⁵ and the 67 pulsars. Its full text was read for this page.
                 </li>
                 <li>
-                  <ExternalLink href="https://arxiv.org/abs/2512.08666">Stochastic gravitational-wave background search using data from five pulsar timing arrays</ExternalLink> (Yu and Allen, submitted December 2025,
-                  revised April 2026): a search that combines 121 pulsars from five arrays and finds a significance that stays below 5 sigma. Only its abstract was read for this page.
+                  <ExternalLink href="https://arxiv.org/abs/2306.16214">The second data release from the European Pulsar Timing Array III. Search for gravitational wave signals</ExternalLink> (2023, Astronomy &amp; Astrophysics): the
+                  EPTA’s paper, with the InPTA’s data. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2306.16215">The Parkes Pulsar Timing Array third data release: Evidence for a gravitational-wave background (arXiv:2306.16215)</ExternalLink> (2023, The Astrophysical Journal Letters):
+                  the PPTA’s paper. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2306.16216">The CPTA first data release (arXiv:2306.16216)</ExternalLink> (2023, Research in Astronomy and Astrophysics): the Chinese array’s paper, with its 4.6 sigma and
+                  its caveats. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2412.01153">The MeerKAT Pulsar Timing Array: the first search for gravitational waves with the MeerKAT radio telescope (arXiv:2412.01153)</ExternalLink> (2024): the MeerKAT array’s
+                  first search, with its 3.2 to 3.4 sigma. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2512.08666">Stochastic gravitational-wave background search using data from five pulsar timing arrays</ExternalLink> (Yu and Allen, submitted December 2025, now version 4 of
+                  6 December 2026): a search that combines 121 pulsars from five arrays and finds a significance that stays below 5 sigma. Its full text was read for this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2610.28739">Prior volume effect inflates the gravitational-wave background in pulsar timing arrays (arXiv:2610.28739)</ExternalLink> (October 2026): one team’s argument that the usual
+                  settings make the background look stronger than it is. It is one paper, not a settled view. Its abstract page was read through a page summary only.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2603.13643">Pulsar timing arrays: the emerging gravitational-wave landscape (arXiv:2603.13643)</ExternalLink> (a review by Mingarelli and others, updated November 2026): what could make the
+                  signal. It is not an official source, and its abstract page was read through a page summary only.
+                </li>
+                <li>
+                  <ExternalLink href="https://nanograv.org/news/15yrRelease">NANOGrav: Scientists use Exotic Stars to Tune into Hum from Cosmic Symphony</ExternalLink> (June 2023): the team’s plain press release, with the idea of a crowd of voices.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.ligo.caltech.edu/news/ligo20230628">LIGO Caltech: the five arrays’ announcement</ExternalLink> (June 2023): how a slow wave from a pair of black holes differs from LIGO’s.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.mpifr-bonn.mpg.de/pressreleases/2023/7">Max Planck Institute for Radio Astronomy: A new view of the Universe</ExternalLink> (2023): the EPTA’s press release, with a picture of how an array works.
+                </li>
+                <li>
+                  <ExternalLink href="https://public.nrao.edu/radio-astronomy/pulsars/">NRAO: Pulsars</ExternalLink>: the National Radio Astronomy Observatory’s plain account of how a collapsing star’s magnetic field is squeezed stronger and how the poles act like
+                  fountains. It is an older page: it still mentions Arecibo and “almost 80” pulsars.
                 </li>
                 <li>
                   <ExternalLink href="https://nanograv.org/science/topics/low-frequency-gravitational-waves">NANOGrav: Low-Frequency Gravitational Waves</ExternalLink> and{' '}
@@ -1209,9 +1300,17 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
                 and not yet a discovery. Some parts use a worked sum or an everyday comparison.
               </li>
             </ul>
-            <PulsarTimingBackgroundTutor cyclePrediction={cycleGuess} shiftPrediction={shiftGuess} onExplained={onTutorComplete} />
+            <PulsarTimingBackgroundTutor
+              cyclePrediction={cycleGuess}
+              shiftPrediction={shiftGuess}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </div>
         )}
+        {done && explained && <PulsarTimingBackgroundFieldGuide />}
       </div>
     </div>
   )

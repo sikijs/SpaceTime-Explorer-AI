@@ -306,7 +306,7 @@ function pulsarTimingBackgroundSummary(): string {
     `${lowest.value.toFixed(3).replace('-', '−')} at about ${n1(lowest.angleDegrees)} degrees and ${hd[hd.length - 1].value.toFixed(2)} on opposite sides of the sky. In 2023 NANOGrav reported evidence for a background of such waves at ` +
     `${sigma(nanograv.sigmaLow, nanograv.sigmaHigh)} sigma, and the other arrays report ${sigma(epta.sigmaLow, epta.sigmaHigh)}, ${sigma(ppta.sigmaLow, ppta.sigmaHigh)} and ${sigma(cpta.sigmaLow, cpta.sigmaHigh)} sigma; none reaches the 5 sigma that is the usual bar for a discovery. ` +
     `So there is strong evidence for a background of very slow gravitational waves, and what makes it is open: many pairs of supermassive black holes is the most likely source, but this is not proven, and the NANOGrav abstract also names new physics in the early universe. ` +
-    `The numbers come from abstracts and summaries, with no paper read in full, and the ${n1(check.shiftNanoseconds)} nanoseconds is a rough estimate.`
+    `The sigma values and strengths come from the teams’ papers, whose full text was read for this page; the ${n1(check.shiftNanoseconds)} nanoseconds is our own rough estimate, not a number from any paper; and one team argues that the usual statistical settings make the strength look larger than it is.`
   )
 }
 

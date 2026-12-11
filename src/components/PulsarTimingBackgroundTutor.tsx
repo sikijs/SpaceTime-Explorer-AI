@@ -170,12 +170,12 @@ export function PulsarTimingBackgroundTutor({ cyclePrediction, shiftPrediction, 
             round all the pulsars at once, so it shifts their pulses in a shared way. How much two pulsars’ shifts go together depends on the angle between them in the sky. Table 3 gives the pattern: {hd[0].value.toFixed(1)} for two
             pulsars in the same direction, {signed3(hdLowest.value)} at about {n1(hdLowest.angleDegrees)} degrees (they tend to go opposite ways), {signed3(hdAt(90))} at 90 degrees and {hdAt(180).toFixed(2)} on opposite sides of the sky.
             Think of a crowd murmuring. One person’s cough might be anything. But if people all over the stadium make the same small sound in the same pattern, it is not one person. The pattern comes only from comparing
-            pairs of pulsars, which is why one pulsar is never enough. The NANOGrav abstract reports that the correlations it found follow this pattern.
+            pairs of pulsars, which is why one pulsar is never enough. The NANOGrav paper reports that the correlations it found follow this pattern.
           </p>
           <p style={paragraphStyle}>
             <strong>5. Why this is evidence and not yet a discovery.</strong> Sigma says how hard it is to blame a result on chance, and the bigger the number, the harder. NANOGrav reports about {sigmaText(check.arrays[0].sigmaLow, check.arrays[0].sigmaHigh)} sigma,
             and the other arrays report about {sigmaText(check.arrays[1].sigmaLow, check.arrays[1].sigmaHigh)}, {sigmaText(check.arrays[2].sigmaLow, check.arrays[2].sigmaHigh)} and {sigmaText(check.arrays[3].sigmaLow, check.arrays[3].sigmaHigh)} sigma (Table 1). None
-            reaches the usual bar of 5 for a discovery. A search that combines 121 pulsars from five arrays also found a significance that stays below 5. That is a real result, because it is hard to blame on chance, but a discovery needs more.
+            reaches the usual bar of 5 for a discovery. MeerKAT’s first search reports about {sigmaText(check.arrays[4].sigmaLow, check.arrays[4].sigmaHigh)} sigma, and a search that combines 121 pulsars from five arrays finds about {sigmaText(check.arrays[5].sigmaLow, check.arrays[5].sigmaHigh)} sigma depending on the method, which still stays below 5. That is a real result, because it is hard to blame on chance, but a discovery needs more.
             The teams are combining their data to try to get there, and this page found no announcement of 5 sigma.
           </p>
           <p style={paragraphStyle}>
@@ -183,8 +183,8 @@ export function PulsarTimingBackgroundTutor({ cyclePrediction, shiftPrediction, 
             NANOGrav abstract says the result is also consistent with new physics in the early universe. This page did not test either explanation, and it does not show any one pair, how many pairs there are, or how they came to be so close.
           </p>
           <p style={paragraphStyle}>
-            <strong>7. How sure we are.</strong> That pulsar timing shows a faint background at about 3 to 4 sigma in the best-known data set is strong evidence. What makes it is open. The numbers on this page come from abstracts and
-            summaries, no paper was read in full, and the shift is a rough estimate, so check any number you want to rely on against its paper.
+            <strong>7. How sure we are.</strong> That pulsar timing shows a faint background at about 3 to 4 sigma in the best-known data set is strong evidence. What makes it is open. The significance values and strengths on this page come from the teams’ papers, whose full text was
+            read for this page; the shift is our own rough estimate, not a number from any paper; and one team argues that the usual statistical settings make the strength look larger than it is (the field guide below has the details).
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>8. What was shown, and what was not.</strong> You saw that a pair of supermassive black holes sends out a wave that takes about {n2(steps.waveCycleYears)} years per cycle, about {(pic1.pairOverLigoLongest / 1e9).toFixed(1)} to {(pic1.pairOverLigoShortest / 1e9).toFixed(1)} billion times slower than LIGO’s; that a
