@@ -64,6 +64,7 @@ import { nonSpinningEfficiency as growthLowEfficiency, objectMassSolar as growth
 import { exampleSteps as pulsarSteps, hellingsDownsRows, pictureOne as pulsarPictureOne, pictureTwo as pulsarPictureTwo, resultsCheckUp as pulsarCheckUp } from './physics/pulsarTimingBackground'
 import { checkUpRows, distanceRatio, fromMassRows, massRatio as shadowMassRatio, rangeRows, ratioRow } from './physics/blackHoleShadow'
 import { climbFacts, exampleMerger, GAP_MEASURED_LOW_SOLAR, GAP_THEORY_SOLAR, GW231123, massRuler, ORIGIN_FIGURES, spinPicture } from './physics/heaviestMerger'
+import { RINGDOWN_CONFIDENCE } from './physics/blackHoleRingdownGuide'
 import { checkUp as ringdownCheckUp, FASTER_SPIN, GW250114_RINGDOWN, pitchGuessResult, ringingWorked, SECOND_TONE_SIGNIFICANCE } from './physics/blackHoleRingdown'
 import { NEUTRON_STAR_DATA, predictionOneReal, runNeutronStarSize, surfaceMinutesPerDistantHour } from './physics/neutronStarSize'
 import { FAILED_SUPERNOVA_DATA, runCheckUp, SURE_BLACK_HOLE_BOTTOM_SOLAR_MASSES } from './physics/failedSupernova'
@@ -236,7 +237,7 @@ function blackHoleRingdownSummary(): string {
     `${p.ratio.toFixed(2)} times as high) and makes the ringing last longer. The ringing of GW250114’s black hole fades to a third of its size in about ${w.swingsToFade.toFixed(1)} swing, so it is a very dull bell. ` +
     `General relativity says that a settled black hole has no features beyond its mass and spin (“no hair”), so its pitch and fade time are fixed by those two numbers, and the ringing is a test of them. ` +
     `For the main tone the test was passed, to a few percent. This is strong evidence, from one very clear event, that a prediction of general relativity holds; it is not a new law. The second, faster-fading tone is weaker ` +
-    `evidence (${SECOND_TONE_SIGNIFICANCE.earlierPercent} to ${SECOND_TONE_SIGNIFICANCE.laterPercent} percent, depending on the analysis), the formula is itself good only to a few percent, and the give-or-takes of the mass and spin are not combined on this page.`
+    `evidence (one 2026 analysis says ${SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method and ${SECOND_TONE_SIGNIFICANCE.laterPercent} percent with a newer one, and the second figure depends on the newer method’s own choices), the formula’s largest error is ${RINGDOWN_CONFIDENCE.fitMaxErrorPitchPercent} percent for the pitch and ${RINGDOWN_CONFIDENCE.fitMaxErrorQualityPercent} percent for the fade, and the give-or-takes of the mass and spin are not combined on this page.`
   )
 }
 
