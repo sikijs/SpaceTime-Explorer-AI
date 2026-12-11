@@ -34,7 +34,7 @@ export const FAILED_SUPERNOVA_DATA = {
   supernovaGasErg: SUPERNOVA.gasMotionErg,
   // Experiment 13's literature range for that energy, (0.5 to 2) x 1e51 erg: supernovae differ, and this is how much.
   supernovaGasErgRange: SUPERNOVA.gasMotionRangeErg,
-  // A 2026 preprint (Kasza and Wolf, arXiv:2605.00437), as used in Experiment 15: the maximum neutron star mass is 2.2 to 2.3 Suns under its assumptions.
+  // Kasza and Wolf (arXiv:2605.00437, published in the Journal of Subatomic Particles and Cosmology 5, 2026), as used in Experiment 15: the maximum neutron star mass is 2.2 to 2.3 Suns under its assumptions.
   maximumMassEstimateRangeSolar: [2.2, 2.3] as const,
   // The mass the neutrinos carry off, 0.2 to 0.5 Suns: Lovegrove and Woosley and others, from search summaries only (tutor use).
   neutrinoMassLossRangeSolar: [0.2, 0.5] as const,
