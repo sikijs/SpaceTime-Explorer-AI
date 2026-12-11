@@ -4,6 +4,8 @@ import { pushGrowth, exampleMerger, GAP_MEASURED_LOW_SOLAR, GAP_THEORY_SOLAR, GW
 import type { PossibleChoice, SpinGuessChoice } from '../physics/heaviestMerger'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { HeaviestMergerTutor } from './HeaviestMergerTutor'
+import { HeaviestMergerFieldGuide } from './HeaviestMergerFieldGuide'
+import { GUIDE_FIGURES } from '../physics/heaviestMergerGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -495,6 +497,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
   const [massChoice, setMassChoice] = useState<number>(40)
   const [roundsChoice, setRoundsChoice] = useState<number>(1)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
+  const [explained, setExplained] = useState(false)
   const [stage, setStage] = useState(0)
   const recorded = status !== 'idle'
   const done = status === 'complete'
@@ -520,6 +523,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
     setRoundsChoice(1)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -542,14 +546,37 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
     <div>
       <h2>Experiment 19 — Black Holes That Should Not Exist: The Heaviest Merger (GW231123)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): there is strong evidence that GW231123 is the heaviest merger of black holes seen so far in gravitational waves, with black holes much
-            heavier than most. The measured masses have wide give-or-takes, and how heavy the merger really was depends a little on the analysis. What made such
-            black holes is an open question: scientists have proposed several explanations, and they do not agree on which is likely. What was measured, and what has been proposed, are
-            shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          <strong>Two black holes, each too heavy to have come from a single star, collided, and we heard it.</strong> In November 2023 the LIGO detectors recorded a signal that lasted about a tenth of a second.
+          It came from the heaviest merger of black holes ever heard in gravitational waves. Stars should not leave black holes in the weight range these were in, so how did they get there? Nobody knows yet,
+          and that is the question this experiment is about.
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-20/ligo-hanford-livingston-detectors.jpg`}
+            alt="Two aerial photographs side by side. On the left, a long white building with a long straight tube running away from it, on dry brown scrubland. On the right, a similar building with a long straight tube, surrounded by dark green forest."
+            width={1590}
+            height={1170}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>Where the signal was heard.</strong> Two photographs taken from the air of the two LIGO detectors, one in Washington state (left) and one in Louisiana (right). Each detector is an L of two
+            tubes, each about 4 kilometres long; in each photograph you can see one long straight tube leaving the main building. A passing gravitational wave stretches and squeezes space very slightly along
+            one tube compared with the other, and lasers measure the change. The two sites are about 3,000 kilometres apart, and GW231123 was recorded by both.
+            <br />
+            <em>Credit: LIGO Lab/Caltech/MIT, from the Caltech copy of the news release of 15 July 2025. LIGO’s Image Use Policy allows use of its pictures with this credit.</em>
+            <br />
+            <strong>What to look for</strong>
+            <br />
+            &bull; <strong>Look at</strong> the long straight tube. <strong>What it means:</strong> one arm of the detector, about 4 km long. <strong>Why it matters:</strong> a wave changes the arm’s length by far less than the width of a proton, so a long arm makes the change easier to measure.
+            <br />
+            &bull; <strong>Look at</strong> the two different landscapes. <strong>What it means:</strong> two sites far apart, one dry and one wooded. <strong>Why it matters:</strong> a real wave reaches both sites, while local shaking reaches only one, so two sites help rule out false alarms.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> nothing (it is a photograph of the buildings). <em>Calculated here:</em> nothing. <em>Imagined:</em> nothing.
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -605,7 +632,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
           <p style={paragraph}>
             This is called a <strong>pair-instability supernova</strong>. It leaves no black hole behind. Because stars of a certain range of masses should end like this, the black holes they would
             have left are missing: black holes should be rare or absent in a range of masses, called <strong>the gap</strong>. Theory puts the gap between about {GAP_THEORY_SOLAR.low} and{' '}
-            {GAP_THEORY_SOLAR.high} times the mass of the Sun. A 2025 study of the black holes that the detectors had seen by then found the gap’s lower edge nearer {GAP_MEASURED_LOW_SOLAR.value}{' '}
+            {GAP_THEORY_SOLAR.high} times the mass of the Sun. An outside study published in 2026, which used the black holes the detectors have seen so far, found the gap’s lower edge nearer {GAP_MEASURED_LOW_SOLAR.value}{' '}
             times the mass of the Sun. So the exact edges are still being worked out, and this page shows both.
           </p>
 
@@ -648,16 +675,21 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
           <p style={paragraph}>
             <strong>What GW231123 was.</strong> On {g.detected} the LIGO detectors, together with the Virgo and KAGRA detectors, recorded a very short, loud gravitational-wave signal that the teams
             named GW231123 (the name is the date). It was announced on {g.announced}. It came from two black holes that merged into one. The teams’ best estimate is that the two had about{' '}
-            {heavier.value} and {lighter.value} times the mass of the Sun, and that the black hole they made was heavier than 225 times the mass of the Sun. The measured masses have wide
+            {heavier.value} and {lighter.value} times the mass of the Sun, and that the black hole they made had about {g.finalBestFitSolar} times the mass of the Sun. The measured masses have wide
             give-or-takes: the lighter one could be anywhere from about {lighter.value - lighter.minus} to about {lighter.value + lighter.plus} times the mass of the Sun. The teams say the lighter
             black hole has an {g.lighterInGapPercent} percent chance of lying in the gap, and that the heavier one is above or in it. These are the heaviest black holes yet seen merging in
             gravitational waves.
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That GW231123 was a very heavy merger is strong evidence, but the masses are measured with wide give-or-takes and depend a little on how the
+            <strong>Where the question stands (December 2026).</strong> That GW231123 was a very heavy merger is strong evidence, but the masses are measured with wide give-or-takes and depend a little on how the
             signal is analysed. <em>How</em> such black holes came to exist is not known. Several explanations have been proposed, and papers from 2025 and 2026 disagree about how likely each is. The
             page does not choose between them. After the run it says what each one is, and what has been read about it, with its source.
+          </p>
+          <p style={paragraph}>
+            The masses and spins are published (the <em>Astrophysical Journal Letters</em>, October 2025). They carry wide give-or-takes, and the teams say that the computer models of the signal disagree
+            with one another for a signal this short and this heavy, and that none of them has been tested against black holes spinning faster than about {GUIDE_FIGURES.spinCalibratedUpTo}, so the real uncertainties may be larger than the ranges
+            shown. The origin of the black holes is still open: new papers in 2026 weigh each idea, and none has settled it.
           </p>
 
           <div style={{ marginBottom: '0.75rem' }}>
@@ -695,7 +727,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers and articles behind the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers and articles behind the
             measured numbers and the proposed explanations are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -779,10 +811,19 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (possibleGuess === null && spinGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -839,8 +880,8 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                 ]}
                 whereFrom={
                   <>
-                    <strong>Measured:</strong> the masses and their give-or-takes, and the chance that the lighter black hole is in the gap ({ruler.lighterInGapPercent} percent), by the LIGO, Virgo and KAGRA teams. This page’s numbers come from LIGO’s summary page and from a search summary of the paper’s abstract, not from the paper itself, so each should be checked against it.
-                    {stage >= 3 ? <> The band ({ruler.gapTheory.low} to {ruler.gapTheory.high}) is the range LIGO’s summary quotes from theory; the lower edge ({ruler.gapMeasuredLow.value}, +{ruler.gapMeasuredLow.plus}, −{ruler.gapMeasuredLow.minus}) is from a 2025 catalogue analysis by the same teams, read only through search summaries.</> : null}
+                    <strong>Measured:</strong> the masses and their give-or-takes, and the chance that the lighter black hole is in the gap ({ruler.lighterInGapPercent} percent), by the LIGO, Virgo and KAGRA teams. This page’s numbers are from the published discovery paper (<em>Astrophysical Journal Letters</em> 993, L25; its version of November 2025), read as text; its 90 percent ranges are used.
+                    {stage >= 3 ? <> The band ({ruler.gapTheory.low} to {ruler.gapTheory.high}) is the range that theory gives, as LIGO’s summary and the discovery paper quote it; the lower edge ({ruler.gapMeasuredLow.value}, +{ruler.gapMeasuredLow.plus}, −{ruler.gapMeasuredLow.minus}) is an outside analysis of the fourth catalogue’s black holes (Tong, Fishbach and Thrane, <em>Nature</em>, 1 April 2026), not LIGO’s own; LIGO’s catalogue paper says the gap is predicted to begin at about 45 to 50 Suns.</> : null}
                     {stage >= 4 ? <> <strong>Calculated here:</strong> the sum in panel B ({ex.startSolar} + {ex.startSolar} − {ex.radiatedSolar} = {ex.resultSolar}). <strong>Imagined for the question:</strong> the two black holes of {ex.startSolar} Suns, and the {Math.round(ex.share * 100)} percent radiated, which is assumed from GW250114. The white mark is your guess.</> : <> <strong>Calculated here:</strong> nothing yet. <strong>Imagined for the question:</strong> nothing yet.</>}
                   </>
                 }
@@ -977,7 +1018,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
             </p>
 
             <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong>
+              <strong>Where this stands (as of December 2026).</strong>
               <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Strong evidence</strong> that GW231123 was the heaviest merger of black holes seen so far in gravitational waves, between black holes of about {gapRows[0].massSolar} and {gapRows[1].massSolar} Suns that
@@ -1090,7 +1131,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                   what: 'where each black hole before the merger sits against the pink band, with its give-or-take and, for the lighter one, the chance the teams give that it is in the gap.',
                   means: `the lighter black hole’s best estimate, ${n1(gapRows[1].massSolar)}, is inside the band, and ${ruler.lighterInGapPercent} percent of its probability is. The heavier one’s best estimate, ${n1(gapRows[0].massSolar)}, is just above the band, but its range reaches into it.`,
                   matters: 'single stars are not expected to leave black holes in the gap, so a black hole in it needs another explanation. For the heavier one, the answer depends on where inside its range the true mass lies.',
-                  sure: `the band’s edges are theory (${ruler.gapTheory.low} to ${ruler.gapTheory.high}); a 2025 catalogue analysis put the lower edge nearer ${ruler.gapMeasuredLow.value}, which would put both black holes well above it (Table 2).`,
+                  sure: `the band’s edges are theory (${ruler.gapTheory.low} to ${ruler.gapTheory.high}); an outside analysis of the fourth catalogue (Tong, Fishbach and Thrane, Nature, 2026) put the lower edge nearer ${ruler.gapMeasuredLow.value}, and LIGO’s own catalogue paper predicts about 45 to 50, which would put both black holes well above it (Table 2).`,
                 },
               ]}
             />
@@ -1197,7 +1238,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
               </ul>
             </div>
 
-            <p style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Table 5. What has been proposed to explain GW231123 (as of October 2026)</p>
+            <p style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Table 5. What has been proposed to explain GW231123 (as of December 2026)</p>
             <ResultsTable
               minWidth={680}
               head={['Explanation', 'What it says', 'What has been reported', 'How sure']}
@@ -1205,8 +1246,8 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                 [
                   'Earlier mergers (“hierarchical”)',
                   'each black hole was itself made by earlier mergers of smaller black holes, probably in a crowded place such as a dense star cluster',
-                  `one analysis counts about ${ORIGIN_FIGURES.firstGenerationCounts[0]} and ${ORIGIN_FIGURES.firstGenerationCounts[1]} first-generation black holes behind the two; another finds it possible, at about ${ORIGIN_FIGURES.hierarchicalClusterChancePercent} percent, that a cluster makes a pair with spins like these`,
-                  'proposed; the sources disagree on how likely it is. Read only through abstracts and summaries.',
+                  `one analysis counts about ${ORIGIN_FIGURES.firstGenerationCounts[0]} and ${ORIGIN_FIGURES.firstGenerationCounts[1]} first-generation black holes behind the two; another finds it possible, at about ${ORIGIN_FIGURES.hierarchicalClusterChancePercent} percent, that a cluster makes a pair with spins like these. That ${ORIGIN_FIGURES.hierarchicalClusterChancePercent} percent holds for one of the paper’s two computer models of the signal; with the other model the same paper finds it well under ${ORIGIN_FIGURES.hierarchicalOtherModelBelowPercent} percent`,
+                  'proposed; the sources disagree on how likely it is, and the answer depends on the model of the signal. Read as abstracts and conclusions.',
                 ],
                 [
                   'Primordial black holes',
@@ -1217,14 +1258,14 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                 [
                   'Gravitational lensing',
                   'something heavy between us and the merger magnified the signal, so the black holes only look as heavy as they do',
-                  `a 2026 analysis favours a lensed reading, with a false-alarm probability below ${ORIGIN_FIGURES.lensingFalseAlarmBelowPercent} percent (about ${ORIGIN_FIGURES.lensingSigmaAtLeast} sigma or more); the total mass would then be ${ORIGIN_FIGURES.lensedTotalRangeSolar[0]} to ${ORIGIN_FIGURES.lensedTotalRangeSolar[1]} Suns, not ${check.totalRange[0]} to ${check.totalRange[1]}`,
-                  'a candidate, not confirmed. Read only through an abstract.',
+                  `a 2026 analysis favours a lensed reading, with a false-alarm probability below ${ORIGIN_FIGURES.lensingFalseAlarmBelowPercent} percent (about ${ORIGIN_FIGURES.lensingSigmaAtLeast} sigma or more); the total mass would then be ${ORIGIN_FIGURES.lensedTotalRangeSolar[0]} to ${ORIGIN_FIGURES.lensedTotalRangeSolar[1]} Suns, not ${check.totalRange[0]} to ${check.totalRange[1]}. That paper is now published (Astrophysical Journal Letters, 25 August 2026). Two other analyses are more cautious: one puts the case at about ${ORIGIN_FIGURES.lensingLaterSigma} sigma and calls that insufficient for a claim (November 2026, not yet published), and another finds the event cannot be claimed as lensed (below ${ORIGIN_FIGURES.lensingDingoBelowSigma} sigma)`,
+                  'a candidate, not confirmed. Read as abstracts and conclusions.',
                 ],
                 [
                   'Two overlapping signals',
                   'the signal is really two mergers close together in time, not one',
                   `a paper (arXiv:2512.17550) finds two overlapping signals favoured over one, with Bayes factors of about ${ORIGIN_FIGURES.overlappingBayesFactorRange[0].toLocaleString('en-US')} to ${ORIGIN_FIGURES.overlappingBayesFactorRange[1].toLocaleString('en-US')}`,
-                  'proposed; only the title and a search summary were read.',
+                  'proposed; now published (Astrophysical Journal, 2026). Read as an abstract and conclusion.',
                 ],
               ]}
             />
@@ -1253,7 +1294,7 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                   <ExternalLink href="https://ligo.org/detections/gw231123/">LIGO: GW231123</ExternalLink>: the detection page, with the date of the signal and of the announcement.
                 </li>
                 <li>
-                  <ExternalLink href="https://arxiv.org/abs/2507.08219">LIGO, Virgo and KAGRA: “GW231123: a Binary Black Hole Merger with Total Mass 190–265 M☉”</ExternalLink>: the discovery paper. Only its title and author list could be read for this page, so its numbers were taken from summaries.
+                  <ExternalLink href="https://arxiv.org/abs/2507.08219">LIGO, Virgo and KAGRA: “GW231123: a Binary Black Hole Merger with Total Mass 190–265 M☉”</ExternalLink>: the discovery paper, now published in the <em>Astrophysical Journal Letters</em> 993, L25 (open access). This page’s numbers are from its published version.
                 </li>
                 <li>
                   <ExternalLink href="https://lens.monash.edu/a-forbidden-gap-what-missing-black-holes-reveal-about-exploding-stars/">Monash University: “A ‘forbidden gap’”</ExternalLink> (2 April 2026): a plain-language account of why black holes above about 45
@@ -1261,11 +1302,23 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2510.14363">“Is GW231123 a hierarchical merger?”</ExternalLink> (arXiv:2510.14363) and{' '}
-                  <ExternalLink href="https://arxiv.org/abs/2604.18709">“Investigating the formation channel of GW231123”</ExternalLink> (arXiv:2604.18709): two papers on the earlier-mergers explanation. Only their abstracts were read.
+                  <ExternalLink href="https://arxiv.org/abs/2604.18709">“Population III stars or hierarchical mergers?”</ExternalLink> (arXiv:2604.18709, published in <em>Astronomy &amp; Astrophysics</em> 710, L14): two papers on the earlier-mergers explanation, read as abstracts and conclusions.
                 </li>
                 <li>
                   <ExternalLink href="https://iopscience.iop.org/article/10.3847/2041-8213/ae93b1">“Across the Universe: GW231123 as a Magnified and Diffracted Black Hole Merger”</ExternalLink> (Astrophysical Journal Letters, 25 August 2026): the lensing
-                  reading. Only its abstract was read.
+                  reading. It is published (<em>Astrophysical Journal Letters</em> 1008, L12, 25 August 2026); only its abstract and conclusion were read.
+                </li>
+                <li>
+                  <ExternalLink href="https://www.ligo.caltech.edu/news/ligo20250715">LIGO Caltech: the news release of 15 July 2025</ExternalLink>: the plain official story of the detection, with the masses, the spins and the pictures.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/0810.1767">Scheel and others (2009)</ExternalLink>: the numerical simulation that gives 0.686 as the spin left by two equal, non-spinning black holes (0.68646, with 4.84 percent of the mass sent out).
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2509.04151">Tong, Fishbach and Thrane: “Evidence of the pair instability gap from black hole masses”</ExternalLink> (<em>Nature</em>, 1 April 2026): where the 44 Suns for the gap’s lower edge comes from; an outside analysis, not LIGO’s.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2611.31389">“On the evidence of lensing in GW231123”</ExternalLink> (arXiv:2611.31389, November 2026): a new look at the lensing idea that puts it at about {GUIDE_FIGURES.lensingLaterSigma} sigma and calls that insufficient for a claim. Not yet published.
                 </li>
               </ul>
             </div>
@@ -1293,9 +1346,17 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
                 not shown. Some parts use a worked sum or an everyday comparison.
               </li>
             </ul>
-            <HeaviestMergerTutor possiblePrediction={possibleGuess} spinPrediction={spinGuess} onExplained={onTutorComplete} />
+            <HeaviestMergerTutor
+              possiblePrediction={possibleGuess}
+              spinPrediction={spinGuess}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </div>
         )}
+        {done && explained && <HeaviestMergerFieldGuide />}
       </div>
     </div>
   )
