@@ -13,7 +13,7 @@ import { CRITICAL_AIM_IN_HORIZON_RADII, lightPath } from './lightNearBlackHoleEx
 export const KM_PER_PARSEC = 3.0856775814913673e13
 const MICROARCSEC_PER_RADIAN = (180 / Math.PI) * 3600 * 1e6
 
-// ---- The published data (read 2026-10-26 from abstracts and search summaries; see the specification's "Sources read") ----
+// ---- The published data (first read 2026-10-26 from abstracts and summaries; the masses, distances and ring sizes were checked against the papers' full text on 2026-12-11) ----
 
 export interface RealBlackHole {
   id: 'm87' | 'sgrA'
@@ -59,6 +59,24 @@ export const REAL_BLACK_HOLES = [M87_STAR, SGR_A_STAR] as const
 
 // M87*'s ring from the later analysis of 2017, 2018 and 2021 together, which stays the same from year to year.
 export const M87_RING_2017_TO_2021 = { ringMicroarcsec: 43.9, ringUncertainty: 0.6 }
+
+// The EHT's own estimate of Sagittarius A*'s shadow (not its ring): 48.7 +/- 7.0 microarcseconds (68 percent), Sgr A* Paper I, Table 1
+// (ApJL 930, L12; arXiv:2311.08680, read as full text on 2026-12-11). It comes from the ring through the team's own calibration. No
+// such published shadow size was found for M87* in the papers read.
+export const SGR_A_EHT_SHADOW = { shadowMicroarcsec: 48.7, uncertainty: 7.0 }
+
+// The EHT's observing wavelength (1.3 mm, 230 GHz) and the longest baseline in the 2017 observations of M87* (10,700 km), both from
+// M87* Paper I (arXiv:1906.11238, Sect. 1 and 3, read as full text on 2026-12-11). The paper gives a diffraction limit of about 25 microarcseconds.
+export const EHT_WAVELENGTH_METRES = 1.3e-3
+export const EHT_LONGEST_BASELINE_M87_KM = 10700
+export const EARTH_DIAMETER_KM = 12742
+
+// The smallest angle a telescope can separate, as a rough rule: wavelength / width (both in metres), in microarcseconds. Not the EHT's own calculation.
+export function roughResolutionMicroarcsec(wavelengthMetres: number, widthKm: number): number {
+  checkPositive(wavelengthMetres, 'The wavelength')
+  checkPositive(widthKm, 'The width')
+  return (wavelengthMetres / (widthKm * 1000)) * MICROARCSEC_PER_RADIAN
+}
 
 // ---- The shadow ----
 
@@ -149,6 +167,11 @@ export function checkRealBlackHole(bh: RealBlackHole, useLaterM87Ring = false): 
       ? M87_RING_2017_TO_2021
       : { ringMicroarcsec: bh.ringMicroarcsec, ringUncertainty: bh.ringUncertainty }
   return compareWithMeasured(realShadowMicroarcsec(bh), ring.ringMicroarcsec, ring.ringUncertainty)
+}
+
+// Sagittarius A*'s calculated shadow set beside the EHT's own estimate of that shadow. No cut-off is invented.
+export function sgrAShadowAgainstEht(): Comparison {
+  return compareWithMeasured(realShadowMicroarcsec(SGR_A_STAR), SGR_A_EHT_SHADOW.shadowMicroarcsec, SGR_A_EHT_SHADOW.uncertainty)
 }
 
 // ---- The predictions ----

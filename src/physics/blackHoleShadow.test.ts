@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
   M87_STAR,
+  SGR_A_EHT_SHADOW,
+  EHT_WAVELENGTH_METRES,
+  EHT_LONGEST_BASELINE_M87_KM,
+  EARTH_DIAMETER_KM,
+  roughResolutionMicroarcsec,
+  sgrAShadowAgainstEht,
   SGR_A_STAR,
   M87_RING_2017_TO_2021,
   KM_PER_PARSEC,
@@ -423,5 +429,42 @@ describe('Part 3: the results (Step 7)', () => {
     expect(p.horizonRealTimes).toBeCloseTo(2.598, 3)
     expect(Object.keys(p).sort()).toEqual(['horizonGuessTimes', 'horizonRealTimes', 'sizeGuessRatio', 'sizeRealRatio'])
     expect(predictionsBeside('a-little-smaller', 3).sizeGuessRatio).toBeCloseTo(1 / 1.5, 9)
+  })
+})
+
+describe('the re-audit additions (2026-12-11): the EHT\'s own shadow estimate and the rough resolution', () => {
+  it('holds the EHT\'s estimate of Sagittarius A*\'s shadow as published (48.7 +/- 7.0 microarcseconds)', () => {
+    expect(SGR_A_EHT_SHADOW).toEqual({ shadowMicroarcsec: 48.7, uncertainty: 7.0 })
+  })
+  it('sets the calculated Sagittarius A* shadow beside the EHT\'s estimate, inside its give-or-take', () => {
+    const c = sgrAShadowAgainstEht()
+    expect(c.calculated).toBeCloseTo(realShadowMicroarcsec(SGR_A_STAR), 9)
+    expect(c.measured).toBe(48.7)
+    expect(c.uncertainty).toBe(7.0)
+    expect(c.differenceMicroarcsec).toBeCloseTo(c.calculated - 48.7, 9)
+    expect(c.differenceMicroarcsec).toBeGreaterThan(1.5)
+    expect(c.differenceMicroarcsec).toBeLessThan(1.8)
+    expect(c.differencePercent).toBeCloseTo(3.4, 1)
+    expect(c.differenceInUncertainties).toBeCloseTo(0.235, 2)
+    expect(c.withinOneUncertainty).toBe(true)
+  })
+  it('gives about 25 microarcseconds for 1.3 mm over the longest M87* baseline, as the EHT paper does', () => {
+    expect(EHT_WAVELENGTH_METRES).toBe(1.3e-3)
+    expect(EHT_LONGEST_BASELINE_M87_KM).toBe(10700)
+    expect(roughResolutionMicroarcsec(EHT_WAVELENGTH_METRES, EHT_LONGEST_BASELINE_M87_KM)).toBeCloseTo(25.06, 1)
+  })
+  it('gives about 21 microarcseconds if the whole Earth were the width (so the 12,700 km figure would have read 20)', () => {
+    expect(EARTH_DIAMETER_KM).toBeGreaterThan(12700)
+    expect(roughResolutionMicroarcsec(EHT_WAVELENGTH_METRES, EARTH_DIAMETER_KM)).toBeCloseTo(21.0, 0)
+  })
+  it('halves when the width doubles and rejects bad inputs', () => {
+    const a = roughResolutionMicroarcsec(1e-3, 1000)
+    expect(roughResolutionMicroarcsec(1e-3, 2000)).toBeCloseTo(a / 2, 9)
+    expect(() => roughResolutionMicroarcsec(0, 1000)).toThrow(RangeError)
+    expect(() => roughResolutionMicroarcsec(1e-3, -1)).toThrow(RangeError)
+  })
+  it('keeps the existing check-up rows unchanged', () => {
+    expect(checkRealBlackHole(M87_STAR, true).differencePercent).toBeCloseTo(-9.6, 1)
+    expect(checkRealBlackHole(SGR_A_STAR).differencePercent).toBeCloseTo(-2.8, 1)
   })
 })
