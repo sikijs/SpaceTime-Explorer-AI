@@ -35,7 +35,7 @@ export const NEUTRON_STAR_DATA = {
   nasaSugarCubeKg: 1e12,
   // NASA/HEASARC NICER note (22 August 2024): the radius has "5-8% uncertainties".
   nasaRadiusUncertaintyPercent: [5, 8] as const,
-  // A 2026 preprint (Kasza and others, arXiv:2605.00437), read only through a news story: the maximum mass is 2.2 to 2.3 solar masses under its assumptions.
+  // Kasza and Wolf (arXiv:2605.00437, published in the Journal of Subatomic Particles and Cosmology 5, 2026), abstract read on arXiv on 2026-12-11: a maximum mass of 2.2 to 2.3 solar masses under its assumptions.
   maximumMassEstimateRangeSolar: [2.2, 2.3] as const,
   // GW230529 (LIGO-Virgo-KAGRA, arXiv:2404.04248, abstract read 2026-10-24): "component masses 2.5-4.5 and 1.2-2.0 M_sun (all measurements quoted at the 90% credible level)". The
   // LIGO summary gives the heavier object's most likely value as "about 3.6". No central value is used for the lighter object (the 1.4 seen in Wikipedia was not read in the paper).
