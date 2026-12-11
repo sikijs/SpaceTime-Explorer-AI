@@ -7,6 +7,8 @@ import type { ComparisonRow } from '../physics/blackHoleRingdown'
 import type { PitchChoice, SwingsChoice } from '../physics/blackHoleRingdown'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BlackHoleRingdownTutor } from './BlackHoleRingdownTutor'
+import { BlackHoleRingdownFieldGuide } from './BlackHoleRingdownFieldGuide'
+import { RINGDOWN_CONFIDENCE } from '../physics/blackHoleRingdownGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -634,6 +636,7 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
   const [massChoice, setMassChoice] = useState<number>(GW250114_RINGDOWN.finalMassSolar)
   const [spinChoice, setSpinChoice] = useState<number>(GW250114_RINGDOWN.finalSpin)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
+  const [explained, setExplained] = useState(false)
   const [stage, setStage] = useState(0)
   const recorded = status !== 'idle'
   const done = status === 'complete'
@@ -659,6 +662,7 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
     setSpinChoice(GW250114_RINGDOWN.finalSpin)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -681,13 +685,36 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
     <div>
       <h2>Experiment 18 — Do Black Holes Ring Like Bells? (GW250114’s Ringdown and the “No-Hair” Test)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): the clear signal from the merger GW250114 let the LIGO, Virgo and KAGRA teams listen to the “ringing” of the new black hole and
-            compare it with what general relativity says it should be. That is strong evidence, from one very clear event, and it is clearest for the main tone of the ringing. A
-            second, faster-fading tone is weaker evidence. What the test found is shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          <strong>A black hole has just been born, and it is still shaking.</strong> In January 2025 two black holes, each about {Math.round((GW250114.massesSolar[0] + GW250114.massesSolar[1]) / 2 / 10) * 10} times the mass of the
+          Sun, crashed into one another more than a billion light-years away. For a fraction of a second afterwards the new black hole was lopsided and trembling, and the trembling sent out ripples in space that
+          our detectors on Earth could catch. Those ripples carry a signature. Einstein’s theory says that signature should depend on just two numbers about the black hole, and nothing else. This time the signal
+          was clear enough to check.
         </p>
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-19/ligo-cosmic-symphony-artwork-simonnet.jpg`}
+            alt="A swirl of orange, blue, purple and brown threads wound round and round like a whirlpool, with a small round black dot near the centre and golden ribbons of light curling across the lower left."
+            width={1200}
+            height={1200}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '420px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>What an artist imagines.</strong> An artist’s picture of the merger of two black holes and the waves it sent out. The small black dot is a black hole. The swirling threads stand for
+            the gravitational waves (ripples in space) and the twisting of space round the black hole. Nobody could see this: the black holes were over a billion light-years away, so the picture shows an idea, not a photograph.
+            <br />
+            <em>Credit: Aurore Simonnet (SSU/EdEon)/LVK/URI, from LIGO Caltech’s image page “A Cosmic Symphony Revealed”, shown here at a smaller size. LIGO’s policy allows educational use of pictures owned by others, with restrictions on commercial use.</em>
+            <br />
+            <strong>What to look for</strong>
+            <br />
+            &bull; <strong>Look at</strong> the black dot near the centre. <strong>What it means:</strong> the artist’s black hole. <strong>Why it matters:</strong> the new black hole made by the merger is the one this experiment is about.
+            <br />
+            &bull; <strong>Look at</strong> the swirling threads. <strong>What it means:</strong> the artist’s idea of the waves that travel outwards. <strong>Why it matters:</strong> these waves are the only way we learn anything about the merger, because the detectors on Earth record them. The picture has no real numbers on it.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Imagined:</em> all of it. <em>Measured:</em> nothing. <em>Calculated here:</em> nothing.
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={paragraph}>
@@ -784,8 +811,10 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> The result comes from one event, so it is strong evidence, and not yet something settled by many. It is clearest for the
-            main tone of the ringing. A second tone, which fades faster, is weaker evidence: how strong it is depends on how the data are analysed. What was tested is a prediction of
+            <strong>Where the question stands (December 2026).</strong> The result comes from one event, so it is strong evidence, and not yet something settled by many. It is clearest for the
+            main tone of the ringing, which the LIGO, Virgo and KAGRA teams found to match the prediction to within a few percent; their paper is now published (Physical Review Letters, 2026). A second tone,
+            which fades faster, is weaker evidence: how strong it is depends on how the data are analysed, and a paper from November 2026 argues that a second tone fitted very near the start of the ringing may be
+            a different kind of signal from the one the test assumes, so the question is still being worked on. What was tested is a prediction of
             general relativity, the theory of gravity from the Gravity and Curved Spacetime chapter. It is not a new law of nature. What the numbers add up to is shown after the run, with
             each number’s source.
           </p>
@@ -827,12 +856,12 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
 
           <p style={paragraph}>
             <strong>What we assume.</strong> This experiment uses a published formula for the pitch and the fade time of a black hole’s main ringing tone, given its mass and spin. The formula
-            is not derived here, and it is good to a few percent. The experiment does not simulate the merger and it does not fit a signal. The answers to the predictions you will
+            is not derived here. It is a published fit (Berti, Cardoso and Will, 2006) whose largest error the authors give as {RINGDOWN_CONFIDENCE.fitMaxErrorPitchPercent} percent for the pitch and {RINGDOWN_CONFIDENCE.fitMaxErrorQualityPercent} percent for the fade. The experiment does not simulate the merger and it does not fit a signal. The answers to the predictions you will
             make are not given here.
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The paper behind the measured
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The paper behind the measured
             numbers is listed after the run, so that it does not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -915,10 +944,19 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (pitchGuess === null && swingsGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -929,7 +967,7 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
             {status !== 'idle' && (
               <span>
                 <strong>{done ? 'Run complete.' : `Stage ${stage} of ${LAST_STAGE}: ${STAGE_NAMES[stage]}.`}</strong>{' '}
-                {done ? 'Picture 1 is drawn. Your predictions are recorded and not marked here. The other pictures are not built yet (a later step).' : STAGE_LINES[stage]}
+                {done ? 'Picture 1 is drawn. Your predictions are recorded and not marked here.' : STAGE_LINES[stage]}
               </span>
             )}
           </p>
@@ -1095,15 +1133,16 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
             </p>
 
             <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong>
+              <strong>Where this stands (as of December 2026).</strong>
               <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Strong evidence</strong> (from one very clear event) that the main tone of the ringing of the black hole that GW250114 made is what its mass and spin say it
                   should be. The teams report that the pitch matches to within a few percent. The pattern of the main tone and the second, faster-fading tone together matches to tens of percent.
                 </li>
                 <li>
-                  The <strong>second tone is weaker evidence</strong>. One 2026 analysis puts how sure we can be that it is there at {SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method and {SECOND_TONE_SIGNIFICANCE.laterPercent} percent with
-                  a newer one, so it depends on how the data are analysed. This page does not calculate it.
+                  The <strong>second tone is weaker evidence</strong>. One 2026 analysis says that how sure we can be that it is there rose from <strong>{SECOND_TONE_SIGNIFICANCE.earlierPercent} percent</strong> with an earlier method to <strong>{SECOND_TONE_SIGNIFICANCE.laterPercent} percent</strong> with a newer one.
+                  Those are measures of how much of the answer lies away from “no second tone”, under each method’s own choices. They are not the same kind of number as the {RINGDOWN_CONFIDENCE.secondToneSigma} sigma in the LIGO paper, and the {SECOND_TONE_SIGNIFICANCE.laterPercent} percent depends on the newer method’s choices,
+                  so please do not read it as “{SECOND_TONE_SIGNIFICANCE.laterPercent} percent certain”. This page does not calculate it.
                 </li>
                 <li>
                   What was tested is <strong>a prediction of general relativity</strong>, that a settled black hole has no features beyond its mass and spin. It is not a new law of nature.
@@ -1176,9 +1215,9 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
                 {
                   name: 'The second tone',
                   what: 'the teams found that at least two tones are needed to describe the ringing. The second is a faster-fading tone of the same kind. It is not in the table, because this page does not calculate it.',
-                  means: `the teams report that the second tone, taken with the main one, matches what the mass and spin give to tens of percent. That is a much looser match than the few percent of the main tone. One 2026 analysis puts the chance that the second tone is real at ${SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method and ${SECOND_TONE_SIGNIFICANCE.laterPercent} percent with a newer one.`,
+                  means: `the teams report that the second tone, taken with the main one, matches what the mass and spin give to tens of percent. That is a much looser match than the few percent of the main tone. One 2026 analysis says how sure we can be that it is there rose from ${SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method to ${SECOND_TONE_SIGNIFICANCE.laterPercent} percent with a newer one; the LIGO paper itself gives ${RINGDOWN_CONFIDENCE.secondToneSigma} sigma.`,
                   matters: 'a second tone gives a second, independent test of the same two numbers. It is not yet as strong as the first.',
-                  sure: 'weaker than the main tone, and dependent on how the data are analysed. The percentages are from the abstract of a 2026 paper (arXiv:2605.03576); this page has not read the paper itself.',
+                  sure: 'weaker than the main tone, and dependent on how the data are analysed. The percentages are from the full text of a 2026 paper (arXiv:2605.03576, version 2), and the 99.9 depends on that method’s own choices; they are not the same kind of number as the LIGO paper’s sigma.',
                 },
               ]}
             />
@@ -1201,7 +1240,7 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
                   what: `the pitch and the number of swings that the formula gives for a black hole of the same mass, ${GW250114_RINGDOWN.finalMassSolar} Suns, at five spins. These are the numbers behind Picture 2.`,
                   means: `from a black hole that does not turn to one that spins at ${spinRows[4].spin}, the pitch goes from ${Math.round(spinRows[0].frequencyHz)} Hz to ${Math.round(spinRows[4].frequencyHz)} Hz, and the number of swings from ${spinRows[0].swingsToFade.toFixed(2)} to ${spinRows[4].swingsToFade.toFixed(1)}. At spin ${FASTER_SPIN} the pitch is ${spinRows[3].pitchOverReal.toFixed(2)} times the pitch at spin ${GW250114_RINGDOWN.finalSpin}.`,
                   matters: 'the number of swings depends on the spin alone, while the pitch depends on the mass and the spin. In principle, then, a measured pitch and a measured fade time together say what the black hole’s mass and spin are.',
-                  sure: 'these are calculated from a published formula that is good to a few percent. No black hole at these other spins was recorded ringing.',
+                  sure: `these are calculated from a published formula whose largest error is ${RINGDOWN_CONFIDENCE.fitMaxErrorPitchPercent} percent for the pitch and ${RINGDOWN_CONFIDENCE.fitMaxErrorQualityPercent} percent for the fade. No black hole at these other spins was recorded ringing.`,
                 },
               ]}
             />
@@ -1224,7 +1263,7 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
                   what: `the pitch, the time of one swing and the fade time that the formula gives for five masses, all at the spin of GW250114’s black hole. These are the numbers behind Picture 3 and Part 2.`,
                   means: `a black hole that is ${(massRows[2].massSolar / massRows[0].massSolar).toFixed(2)} times lighter than GW250114’s rings ${massRows[0].pitchOverReal.toFixed(2)} times higher and fades ${(massRows[2].dampingTimeMs / massRows[0].dampingTimeMs).toFixed(2)} times sooner: ${massRows[0].massSolar} Suns gives ${fmtHz(massRows[0].frequencyHz)} Hz and a fade time of ${formatTime(massRows[0].dampingTimeMs / 1000)}, against ${fmtHz(massRows[2].frequencyHz)} Hz and ${formatTime(massRows[2].dampingTimeMs / 1000)} for ${GW250114_RINGDOWN.finalMassSolar} Suns. A black hole of ${massRows[4].massSolar / 1e6} million Suns would take ${formatTime(massRows[4].periodSeconds)} for one swing.`,
                   matters: 'the mass sets the time scale of the ringing, and the spin sets its shape. That is why the same kind of test can be made on black holes of very different sizes, with instruments built for the right time scale.',
-                  sure: 'calculated from a published formula, good to a few percent. Only one of these black holes, the one GW250114 made, was recorded ringing; the other four are imagined for the question.',
+                  sure: `calculated from a published formula whose largest error is ${RINGDOWN_CONFIDENCE.fitMaxErrorPitchPercent} percent for the pitch and ${RINGDOWN_CONFIDENCE.fitMaxErrorQualityPercent} percent for the fade. Only one of these black holes, the one GW250114 made, was recorded ringing; the other four are imagined for the question.`,
                 },
               ]}
             />
@@ -1235,16 +1274,25 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
               </p>
               <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
                 <li>
-                  <ExternalLink href="https://arxiv.org/abs/2509.08099">LIGO, Virgo and KAGRA: “Black hole spectroscopy and tests of general relativity with GW250114”</ExternalLink>: the paper that gives the
+                  <ExternalLink href="https://arxiv.org/abs/2509.08099">LIGO, Virgo and KAGRA: “Black hole spectroscopy and tests of general relativity with GW250114”</ExternalLink> (now published in Physical Review Letters 136, 041403): the paper that gives the
                   measured pitch and fade time of the ringing, and the tests of the second tone.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/gr-qc/0512160">Berti, Cardoso and Will: “On gravitational-wave spectroscopy of massive black holes with the space interferometer LISA”</ExternalLink>:
-                  the paper that this page’s formula for the pitch and the quality factor comes from. This page did not find the formula’s coefficients in it, so they should be checked against it.
+                  the paper whose Table 8 gives this page’s formula for the pitch and the quality factor. This page’s coefficients were checked against that table.
                 </li>
                 <li>
                   <ExternalLink href="https://arxiv.org/abs/2605.03576">“Ringdown analysis of GW250114 with orthonormal modes”</ExternalLink>: a 2026 re-analysis of the same ringing, which gives the {SECOND_TONE_SIGNIFICANCE.earlierPercent} and {SECOND_TONE_SIGNIFICANCE.laterPercent} percent
-                  figures for the second tone (only its abstract was read for this page).
+                  figures for the second tone (read in both of its versions; published in Physical Review D 114, 044099).
+                </li>
+                <li>
+                  <ExternalLink href="https://www.ligo.caltech.edu/news/ligo20250910">LIGO Caltech: “Ten Years Later, LIGO is a Black-Hole Hunting Machine”</ExternalLink>: the plain official news release that tells the ringing story in words, with pictures.
+                </li>
+                <li>
+                  <ExternalLink href="https://pma.caltech.edu/news/physicists-to-listen-closely-to-black-holes-ring">Caltech: “Physicists to Listen Closely to Black Holes Ring”</ExternalLink>: a short plain account of why a ringing black hole has several tones, written in 2023, before GW250114.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2611.26591">“Which black hole modes ring freely?” (19 November 2026)</ExternalLink>: a new paper that questions whether the second tone is a free ringing (only its abstract was read for this page).
                 </li>
               </ul>
             </div>
@@ -1273,9 +1321,17 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
                 was not shown. Some parts use a worked sum or an everyday comparison.
               </li>
             </ul>
-            <BlackHoleRingdownTutor pitchPrediction={pitchGuess} swingsPrediction={swingsGuess} onExplained={onTutorComplete} />
+            <BlackHoleRingdownTutor
+              pitchPrediction={pitchGuess}
+              swingsPrediction={swingsGuess}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </div>
         )}
+        {done && explained && <BlackHoleRingdownFieldGuide />}
       </div>
     </div>
   )

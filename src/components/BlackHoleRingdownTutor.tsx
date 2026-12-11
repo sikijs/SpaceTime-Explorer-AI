@@ -191,8 +191,8 @@ export function BlackHoleRingdownTutor({ pitchPrediction, swingsPrediction, onEx
           </p>
           <p style={paragraphStyle}>
             <strong>6. How sure we are.</strong> The measured pitch has a give-or-take of about {pitchGiveOrTakePercent.toFixed(0)} percent and the fade time of about {fadeGiveOrTakePercent.toFixed(0)} percent, so the test cannot see a difference smaller than that. The formula is itself good only to a few percent, so
-            agreement to {one(Math.abs(cu.pitch.percent))} percent does not show that the formula is that exact. The mass and spin have give-or-takes of their own that this page does not combine. The second, faster-fading tone is weaker evidence: the teams report that it matches to tens of percent, and one 2026 analysis puts the
-            chance that it is there at {SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method and {SECOND_TONE_SIGNIFICANCE.laterPercent} percent with a newer one. And it is one event, which is why the result is called strong evidence and not settled.
+            agreement to {one(Math.abs(cu.pitch.percent))} percent does not show that the formula is that exact. The mass and spin have give-or-takes of their own that this page does not combine. The second, faster-fading tone is weaker evidence: the teams report that it matches to tens of percent, and one 2026 analysis says that how sure we can be that it is there rose from
+            {SECOND_TONE_SIGNIFICANCE.earlierPercent} percent with an earlier method to {SECOND_TONE_SIGNIFICANCE.laterPercent} percent with a newer one, and that second figure depends on the newer method’s own choices. And it is one event, which is why the result is called strong evidence and not settled.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>7. What was shown, and what was not.</strong> You saw that a black hole rings, that the pitch falls as the mass rises and changes with the spin, that the ringing is over in about {one(w.swingsToFade)} swing, and that for one very clear event the main tone matches what the black hole’s mass and
