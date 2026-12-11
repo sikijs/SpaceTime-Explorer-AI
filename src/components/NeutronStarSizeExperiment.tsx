@@ -28,6 +28,8 @@ import type { LadderEntry, NeutronStarResult } from '../physics/neutronStarSize'
 import type { GravityAnswer, SizeAnswer } from '../physics/neutronStarSize'
 import { NeutronStarSizeTutor } from './NeutronStarSizeTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { NicerPhotographFigure } from './NeutronStarSizeFigures'
+import { NeutronStarSizeFieldGuide } from './NeutronStarSizeFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -743,6 +745,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
   const [gravityPrediction, setGravityPrediction] = useState<GravityAnswer | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   // The controls that appear after the run: the star's radius and weight. They start at NICER's values for PSR J0437-4715.
   const [radiusChoice, setRadiusChoice] = useState<number>(NEUTRON_STAR_DATA.j0437.radiusKm)
   const [massChoice, setMassChoice] = useState<number>(NEUTRON_STAR_DATA.j0437.massSolar)
@@ -767,6 +770,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
     setSizePrediction(null)
     setGravityPrediction(null)
     setStatus('idle')
+    setExplained(false)
     setStage(0)
     setRadiusChoice(NEUTRON_STAR_DATA.j0437.radiusKm)
     setMassChoice(NEUTRON_STAR_DATA.j0437.massSolar)
@@ -883,9 +887,14 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
     <div>
       <h2>Experiment 15 — How Big Is a Neutron Star, and Where Do They End? (NICER and GW230529)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <strong>A star heavier than the Sun, squeezed into a ball about as wide as a city.</strong> That is a neutron star. An X-ray telescope bolted to the outside of the International
+          Space Station has watched the flashes from one of them as it spins, and used them to measure how big it really is. The answer tells us how hard matter can be squeezed before it
+          gives way. You will make two guesses before you see any numbers.
+        </p>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): space-telescope measurements of the size of a neutron star agree to about a kilometre, and that is strong evidence. How heavy
+            Where this stands (as of December 2026): space-telescope measurements of the size of a neutron star agree to about a kilometre, and that is strong evidence. How heavy
             a neutron star can be, and what the heavier object in one 2023 gravitational-wave event is, are still open. What the measurements add up to is shown after you press
             Run, so that you can guess first.
           </strong>
@@ -1068,8 +1077,10 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
             has hot spots on its surface that shine in narrow beams, and as it spins, the beams sweep round the sky like the light of a lighthouse. A telescope that sees a beam
             sweep past records a short pulse. NICER, an X-ray telescope on the International Space Station, records these pulses very precisely. NASA explains that the shape of the
             pulse depends on where the hot spots are and on the star’s strong gravity, which bends the light, so that, once both are allowed for, the pulse can be used to work out
-            the star’s radius. The illustration below shows the idea.
+            the star’s radius. The photograph below shows the telescope, and the illustration after it shows the idea.
           </p>
+
+          <NicerPhotographFigure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <PulsarDrawing />
@@ -1113,14 +1124,14 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
 
           <p style={paragraph}>
             <strong>What was found.</strong> In 2024 a team using NICER measured a millisecond pulsar called PSR J0437−4715, the nearest and brightest known, and gave a radius of
-            about 11 kilometres, with a give-or-take of about one kilometre. A September 2026 analysis of another pulsar, PSR J0614−3329, gives a range that overlaps it. At the
-            heavy end, one team’s 2026 estimate puts the most a neutron star can weigh at about 2.2 to 2.3 times the Sun, though that depends on assumptions about how matter behaves
+            about 11 kilometres, with a give-or-take of about one kilometre. A September 2026 analysis of another pulsar, PSR J0614−3329, gives a range that overlaps it (that analysis is a preprint, not yet checked by other scientists). At the
+            heavy end, one 2026 analysis, published in a journal, puts the most a neutron star can weigh at about 2.2 to 2.3 times the Sun, though that depends on assumptions about how matter behaves
             at such a density. And in 2023 the gravitational-wave event GW230529 was the merger of a neutron star with an object of about 3.6 Suns, in the range, called the mass
             gap, where it is not clear whether such an object is a neutron star or a black hole.
           </p>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That a neutron star of about 1.4 Suns is about 11 to 12 kilometres in radius, to within about a kilometre, is
+            <strong>Where the question stands (December 2026).</strong> That a neutron star of about 1.4 Suns is about 11 to 12 kilometres in radius, to within about a kilometre, is
             strong evidence. How heavy a neutron star can be, and what GW230529’s heavier object is, are open. What the measurements add up to is shown after the run, with each
             number’s source.
           </p>
@@ -1181,7 +1192,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers behind the
             numbers are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -1195,23 +1206,19 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/exoplanets/resources/life-and-death/chapter-6/">NASA: Aging into gianthood</ExternalLink>: what a red giant is made of, with
-              its core, its fusing shell and its puffed-up outer layer.
+              its core, its fusing shell and its puffed-up outer layer. It is about red giants, not neutron stars: a heavy enough star ends as a neutron star or a black hole.
             </li>
             <li>
-              <ExternalLink href="https://svs.gsfc.nasa.gov/13832">NASA: NICER tests matter’s limits</ExternalLink>: the layers inside a neutron star, and what is still not known
-              about its centre.
+              <ExternalLink href="https://svs.gsfc.nasa.gov/13832">NASA: NICER tests matter’s limits</ExternalLink>: a NASA animation of the inside of a neutron star (an artist’s concept, not a
+              photograph), made for a 2021 result on one pulsar, and what is still not known about its centre.
             </li>
             <li>
               <ExternalLink href="https://chandra.harvard.edu/xray_sources/white_dwarfs.html">NASA’s Chandra X-ray Observatory: White dwarfs</ExternalLink>: how a star like the Sun swells
-              into a red giant and leaves a white dwarf.
+              into a red giant and leaves a white dwarf (an older page, from 2012).
             </li>
             <li>
-              <ExternalLink href="https://chandra.harvard.edu/xray_sources/neutron_stars.html">NASA’s Chandra X-ray Observatory: Neutron stars</ExternalLink>: how a neutron star
-              forms when the centre of a massive star collapses, and why a spinning one gives regular pulses, like a rotating lighthouse beam.
-            </li>
-            <li>
-              <ExternalLink href="https://science.nasa.gov/mission/nicer/">NASA: NICER</ExternalLink>: what the X-ray telescope on the Space Station is, and what it has found
-              about neutron stars.
+              <ExternalLink href="https://science.nasa.gov/mission/nicer/">NASA: NICER</ExternalLink>: what NICER is, where it sits on the Space Station, and the
+              mission’s news.
             </li>
             <li>
               <ExternalLink href="https://ligo.org/science-summaries/GW230529/">LIGO: GW230529, the merger of a neutron star and an unknown compact object</ExternalLink>: the
@@ -1297,10 +1304,19 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && sizePrediction === null && gravityPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1570,10 +1586,11 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
             }
           >
             <p style={{ ...paragraph, padding: '0.75rem 1rem', border: '2px solid var(--border-color, #ccc)', borderRadius: '8px', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong> <strong>Strong evidence:</strong> a neutron star of about 1.4 Suns is about 11 to 12 km in radius, to within about a
-              kilometre (NICER measured one, and a second pulsar’s range overlaps it). <strong>Open:</strong> how heavy a neutron star can be before nothing can hold it up (one 2026
-              estimate is {estimateLo} to {estimateHi} Suns, and it depends on assumptions), and what the heavier object in GW230529 is (the paper says that gravitational-wave data alone
-              cannot say whether it is a neutron star or a black hole).
+              <strong>Where this stands (as of December 2026).</strong> <strong>Strong evidence:</strong> a neutron star of about 1.4 Suns is about 11 to 12 km in radius, to within about a
+              kilometre (NICER measured one; a second pulsar’s range overlaps it, and that second result is a preprint still waiting to be checked by other scientists; and a newer analysis of the
+              first star, posted in October 2026, gives a smaller give-or-take, about 0.4 km, while this page’s numbers are the 2024 paper’s). <strong>Open:</strong> how heavy a neutron star can be
+              before nothing can hold it up (one analysis, now published in a journal, puts the most at {estimateLo} to {estimateHi} Suns, and it depends on assumptions), and what the heavier object in
+              GW230529 is (the paper says that gravitational-wave data alone cannot say whether it is a neutron star or a black hole).
             </p>
             <div style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem' }}>
@@ -1749,7 +1766,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
                 ['Weight of PSR J0437−4715', `${j.massSolar} ± ${j.massUncertaintySolar} Suns`, 'Choudhury and others (2024), abstract'],
                 ['Radius of PSR J0437−4715', `${j.radiusKm} (+${j.radiusPlusKm}, −${j.radiusMinusKm}) km, so ${nicerLo.toFixed(2)} to ${nicerHi.toFixed(2)} km (a 68 percent range)`, 'Choudhury and others (2024); NASA’s science note'],
                 ['Radius of PSR J0614−3329', `${d.j0614RadiusRangeKm[0]} to ${d.j0614RadiusRangeKm[1]} km (a 68 percent range)`, 'Miller and others (September 2026), abstract only; a preprint'],
-                ['The most a neutron star can weigh (one estimate)', `${estimateLo} to ${estimateHi} Suns, depending on assumptions about dense matter`, 'Kasza and Wolf (2026 preprint), abstract; one team’s estimate'],
+                ['The most a neutron star can weigh (one estimate)', `${estimateLo} to ${estimateHi} Suns, depending on assumptions about dense matter`, 'Kasza and Wolf (2026, published in a journal), abstract; one team’s estimate'],
                 ['GW230529: the heavier object', `about ${d.gw230529Primary.massSolar} Suns; a 90 percent range of ${primaryLo.toFixed(1)} to ${primaryHi.toFixed(1)} Suns`, 'LIGO-Virgo-KAGRA paper (2024), abstract; “about 3.6” from the LIGO summary'],
                 ['GW230529: the lighter object', `a 90 percent range of ${d.gw230529Secondary.lowSolar.toFixed(1)} to ${d.gw230529Secondary.highSolar.toFixed(1)} Suns`, 'the same paper’s abstract, and the LIGO summary'],
                 ['The mass gap', `${d.gapRangeSolar[0]} to ${d.gapRangeSolar[1]} Suns`, 'LIGO summary: “a lower mass gap … between 3 M☉ and 5 M☉”'],
@@ -1762,7 +1779,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
               <p style={{ margin: '0 0 0.5rem' }}>
                 <strong>The measurements.</strong> What it is: the published results this experiment rests on, each with the range it came with. What it means: two NICER radii of about 11 to 12 km that overlap, the
                 heavier object of GW230529 somewhere from {primaryLo.toFixed(1)} to {primaryHi.toFixed(1)} Suns, and its lighter partner from {d.gw230529Secondary.lowSolar.toFixed(1)} to {d.gw230529Secondary.highSolar.toFixed(1)}. A 68 percent range means about two chances in three that the true value lies inside it, and a 90 percent range means nine in
-                ten. Why it matters: the size is known to within about a kilometre, but the heavy end is not: the estimate is one team’s, and it is a preprint.
+                ten. Why it matters: the size is known to within about a kilometre, but the heavy end is not: the estimate is one team’s, and it depends on what is assumed.
               </p>
               <p style={{ margin: 0 }}>
                 <strong>How strong each one is.</strong> The two NICER results and the LIGO paper are measurements. The {estimateLo} to {estimateHi} Suns is an estimate that depends on what is assumed about matter at such a
@@ -1772,7 +1789,7 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
             </div>
 
             <p style={{ margin: '1.5rem 0 0.5rem' }}>
-              <strong>The papers behind these results.</strong> Kept until now, so that they did not give away the predictions. Links open in a new tab.
+              <strong>The papers and pages behind these results.</strong> Kept until now, so that they did not give away the predictions. Links open in a new tab.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.875rem' }}>
               <li>
@@ -1780,16 +1797,33 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
                 (Astrophysical Journal Letters, 2024): the weight and the radius of J0437.
               </li>
               <li>
-                <ExternalLink href="https://arxiv.org/abs/2609.00965">Miller and others, “The Radius of the Neutron Star PSR J0614−3329 from NICER Data”</ExternalLink> (September 2026, a preprint): the second pulsar’s
+                <ExternalLink href="https://arxiv.org/abs/2609.00965">Miller and others, “The Radius of the Neutron Star PSR J0614−3329 from NICER Data”</ExternalLink> (September 2026, a preprint that has not yet been checked by other scientists): the second pulsar’s
                 radius.
               </li>
               <li>
-                <ExternalLink href="https://arxiv.org/abs/2605.00437">Kasza and Wolf, “Maximal mass of neutron stars constrained by neutron star observations”</ExternalLink> (2026, a preprint): the estimate of the most a neutron
+                <ExternalLink href="https://arxiv.org/abs/2605.00437">Kasza and Wolf, “Maximal mass of neutron stars constrained by neutron star observations”</ExternalLink> (2026, published in the Journal of Subatomic Particles and Cosmology): the estimate of the most a neutron
                 star can weigh.
+              </li>
+              <li>
+                <ExternalLink href="https://chandra.harvard.edu/xray_sources/neutron_stars.html">NASA’s Chandra X-ray Observatory: Neutron stars</ExternalLink> (an older page, from 2017): how a neutron
+                star forms when the centre of a massive star collapses, and why a spinning one gives regular pulses, like a rotating lighthouse beam. It also says how much stronger gravity is on a
+                neutron star than on the Earth, which is why it was kept until now.
               </li>
               <li>
                 <ExternalLink href="https://arxiv.org/abs/2404.04248">LIGO Scientific, Virgo and KAGRA Collaborations, “Observation of Gravitational Waves from the Coalescence of a 2.5–4.5 M☉ Compact Object and a Neutron Star”</ExternalLink>{' '}
                 (2024): GW230529 and its two masses.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2610.41846">Stammler, Guillot, Gonzalez-Caniulef and others, “A multi-wavelength view of PSR J0437−4715 with NICER and other missions”</ExternalLink>{' '}
+                (October 2026): a fuller look at the first pulsar, 11.35 km with a smaller give-or-take. We read only its abstract.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2602.23743">Kini, Watts, Guillot and others, “A NICER View of PSR J0030+0451: Updated Constraints from Six Years”</ExternalLink>{' '}
+                (February 2026): a third pulsar, 12.68 km, which now overlaps the first. We read only its abstract.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2609.36169">Miller, “What We Have Learned from NICER About Neutron Star Radii”</ExternalLink> (September 2026, an Annual Review): an
+                overview by a member of the NICER team. We read only its abstract.
               </li>
             </ul>
           </PageSection>
@@ -1825,9 +1859,17 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
               </>
             }
           >
-            <NeutronStarSizeTutor sizePrediction={sizePrediction} gravityPrediction={gravityPrediction} onExplained={onTutorComplete} />
+            <NeutronStarSizeTutor
+              sizePrediction={sizePrediction}
+              gravityPrediction={gravityPrediction}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </PageSection>
         )}
+        {done && explained && <NeutronStarSizeFieldGuide />}
     </div>
   )
 }
