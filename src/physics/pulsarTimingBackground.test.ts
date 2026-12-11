@@ -162,6 +162,17 @@ describe('the published results', () => {
     expect(by.cpta).toEqual([4.6, 4.6])
     for (const r of PUBLISHED_RESULTS) expect(r.sigmaHigh).toBeLessThan(5)
   })
+  it('add MeerKAT (3.2 to 3.4) and the five-array search (3.9 to 4.8), still none at 5, each with a caveat from its paper', () => {
+    const by = Object.fromEntries(PUBLISHED_RESULTS.map((r) => [r.id, r]))
+    expect([by.mpta.sigmaLow, by.mpta.sigmaHigh]).toEqual([3.2, 3.4])
+    expect([by['five-arrays'].sigmaLow, by['five-arrays'].sigmaHigh]).toEqual([3.9, 4.8])
+    expect(PUBLISHED_RESULTS.map((r) => r.id)).toEqual(['nanograv', 'epta', 'ppta', 'cpta', 'mpta', 'five-arrays'])
+    expect(by.cpta.note).toContain('constant-value correlation')
+    expect(by.epta.note).toContain('10.3-year subset')
+    expect(by.mpta.note).toContain('83 pulsars')
+    expect(by['five-arrays'].note).toContain('121 pulsars')
+    expect(by.nanograv.note).toBe('')
+  })
   it('place LIGO\'s waves (a few milliseconds to about 29 milliseconds a cycle) far to the left of the example pair on the ruler', () => {
     expect(LIGO_REFERENCE).toEqual({ lowHz: 35, peakHz: 250 })
     const l = ligoCycleSeconds()
@@ -376,7 +387,7 @@ describe('Results (Step 7)', () => {
   })
   it('check-up: every array\'s reported significance is held as listed and is below 5 sigma', () => {
     const c = resultsCheckUp()
-    expect(c.arrays.map((a) => [a.sigmaLow, a.sigmaHigh])).toEqual([[3.5, 4], [3, 3], [2, 2], [4.6, 4.6]])
+    expect(c.arrays.map((a) => [a.sigmaLow, a.sigmaHigh])).toEqual([[3.5, 4], [3, 3], [2, 2], [4.6, 4.6], [3.2, 3.4], [3.9, 4.8]])
     expect(c.arrays.every((a) => a.belowFiveSigma)).toBe(true)
     expect(c.arrays[0].array).toBe('NANOGrav (15 years)')
   })

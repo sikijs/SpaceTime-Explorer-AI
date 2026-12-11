@@ -128,17 +128,22 @@ export function hellingsDownsMinimum(): { angleDegrees: number; value: number } 
 // ---- The published results, as data (abstracts and search summaries read 2026-10-27; see the specification's "Sources read") ----
 
 export interface PublishedResult {
-  id: 'nanograv' | 'epta' | 'ppta' | 'cpta'
+  id: 'nanograv' | 'epta' | 'ppta' | 'cpta' | 'mpta' | 'five-arrays'
   array: string
   sigmaLow: number
   sigmaHigh: number
+  // A plain-words caveat from the paper itself, shown beside the number (empty when there is none to add).
+  note: string
 }
 
 export const PUBLISHED_RESULTS: PublishedResult[] = [
-  { id: 'nanograv', array: 'NANOGrav (15 years)', sigmaLow: 3.5, sigmaHigh: 4 },
-  { id: 'epta', array: 'EPTA with InPTA', sigmaLow: 3, sigmaHigh: 3 },
-  { id: 'ppta', array: 'PPTA', sigmaLow: 2, sigmaHigh: 2 },
-  { id: 'cpta', array: 'CPTA', sigmaLow: 4.6, sigmaHigh: 4.6 },
+  { id: 'nanograv', array: 'NANOGrav (15 years)', sigmaLow: 3.5, sigmaHigh: 4, note: '' },
+  { id: 'epta', array: 'EPTA with InPTA', sigmaLow: 3, sigmaHigh: 3, note: 'This is for the 10.3-year subset; the full 24.7-year set gives only “marginal evidence” (EPTA DR2, read in full).' },
+  { id: 'ppta', array: 'PPTA', sigmaLow: 2, sigmaHigh: 2, note: '' },
+  { id: 'cpta', array: 'CPTA', sigmaLow: 4.6, sigmaHigh: 4.6, note: 'It is measured against a constant-value correlation, from 3.4 years of data; the team calls it “some evidence” and says it cannot rule out another pattern (CPTA DR1, read in full).' },
+  // Added in the re-audit of 2026-12-11 (read in full text that day): MeerKAT's first search (arXiv:2412.01153), 83 pulsars, 4.5 years; and the five-array search (arXiv:2512.08666, version 4 of 6 December 2026).
+  { id: 'mpta', array: 'MeerKAT (first search)', sigmaLow: 3.2, sigmaHigh: 3.4, note: '83 pulsars, 4.5 years. The team warns that close-together, precise pulsars may be driving it, and in its most conservative model there is no apparent correlation.' },
+  { id: 'five-arrays', array: 'Five arrays combined (version 4)', sigmaLow: 3.9, sigmaHigh: 4.8, note: '121 pulsars from five arrays; 4.8 is the median for one method, and 4.0 and 3.9 for two others. The paper says it “remains too low to claim a detection”.' },
 ]
 
 // LIGO's reference for comparison: GW150914 (about 36 and 29 Suns) "sweeps upwards in frequency from 35 to 250 Hz" (the abstract of the discovery paper, Phys. Rev. Lett.
@@ -401,7 +406,7 @@ export interface ResultsCheckUp {
   shiftNanoseconds: number
   shiftLowNanoseconds: number
   shiftHighNanoseconds: number
-  arrays: { array: string; sigmaLow: number; sigmaHigh: number; belowFiveSigma: boolean }[]
+  arrays: { array: string; sigmaLow: number; sigmaHigh: number; belowFiveSigma: boolean; note: string }[]
 }
 
 export function resultsCheckUp(): ResultsCheckUp {
@@ -422,7 +427,7 @@ export function resultsCheckUp(): ResultsCheckUp {
     shiftNanoseconds: p.shiftNanoseconds,
     shiftLowNanoseconds: p.shiftLowSeconds * 1e9,
     shiftHighNanoseconds: p.shiftHighSeconds * 1e9,
-    arrays: PUBLISHED_RESULTS.map((r) => ({ array: r.array, sigmaLow: r.sigmaLow, sigmaHigh: r.sigmaHigh, belowFiveSigma: r.sigmaHigh < 5 })),
+    arrays: PUBLISHED_RESULTS.map((r) => ({ array: r.array, sigmaLow: r.sigmaLow, sigmaHigh: r.sigmaHigh, belowFiveSigma: r.sigmaHigh < 5, note: r.note })),
   }
 }
 
