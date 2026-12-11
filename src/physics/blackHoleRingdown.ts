@@ -6,9 +6,8 @@
 //   2 pi f t_M = 1.5251 - 1.1568 (1 - chi)^0.1292      (the pitch)
 //   Q          = 0.7000 + 1.4187 (1 - chi)^-0.4990     (the quality factor)
 // and the fade time tau = Q / (pi f), the time for the ringing to fall to 1/e of its size, which is Q / pi swings long.
-// The coefficients came from a search summary and from recall; they were NOT read at the paper, and an independent check failed (the
-// specification's open item (a)). The paper says only that its fits are "accurate within a few percent", and the page may claim no more.
-// At spin 0 the fit is within about 1.4 percent (pitch) and 0.9 percent (Q) of the literature's value as recalled, which is not a source check.
+// The coefficients are those of Table 8 of Berti, Cardoso and Will (gr-qc/0512160), row (l, m, n) = (2, 2, 0), read at the paper on 2026-12-11.
+// The table gives maximum errors of 1.85 percent (pitch) and 0.88 percent (Q) over spin 0 to 0.99; the paper's text says "accurate within a few percent".
 //
 // Frames: the fits give the pitch and fade time in the black hole's own (source) frame. The detectors record them stretched by 1 + z.
 // The module does not simulate the merger, fit a signal, calculate the overtone, or derive the no-hair theorem.
@@ -23,7 +22,7 @@ export const GW250114_RINGDOWN = {
   // Source-frame final mass and spin (the same as Experiment 18's, from summaries of the area-law paper's supplement).
   finalMassSolar: 62.7,
   finalSpin: 0.68,
-  // The redshift, about 0.09 (the distance is about 1.14 billion light-years; the specification's figure, not read at the paper).
+  // The redshift, about 0.09 (LIGO gives the distance as about 1.3 billion light-years).
   redshift: 0.09,
   // The measured main tone at the detectors (arXiv:2509.08099, partial read of its HTML), with the 90 percent credible range's two sides.
   measuredFrequencyHz: 251.7,
@@ -35,8 +34,8 @@ export const GW250114_RINGDOWN = {
 }
 
 // How sure the second, faster-fading tone is, as a 2026 re-analysis of the same ringing reports it (arXiv:2605.03576, its abstract, read 2026-10-26): the first overtone's inferred
-// significance rose from 82.5 to 99.9 percent with an orthonormal-mode analysis, against earlier non-orthogonal ones. Published figures, not calculated here.
-export const SECOND_TONE_SIGNIFICANCE = { earlierPercent: 82.5, laterPercent: 99.9 }
+// significance rose from 86.2 to 99.9 percent (version 2 of arXiv:2605.03576, 28 Aug 2026, published in Phys. Rev. D 114, 044099; version 1 said 82.5) with an orthonormal-mode analysis, against earlier non-orthogonal ones. Published figures, not calculated here.
+export const SECOND_TONE_SIGNIFICANCE = { earlierPercent: 86.2, laterPercent: 99.9 }
 
 // The learner's trial choices (the specification's controls).
 export const MASS_CHOICES_SOLAR = [10, 30, 62.7, 100, 4.3e6] as const // the last is Sagittarius A* (Black Holes 1's preset)

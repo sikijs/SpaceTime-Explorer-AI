@@ -496,8 +496,8 @@ describe('the tutor: marking the predictions and the worked numbers', () => {
 })
 
 describe('the published figure for the second tone', () => {
-  it('is 82.5 percent with the earlier analysis and 99.9 percent with the later one', () => {
-    expect(SECOND_TONE_SIGNIFICANCE.earlierPercent).toBe(82.5)
+  it('is 86.2 percent with the earlier analysis and 99.9 percent with the later one', () => {
+    expect(SECOND_TONE_SIGNIFICANCE.earlierPercent).toBe(86.2)
     expect(SECOND_TONE_SIGNIFICANCE.laterPercent).toBe(99.9)
     expect(SECOND_TONE_SIGNIFICANCE.earlierPercent).toBeLessThan(SECOND_TONE_SIGNIFICANCE.laterPercent)
   })
