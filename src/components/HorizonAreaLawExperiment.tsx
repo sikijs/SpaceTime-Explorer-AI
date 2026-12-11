@@ -5,6 +5,8 @@ import type { TrialMerger } from '../physics/horizonAreaLaw'
 import type { DirectionChoice, SizeChoice } from '../physics/horizonAreaLaw'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { HorizonAreaLawTutor } from './HorizonAreaLawTutor'
+import { LigoHanfordFigure, LigoSignalsFigure } from './HorizonAreaLawFigures'
+import { HorizonAreaFieldGuide } from './HorizonAreaFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -599,6 +601,7 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
   const [spinChoice, setSpinChoice] = useState<number>(GW250114.finalSpin)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothPredicted = directionGuess !== null && sizeGuess !== null
@@ -624,6 +627,7 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
     setShareChoice(realShare)
     setSpinChoice(GW250114.finalSpin)
     setStatus('idle')
+    setExplained(false)
     setStage(0)
   }
   function run() {
@@ -647,9 +651,14 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
     <div>
       <h2>Experiment 17 — Does a Black Hole’s Surface Area Ever Shrink? (GW250114 and Hawking’s Area Theorem)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <strong>Two black holes collided, and for the first time the signal was clear enough to test a prediction made more than fifty years ago.</strong> On {GW250114.detected} the LIGO
+          detectors recorded the clearest gravitational-wave signal ever heard from a black hole merger. Scientists used it to check something that Stephen Hawking said in 1971 about the
+          surface of black holes. You will make two guesses before you see any numbers.
+        </p>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): in January 2025 the LIGO detectors recorded the clearest gravitational-wave signal so far, from two black holes merging. It was clear
+            Where this stands (as of December 2026): in January 2025 the LIGO detectors recorded the clearest gravitational-wave signal so far, from two black holes merging. It was clear
             enough for the teams to test a prediction that Stephen Hawking made in 1971 about the surface of black holes. That is strong evidence, from one very clear event. It is a
             test of a prediction of general relativity, not a new law. What the test found is shown after you press Run, so that you can guess first.
           </strong>
@@ -719,6 +728,18 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
           </div>
 
           <p style={paragraph}>
+            <strong>How LIGO hears a gravitational wave.</strong> LIGO is two observatories, one in Hanford, Washington and one in Livingston, Louisiana. Each has two very long “arms”, each more
+            than 4 kilometres (about 2 miles) long, and uses lasers, mirrors and extremely sensitive instruments to notice tiny changes in the length of those arms. When a gravitational wave
+            passes by, it squeezes and stretches space, so the arms change length very slightly. (Picture two long rulers laid at right angles: as a wave passes, one gets a hair longer while the
+            other gets a hair shorter.) The hard part is that anything else that shakes the mirrors, such as the ground moving, also changes what the instruments see. That shaking is the “noise”
+            that the signal-to-noise ratio below compares the signal with. The two observatories are about 3,000 kilometres apart. An earthquake, traffic or wind shakes only one of them, but a real
+            gravitational wave, which travels at the speed of light, reaches both within about a hundredth of a second, so comparing the two lets scientists set aside the shaking that differs.
+            Two partner detectors, Virgo in Italy and KAGRA in Japan, work together with LIGO as one network.
+          </p>
+
+          <LigoHanfordFigure />
+
+          <p style={paragraph}>
             <strong>What GW250114 was.</strong> On {g.detected} the two LIGO detectors, in Washington and Louisiana, recorded a gravitational-wave signal that the teams named
             GW250114 (the name is the date). It came from two black holes, each about the same weight, of about {Math.round(g.massesSolar[0])} and {Math.round(g.massesSolar[1])} times the
             mass of the Sun, that spiralled together and merged about {g.distanceBillionLightYears} billion light-years away. It was the clearest signal recorded so far: its signal-to-noise
@@ -726,8 +747,10 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
             masses and the spins of the black holes before the merger, and the mass and the spin of the one black hole after it, well enough to calculate the horizon areas.
           </p>
 
+          <LigoSignalsFigure />
+
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> The result comes from one event, so it is strong evidence, and not yet something settled by many. What was tested
+            <strong>Where the question stands (December 2026).</strong> The result comes from one event, so it is strong evidence, and not yet something settled by many. What was tested
             is a prediction of general relativity, the theory of gravity from the Gravity and Curved Spacetime chapter. It is not a new law of nature. The areas are worked out from
             masses and spins that the teams fitted to the signal, so they carry a give-or-take. What the numbers add up to is shown after the run, with each number’s source.
           </p>
@@ -773,7 +796,7 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers and news releases
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers and news releases
             behind the numbers are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -869,10 +892,19 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (status === 'idle' && directionGuess === null && sizeGuess === null)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your predictions are locked while you try other settings. To change them, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -985,6 +1017,16 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
                   companion paper on the same signal, about the way the new black hole “rings” after the merger.
                 </li>
                 <li>
+                  <ExternalLink href="https://www.ligo.caltech.edu/news/ligo20250910">LIGO Caltech: “Ten Years Later, LIGO is a Black-Hole Hunting Machine” (10 September 2025)</ExternalLink>: the plain official release (the same
+                  text is on the Caltech, MIT and Cornell pages), with the result in the collaboration’s own words and the picture near the top of this page.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2603.05835">Prasad (2026), an independent re-analysis of GW250114</ExternalLink>: it gets 4.61 sigma for the area increase. We read only its abstract.
+                </li>
+                <li>
+                  <ExternalLink href="https://arxiv.org/abs/2610.36162">Vangstein and Moore (October 2026)</ExternalLink>: merging boson stars, which have no horizons, can pass an area test to about 92 percent, so the test depends on a model. We read only its abstract.
+                </li>
+                <li>
                   <ExternalLink href="https://www.birmingham.ac.uk/news/2025/hawking-and-kerr-black-hole-theories-confirmed-by-gravitational-wave">
                     University of Birmingham: “Hawking and Kerr black hole theories confirmed by gravitational wave”
                   </ExternalLink>
@@ -1077,18 +1119,19 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
             </p>
 
             <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong>
+              <strong>Where this stands (as of December 2026).</strong>
               <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
                 <li>
                   <strong>Strong evidence</strong> (from one very clear event) that the total horizon area after the merger GW250114 was larger than the total before it. The teams could
-                  say this to a high but not exactly known degree of confidence, and this page does not give a number for it, because the sources it summarises give different ones.
+                  say this to a high degree of confidence. The paper gives 4.4 sigma for its main choice of how to cut the signal, and at least 3.4 sigma for every other cut it tried; LIGO’s press pages call that
+                  99.999 percent. (Sigma says how far a result stands out from chance: the bigger the number, the less likely a fluke. The paper itself warns that figures this far out are not reliable to the last digit.)
                 </li>
                 <li>
-                  What was tested is <strong>a prediction of general relativity</strong>, made by Stephen Hawking in 1971. It is not a new law of nature.
+                  What was tested is <strong>a prediction of general relativity</strong>, made by Stephen Hawking in 1971. It is not a new law of nature. One 2026 paper (arXiv:2610.36162, abstract read) points out that the test can also be passed, to about 92 percent, by merging boson stars, which have no horizons, so the test depends on assuming that the objects are black holes.
                 </li>
                 <li>
-                  The areas come from masses and spins that the teams fitted to the signal, so they carry a give-or-take. The press and the formula disagree by about{' '}
-                  {one(cu.areaAfter.pressOverFormulaPercent)} percent about the area after, and this page has not seen the paper’s own figure.
+                  The areas come from masses and spins that the teams fitted to the signal, so they carry a give-or-take. The press figure (about {Math.round(pressAreaChange().percent)} percent more) and this page’s formula (about {Math.round(areaChange().percent)} percent more) differ because of rounding: from the paper’s masses and no initial spin the formula gives about{' '}
+                  {thousands(areaChange().beforeKm2)} km² before and {thousands(areaChange().afterKm2)} km² after (a ratio of {two(areaChange().ratio)}), and the press rounds these to {thousands(pressAreaChange().beforeKm2)} and {thousands(pressAreaChange().afterKm2)} (a ratio of {two(pressAreaChange().ratio)}). The paper itself prints no areas, only the formula.
                 </li>
               </ul>
             </div>
@@ -1248,9 +1291,17 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
                 why physicists care, and what was and was not shown. Some parts use a worked sum or an everyday comparison.
               </li>
             </ul>
-            <HorizonAreaLawTutor directionPrediction={directionGuess} sizePrediction={sizeGuess} onExplained={onTutorComplete} />
+            <HorizonAreaLawTutor
+              directionPrediction={directionGuess}
+              sizePrediction={sizeGuess}
+              onExplained={() => {
+                setExplained(true)
+                onTutorComplete?.()
+              }}
+            />
           </div>
         )}
+        {done && explained && <HorizonAreaFieldGuide />}
       </div>
     </div>
   )
