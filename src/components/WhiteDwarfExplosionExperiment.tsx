@@ -23,6 +23,8 @@ import {
 import type { SizeAnswer, SpeedAnswer } from '../physics/whiteDwarfExplosion'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { WhiteDwarfExplosionTutor } from './WhiteDwarfExplosionTutor'
+import { RemnantEdgeFigure } from './WhiteDwarfExplosionFigures'
+import { WhiteDwarfExplosionFieldGuide } from './WhiteDwarfExplosionFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
 
@@ -612,6 +614,7 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
   const [sizePrediction, setSizePrediction] = useState<SizeAnswer | null>(null)
   const [speedPrediction, setSpeedPrediction] = useState<SpeedAnswer | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
+  const [explained, setExplained] = useState(false)
   const [stage, setStage] = useState(0)
   // The controls that appear after the run.
   const [massChoice, setMassChoice] = useState<number>(WHITE_DWARF_EXPLOSION.simulationCoreSolar + WHITE_DWARF_EXPLOSION.simulationShellSolar)
@@ -638,6 +641,7 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
     setSizePrediction(null)
     setSpeedPrediction(null)
     setStatus('idle')
+    setExplained(false)
     setStage(0)
     setMassChoice(runWhiteDwarfExplosion().massSolar)
     setAgeChoice(WHITE_DWARF_EXPLOSION.defaultAgeYears)
@@ -738,11 +742,17 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
     <div>
       <h2>Experiment 14 — What Makes a White Dwarf Explode? (the double-detonation remnant SNR 0509-67.5)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <strong>A star blew itself apart, and what it left behind still glows.</strong> In a small galaxy next to ours, a white dwarf exploded a few hundred years ago. In 2025
+          astronomers pointed one of the biggest telescopes on Earth at the glowing cloud it left, split its light into colours, and found something like the rings inside a
+          tree trunk: two thin shells of calcium, one outside the other. Those shells may be a fingerprint of <em>how</em> the star exploded. You will make two guesses before you
+          see any numbers.
+        </p>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Where this stands (as of October 2026): in 2025 astronomers found a pattern in the remains of one supernova that fits a white dwarf exploding in two steps. That is
-            strong evidence for that one remnant. Some scientists read the pattern another way, and how many white dwarfs explode like this is not known. What the evidence
-            adds up to is shown after you press Run, so that you can guess first.
+            Where this stands (as of December 2026): in 2025 astronomers found a pattern in the remains of one supernova that fits a white dwarf exploding in two steps. That is
+            strong evidence for that one remnant. Some scientists read the pattern another way, and in 2026 the same team reported a second star in the pair. How many white dwarfs
+            explode like this is not known. What the evidence adds up to is shown after you press Run, so that you can guess first.
           </strong>
         </p>
 
@@ -794,8 +804,10 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
             Large Telescope that splits the light at every point of a picture into its colours, to look at a supernova remnant called SNR 0509-67.5. A remnant is the cloud of gas
             thrown out by a supernova. This one is in the Large Magellanic Cloud, a small galaxy next to ours about 150,000 to 160,000 light-years away, and it is only about
             300 to 350 years old. The team found calcium gas arranged in two separate shells, one outside the other. Simulations of a double detonation predict two shells like
-            that, and ESO’s release says it is a clear sign that this kind of explosion happens. The illustration below shows the parts of a white dwarf and a close pair.
+            that, and ESO’s release says it is a clear sign that this kind of explosion happens. The picture below is Hubble’s photograph of the remnant’s outer edge, and the illustration after it shows the parts of a white dwarf and a close pair.
           </p>
+
+          <RemnantEdgeFigure />
 
           <div style={{ marginBottom: '0.75rem' }}>
             <WhiteDwarfDrawing />
@@ -833,9 +845,10 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
           </div>
 
           <p style={paragraph}>
-            <strong>Where the question stands (October 2026).</strong> That this one remnant fits a double detonation is strong evidence. Another reading of the same two shells
-            has been published, so it is not settled that nothing else could make them. How many white dwarfs explode this way is still open. What the evidence adds up to is
-            shown after the run, with each number’s source.
+            <strong>Where the question stands (December 2026).</strong> That this one remnant fits a double detonation is strong evidence. Another reading of the same two shells
+            has been published twice (2025 and August 2026), so it is not settled that nothing else could make them. In August 2026 the team that found the shells also reported,
+            from deeper observations, signs of a second white dwarf of about 0.6 Suns that was present at the explosion. How many white dwarfs explode this way is still open.
+            What the evidence adds up to is shown after the run, with each number’s source.
           </p>
           <div style={{ marginBottom: '0.75rem' }}>
             <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -875,14 +888,10 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers behind the
             numbers are listed after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
-            <li>
-              <ExternalLink href="https://eso.org/public/news/eso2511/">ESO: Double detonation, new image shows remains of a star destroyed by a pair of explosions</ExternalLink>: the
-              2025 finding in the observatory’s own words.
-            </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-stellar-explosions/">NASA Hubble: Stellar explosions</ExternalLink>: what a
               Type Ia supernova is, and how astronomers use it as a “standard candle” to find distances.
@@ -893,14 +902,23 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
             </li>
             <li>
               <ExternalLink href="https://chandra.harvard.edu/xray_sources/white_dwarfs.html">NASA’s Chandra X-ray Observatory: White dwarfs</ExternalLink>: how a star like the Sun
-              swells into a red giant and leaves a white dwarf, how dense it is, and what the 1.4-Sun limit means.
+              swells into a red giant and leaves a white dwarf, how dense it is, and what the 1.4-Sun limit means (an older page, from 2012).
             </li>
             <li>
               <ExternalLink href="https://chandra.harvard.edu/edu/formal/stellar_ev/story/index7.html">Chandra X-ray Observatory: Stellar evolution, white dwarfs</ExternalLink>:
-              electron degeneracy pressure and the Chandrasekhar limit.
+              electron degeneracy pressure and the Chandrasekhar limit (an older page, from 2012).
             </li>
             <li>
-              <ExternalLink href="https://esahubble.org/images/heic0411d/">ESA/Hubble: The Large Magellanic Cloud</ExternalLink>: the small galaxy beside ours where the remnant is.
+              <ExternalLink href="https://imagine.gsfc.nasa.gov/science/objects/dwarfs2.html">NASA’s Imagine the Universe: White dwarf stars</ExternalLink>: a typical white dwarf is about half
+              as heavy as the Sun and only slightly bigger than the Earth (page last updated 2021).
+            </li>
+            <li>
+              <ExternalLink href="https://imagine.gsfc.nasa.gov/science/objects/supernova_remnants.html">NASA’s Imagine the Universe: Supernova remnants</ExternalLink>: what a remnant is, and how
+              its age is worked out (page last updated 2021).
+            </li>
+            <li>
+              <ExternalLink href="https://esahubble.org/images/heic0411d/">ESA/Hubble: The Large Magellanic Cloud</ExternalLink>: a wide photograph of the whole small galaxy beside ours where the
+              remnant is. It has nothing about supernovae.
             </li>
           </ul>
         </div>
@@ -970,10 +988,19 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
         <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || hasRun} style={{ padding: '0.6rem 1.5rem' }}>
           Run
         </button>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={startOver}
+          disabled={status === 'running' || (status === 'idle' && sizePrediction === null && speedPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {hasRun && (
-          <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-            Start over
-          </button>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+            Your predictions are locked while you try other settings. To change them, press Start over.
+          </p>
         )}
         {!bothPredicted && !hasRun && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -1203,10 +1230,12 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
           <div style={{ marginTop: '2rem' }}>
             <h3 style={{ marginTop: 0 }}>The numbers behind the pictures</h3>
             <p style={{ ...paragraph, padding: '0.75rem 1rem', border: '2px solid var(--border-color, #ccc)', borderRadius: '8px', fontSize: '0.875rem' }}>
-              <strong>Where this stands (as of October 2026).</strong> <strong>Strong evidence:</strong> this one remnant, SNR 0509-67.5, was made by a double detonation of a white dwarf
-              of about {Math.round(result.simulationMassSolar)} Sun, well below the limit (two research groups’ simulations match its calcium shells and its small-scale structure).{' '}
-              <strong>Contested:</strong> a 2025 paper reads the same two calcium shells as the result of instabilities in a different kind of explosion. <strong>Open:</strong> how many Type Ia supernovae
-              explode this way.
+              <strong>Where this stands (as of December 2026).</strong> <strong>Strong evidence:</strong> this one remnant, SNR 0509-67.5, was made by a double detonation of a white dwarf
+              of about {Math.round(result.simulationMassSolar)} Sun, well below the limit (two research groups’ simulations match its calcium shells and its small-scale structure; the 2025 simulation’s helium layer is
+              0.027 Suns and the 2026 analysis finds it above 0.05, so the exact numbers are model values). <strong>Contested:</strong> the same two shells have been read, by one author in 2025 and again in
+              August 2026, as the result of instabilities in a different kind of explosion, and of an explosion inside an old planetary nebula. <strong>Open:</strong> how many Type Ia supernovae explode this way,
+              and what the second star in this pair was: the same team’s August 2026 paper reads a companion white dwarf of about 0.6 Suns, a merger of two white dwarfs, and its abstract does not say whether the
+              explosion was a double detonation.
             </p>
             <div style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem' }}>
@@ -1427,9 +1456,13 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
             </div>
 
             <p style={{ margin: '1.5rem 0 0.5rem' }}>
-              <strong>The papers behind these results.</strong> Kept until now, so that they did not give away the predictions. Links open in a new tab.
+              <strong>The papers behind these results.</strong> Kept until now, so that they did not give away the predictions (the ESO release is here for the same reason). Links open in a new tab.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.875rem' }}>
+              <li>
+                <ExternalLink href="https://eso.org/public/news/eso2511/">ESO: Double detonation, new image shows remains of a star destroyed by a pair of explosions</ExternalLink>: the
+                2025 finding in the observatory’s own words.
+              </li>
               <li>
                 <ExternalLink href="https://doi.org/10.1038/s41550-025-02589-5">Das, Seitenzahl, Ruiter, Röpke, Pakmor and others, “Calcium in a supernova remnant as a fingerprint of a sub-Chandrasekhar-mass explosion”</ExternalLink>{' '}
                 (Nature Astronomy, 2025): the two calcium shells, their radii and the matching simulation.
@@ -1441,6 +1474,22 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
               <li>
                 <ExternalLink href="https://arxiv.org/abs/2503.04709">Soker, “On the progenitor of the type Ia supernova remnant 0509-67.5”</ExternalLink> (2025): a different reading of the two shells.
               </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2608.11978">Das, Seitenzahl, Ferrand, Pakmor and others, “Deep MUSE observations of SNR 0509-67.5 reveal a double degenerate merger progenitor”</ExternalLink>{' '}
+                (August 2026): signs of a second white dwarf of about 0.6 Suns. We read only its abstract, which does not say whether the explosion was a double detonation.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2608.18196">Soker, “Supernova remnant 0509-67.5 is consistent with an explosion inside an old planetary nebula”</ExternalLink> (August 2026):
+                a second reply, reading the remnant without a companion. We read only its abstract.
+              </li>
+              <li>
+                <ExternalLink href="https://arxiv.org/abs/2608.17465">Das, Seitenzahl, Laming and others, “Ejecta clumps revealed by study of reverse-shocked ejecta through MUSE integral field spectroscopy of SNR 0509-67.5”</ExternalLink>{' '}
+                (August 2026): lumps in the gas, mostly shaped by instabilities. It gives no new weight. We read only its abstract.
+              </li>
+              <li>
+                <ExternalLink href="https://science.nasa.gov/asset/hubble/supernova-remnant-0509-675/">NASA Hubble: Supernova Remnant 0509-67.5</ExternalLink> (2010): the picture used in the
+                introduction. Its text is from 2010, before the 2025 result, and favours two white dwarfs colliding. It also gives a speed, so it was kept until now.
+              </li>
             </ul>
           </div>
         )}
@@ -1451,8 +1500,16 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
         )}
         {/* The tutor, after the results: observe, compare with the predictions, a conceptual question, then the explanation. */}
         {done && sizePrediction !== null && speedPrediction !== null && (
-          <WhiteDwarfExplosionTutor sizePrediction={sizePrediction} speedPrediction={speedPrediction} onExplained={onTutorComplete} />
+          <WhiteDwarfExplosionTutor
+            sizePrediction={sizePrediction}
+            speedPrediction={speedPrediction}
+            onExplained={() => {
+              setExplained(true)
+              onTutorComplete?.()
+            }}
+          />
         )}
+        {done && explained && <WhiteDwarfExplosionFieldGuide />}
       </div>
     </div>
   )
