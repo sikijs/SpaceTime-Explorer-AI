@@ -25,6 +25,8 @@ Until the owner approves a plan, CLAUDE.md §14 still says: do not add guess mar
 
 Not audited in the first pass, because they were built to the newer rules: Cosmic Horizons 15 (the pilot; **gap-reported and re-audited from 2026-12-11 at the owner's "all defaults", see `docs/audit/PROGRESS.md`**) and 17 to 25 (specification numbers; **17 is gap-reported and re-audited from 2026-12-11, the learner's 16; 18 likewise, the learner's 17; 19 is gap-reported from 2026-12-11, the learner's 18; 20 likewise, the learner's 19; 21 is gap-reported and re-audited from 2026-12-11, the learner's 20; 22 is gap-reported and re-audited from 2026-12-11, the learner's 21; 23 is gap-reported and re-audited from 2026-12-11, the learner's 22; 24 is gap-reported and re-audited from 2026-12-12, the learner's 23; 25 is gap-reported and re-audited from 2026-12-12, the learner's 24 (the last of the group); see `docs/audit/PROGRESS.md`**), all seven experiments of Evidence and Imagination, and Black Holes and Strong Gravity 11 (added 2026-11-20, built to the newer rules, so it is not counted in the table above). Cosmic Horizons Experiment 12 already has the reading guide (Rule B below), so it needs only Rule A.
 
+**Rows added 2026-12-12 (owner-approved, Step 5 of the clean-up).** `docs/audit/PROGRESS.md` also lists Evidence and Imagination 1 to 7 and Black Holes 11. They were built to the newer rules and are not among the 71 older experiments, so the 71 above is unchanged; each had the Gravity 7 pass only (see the note under the tracker).
+
 The group recaps and the Conclusion and Welcome pages are not experiments and are not audited, except that a recap's quoted figures must still match any experiment this audit changes.
 
 ## 3. The rules the audit applies
