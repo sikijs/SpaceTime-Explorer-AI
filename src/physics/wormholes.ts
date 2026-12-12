@@ -1,5 +1,5 @@
 // Evidence and Imagination, Experiment 1: Can a wormhole exist? The shape of the simplest open throat, the negative energy that would hold it open, the closing of the simplest wormhole (the
-// Einstein-Rosen bridge of a black hole), the Casimir energy (the only negative energy known) and the searches made. Physics only: no React or browser code (CLAUDE.md §9). It imports nothing.
+// Einstein-Rosen bridge of a black hole), the Casimir energy (the best-known negative energy) and the searches made. Physics only: no React or browser code (CLAUDE.md §9). It imports nothing.
 // This is a TOY from the mathematics: no wormhole has ever been seen. Every formula is a standard result worked here by hand and by an independent numerical integral (checked in the tests);
 // none was read at its source (the Morris and Thorne paper could not be read as text), so each is "to be checked" (the specification's Open items a to d).
 // Not modelled: any real source of the matter, how a wormhole would form, rotation, charge, quantum effects beyond the Casimir comparison, tides on a traveller, and time travel.
@@ -15,7 +15,7 @@ export const MOON_MASS_KG = 7.342e22
 // Rough illustrative masses for the ruler (Picture 3); "a car" and "a mountain" are round numbers, not measurements.
 export const CAR_MASS_KG = 1.5e3
 export const MOUNTAIN_MASS_KG = 1e15
-// The radius of the observable universe, 4.4 x 10^26 m (about 46.5 billion light-years), for the rough comparison of Decision 7. From memory; to be sourced if the comparison is kept.
+// The radius of the observable universe, 4.4 x 10^26 m (about 46.5 billion light-years), for the rough comparison of Decision 7. Checked on 2026-12-12 against Cosmology 8's own sourced figure (REAL_OBSERVABLE_UNIVERSE_RADIUS_LIGHT_YEARS, 46.5e9, in observableUniverseExperiment.ts) in the tests; this module still imports nothing.
 export const OBSERVABLE_UNIVERSE_RADIUS_M = 4.4e26
 
 function checkPositive(x: number, what: string): void {
@@ -27,12 +27,12 @@ function checkPositive(x: number, what: string): void {
 // centre of a massive neutron star. No pressure for the neutron star is held here (none was read).
 export const PUBLISHED_TENSION_AT_10_M_DYN_CM2 = 5e41
 export const PUBLISHED_NEUTRON_STAR_MATCH_RADIUS_M = 3000
-// A secondary summary says the mass at a throat is -(radius c^2)/G, about -1 Jupiter mass for 1 metre. The total derived below differs from it by a factor of pi/2.
+// A secondary summary says the mass at a throat is -(radius c^2)/G, about -1 Jupiter mass for 1 metre. The total derived below differs from it by a factor of pi/2. Explained on 2026-12-12 (the source re-check): this is the same density added up over the COORDINATE volume (4 pi r^2 dr; Lobo 2007, arXiv:0710.4474, Eqs. 32 to 34), while the total below adds it up over the PROPER volume (4 pi r^2 dl, dl = dr / sqrt(1 - b0^2/r^2)). Neither is wrong.
 export function secondaryNegativeMassKg(throatRadiusM: number): number {
   checkPositive(throatRadiusM, 'The throat radius')
   return (throatRadiusM * C * C) / G
 }
-// Lamoreaux 1997 measured the Casimir force to within 5 percent (a search summary).
+// Lamoreaux 1997: the abstract says "Agreement with theory at the level of 5%" for the Casimir FORCE (read on 2026-12-12 through OpenAlex's copy of the APS abstract; the APS page itself was blocked). The energy is worked out from theory.
 export const CASIMIR_MEASURED_WITHIN_PERCENT = 5
 
 // ---- The shape of the simplest open throat (Morris-Thorne, no tides) ----
@@ -245,8 +245,8 @@ export interface EchoSearch {
   events: string[]
   /** the abstract's own words for the finding, quoted or closely paraphrased */
   finding: string
-  /** a Bayes factor for the echo hypothesis, if one is given */
-  bayesFactor: number | null
+  /** the NATURAL LOGARITHM of the Bayes factor for the echo hypothesis, if one is given (the abstract says "ln B = 1.87"; corrected on 2026-12-12, it was called a Bayes factor) */
+  logBayesFactor: number | null
 }
 export const ECHO_SEARCHES: readonly EchoSearch[] = [
   {
@@ -255,15 +255,15 @@ export const ECHO_SEARCHES: readonly EchoSearch[] = [
     arxiv: 'arXiv:2512.24730',
     events: ['GW150914', 'GW231226', 'GW250114'],
     finding: 'no statistically significant evidence for post-merger echoes; upper limits set',
-    bayesFactor: null,
+    logBayesFactor: null,
   },
   {
     id: 'lai',
     authors: 'Lai, Lan, Wang and Piao',
     arxiv: 'arXiv:2602.01615',
     events: ['GW231123'],
-    finding: 'a Bayes factor of 1.87 for echoes that does not give robust evidence; the analyses support the black-hole interpretation',
-    bayesFactor: 1.87,
+    finding: 'a log Bayes factor of 1.87 for echoes that does not give robust evidence; the analyses support the black-hole interpretation',
+    logBayesFactor: 1.87,
   },
 ]
 
@@ -683,4 +683,44 @@ export function tutorFigures(): TutorFigures {
     closingFractions: c.closingFractions,
     shutAtT: c.shutAtT,
   }
+}
+
+// ---- Re-audit, 2026-12-12 (docs/audit/evidence-and-imagination/01-reaudit-draft-wording.md, sections 1 and 6; sources in 01-reaudit-source-recheck.md) ----
+// The Bayes factor itself, from its natural logarithm: e^1.87 = 6.49 (this page's own arithmetic).
+export function bayesFactorFromLog(logBayesFactor: number): number {
+  return Math.exp(logBayesFactor)
+}
+
+// How to say the plate area beside the surface of the observable universe. At the default 1 micrometre gap the fraction is 0.18, which reads oddly as
+// "0.18 times", so below 1 it is a percent and at 1 or above a count. Two significant digits.
+export interface SurfaceFractionPhrase {
+  kind: 'percent' | 'times'
+  value: number
+}
+export function surfaceFractionPhrase(fraction: number): SurfaceFractionPhrase {
+  checkPositive(fraction, 'The fraction')
+  return fraction < 1 ? { kind: 'percent', value: Number((fraction * 100).toPrecision(2)) } : { kind: 'times', value: Number(fraction.toPrecision(2)) }
+}
+
+// The two ways of adding up the negative mass of the Ellis-type throat b = b0^2/r (Lobo 2007, arXiv:0710.4474, Eqs. 32 to 34 and 78 to 79: the coordinate
+// volume; the proper volume is this module's own derivation, checked by an independent numerical integral in the tests), and Maeda's figure for another shape
+// (arXiv:2107.07052, Eq. 2.27 and the text after it: for l = 1 m, "about -1.88 times as large as Jupiter's mass").
+export const MASS_DEFINITIONS = {
+  properVolumeJupiters: (throatRadiusM: number) => totalNegativeMassKg(throatRadiusM) / JUPITER_MASS_KG,
+  coordinateVolumeJupiters: (throatRadiusM: number) => secondaryNegativeMassKg(throatRadiusM) / JUPITER_MASS_KG,
+  maedaJupitersForOneMetre: 1.88,
+} as const
+
+// Casimir force measurements (the FORCE is measured; the energy is worked out from theory). Each read in its abstract on 2026-12-12.
+export const CASIMIR_FORCE_MEASUREMENTS = [
+  { id: 'lamoreaux1997', who: 'Lamoreaux', year: 1997, percent: 5, minGapUm: 0.6, maxGapUm: 6, what: 'agreement with theory (torsion pendulum)', source: 'Phys. Rev. Lett. 78, 5 (abstract through OpenAlex)' },
+  { id: 'mohideen1998', who: 'Mohideen and Roy', year: 1998, percent: 1, minGapUm: 0.1, maxGapUm: 0.9, what: 'a metal-coated ball and a plate: "a 1% deviation at the smallest separation"', source: 'arXiv:physics/9805038' },
+  { id: 'bressi2002', who: 'Bressi and others', year: 2002, percent: 15, minGapUm: 0.5, maxGapUm: 3, what: 'two flat parallel plates: the force coefficient "determined at the 15% precision level"', source: 'arXiv:quant-ph/0203002' },
+] as const
+
+// Morris and Thorne's own anchor for the tension (their abstract, read through Crossref on 2026-12-12): "the pressure at the center of the most massive of neutron
+// stars" times (20 km)^2 / (circumference of throat)^2. A throat 20 km round has radius 20 km / (2 pi) = 3.18 km, which is why Kuhfittig's "3 km" is about right.
+export const MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M = 20_000
+export function morrisThorneAnchorRadiusM(): number {
+  return MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M / (2 * Math.PI)
 }

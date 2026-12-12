@@ -213,7 +213,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
             label: 'What it means',
             text: (
               <>
-                The first search found no statistically significant evidence of echoes in {ECHO_SEARCHES[0].events.length} events. The second gives a Bayes factor of {ECHO_SEARCHES[1].bayesFactor} for echoes in {ECHO_SEARCHES[1].events.join(', ')}. A Bayes factor above 1 favours echoes and below 1 disfavours them, and the authors say that this one is not robust evidence.
+                The first search found no statistically significant evidence of echoes in {ECHO_SEARCHES[0].events.length} events. The second gives a log Bayes factor of {ECHO_SEARCHES[1].logBayesFactor} for echoes in {ECHO_SEARCHES[1].events.join(', ')}. A Bayes factor above 1 favours echoes and below 1 disfavours them, and the authors say that this one is not robust evidence.
               </>
             ),
           },

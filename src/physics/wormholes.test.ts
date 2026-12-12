@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest'
+import { REAL_OBSERVABLE_UNIVERSE_RADIUS_LIGHT_YEARS } from './observableUniverseExperiment'
 import {
+  bayesFactorFromLog,
+  surfaceFractionPhrase,
+  MASS_DEFINITIONS,
+  CASIMIR_FORCE_MEASUREMENTS,
+  MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M,
+  morrisThorneAnchorRadiusM,
+  OBSERVABLE_UNIVERSE_RADIUS_M,
+  casimirAreaNeededM2,
+  fractionOfObservableUniverseSurface,
+  tensionInDynPerCm2,
   G,
   C,
   HBAR,
@@ -22,7 +33,6 @@ import {
   embeddingProfile,
   energyDensity,
   throatTension,
-  tensionInDynPerCm2,
   totalNegativeMassKg,
   totalNegativeMassNumericKg,
   negativeMassInUnits,
@@ -35,8 +45,6 @@ import {
   casimirEnergyPerAreaJPerM2,
   casimirEnergyDensityJPerM3,
   casimirShortfall,
-  casimirAreaNeededM2,
-  fractionOfObservableUniverseSurface,
   ECHO_SEARCHES,
   nearestOnLogScale,
   CROSS_CHOICES,
@@ -288,16 +296,17 @@ describe('the negative energy we know: the Casimir effect', () => {
 })
 
 describe('what has been searched for', () => {
-  it('holds the two searches as published: no significant echoes in three events, and a Bayes factor of 1.87 for GW231123 that is not robust', () => {
+  it('holds the two searches as published: no significant echoes in three events, and a LOG Bayes factor of 1.87 for GW231123 that is not robust', () => {
     expect(ECHO_SEARCHES).toHaveLength(2)
     const wu = ECHO_SEARCHES.find((s) => s.id === 'wu')!
     expect(wu.events).toEqual(['GW150914', 'GW231226', 'GW250114'])
     expect(wu.arxiv).toBe('arXiv:2512.24730')
-    expect(wu.bayesFactor).toBeNull()
+    expect(wu.logBayesFactor).toBeNull()
     const lai = ECHO_SEARCHES.find((s) => s.id === 'lai')!
     expect(lai.events).toEqual(['GW231123'])
     expect(lai.arxiv).toBe('arXiv:2602.01615')
-    expect(lai.bayesFactor).toBe(1.87)
+    expect(lai.logBayesFactor).toBe(1.87)
+    expect(lai.finding).toContain('log Bayes factor')
   })
 })
 
@@ -536,8 +545,8 @@ describe('the field guide’s sourced figures (audit, Stage 3)', () => {
     expect(FIELD_GUIDE_FIGURES.lamoreaux1997.maxGapM * 1e6).toBeCloseTo(6, 10)
     expect(FIELD_GUIDE_FIGURES.lamoreaux1997.agreementPercent).toBe(CASIMIR_MEASURED_WITHIN_PERCENT)
   })
-  it('the echo search’s Bayes factor matches the table’s data', () => {
-    expect(FIELD_GUIDE_FIGURES.laiLogBayesFactor).toBe(ECHO_SEARCHES.find((e) => e.id === 'lai')!.bayesFactor)
+  it('the echo search’s log Bayes factor matches the table’s data', () => {
+    expect(FIELD_GUIDE_FIGURES.laiLogBayesFactor).toBe(ECHO_SEARCHES.find((e) => e.id === 'lai')!.logBayesFactor)
   })
   it('the slider’s range stays inside the throat’s open period and ends before it is shut, with the throat’s size falling the whole way', () => {
     expect(FIELD_GUIDE_SLIDER.minT).toBe(0)
@@ -552,3 +561,75 @@ describe('the field guide’s sourced figures (audit, Stage 3)', () => {
     }
   })
 })
+
+describe('the re-audit of 2026-12-12: corrections and additions', () => {
+  it('the Bayes factor is the exponential of the published log: e^1.87 is 6.49, and a log of 0 is a Bayes factor of 1', () => {
+    expect(bayesFactorFromLog(1.87)).toBeCloseTo(6.49, 2)
+    expect(bayesFactorFromLog(0)).toBe(1)
+    expect(bayesFactorFromLog(-1)).toBeLessThan(1)
+    // and it is not the number 1.87 the page used to call a Bayes factor
+    expect(bayesFactorFromLog(1.87)).not.toBeCloseTo(1.87, 0)
+  })
+
+  it('the plate area beside the universe is said as a percent below 1 and as a count at 1 or above, to two figures', () => {
+    expect(surfaceFractionPhrase(0.18)).toEqual({ kind: 'percent', value: 18 })
+    expect(surfaceFractionPhrase(0.00018)).toEqual({ kind: 'percent', value: 0.018 })
+    expect(surfaceFractionPhrase(0.999)).toEqual({ kind: 'percent', value: 100 })
+    expect(surfaceFractionPhrase(1)).toEqual({ kind: 'times', value: 1 })
+    expect(surfaceFractionPhrase(180)).toEqual({ kind: 'times', value: 180 })
+    expect(() => surfaceFractionPhrase(0)).toThrow()
+  })
+
+  it('the default 1 micrometre gap, 1 m throat, gives about 18 percent of the universe\'s surface, and 10 micrometres gives about 180 times', () => {
+    const fraction = (gap: number) => fractionOfObservableUniverseSurface(casimirAreaNeededM2(1, gap))
+    expect(surfaceFractionPhrase(fraction(1e-6)).kind).toBe('percent')
+    expect(surfaceFractionPhrase(fraction(1e-6)).value).toBeCloseTo(18, 0)
+    expect(surfaceFractionPhrase(fraction(1e-5))).toEqual({ kind: 'times', value: 180 })
+    expect(surfaceFractionPhrase(fraction(1e-7)).value).toBeCloseTo(0.018, 3)
+  })
+
+  it('the universe\'s radius is Cosmology 8\'s sourced 46.5 billion light-years, to within 0.5 percent', () => {
+    const metresPerLightYear = 9.4607e15
+    const sourced = REAL_OBSERVABLE_UNIVERSE_RADIUS_LIGHT_YEARS * metresPerLightYear
+    expect(Math.abs(OBSERVABLE_UNIVERSE_RADIUS_M - sourced) / sourced).toBeLessThan(0.005)
+  })
+
+  it('the two ways of adding up the negative mass differ by exactly pi / 2, and give 1.11 and 0.71 Jupiters for a 1 metre throat', () => {
+    const proper = MASS_DEFINITIONS.properVolumeJupiters(1)
+    const coordinate = MASS_DEFINITIONS.coordinateVolumeJupiters(1)
+    expect(proper).toBeCloseTo(1.114, 3)
+    expect(coordinate).toBeCloseTo(0.709, 3)
+    expect(proper / coordinate).toBeCloseTo(Math.PI / 2, 10)
+    // both are 'about one Jupiter'; Maeda's other shape is 1.88
+    expect(MASS_DEFINITIONS.maedaJupitersForOneMetre).toBeGreaterThan(proper)
+    // and both scale with the throat radius
+    expect(MASS_DEFINITIONS.properVolumeJupiters(2) / proper).toBeCloseTo(2, 10)
+  })
+
+  it('the proper-volume mass is the one a numerical integral of the density gives (an independent check of the definition)', () => {
+    expect(totalNegativeMassNumericKg(1) / totalNegativeMassKg(1)).toBeCloseTo(1, 6)
+    expect(totalNegativeMassNumericKg(1) / secondaryNegativeMassKg(1)).toBeCloseTo(Math.PI / 2, 5)
+  })
+
+  it('the Casimir force has been measured to 1 percent (ball and plate, 0.1 to 0.9 micrometres), 5 percent (Lamoreaux) and 15 percent (flat plates), tightest first', () => {
+    const byId = (id: string) => CASIMIR_FORCE_MEASUREMENTS.find((m) => m.id === id)!
+    expect(byId('mohideen1998').percent).toBeLessThan(byId('lamoreaux1997').percent)
+    expect(byId('lamoreaux1997').percent).toBeLessThan(byId('bressi2002').percent)
+    expect(byId('lamoreaux1997').percent).toBe(CASIMIR_MEASURED_WITHIN_PERCENT)
+    expect(byId('mohideen1998').minGapUm).toBe(0.1)
+    expect(byId('mohideen1998').maxGapUm).toBe(0.9)
+    expect(byId('bressi2002').maxGapUm).toBe(3)
+    // the page's default gap of 1 micrometre lies inside Lamoreaux's and Bressi's ranges, not Mohideen's
+    for (const id of ['lamoreaux1997', 'bressi2002']) expect(byId(id).minGapUm <= 1 && 1 <= byId(id).maxGapUm).toBe(true)
+    expect(byId('mohideen1998').maxGapUm).toBeLessThan(1)
+  })
+
+  it('Morris and Thorne\'s 20 km circumference is a throat of about 3.2 km, so Kuhfittig\'s 3 km is the same anchor within 6 percent', () => {
+    expect(MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M).toBe(20_000)
+    expect(morrisThorneAnchorRadiusM()).toBeCloseTo(3183, 0)
+    expect(Math.abs(morrisThorneAnchorRadiusM() - PUBLISHED_NEUTRON_STAR_MATCH_RADIUS_M) / morrisThorneAnchorRadiusM()).toBeLessThan(0.06)
+    // the tension at the Kuhfittig radius, in the units of his statement, is about 5e41 dyn/cm^2 at 10 m: scaled to 3 km it falls by (10/3000)^2
+    expect(tensionInDynPerCm2(10) / PUBLISHED_TENSION_AT_10_M_DYN_CM2).toBeCloseTo(0.96, 1)
+  })
+})
+
