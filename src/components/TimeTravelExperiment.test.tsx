@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -11,7 +12,7 @@ import { BEFORE_CHOICES, CLOCK_CHOICES, buildUpTimeFigures, friendlyDuration } f
 const CLOCK_ID = CLOCK_CHOICES[0].id
 const BEFORE_ID = BEFORE_CHOICES[0].id
 import { TimeTravelWordsBox } from './TimeTravelWordsBox'
-import { gpsClockFigures } from '../physics/timeTravel'
+import { gpsClockFigures, HAFELE_KEATING, TESTED } from '../physics/timeTravel'
 import { TimeTravelOpeningBlock, TimeTravelRealClocksBlock, TimeTravelStoriesBlock } from './TimeTravelIntroBlocks'
 
 // Render checks only (no browser): the audit's Stage 1 additions (the two credited pictures, the always-visible Start over). They do not check how the page looks.
@@ -24,7 +25,8 @@ describe('Evidence 2 renders at rest (audit, Stage 1)', () => {
     expect(html).toContain('images/evidence-time-travel/nasa-gps-orbits.jpg')
     expect(html).toContain('Kel Elkins')
     expect(html).toContain('svs.gsfc.nasa.gov/5627')
-    expect(html).toContain('nasa.gov/multimedia/guidelines')
+    expect(html).toContain('nasa.gov/nasa-brand-center/images-and-media')
+    expect(html).toContain('calls the colour of the US satellites cyan')
     expect(html).toContain('are not drawn')
     expect(html).toContain('Where the real picture comes from')
   })
@@ -95,7 +97,7 @@ describe('Evidence 2 added introduction (audit, Stage 1b)', () => {
 
   it('lists the new links before Part 1, each opening in a new tab', () => {
     const part1 = html.indexOf('Part 1: Predict, then watch')
-    for (const href of ['esa.int/ESA_Multimedia/Images/2019/02/Timing_is_everything', 'nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test"', 'dvidshub.net/news/printable/407785', 'physicstoday.aip.org/features/relativity-and-the-global-positioning-system', 'paw.princeton.edu/article/physicist-hollywood', 'lindahall.org/about/news/scientist-of-the-day/kip-thorne', 'plato.stanford.edu/entries/Time-travel-phys']) {
+    for (const href of ['esa.int/media/timing-is-everything', 'astro.ucla.edu/~wright/st_diags.htm', 'nasa.gov/missions/tdm/what-is-an-atomic-clock', 'nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test"', 'dvidshub.net/news/printable/407785', 'physicstoday.aip.org/features/relativity-and-the-global-positioning-system', 'paw.princeton.edu/article/physicist-hollywood', 'lindahall.org/about/news/scientist-of-the-day/kip-thorne', 'plato.stanford.edu/entries/Time-travel-phys']) {
       const i = html.indexOf(href)
       expect(i).toBeGreaterThan(-1)
       expect(i).toBeLessThan(part1)
@@ -144,17 +146,20 @@ describe('Evidence 2 Words and formulas box, links and sources line (audit, Stag
   })
 
   it('records the four gaps under rule 3(c) with the search date', () => {
-    for (const gap of ['light cones and spacetime diagrams', 'the twin paradox', 'a microsecond or a nanosecond', 'Searched on 3 December 2026']) expect(html).toContain(gap)
+    for (const gap of ['closed timelike curves, a wormhole used as a time machine, or chronology protection', 'UCLA’s page covers light cones and spacetime diagrams', 'defines a microsecond (NASA’s defines the nanosecond)', 'searched on 3 and 12 December 2026']) expect(html).toContain(gap)
   })
 
   it('shows the updated sources line, the Hawking and Gödel record links and the Hafele and Keating note in the results', () => {
     const results = clean(renderToStaticMarkup(createElement(TimeTravelResults, { clockGuess: null, beforeGuess: null })))
-    expect(results).toContain('which were read by a helper and not by the author in full detail')
+    expect(results).toContain('all read in full on 12 December 2026')
+    expect(results).not.toContain('read by a helper and not by the author in full detail')
     expect(results).not.toContain('search results and summaries. NASA')
     expect(results).toContain('inspirehep.net/literature/319817')
     expect(results).toContain('journals.aps.org/rmp/abstract/10.1103/RevModPhys.21.447')
     expect(results).toContain('Hafele and Keating')
     expect(results).toContain('refused our check on 3 December 2026')
+    expect(results).toContain('come from the US Navy’s article.')
+    expect(results).not.toContain('US Navy’s article and NIST')
   })
 })
 
@@ -175,13 +180,14 @@ describe('Evidence 2 field guide (audit, Stage 3)', () => {
 
   it('says what the 1988 paper does not give, and does not state Kim and Thorne\'s verdict', () => {
     expect(guide).toContain('It gives no rule that compares the gap between the clocks with the light-travel time')
-    expect(guide).toContain('the two sources we could read about it do not agree')
-    expect(guide).not.toMatch(/Kim and Thorne (found|showed|argue|conclude)/)
+    expect(guide).toContain('that rule is stated by Visser (1993)')
+    expect(guide).not.toContain('this page’s own working')
+    expect(guide).not.toContain('the two sources we could read about it do not agree')
   })
 
   it('links the sources read, each opening in a new tab', () => {
     for (const href of ['authors.library.caltech.edu/9262', 'journals.aps.org/rmp/abstract/10.1103/RevModPhys.21.447', 'inspirehep.net/literature/319817', 'arxiv.org/abs/hep-th/9202090', 'arxiv.org/abs/2101.08592', 'arxiv.org/abs/2408.06023', 'arxiv.org/abs/2509.19744', 'arxiv.org/abs/2607.27473', 'plato.stanford.edu/entries/Time-travel-phys']) expect(guide).toContain(href)
-    expect((guide.match(/target="_blank"/g) ?? []).length).toBe(13)
+    expect((guide.match(/target="_blank"/g) ?? []).length).toBe(15)
   })
 
   it('is hidden while the tutor is still asking questions (CLAUDE.md §12)', () => {
@@ -191,3 +197,104 @@ describe('Evidence 2 field guide (audit, Stage 3)', () => {
     expect(tutor).toContain('Look at')
   })
 })
+
+describe('Evidence 2 re-audit corrections (2026-12-12)', () => {
+  const page = clean(renderToStaticMarkup(createElement(TimeTravelExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(TimeTravelResults, { clockGuess: null, beforeGuess: null })))
+  const guide = clean(renderToStaticMarkup(createElement(TimeTravelFieldGuide)))
+  const intro = clean(renderToStaticMarkup(createElement(TimeTravelStoriesBlock)))
+  const clocks = clean(renderToStaticMarkup(createElement(TimeTravelRealClocksBlock)))
+  const explained = clean(renderToStaticMarkup(createElement(TimeTravelTutor, { clockPrediction: CLOCK_ID, beforePrediction: BEFORE_ID, initialStep: 'explained' })))
+  const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([;.,:])/g, '$1')
+
+  it('says "December 2026" in the status line, the opening sentence, the links paragraph and Part 3, and no "October 2026" is left on the page', () => {
+    expect(page).toContain('Status as of December 2026: Settled')
+    // the opening sentence is in the run's stage list, shown only during a run, so it is read from the source
+    expect(readFileSync('src/components/TimeTravelExperiment.tsx', 'utf8')).toContain('As of December 2026 no path back in time has been seen')
+    expect(readFileSync('src/components/TimeTravelExperiment.tsx', 'utf8')).not.toContain('October 2026')
+    expect(page).toContain('The sources were last checked on 12 December 2026.')
+    expect(page).not.toContain('October 2026')
+    expect(results).toContain('Where this stands (as of December 2026)')
+    expect(results).not.toContain('October 2026')
+  })
+
+  it('holds NASA Cosmicopia back until after the run, keeps Space Place before it, and the plain pages added are before it', () => {
+    const part1 = page.indexOf('Part 1: Predict, then watch')
+    expect(page.indexOf('cosmicopia.gsfc.nasa.gov')).toBe(-1)
+    expect(page.indexOf('spaceplace.nasa.gov/time-travel')).toBeLessThan(part1)
+    for (const href of ['astro.ucla.edu/~wright/st_diags.htm', 'nasa.gov/missions/tdm/what-is-an-atomic-clock']) expect(page.indexOf(href)).toBeGreaterThan(-1)
+    expect(results).toContain('Plainer pages, held back until now')
+    expect(results).toContain('cosmicopia.gsfc.nasa.gov')
+    expect(results).toContain('www1.phys.vt.edu/~jhs/faq/twins.html')
+    expect(text(results)).toContain('there is certainly no known way for time travel')
+    expect(text(results)).toContain('way beyond our ability to test')
+  })
+
+  it('tutor point 3 credits the closed-path rule to Visser with his sentence, and point 9 says the 1988 paper does not state it', () => {
+    const t = text(explained)
+    expect(t).toContain('a time machine forms once the physical distance between the wormhole mouths ℓ is less than the time-shift T')
+    expect(t).toContain('arXiv:hep-th/9202090, section II.C')
+    expect(t).toContain('it does not state the rule that the gap must beat the light-travel time. That rule is in Visser’s 1993 paper')
+    expect(t).not.toContain('it does not give the rule that the gap must beat')
+    expect(t).toContain('described in Lobo’s 2007 review')
+    expect(t).toContain('arXiv:0710.4474, section IV')
+    expect(t).toContain('The gap is worked out for a trip at one steady speed')
+    expect(t).toContain('do not have the magical ability to transport the would-be time traveler to the past')
+  })
+
+  it('tutor point 10 and the introduction use the Encyclopedia\'s own wording: "some circumstance", "as yet unclear" about over- and under-constraint, and the jammed pistol is ours', () => {
+    const t = text(explained)
+    expect(t).toContain('in which some circumstance always makes the attempt fail')
+    expect(t).toContain('How far realistic models over-constrain or under-constrain the story is, in its words, “as yet unclear”')
+    expect(t).not.toContain('Whether realistic models are like that')
+    const i = text(intro)
+    expect(i).toContain('some circumstance will have to occur that makes the attempt fail (the Encyclopedia’s wording). A jammed pistol would be one; that example is ours.')
+    expect(i).not.toContain('something always makes the attempt fail')
+    expect(i).toContain('largely reversed')
+    expect(i).toContain('conclusions')
+    expect(i).not.toContain('read only in summary')
+  })
+
+  it('the real-clocks table credits the numbers to the US Navy article and NIST for the agreement, and Table 3\'s first row carries both measured numbers', () => {
+    const c = text(clocks)
+    expect(c).toContain('US Navy / USNO 50th-anniversary article (the numbers)')
+    expect(c).toContain('NIST (says the results agreed with the predictions within the margin of error)')
+    expect(c).toContain(`${-HAFELE_KEATING.eastward.measuredNs} ± ${HAFELE_KEATING.eastward.measuredPlusMinus}`)
+    expect(c).toContain(`${HAFELE_KEATING.westward.measuredNs} ± ${HAFELE_KEATING.westward.measuredPlusMinus}`)
+    expect(TESTED[0].what).toContain('as predicted within the uncertainties')
+    expect(text(results)).toContain('the eastward clocks lost 59 billionths of a second and the westward clocks gained 273')
+  })
+
+  it('the Stanford Encyclopedia is described one accurate way in the link text, the introduction and the guide\'s source note', () => {
+    expect(text(page)).toContain('About three quarters of it was read word for word on 3 December, and its conclusions and every statement we quote again on 12 December')
+    expect(text(page)).not.toContain('we read its last section only in summary')
+    expect(text(guide)).toContain('(most of it on 3 December, and every statement we quote again on 12 December): the Stanford Encyclopedia of Philosophy entry')
+  })
+
+  it('the guide gives what Hawking, Kim and Thorne and Visser each say, the 2026 papers, and the Linda Hall blurb says "describing"', () => {
+    const g = text(guide)
+    expect(g).toContain('conjectured the opposite')
+    expect(g).toContain('extremely weak')
+    expect(g).toContain('develops closed timelike curves without difficulty')
+    expect(g).toContain('radically different from that of Kim and Thorne')
+    expect(g).toContain('thus supporting Hawking’s conjecture')
+    expect(g).toContain('contested by Kim and Thorne’s conjecture')
+    expect(g).toContain('arXiv:2610.33706')
+    expect(g).toContain('arXiv:2612.10509')
+    expect(g).toContain('Neither settles the general question')
+    expect(g).toContain('describing Sagan’s letter and Thorne’s answer')
+    expect(guide).toContain('doi.org/10.1103/PhysRevD.43.3929')
+    expect(guide).toContain('arxiv.org/abs/0710.4474')
+    expect(g).toContain('Read in the text, in part: Visser (sections I and II) and Lobo (section IV)')
+  })
+
+  it('the papers list after the run adds Lobo and Kim and Thorne, calls Visser\'s paper 1993, and says which passages were read in the text', () => {
+    const r = text(results)
+    expect(results).toContain('arxiv.org/abs/0710.4474')
+    expect(results).toContain('doi.org/10.1103/PhysRevD.43.3929')
+    expect(r).toContain('Physical Review D 47, 554 (1993)')
+    expect(r).toContain('except Visser’s closed-path statement and Lobo’s section IV, which were read in the text')
+    expect(r).toContain('Only the abstract was read, through INSPIRE')
+  })
+})
+

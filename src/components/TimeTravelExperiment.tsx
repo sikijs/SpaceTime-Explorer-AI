@@ -32,7 +32,7 @@ const STAGE_LINES = [
   `Mouth B is sent out and back at ${PRESET_SPEED} c. Panel B shows how many years each clock counted.`,
   'Picture 2 is a spacetime diagram. The tunnel joins moments at which the two mouths’ own clocks show the same reading.',
   'Picture 2 adds the traveller’s route outside the tunnel and a light cone. Picture 3 compares the two numbers that decide it.',
-  'Travel to the future has been measured with real clocks. As of October 2026 no path back in time has been seen, and no wormhole has been seen either. The sources are listed with the results.',
+  'Travel to the future has been measured with real clocks. As of December 2026 no path back in time has been seen, and no wormhole has been seen either. The sources are listed with the results.',
 ]
 const list = { margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' } as const
 
@@ -112,7 +112,7 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of October 2026: Settled for travel to the future; Open for travel to the past. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. Clocks flown on aircraft and satellites really do
+            Status as of December 2026: Settled for travel to the future; Open for travel to the past. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. Clocks flown on aircraft and satellites really do
             end up behind identical clocks left on the ground, which means they have moved a tiny step into the future of the clocks that stayed. “Open” means that nobody knows yet: the mathematics of some models allows a path back in time, no one has
             seen one, and no one has proved that nature forbids it.
           </strong>
@@ -203,7 +203,7 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the ideas are listed after the run, because they give the answers to the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. The sources were last checked on 12 December 2026. The papers behind the ideas are listed after the run, because they give the answers to the
             predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
@@ -211,11 +211,7 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
               <ExternalLink href="https://spaceplace.nasa.gov/time-travel/en/">NASA Space Place: Is Time Travel Possible?</ExternalLink>: a short, plain account of travelling to the future with clocks on airplanes and GPS satellites, written for young readers.
             </li>
             <li>
-              <ExternalLink href="https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html">NASA Cosmicopia: Wormholes, Time Travel, and Faster-Than-Speed-of-Light Theories</ExternalLink>: NASA’s short answers: the mathematics of general relativity allows wormholes, and some paths that may point to a possibility of time travel, but no one knows how
-              to make a wormhole, there is no evidence that one exists, and there is no known way to travel in time. It also says a wormhole by itself is a shortcut through space, not a way back in time. It is a 2005 page, now kept in NASA’s archive.
-            </li>
-            <li>
-              <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2019/02/Timing_is_everything">ESA: Timing is everything</ExternalLink>: a picture and a short text from the European Space Agency: astronauts on the International Space Station come home 0.007 seconds younger after six months.
+              <ExternalLink href="https://www.esa.int/media/timing-is-everything">ESA: Timing is everything</ExternalLink>: a picture and a short text from the European Space Agency: astronauts on the International Space Station come home 0.007 seconds younger after six months.
             </li>
             <li>
               <ExternalLink href="https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test">NIST: Putting Einstein to the Test</ExternalLink>: the US standards institute explains why GPS satellite clocks run 38 millionths of a second a day fast, from the two effects of speed and height.
@@ -239,7 +235,7 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
               <ExternalLink href="https://www.lindahall.org/about/news/scientist-of-the-day/kip-thorne/">Linda Hall Library: Kip Thorne, Scientist of the Day</ExternalLink>: a short biography, with Sagan’s letter about <em>Contact</em> and Thorne’s answer.
             </li>
             <li>
-              <ExternalLink href="https://plato.stanford.edu/entries/Time-travel-phys/">Stanford Encyclopedia of Philosophy: Time Travel and Modern Physics</ExternalLink>: a long, careful article for a reader who wants more: closed timelike curves, Gödel’s universe, the grandfather paradox and what physicists say about it. It is not a plain-language page, and we read its last section only in summary.
+              <ExternalLink href="https://plato.stanford.edu/entries/Time-travel-phys/">Stanford Encyclopedia of Philosophy: Time Travel and Modern Physics</ExternalLink>: a long, careful article for a reader who wants more: closed timelike curves, Gödel’s universe, the grandfather paradox and what physicists say about it. It is not a plain-language page. About three quarters of it was read word for word on 3 December, and its conclusions and every statement we quote again on 12 December.
             </li>
             <li>
               <ExternalLink href="https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-second">NIST: How Do You Measure a Second?</ExternalLink>: how an atomic clock uses caesium atoms, and why 9,192,631,770 cycles of their microwave signal make one second. A plain page.
@@ -247,9 +243,15 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
             <li>
               <ExternalLink href="https://science.nasa.gov/solar-system/10-things-einstein-got-right/">NASA Science: 10 Things Einstein Got Right</ExternalLink>: a short list that includes why a fast clock runs slow and a higher clock runs fast, and how GPS clocks end up ahead by millionths of a second a day. Plain to technical (a high-school level page).
             </li>
+            <li>
+              <ExternalLink href="https://www.astro.ucla.edu/~wright/st_diags.htm">UCLA Astronomy, Ned Wright: Space-Time Diagrams</ExternalLink>: a short plain page on spacetime diagrams and light cones: “The set of all light speed world lines going through an event defines the light cones of that event: the past light cone and the future light cone.” A university page, written for cosmology; no date shown.
+            </li>
+            <li>
+              <ExternalLink href="https://www.nasa.gov/missions/tdm/what-is-an-atomic-clock/">NASA: What Is an Atomic Clock?</ExternalLink>: how very accurate clocks work and why timing matters for navigation. It defines the nanosecond (“one billionth of a second”) and the millisecond (“one thousandth of a second”); it does not define the microsecond. (NASA Technology Demonstration Missions page; no date shown.)
+            </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            NASA’s Cosmicopia page touches on time travel and wormholes, but we found no plain NASA or ESA page that explains closed timelike curves, a wormhole used as a time machine, light cones and spacetime diagrams, or the twin paradox, so this page explains those in its own words. We also found no plain official page that defines a microsecond or a nanosecond, so the box below defines them. (Searched on 3 December 2026.)
+            We found no plain NASA or ESA page that explains closed timelike curves, a wormhole used as a time machine, or chronology protection (searched on 3 and 12 December 2026), so this page explains those in its own words. UCLA’s page covers light cones and spacetime diagrams. We also found no plain official page that defines a microsecond (NASA’s defines the nanosecond), so the box below defines both.
           </p>
           <TimeTravelWordsBox afterRun={done} />
         </div>

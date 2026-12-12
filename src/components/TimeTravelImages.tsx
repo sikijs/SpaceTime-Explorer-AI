@@ -29,9 +29,9 @@ export function TimeTravelGpsFigure() {
         <em>
           Credit: Visualization by Kel Elkins (Science and Technology Corporation), NASA&rsquo;s Scientific Visualization Studio, via{' '}
           <ExternalLink href="https://svs.gsfc.nasa.gov/5627">NASA SVS</ExternalLink>. NASA content, used for education under{' '}
-          <ExternalLink href="https://www.nasa.gov/multimedia/guidelines/index.html">NASA&rsquo;s media guidelines</ExternalLink>, with NASA acknowledged as the source. A copy at the size NASA published (1920 &times; 1080 pixels), with no other change.
+          <ExternalLink href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA&rsquo;s media guidelines</ExternalLink>, with NASA acknowledged as the source. A copy at the size NASA published (1920 &times; 1080 pixels), with no other change.
         </em>
-        <br />A computer drawing made by NASA&rsquo;s Scientific Visualization Studio. The small ball in the middle is the Earth. Each thin teal ring is the path of one GPS navigation satellite going round it.
+        <br />A computer drawing made by NASA&rsquo;s Scientific Visualization Studio. The small ball in the middle is the Earth. Each thin teal ring is the path of one GPS navigation satellite going round it (NASA’s own caption calls the colour of the US satellites cyan).
         <br />
         &bull; <strong>The rings</strong> are orbits, drawn to show where the satellites go. <strong>The satellites themselves and the clocks inside them are not drawn.</strong>
         <br />

@@ -51,7 +51,7 @@ export function TimeTravelStoriesBlock() {
         clock arithmetic you already know.
       </p>
       <Source>
-        <em>Where this comes from:</em> the Stanford Encyclopedia of Philosophy, &ldquo;Time Travel and Modern Physics&rdquo;. We read most of the entry word for word; its closing section was read only in summary and is not used here. The whirlpool comparison is ours.
+        <em>Where this comes from:</em> the Stanford Encyclopedia of Philosophy, &ldquo;Time Travel and Modern Physics&rdquo;. We read most of the entry word for word, and checked each statement quoted on this page against its text on 12 December. The whirlpool comparison is ours.
       </Source>
 
       <p style={paragraph}>
@@ -72,7 +72,7 @@ export function TimeTravelStoriesBlock() {
         the <strong>grandfather paradox</strong>. The Stanford Encyclopedia of Philosophy states it as: you &ldquo;kill your grandfather, thereby preventing your own existence&rdquo;.
       </p>
       <p style={paragraph}>
-        <strong>What physicists say about it.</strong> In some simple model worlds the equations allow a consistent story, and in a consistent story something always makes the attempt fail: a jammed pistol, a second event nobody planned. The same entry says that a closer
+        <strong>What physicists say about it.</strong> In some simple model worlds the equations allow a consistent story, and in a consistent story some circumstance will have to occur that makes the attempt fail (the Encyclopedia’s wording). A jammed pistol would be one; that example is ours. The same entry says that a closer
         analysis of these paradoxes &ldquo;largely reversed&rdquo; the old view that any such path must be thrown out. It also says the story can often be completed in many different ways, and it does not claim the puzzle is solved.
       </p>
       <p style={paragraph}>
@@ -80,7 +80,7 @@ export function TimeTravelStoriesBlock() {
         paradox is only something people ask <em>if</em> one did.
       </p>
       <Source>
-        <em>Where this comes from:</em> the Stanford Encyclopedia of Philosophy. The quoted statement and the summary of the physicists&rsquo; view were read word for word; the entry&rsquo;s closing section, which sums up what is left of the paradox, was read only in summary and is not used.
+        <em>Where this comes from:</em> the Stanford Encyclopedia of Philosophy. The quoted statement and the summary of the physicists&rsquo; view were read word for word; the entry&rsquo;s conclusions, which sum up what is left of the paradox, were read word for word on 12 December and are quoted below.
       </Source>
     </div>
   )
@@ -112,8 +112,8 @@ export function TimeTravelRealClocksBlock() {
                 billionths. Relativity had predicted a loss of 40 ± 23 and a gain of 275 ± 21.
               </td>
               <td style={cell}>
-                <ExternalLink href="https://www.dvidshub.net/news/printable/407785">US Navy / USNO 50th-anniversary article</ExternalLink>;{' '}
-                <ExternalLink href="https://www.nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks">NIST</ExternalLink>
+                <ExternalLink href="https://www.dvidshub.net/news/printable/407785">US Navy / USNO 50th-anniversary article</ExternalLink> (the numbers);{' '}
+                <ExternalLink href="https://www.nist.gov/blogs/taking-measure/putting-einstein-test-worlds-most-accurate-clocks">NIST</ExternalLink> (says the results agreed with the predictions within the margin of error)
               </td>
             </tr>
             <tr>
@@ -122,7 +122,7 @@ export function TimeTravelRealClocksBlock() {
               </td>
               <td style={cell}>After six months at about 28,800 km/h, the astronauts return 0.007 seconds &ldquo;younger&rdquo; than if they had stayed on the ground.</td>
               <td style={cell}>
-                <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2019/02/Timing_is_everything">ESA, &ldquo;Timing is everything&rdquo;</ExternalLink>
+                <ExternalLink href="https://www.esa.int/media/timing-is-everything">ESA, &ldquo;Timing is everything&rdquo;</ExternalLink>
               </td>
             </tr>
             <tr>

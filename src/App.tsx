@@ -454,7 +454,7 @@ function timeTravelSummary(): string {
     `A path back needs two things at once, a big enough gap and mouths close enough together: at ${t.slowSpeed} c the gap is only ${yrs(t.slowOffsetYears)}, too short for mouths 1 light-year apart but long enough for 1 light-day. ` +
     `No wormhole and no path back in time has been seen. "Chronology protection", Hawking's 1992 idea that something would stop such a path from forming, is a conjecture, not proved; in the two black-hole models studied in 2024 and 2025 it held, and a 2021 survey says no general mechanism is known. ` +
     `Travel to the future is settled. Travel to the past is open: this page says neither that it is possible nor that it is impossible. ` +
-    `The numbers come from this page's own calculation and from abstracts and summaries; no paper was read in full, and the 1988 abstract does not say how moving one mouth makes the time machine.`
+    `The numbers come from this page's own calculation. Visser's paper states the rule that the gap must be longer than the light-travel time; no paper was read in full, and the 1988 abstract does not say how moving one mouth makes the time machine.`
   )
 }
 

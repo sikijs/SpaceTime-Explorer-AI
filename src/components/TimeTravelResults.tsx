@@ -56,7 +56,7 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026): Settled for the future; Open for the past.</strong>
+        <strong>Where this stands (as of December 2026): Settled for the future; Open for the past.</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> a clock that moves fast counts less time than one that stays behind. That has been measured with real clocks.
@@ -64,7 +64,7 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
           <li>
             <strong>Open:</strong> whether a path back in time can exist. In this page’s model one does, but the model needs a wormhole that no one has seen. No path back in time has been seen, and nobody has proved whether nature allows or forbids one.
           </li>
-          <li>The numbers in the tables come from this page’s own calculation. The real measurements in the introduction come from the pages linked there (ESA, NIST, the US Navy and NASA), which were read by a helper and not by the author in full detail. NASA’s Space Place page was read. <strong>No paper was read in full.</strong></li>
+          <li>The numbers in the tables come from this page’s own calculation. The real measurements in the introduction come from the pages linked there (ESA, NIST, the US Navy and NASA), all read in full on 12 December 2026. <strong>No paper was read in full</strong>, but the passages the guide names (Visser’s closed-path statement and Lobo’s section on time machines) were read in the text.</li>
         </ul>
       </div>
 
@@ -215,14 +215,20 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
       />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers behind these numbers.</strong> They are listed here, after the run, because some of them give the answers to your predictions. Links open in a new tab. Only the abstracts (the short summaries at the top), where a page shows one, were read for this page, not the full papers.
+          <strong>The papers behind these numbers.</strong> They are listed here, after the run, because some of them give the answers to your predictions. Links open in a new tab. Only the abstracts (the short summaries at the top), where a page shows one, were read for this page, except Visser’s closed-path statement and Lobo’s section IV, which were read in the text.
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
             <ExternalLink href="https://authors.library.caltech.edu/9262/">Morris, Thorne and Yurtsever, “Wormholes, time machines, and the weak energy condition”, Physical Review Letters (1988)</ExternalLink>: the paper that showed a wormhole, if one could be made and kept open, could be turned into a time machine.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/hep-th/9202090">Visser, “From wormhole to time machine: comments on Hawking’s chronology protection conjecture” (1992)</ExternalLink>: a reply to Hawking’s idea that, in the model problems it studies, supports it.
+            <ExternalLink href="https://arxiv.org/abs/hep-th/9202090">Visser, “From wormhole to time machine: comments on Hawking’s chronology protection conjecture”, Physical Review D 47, 554 (1993)</ExternalLink> (on arXiv in 1992): the paper whose section II states that a time machine forms once the distance between the mouths is less than the time-shift, and a reply to Hawking that supports him.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/0710.4474">Lobo, “Exotic solutions in General Relativity: Traversable wormholes and ‘warp drive’ spacetimes” (2007)</ExternalLink>: its section IV describes how a wormhole is turned into a time machine by moving one mouth, and which way the traveller goes. Read in part.
+          </li>
+          <li>
+            <ExternalLink href="https://doi.org/10.1103/PhysRevD.43.3929">Kim and Thorne, “Do vacuum fluctuations prevent the creation of closed timelike curves?”, Physical Review D 43, 3929 (1991)</ExternalLink>: they conjecture that closed curves form without difficulty, against Hawking’s conjecture. Only the abstract was read, through INSPIRE.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2101.08592">Luminet, “Closed timelike curves, singularities and causality: a survey from Gödel to chronological protection”, Universe (2021)</ExternalLink>: a history of paths back in time in general relativity.
@@ -240,7 +246,18 @@ export function TimeTravelResults({ clockGuess, beforeGuess }: { clockGuess: str
             <ExternalLink href="https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.21.447">Gödel, “An example of a new type of cosmological solutions of Einstein’s field equations of gravitation”, Reviews of Modern Physics 21, 447 (1949)</ExternalLink>: the journal’s record page for the rotating-universe model. It shows the title and date and is marked free to read; it shows no abstract, and we did not read the paper.
           </li>
           <li>
-            <strong>Not linked:</strong> Hafele and Keating, <em>Science</em> 177, 166 and 168 (1972), the airliner-clock experiment: the journal’s pages refused our check on 3 December 2026, so the figures in the introduction come from the US Navy’s article and NIST. The publisher’s own page for the 1988 paper is not linked either.
+            <strong>Not linked:</strong> Hafele and Keating, <em>Science</em> 177, 166 and 168 (1972), the airliner-clock experiment: the journal’s pages refused our check on 3 December 2026, so the figures in the introduction come from the US Navy’s article. The publisher’s own page for the 1988 paper is not linked either.
+          </li>
+        </ul>
+        <p style={{ marginTop: '1rem', marginBottom: '0.5rem' }}>
+          <strong>Plainer pages, held back until now</strong> because they hint at the answers.
+        </p>
+        <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+          <li>
+            <ExternalLink href="https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html">NASA Cosmicopia: Wormholes, Time Travel, and Faster-Than-Speed-of-Light Theories</ExternalLink>: NASA’s short answers (a 2005 page, now in NASA’s archive, signed Dr. Eric Christian): wormholes “are allowed to exist in the math of ‘General Relativity’”, nobody knows how they would be created, general relativity “does seem to allow some paths through space-time that may indicate a possibility for time travel, but these are way beyond our ability to test”, and “at the moment, there is certainly no known way for time travel”. It also says “a wormhole is not really a means of going back in time, it’s a shortcut”.
+          </li>
+          <li>
+            <ExternalLink href="https://www1.phys.vt.edu/~jhs/faq/twins.html">Virginia Tech Physics: Twin Paradox</ExternalLink>: a physicist’s worked answer to the twin paradox, with 1 light-year at 0.8 c: both twins agree that the travelling twin has aged less. (A 1997 university page; it gives the forward-time answer, so it waits until after the run.)
           </li>
         </ul>
       </div>

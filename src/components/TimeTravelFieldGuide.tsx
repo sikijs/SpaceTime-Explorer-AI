@@ -43,11 +43,13 @@ function Deeper({ items }: { items: { href: string; label: string; what: string 
 const LINK = {
   mty: { href: 'https://authors.library.caltech.edu/9262/', label: 'Morris, Thorne and Yurtsever (1988), Caltech record', what: 'the four-page paper behind this page’s model. The copy is a scan of the printed pages.' },
   paw: { href: 'https://paw.princeton.edu/article/physicist-hollywood', label: 'Princeton Alumni Weekly: A Physicist in Hollywood', what: 'a profile of Kip Thorne, with the story of Carl Sagan, the novel Contact and the wormhole.' },
-  lindaHall: { href: 'https://www.lindahall.org/about/news/scientist-of-the-day/kip-thorne/', label: 'Linda Hall Library: Kip Thorne', what: 'a short biography, with Sagan’s letter and Thorne’s answer.' },
+  lindaHall: { href: 'https://www.lindahall.org/about/news/scientist-of-the-day/kip-thorne/', label: 'Linda Hall Library: Kip Thorne', what: 'a short biography, describing Sagan’s letter and Thorne’s answer.' },
   godel: { href: 'https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.21.447', label: 'Gödel (1949), journal record', what: 'the paper on the rotating universe. The page shows the title and date and is marked free to read; we did not read the paper.' },
   sep: { href: 'https://plato.stanford.edu/entries/Time-travel-phys/', label: 'Stanford Encyclopedia of Philosophy: Time Travel and Modern Physics', what: 'a long, careful article (Smeenk, Arntzenius and Maudlin; revised 2023). Not a plain-language page.' },
   hawking: { href: 'https://inspirehep.net/literature/319817', label: 'Hawking (1992), INSPIRE record', what: 'the chronology protection paper: the record and its abstract. We read only the abstract.' },
-  visser: { href: 'https://arxiv.org/abs/hep-th/9202090', label: 'Visser (1992), arXiv abstract', what: 'a reply to Hawking that, in the model problems it studies, supports him.' },
+  visser: { href: 'https://arxiv.org/abs/hep-th/9202090', label: 'Visser (1993; arXiv 1992)', what: 'a reply to Hawking that, in the model problems it studies, supports him; its section II states the closed-path rule used on this page.' },
+  kimThorne: { href: 'https://doi.org/10.1103/PhysRevD.43.3929', label: 'Kim and Thorne (1991), journal record', what: 'the other side of the argument: they conjecture that closed curves form without difficulty. Only the abstract was read, through INSPIRE.' },
+  lobo: { href: 'https://arxiv.org/abs/0710.4474', label: 'Lobo (2007), arXiv', what: 'a review whose section IV sets out the mouth-moving construction and its sign. Read in part.' },
   luminet: { href: 'https://arxiv.org/abs/2101.08592', label: 'Luminet (2021), arXiv abstract', what: 'a survey from Gödel to chronological protection; says no protection mechanism is currently known.' },
   bunyaratavej: { href: 'https://arxiv.org/abs/2408.06023', label: 'Bunyaratavej, Burikham and Senjaya (2024), arXiv abstract', what: 'a black-hole model where the authors say the conjecture holds.' },
   parkMaeda: { href: 'https://arxiv.org/abs/2509.19744', label: 'Park and Maeda (2025), arXiv abstract', what: 'another black-hole model where chronology stays protected.' },
@@ -100,7 +102,7 @@ export function TimeTravelFieldGuide() {
           than the other, as seen from outside, the twins again; (4) so, at late times, going through the wormhole from the mouth that moved to the other one is a path back in time.
         </p>
         <p style={paragraph}>
-          <strong>What is not in the paper.</strong> It gives no formula for how long the trip must be. It gives no rule that compares the gap between the clocks with the light-travel time outside; that rule is this page&rsquo;s own working. It gives no mass in kilograms, only in geometric units.
+          <strong>What is not in the paper.</strong> It gives no formula for how long the trip must be. It gives no rule that compares the gap between the clocks with the light-travel time outside; that rule is stated by Visser (1993). It gives no mass in kilograms, only in geometric units.
           It gives no number for how the turning round changes the gap.
         </p>
         <Deeper items={[LINK.mty, LINK.paw, LINK.lindaHall]} />
@@ -137,25 +139,28 @@ export function TimeTravelFieldGuide() {
         </p>
         <ul style={{ ...paragraph, paddingLeft: '1.25rem' }}>
           <li>
-            <strong>Hawking (1992).</strong> The abstract says the laws of physics do not allow closed timelike curves to appear.
+            <strong>Hawking (1992).</strong> The abstract says: &ldquo;It seems the back reaction would prevent closed timelike curves from appearing. These results strongly support the chronology protection conjecture.&rdquo;
           </li>
           <li>
-            <strong>Visser (1992).</strong> In the model problems he studies, the build-up of energy becomes large before quantum gravity would matter, which supports Hawking.
+            <strong>Kim and Thorne (1991).</strong> They found the energy build-up &ldquo;extremely weak&rdquo; and <strong>conjectured the opposite</strong>: that quantum gravity cuts it off and &ldquo;spacetime&hellip; develops closed timelike curves without difficulty&rdquo;. Their abstract sets the two conjectures side by side and does not settle them.
           </li>
           <li>
-            <strong>Luminet&rsquo;s survey (2021).</strong> No general protection mechanism is currently known.
+            <strong>Visser (1993; posted 1992).</strong> In the model problems he studies, the build-up of energy becomes large before quantum gravity would matter, &ldquo;thus supporting Hawking&rsquo;s conjecture&rdquo;; he says his estimate is &ldquo;radically different from that of Kim and Thorne&rdquo;.
           </li>
           <li>
-            <strong>Two recent papers (2024, 2025).</strong> In the two particular black-hole models they study, chronology stays protected.
+            <strong>Luminet&rsquo;s survey (2021).</strong> Such mechanisms &ldquo;remain presently unknown, even when quantum fluctuations near horizons are taken into account.&rdquo;
           </li>
           <li>
-            <strong>The Stanford Encyclopedia (2023).</strong> Several partial results exist that &ldquo;do not fully settle the question&rdquo;.
+            <strong>Two recent papers (2024, 2025).</strong> In the two particular black-hole models they study, chronology stays protected, by different means: one says the conjecture is &ldquo;proven&rdquo; in its black-hole spacetime, the other that the region with closed curves is hidden behind a new singularity. Neither had a journal reference on arXiv when we looked; the second says &ldquo;Accepted in PLB&rdquo;.
+          </li>
+          <li>
+            <strong>The Stanford Encyclopedia (2023).</strong> &ldquo;There are several partial results that do not fully settle the question.&rdquo;
           </li>
         </ul>
         <p style={paragraph}>
-          <strong>In short:</strong> argued for, supported in some models, unproved in general. We say nothing about the 1991 paper by Kim and Thorne on the same question, because the two sources we could read about it do not agree.
+          <strong>In short:</strong> argued for, supported in some models, contested by Kim and Thorne&rsquo;s conjecture, unproved in general. <strong>October to December 2026.</strong> Papers from this period still treat the question model by model: one proves that a whole class of spacetimes cannot contain a closed timelike curve (arXiv:2610.33706), and another finds a collapse model in which a short-lived region of closed curves disappears (arXiv:2612.10509). Neither settles the general question. (Abstracts read.)
         </p>
-        <Deeper items={[LINK.hawking, LINK.visser, LINK.luminet, LINK.bunyaratavej, LINK.parkMaeda, LINK.sep]} />
+        <Deeper items={[LINK.hawking, LINK.kimThorne, LINK.visser, LINK.lobo, LINK.luminet, LINK.bunyaratavej, LINK.parkMaeda, LINK.sep]} />
       </Section>
 
       <Section n={5} title="Quantum mechanics and the loop">
@@ -197,8 +202,8 @@ export function TimeTravelFieldGuide() {
       </Section>
 
       <p style={{ ...small, marginTop: '1.75rem', paddingTop: '1rem', borderTop: `2px solid ${GUIDE}`, color: 'var(--text-muted)' }}>
-        <strong>Where this guide comes from.</strong> <em>Read word for word:</em> the Stanford Encyclopedia of Philosophy entry (3 December 2026), and the 1988 paper (its four scanned pages, read by character recognition; its two figures were not read).{' '}
-        <em>Read as abstracts only:</em> Hawking (INSPIRE), Visser, Luminet, the 2024 and 2025 papers and the 2026 quantum paper. <em>Not read:</em> G&ouml;del&rsquo;s paper, the body of any other paper, Kim and Thorne, the 1988 paper&rsquo;s figures. <em>Our own:</em> the slider&rsquo;s
+        <strong>Where this guide comes from.</strong> <em>Read word for word</em> (most of it on 3 December, and every statement we quote again on 12 December): the Stanford Encyclopedia of Philosophy entry; and, on 3 December, the 1988 paper (its four scanned pages, read by character recognition; its two figures were not read).{' '}
+        <em>Read in the text, in part:</em> Visser (sections I and II) and Lobo (section IV). <em>Read as abstracts only:</em> Hawking and Kim and Thorne (INSPIRE), Luminet, the 2024 and 2025 papers, the 2026 quantum paper and the October to December 2026 papers named in section 4. <em>Not read:</em> G&ouml;del&rsquo;s paper, the body of any other paper, Kim and Thorne, the 1988 paper&rsquo;s figures. <em>Our own:</em> the slider&rsquo;s
         arithmetic and the headline checklist. We found no plain official page for closed timelike curves, light cones, spacetime diagrams or the twin paradox, so this page explains them in its own words.
       </p>
     </div>

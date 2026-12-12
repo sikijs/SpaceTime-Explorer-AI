@@ -13,6 +13,8 @@ interface TimeTravelTutorProps {
   clockPrediction: string
   beforePrediction: string
   onExplained?: () => void
+  /** the step to open on; only the render tests set this, to read the explanation without clicking through the three questions */
+  initialStep?: TutorStep
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
@@ -21,8 +23,8 @@ const n = (x: number) => String(Number(x.toFixed(2)))
 const yrs = (x: number) => friendlyDuration(Number(x.toFixed(6)))
 const days = (x: number) => String(Math.round(x))
 
-export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained }: TimeTravelTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained , initialStep }: TimeTravelTutorProps) {
+  const [tutorStep, setTutorStep] = useState<TutorStep>(initialStep ?? 'observe')
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
@@ -122,17 +124,17 @@ export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained
           </p>
           <p style={paragraphStyle}>
             <strong>1. Why B’s clock falls behind.</strong> A clock that moves fast counts less time than one that stays put. This is the same arithmetic as the twin paradox, and the same kind of difference that real clocks have shown on aircraft and on GPS satellites. At {s.speed} c the
-            factor is {n(s.factor)}, so over {s.tripYears} years on A’s clock, B’s clock counts {s.tripYears} × {n(s.factor)} = {n(s.movingYears)} years. B is {n(s.offsetYears)} years behind A. A faster B counts fewer years still.
+            factor is {n(s.factor)}, so over {s.tripYears} years on A’s clock, B’s clock counts {s.tripYears} × {n(s.factor)} = {n(s.movingYears)} years. B is {n(s.offsetYears)} years behind A. A faster B counts fewer years still. The gap is worked out for a trip at one steady speed. Visser’s formula adds up the clock difference over the whole trip (arXiv:hep-th/9202090, equation 2.4), so a real trip with turning round would need that sum; this page does not compute it.
           </p>
           <p style={paragraphStyle}>
             <strong>2. Why the tunnel turns that gap into a path back in time.</strong> The tunnel joins moments at which the two mouths’ own clocks show the same reading. Think of a border between two time zones. Cross it, and the clock on the wall jumps back an hour. Nobody
             has gone back in time; only the label changed. The tunnel is like a border, but the jump is {n(s.offsetYears)} years, and it is not a label. The clocks are real clocks, one at each mouth, and they really differ by {n(s.offsetYears)} years. So a traveller who steps into B when A’s clock
-            reads {yrs(two.entry.time)} comes out of A when A’s clock reads {yrs(two.exit.time)}, {yrs(two.entry.time - two.exit.time)} earlier.
+            reads {yrs(two.entry.time)} comes out of A when A’s clock reads {yrs(two.exit.time)}, {yrs(two.entry.time - two.exit.time)} earlier. The same set-up is described in Lobo’s 2007 review: mouth A stays at rest, mouth B goes out and returns, and a traveller who enters the moved mouth leaves the other at an earlier time by the difference between the two clocks (arXiv:0710.4474, section IV).
           </p>
           <p style={paragraphStyle}>
             <strong>3. Why the path closes only when the gap is longer than the light-travel time.</strong> After coming out of A, the traveller still has to get back to B, outside the tunnel. Even at the speed of light, which nothing can beat, that takes {n(s.lightTravelYears)} year for
             mouths {n(s.separationLy)} light-year apart. So the traveller arrives at B when A’s clock reads {yrs(two.arrival.time)}, which is {yrs(s.timeGainedYears)} before the {yrs(two.entry.time)} when they left. A path
-            back exists when the gap ({n(s.offsetYears)} years) is longer than the light-travel time ({n(s.lightTravelYears)} year).
+            back exists when the gap ({n(s.offsetYears)} years) is longer than the light-travel time ({n(s.lightTravelYears)} year). This is the rule physicists give for a wormhole time machine. Visser wrote in 1993 that “a time machine forms once the physical distance between the wormhole mouths ℓ is less than the time-shift T” (arXiv:hep-th/9202090, section II.C). In this page’s numbers the distance is {n(s.separationLy)} light-year and the time-shift is the gap between the clocks, {n(s.offsetYears)} years.
           </p>
           <p style={paragraphStyle}>
             <strong>4. About the question you were asked.</strong> At {t.slowSpeed} c the gap is only {yrs(t.slowOffsetYears)}. With the mouths 1 light-year apart, the traveller arrives about {days(t.slowLateDaysAtOneLightYear)} days <em>after</em> leaving, so there is no path back. With
@@ -141,7 +143,7 @@ export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained
           </p>
           <p style={paragraphStyle}>
             <strong>5. Why it could not go back before the machine existed.</strong> In this model the two clocks agree at the start, and the gap builds up only while B is travelling. Before the trip there is no gap to use, so the tunnel cannot lead to a moment earlier than that. The earliest
-            moment a traveller could reach is set by when the gap first grew longer than the light-travel time. (This is this page’s own reading of the model. The 1988 paper says only that the region with paths back in time is separated from the rest by a boundary called a Cauchy horizon; it does not give this argument in these words.)
+            moment a traveller could reach is set by when the gap first grew longer than the light-travel time. (This is this page’s own reading of the model. The 1988 paper says only that the region with paths back in time is separated from the rest by a boundary called a Cauchy horizon; it does not give this argument in these words. The Stanford Encyclopedia’s entry on time machines says, in general, that such machines “do not have the magical ability to transport the would-be time traveler to the past of the events that constitute the operation of the time machine”; that is not about this exact model.)
           </p>
           <p style={paragraphStyle}>
             <strong>6. The puzzle the model does not answer.</strong> Suppose a traveller used such a path to go back and stop themselves from leaving. Then they would not have left, so they could not have gone back to stop themselves. This is called the grandfather paradox. This page’s model does
@@ -159,10 +161,10 @@ export function TimeTravelTutor({ clockPrediction, beforePrediction, onExplained
             <strong>9. What the 1988 paper says, step by step.</strong> (1) Take a wormhole whose two mouths start side by side. (2) Leave the left mouth at rest. Send the right mouth out to near the speed of light, turn it round and bring it back. (3) “This motion causes the right
             mouth to ‘age’ less than the left.” That is the twins again. (4) “Consequently, at late times by traversing the wormhole from right mouth to left, one can travel backward in time.” That is this page’s mouth B and mouth A: going through from the mouth that moved leads to the other
             mouth’s earlier time. The paper adds that the energy of its wormhole would have to break a condition called the averaged weak energy condition, and it leaves open whether quantum physics forbids that. <strong>What the paper does not do:</strong> it gives no formula for how long
-            the trip must be, and it does not give the rule that the gap must beat the light-travel time. (Source: Morris, Thorne and Yurtsever, Physical Review Letters 61, 1446 (1988), read on 3 December 2026 from the four scanned pages; its two figures could not be read.)
+            the trip must be, and it does not state the rule that the gap must beat the light-travel time. That rule is in Visser’s 1993 paper (point 3), which also says that one can keep the time-shift growing while keeping the mouths a fixed distance apart, as this page does. (Source: Morris, Thorne and Yurtsever, Physical Review Letters 61, 1446 (1988), read on 3 December 2026 from the four scanned pages; its two figures could not be read.)
           </p>
           <p style={paragraphStyle}>
-            <strong>10. What is left of the grandfather paradox.</strong> The Stanford Encyclopedia of Philosophy sums it up this way. In some model worlds the equations give a consistent story: something always stops you. Whether realistic models are like that is “as yet unclear”. None of
+            <strong>10. What is left of the grandfather paradox.</strong> The Stanford Encyclopedia of Philosophy sums it up this way. In some model worlds the equations give a consistent story, in which some circumstance always makes the attempt fail. How far realistic models over-constrain or under-constrain the story is, in its words, “as yet unclear”. None of
             this rules time travel in or out: it “does not follow that time travel is physically possible”, and “the only serious proof of the possibility of time travel would be a demonstration of its actuality”. So the puzzle shows only that a story with a path back can be told without
             contradiction in some models. It says nothing about whether nature allows one.
           </p>
