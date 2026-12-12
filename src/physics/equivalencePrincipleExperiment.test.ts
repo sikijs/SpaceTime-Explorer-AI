@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { ORBIT_PRESETS_KM, EARTH_GM as GPS_EARTH_GM, EARTH_RADIUS_METERS as GPS_EARTH_RADIUS_METERS, altitudeToRadiusMeters } from './gpsTimeDilationExperiment'
 import {
   runEquivalencePrincipleExperiment,
   ballHeightAboveFloorAt,
@@ -9,6 +10,22 @@ import {
   fixedTimeScaleEndSeconds,
   heightOnFixedScaleAt,
   fallTimeWorkedNumbers,
+  EARTH_RADIUS_METERS,
+  EARTH_GM,
+  gravityShareAtHeight,
+  circularOrbitSpeedAtHeight,
+  metersPerSecondToMilesPerHour,
+  GRAVITY_SHARE_STOPS,
+  NASA_STATION_GRAVITY_PERCENT,
+  NASA_GLENN_GRAVITY_PERCENT,
+  NASA_GLENN_HEIGHT_MILES,
+  NASA_STATION_SPEED_MPH,
+  MICROSCOPE_RESULT,
+  microscopeTotalUncertainty,
+  EOTVOS_PRECISION_SOURCES,
+  EQUIVALENCE_TEST_LADDER,
+  timesTighterThan,
+  EQUIVALENCE_TIMELINE,
 } from './equivalencePrincipleExperiment'
 
 describe('Equivalence Principle Experiment Physics', () => {
@@ -203,3 +220,128 @@ describe('Equivalence Principle audit update: guess, marker, marking, fixed scal
     })
   })
 })
+
+describe('the field guide: gravity at a height and orbital speed (re-audit 2026-12-12)', () => {
+  const stop = (key: string) => GRAVITY_SHARE_STOPS.find((s) => s.key === key)!
+
+  it('the pull is exactly its ground value on the ground and weakens with height', () => {
+    expect(gravityShareAtHeight(0)).toBe(1)
+    const shares = GRAVITY_SHARE_STOPS.map((s) => gravityShareAtHeight(s.heightMeters))
+    for (let i = 1; i < shares.length; i++) expect(shares[i]).toBeLessThan(shares[i - 1])
+    expect(shares[shares.length - 1]).toBeGreaterThan(0)
+  })
+
+  it('gives the values the draft states at each stop', () => {
+    const pct = (k: string) => gravityShareAtHeight(stop(k).heightMeters) * 100
+    expect(pct('airliner')).toBeCloseTo(99.7, 1)
+    expect(pct('station')).toBeCloseTo(88.5, 1)
+    expect(pct('gps')).toBeCloseTo(5.75, 2)
+    expect(pct('geostationary')).toBeCloseTo(2.28, 2)
+    expect(pct('moon')).toBeCloseTo(0.0275, 4)
+  })
+
+  it('the station figure lies within half a point of NASA Glenn\'s 88.8 percent, and NASA\'s "about 90" is met only below about 340 km', () => {
+    const atGlennHeight = gravityShareAtHeight(NASA_GLENN_HEIGHT_MILES * 1609.344) * 100
+    expect(Math.abs(atGlennHeight - NASA_GLENN_GRAVITY_PERCENT)).toBeLessThan(0.5)
+    // the rounded "about 90 percent" is only an honest rounding of 88.5 if "about" is generous: the module is 1.5 points below it
+    expect(NASA_STATION_GRAVITY_PERCENT - gravityShareAtHeight(stop('station').heightMeters) * 100).toBeLessThan(2)
+    expect(gravityShareAtHeight(340_000) * 100).toBeGreaterThan(90)
+    expect(gravityShareAtHeight(350_000) * 100).toBeLessThan(90)
+  })
+
+  it('a 100-pound person weighs about 88 to 89 pounds at the station', () => {
+    const pounds = 100 * gravityShareAtHeight(stop('station').heightMeters)
+    expect(pounds).toBeGreaterThan(88)
+    expect(pounds).toBeLessThan(89)
+  })
+
+  it('the circular-orbit speed at the station is about 17,160 mph, within 2 percent of NASA\'s 17,500', () => {
+    const v = circularOrbitSpeedAtHeight(stop('station').heightMeters)
+    expect(v / 1000).toBeCloseTo(7.67, 2)
+    const mph = metersPerSecondToMilesPerHour(v)
+    expect(mph).toBeCloseTo(17160, -1)
+    expect(Math.abs(mph - NASA_STATION_SPEED_MPH) / NASA_STATION_SPEED_MPH).toBeLessThan(0.025)
+  })
+
+  it('the orbital speeds at GPS and geostationary heights are 3.87 and 3.07 km/s', () => {
+    expect(circularOrbitSpeedAtHeight(stop('gps').heightMeters) / 1000).toBeCloseTo(3.87, 2)
+    expect(circularOrbitSpeedAtHeight(stop('geostationary').heightMeters) / 1000).toBeCloseTo(3.07, 2)
+  })
+
+  it('uses the same Earth radius, GM and station, GPS and geostationary heights as Gravity 9, so the pages agree', () => {
+    expect(EARTH_RADIUS_METERS).toBe(GPS_EARTH_RADIUS_METERS)
+    expect(EARTH_GM).toBe(GPS_EARTH_GM)
+    expect(stop('station').heightMeters).toBe(ORBIT_PRESETS_KM.iss * 1000)
+    expect(stop('gps').heightMeters).toBe(ORBIT_PRESETS_KM.gps * 1000)
+    expect(stop('geostationary').heightMeters).toBe(ORBIT_PRESETS_KM.geostationary * 1000)
+    // and the circular-orbit speed is the one Gravity 9 uses: v^2 = GM / r
+    const r = altitudeToRadiusMeters(ORBIT_PRESETS_KM.gps)
+    expect(circularOrbitSpeedAtHeight(stop('gps').heightMeters)).toBeCloseTo(Math.sqrt(GPS_EARTH_GM / r), 6)
+  })
+
+  it('refuses a negative height', () => {
+    expect(() => gravityShareAtHeight(-1)).toThrow(RangeError)
+    expect(() => circularOrbitSpeedAtHeight(-1)).toThrow(RangeError)
+  })
+
+  it('a mile-per-hour conversion: 9.8 m/s is 21.9 mph', () => {
+    expect(metersPerSecondToMilesPerHour(9.8)).toBeCloseTo(21.92, 2)
+  })
+})
+
+describe('the field guide: the tests of the equivalence principle (re-audit 2026-12-12)', () => {
+  it('MICROSCOPE\'s two give-or-takes add to about CNES\'s 2.7 x 10^-15', () => {
+    expect(microscopeTotalUncertainty()).toBeCloseTo(MICROSCOPE_RESULT.cnesPrecision, -16)
+    expect(microscopeTotalUncertainty() / 1e-15).toBeCloseTo(2.75, 1)
+  })
+
+  it('the same-metal check shows a difference consistent with zero', () => {
+    expect(MICROSCOPE_RESULT.referenceEta).toBe(0)
+    expect(Math.abs(MICROSCOPE_RESULT.eta)).toBeLessThan(MICROSCOPE_RESULT.statistical)
+  })
+
+  it('"about five months of data" is a small part of two and a half years, and two thirds were two different metals', () => {
+    expect(MICROSCOPE_RESULT.scienceMonths / (MICROSCOPE_RESULT.missionYears * 12)).toBeLessThan(0.2)
+    expect(MICROSCOPE_RESULT.twoMetalShare).toBeCloseTo(2 / 3, 10)
+  })
+
+  it('MICROSCOPE is the tightest rung of the ladder; the 2026 tests are far less precise', () => {
+    const tightest = EQUIVALENCE_TEST_LADDER.reduce((a, b) => (b.precision < a.precision ? b : a))
+    expect(tightest.key).toBe('microscope2022')
+    expect(EQUIVALENCE_TEST_LADDER.find((t) => t.key === 'eotwash2026')!.precision).toBeGreaterThan(tightest.precision * 50)
+    expect(EQUIVALENCE_TEST_LADDER.find((t) => t.key === 'css2026')!.precision).toBeGreaterThan(tightest.precision * 1e6)
+  })
+
+  it('MICROSCOPE is roughly ten million times tighter than Eotvos, with the sources spread from 2 million to 20 million', () => {
+    const micro = MICROSCOPE_RESULT.cnesPrecision
+    const ratios = EOTVOS_PRECISION_SOURCES.map((s) => timesTighterThan(micro, s.precision))
+    expect(Math.min(...ratios)).toBeGreaterThan(1.5e6)
+    expect(Math.max(...ratios)).toBeLessThan(2e7)
+    const middle = timesTighterThan(micro, 1e-8)
+    expect(middle).toBeGreaterThan(3e6)
+    expect(middle).toBeLessThan(1.2e7)
+  })
+
+  it('the lunar laser ranging and first MICROSCOPE figures are the paper\'s, and the final precision is more than 4 times tighter than the 2017 one', () => {
+    expect(EQUIVALENCE_TEST_LADDER.find((t) => t.key === 'llr')!.precision).toBe(7.1e-14)
+    expect(EQUIVALENCE_TEST_LADDER.find((t) => t.key === 'microscope2017')!.precision).toBe(2e-14)
+    expect(2e-14 / 2.7e-15).toBeGreaterThan(4)
+  })
+
+  it('the timeline is in date order and every event names its source', () => {
+    for (let i = 1; i < EQUIVALENCE_TIMELINE.length; i++) {
+      expect(EQUIVALENCE_TIMELINE[i].sortKey).toBeGreaterThanOrEqual(EQUIVALENCE_TIMELINE[i - 1].sortKey)
+    }
+    for (const e of EQUIVALENCE_TIMELINE) {
+      expect(e.source.length).toBeGreaterThan(3)
+      expect(e.what.length).toBeGreaterThan(3)
+    }
+  })
+
+  it('the Apollo 15 entry gives the date from the NASA Image Library, not the NSSDCA page that has none', () => {
+    const apollo = EQUIVALENCE_TIMELINE.find((e) => e.when.includes('1971'))!
+    expect(apollo.source).toContain('S71-43788')
+    expect(apollo.source).toContain('no date')
+  })
+})
+
