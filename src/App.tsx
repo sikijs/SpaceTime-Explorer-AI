@@ -162,7 +162,7 @@ const groupOverviews: Record<string, string> = {
   'Black Holes and Strong Gravity':
     'This group follows black holes from several sides: how small something must be to become one, what happens to time, orbits, light and a falling traveler near one, what spin changes, where black holes come from, how one might end, and how one that is fed gas can outshine a whole galaxy.',
   'Cosmic Horizons':
-    'This group follows recent results that are still being tested: where measurements disagree, where something unexpected has been seen, and what a result must show before it counts as a discovery. Each experiment says how settled its result is, as of October 2026.',
+    'This group follows recent results that are still being tested: where measurements disagree, where something unexpected has been seen, and what a result must show before it counts as a discovery. Each experiment says how settled its result is, and the month its sources were last checked (October, November or December 2026).',
 }
 
 // The chapter summary of Cosmic Horizons Experiment 15 (wording approved by the owner on 2026-10-24). Every number is read from the experiment's physics module, so the
