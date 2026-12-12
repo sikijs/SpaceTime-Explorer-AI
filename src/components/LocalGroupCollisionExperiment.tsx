@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  APPROACH_SPEED_ALTERNATIVE_KM_S,
+  APPROACH_SPEED_2026_PAPER_KM_S,
   APPROACH_SPEED_KM_S,
   FALL_CHOICES,
   MERGER_DISTANCE_KPC,
@@ -26,6 +26,7 @@ import type { FallChoiceId, PassChoiceId } from '../physics/localGroupCollision'
 import { FrontierRecap } from './FrontierRecap'
 import { LocalGroupCollisionResults } from './LocalGroupCollisionResults'
 import { LocalGroupCollisionTutor } from './LocalGroupCollisionTutor'
+import { LocalGroupCollisionFieldGuide } from './LocalGroupCollisionFieldGuide'
 import { PictureOne, PictureTwo, TRIAL_MASS_LABELS, TRIAL_SPEED_LABELS, TrialDrawing, pictureOneCaption, pictureTwoCaption, trialCaption } from './LocalGroupCollisionPictures'
 
 // Cosmic Horizons, Experiment 25 (docs/experiments/cosmic-horizons/25-will-the-milky-way-and-andromeda-collide.md).
@@ -114,9 +115,53 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
     <div>
       <h2>Experiment 24 — Will the Milky Way and Andromeda Collide? (Two Studies, Two Answers)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Status as of October 2026: Contested. “Contested” means that careful studies disagree.</strong>
+        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+          <strong>For years the answer was “certainly”: the Milky Way and its giant neighbour, the Andromeda galaxy, would crash together. Then careful studies disagreed.</strong> One in 2025 found close to a coin toss. One in 2026 found about nine chances in ten.
+          And in December 2026, Europe’s Gaia telescope released new measurements of Andromeda’s sideways drift, a motion of only a few tens of millionths of an arcsecond a year, and the first two papers to use them already disagree. This experiment shows why one tiny,
+          hard-to-measure number can decide the fate of a galaxy.
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-25/hubble-andromeda-phat.jpg`}
+            alt="A wide telescope picture of part of a spiral galaxy. At lower left is a bright golden glow, with brown threads of dust across it. Blue-grey clouds of stars fill the upper part and the right, and hundreds of single bright stars are scattered over everything."
+            width={1280}
+            height={409}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '760px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>Hubble’s sharpest picture of the Andromeda galaxy.</strong> A real photograph, cropped from a much larger one. ESA/Hubble says the full picture has 1.5 billion pixels and shows over 100 million stars and thousands of star clusters in a section of the
+            galaxy’s flat disc stretching across over 40,000 light-years.
+            <br />
+            <strong>How to read it.</strong>
+            <br />
+            &bull; <strong>The golden glow at the lower left</strong> is the bright middle of the galaxy, where the stars are thickest.
+            <br />
+            &bull; <strong>The brown threads</strong> are lanes of dust, which block some of the starlight behind them.
+            <br />
+            &bull; <strong>The blue-grey clouds</strong> are crowds of stars too small to tell apart here.
+            <br />
+            &bull; <strong>The single bright points</strong> are separate stars.
+            <br />
+            (These descriptions of what the colours and shapes are ours; ESA/Hubble’s caption gives only the numbers above.)
+            <br />
+            <strong>What to look for.</strong>
+            <br />
+            &bull; <strong>Look at</strong> how many single stars you can pick out. <strong>What it means:</strong> Andromeda is a huge family of stars, as our galaxy is. <strong>Why it matters:</strong> when two such galaxies pass through each other, almost no stars hit each other;
+            the stars are far too far apart (see “What a “collision” means”, below).
+            <br />
+            &bull; <strong>Look at</strong> how this picture is only a small piece of the galaxy. <strong>What it means:</strong> the whole of Andromeda is about 2.5 million light-years away, and its disc is far wider than this strip. <strong>Why it matters:</strong> from so far away,
+            the sideways drift that decides the experiment is a shift of only a few tens of millionths of an arcsecond a year.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> by the Hubble Space Telescope (NASA and ESA), by the PHAT team led by J. Dalcanton, with the image prepared by R. Gendler. <em>Calculated here:</em> nothing. <em>Imagined:</em> nothing; the caption does not
+            say how the colours were chosen.
+            <br />
+            <em>
+              Credit: NASA, ESA, J. Dalcanton (University of Washington, USA), B. F. Williams (University of Washington, USA), L. C. Johnson (University of Washington, USA), the PHAT team, and R. Gendler. Licence: CC BY 4.0 (ESA/Hubble).
+            </em>
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={paragraph}>
@@ -163,7 +208,10 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
               <strong>Dynamical friction:</strong> a slow drag a galaxy feels as it moves through another galaxy’s halo. It takes energy from the orbit and can pull the two together.
             </li>
             <li>
-              <strong>Monte Carlo:</strong> a method that repeats a calculation many times with the uncertain numbers drawn at random. ESA says the 2025 team ran {MONTE_CARLO_TRIALS_2025.toLocaleString('en-US')} such simulations, and the 2026 study used {MONTE_CARLO_SAMPLES_2026_PER_RUN.toLocaleString('en-US')} in each set-up.
+              <strong>Monte Carlo:</strong> a method that repeats a calculation many times with the uncertain numbers drawn at random. The 2025 paper used {MONTE_CARLO_TRIALS_2025.toLocaleString('en-US')} such runs for its main model, and the 2026 study used {MONTE_CARLO_SAMPLES_2026_PER_RUN.toLocaleString('en-US')} in each set-up.
+            </li>
+            <li>
+              <strong>Data Release 4:</strong> Gaia publishes its measurements in numbered releases. Data Release 4, on 2 December 2026, holds 66 months of observations; the one before held 34.
             </li>
             <li>
               <strong>Give-or-take:</strong> how far a measured number might be off. {sideways2026} ± {plusMinus} km/s means the true value is probably between about {lowRange} and about {highRange}.
@@ -177,8 +225,8 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
 
           <p style={paragraph}>
             <strong>What the two studies did.</strong> Both studies used the same kind of method, and mostly the same masses. The 2026 paper’s own tests point to Andromeda’s sideways speed as the biggest change between them. In June 2025 Sawala and others (<em>Nature Astronomy</em>) found about{' '}
-            {SIDEWAYS_SPEED_2025_KM_S} km/s and about a {PUBLISHED_2025.mergerPercentWithin10Gyr} percent chance of a merger within 10 billion years. In March 2026 Wu and others (accepted by <em>The Astrophysical Journal Letters</em>) used newer Gaia
-            measurements and found {sideways2026} ± {plusMinus} km/s and about {PUBLISHED_2026.mergerPercent} percent. Neither study’s sideways-speed paragraph names its frame, so this page says only “the sideways speed the study found”.
+            {SIDEWAYS_SPEED_2025_KM_S} km/s and just over a {PUBLISHED_2025.mergerPercentWithin10Gyr} percent chance of a merger within 10 billion years (54 percent in the paper’s figure). In March 2026 Wu and others (accepted by <em>The Astrophysical Journal Letters</em>) used newer Gaia
+            measurements and found {sideways2026} ± {plusMinus} km/s and about {PUBLISHED_2026.mergerPercent} percent. In December 2026 Gaia released new measurements, and the first two papers that use them (not yet peer reviewed) disagree again; Part 3 says how. Neither study’s sideways-speed paragraph names its frame, so this page says only “the sideways speed the study found”.
           </p>
 
           <p style={paragraph}>
@@ -192,8 +240,7 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Assumptions.</strong> The model has only two points, the Milky Way and Andromeda. It leaves out the Large Magellanic Cloud, M33, the halos’ size, dynamical friction and the expansion of the universe.{' '}
-            <strong>It does not calculate a probability of a merger;</strong> the two probabilities above are the studies’ own. The {approach} km/s is a rounded literature value, and a conversion of the 2026 paper’s inputs gives about{' '}
-            {APPROACH_SPEED_ALTERNATIVE_KM_S}.
+            <strong>It does not calculate a probability of a merger;</strong> the two probabilities above are the studies’ own. The model uses {approach} km/s, a rounded value from the literature; the 2026 paper itself says about {APPROACH_SPEED_2026_PAPER_KM_S} km/s (measured from the Milky Way’s centre).
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
@@ -201,29 +248,24 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers, and the NASA and ESA pages about the two studies, are listed after the run, because
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers, and the NASA and ESA pages about the two studies, are listed after the run, because
             they give numbers that the predictions ask for.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             <li>
-              <ExternalLink href="https://spaceplace.nasa.gov/galaxy/en/">NASA Space Place: What is a galaxy?</ExternalLink>: a plain definition of a galaxy, with the Milky Way and Andromeda as examples.
+              <ExternalLink href="https://science.nasa.gov/universe/galaxies/">NASA Science: Galaxies</ExternalLink>: NASA’s plain account of what a galaxy is, and of the Local Group of more than fifty galaxies that the Milky Way belongs to, with Andromeda as our nearest large neighbour.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/universe/galaxies/andromeda/">NASA Science: Andromeda</ExternalLink>: NASA’s page on the Andromeda galaxy, with a picture made in ultraviolet light. It says how far away it is and how big it is.
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/missions/hubble/hubble-meeting-the-neighbors/">NASA Hubble: Meeting the neighbors</ExternalLink>: the Local Group, the gathering of more than fifty galaxies that the Milky Way belongs to.
             </li>
             <li>
-              <ExternalLink href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-dark-matter/">NASA Hubble: dark matter</ExternalLink>: what dark matter is, and how Hubble found that galaxies can be embedded in haloes of it.
+              <ExternalLink href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-dark-matter/">NASA Hubble: dark matter</ExternalLink>: what dark matter is, and how Hubble found that galaxies can be embedded in halos of it.
             </li>
             <li>
               <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Gaia/Proper_motion">ESA: Proper motion</ExternalLink>: a short, plain account of what proper motion is, and how it is turned into a speed once the distance is known.
-            </li>
-            <li>
-              <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Gaia">ESA: Gaia</ExternalLink>: the mission that maps the positions and motions of about a billion stars, and its schedule of data releases (the next, Data Release 4, is listed as
-              expected in December 2026).
-            </li>
-            <li>
-              <ExternalLink href="https://science.nasa.gov/missions/hubble/what-happens-when-galaxies-collide-hubble-space-telescope-finds-new-surprises/">NASA Hubble: What happens when galaxies collide</ExternalLink>: a 1993 NASA release on what
-              happens to the gas and stars when two galaxies collide.
             </li>
           </ul>
         </div>
@@ -294,10 +336,19 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (fallGuess === null && passGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -401,6 +452,8 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
               />
             </div>
           )}
+
+          {done && fallGuess !== null && passGuess !== null && explanationReached && <LocalGroupCollisionFieldGuide />}
 
           {done && fallGuess !== null && passGuess !== null && explanationReached && <FrontierRecap />}
         </div>

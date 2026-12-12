@@ -79,18 +79,23 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026): Contested.</strong>
+        <strong>Where this stands (as of December 2026): Contested.</strong> “Contested” means that careful studies disagree.
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> that Andromeda is coming towards the Milky Way, from the colour shift in its light, which has been known for more than a century (the 2025 paper says so), and its distance, to a small give-or-take.
           </li>
           <li>
-            <strong>Contested:</strong> how fast Andromeda moves sideways ({SIDEWAYS_SPEED_2025_KM_S} km/s in the 2025 study, {sideways2026} ± {plusMinus} km/s in the 2026 study), and with it the chance of a merger within 10 billion years (about {PUBLISHED_2025.mergerPercentWithin10Gyr} percent against about {PUBLISHED_2026.mergerPercent} percent).
+            <strong>Contested:</strong> how fast Andromeda moves sideways ({SIDEWAYS_SPEED_2025_KM_S} km/s in the 2025 study, {sideways2026} ± {plusMinus} km/s in the 2026 study), and with it the chance of a merger within 10 billion years (just over {PUBLISHED_2025.mergerPercentWithin10Gyr} percent against about {PUBLISHED_2026.mergerPercent} percent; the 2025 paper’s figure shows 54 percent).
           </li>
           <li>
-            <strong>Open:</strong> how much the other galaxies matter (the two studies find opposite effects for the Large Magellanic Cloud), and what newer measurements will show. ESA lists Gaia’s next data release, Data Release 4, as expected in December 2026.
+            <strong>New, and also in disagreement:</strong> Gaia’s fourth data release, “Data Release 4”, came out on 2 December 2026. It holds 66 months of observations, against 34 for the one before. Two papers have already used it for Andromeda’s sideways motion, and they disagree. One, by Wu and others (7 December), finds a sideways speed of 19.4 ± 7.8 km/s and a merger probability of 94.3 percent. The other, by Sawala and others (4 December), finds 181 km/s for Andromeda relative to the Milky Way’s disc, gives no merger probability, and says that, if the new motion is right, the mass of the Local Group has to be rethought. <strong>Neither paper has been through peer review, and the two give their speeds in different ways, so this page does not choose between them.</strong>
           </li>
-          <li>The numbers come from the full texts of the two papers on arXiv (read for this page), ESA’s and NASA’s pages, and this page’s own calculation. The versions printed in the journals were not read.</li>
+          <li>
+            <strong>Open:</strong> how much the other galaxies matter (the two studies find opposite effects for the Large Magellanic Cloud), and what the Gaia data and later work will show. Gaia’s next release, Data Release 5, is not due before the end of 2030.
+          </li>
+          <li>
+            The numbers of the 2025 and 2026 studies come from the full texts of their papers on arXiv (read for this page; the 2025 numbers were also checked against the published <em>Nature Astronomy</em> text). The two Data Release 4 papers were read as abstracts only, and the 2026 paper is not yet in print. ESA’s and NASA’s pages were read.
+          </li>
         </ul>
       </div>
 
@@ -177,7 +182,7 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
           },
           {
             label: 'How sure the numbers are',
-            text: `the median merger time and its give-or-take are from the abstract of the 2026 paper, which was read for this page; the “range” is the median minus and plus that give-or-take, as this page reads it. The studies’ times come from their own models, which have more galaxies and dynamical friction, so they are a different kind of number from a two-point first pass, and this row sets them side by side without saying that they should match. The approach speed, ${Math.round(s.approachKmS)} km/s, is a rounded value that neither paper gives.`,
+            text: `the median merger time and its give-or-take are from the text of the 2026 paper (version 1 on arXiv, read for this page); the “range” is the median minus and plus that give-or-take, as this page reads it. The studies’ times come from their own models, which have more galaxies and dynamical friction, so they are a different kind of number from a two-point first pass, and this row sets them side by side without saying that they should match. The approach speed, ${Math.round(s.approachKmS)} km/s, is a rounded value from the literature; the 2026 paper says about 110.`,
           },
         ]}
       />
@@ -264,8 +269,8 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
           ['Galaxies in the model', 'Milky Way, Andromeda, M33, Large Magellanic Cloud', 'Milky Way, Andromeda, M33, Large Magellanic Cloud', 'The same.'],
           [
             'Chance of a merger within 10 billion years',
-            `about ${PUBLISHED_2025.mergerPercentWithin10Gyr} percent`,
-            `about ${PUBLISHED_2026.mergerPercent} percent (from ${PUBLISHED_2026.percentRangeLow} to ${PUBLISHED_2026.percentRangeHigh} percent across the range of Andromeda’s motion that the data allow)`,
+            `just over ${PUBLISHED_2025.mergerPercentWithin10Gyr} percent (54 percent in the paper’s figure)`,
+            `about ${PUBLISHED_2026.mergerPercent} percent (from ${PUBLISHED_2026.percentRangeLow} to ${PUBLISHED_2026.percentRangeHigh} percent across the values of Andromeda’s sideways motion within two standard errors, other inputs held fixed; this is not an error on the 90 percent)`,
             'More in 2026.',
           ],
           [
@@ -277,7 +282,7 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
           ['Effect of the Large Magellanic Cloud on the merger chance', 'lowers it', 'raises it (the 2026 paper says its effect is reversed)', 'Opposite.'],
           [
             'Number of trial runs',
-            `${commas(MONTE_CARLO_TRIALS_2025)} simulations (ESA’s figure; the paper says each probability uses at least 2,500 samples)`,
+            `${commas(MONTE_CARLO_TRIALS_2025)} samples for the main model (the paper; 2,500 for each other variant; ESA’s release says 100,000 simulations)`,
             `${commas(MONTE_CARLO_SAMPLES_2026_PER_RUN)} samples for each set-up`,
             'Both are large. The 2025 paper says its statistical errors are below 1 percent.',
           ],
@@ -304,7 +309,7 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
           },
           {
             label: 'How sure the numbers are',
-            text: 'all of these are read from the arXiv full texts of the two papers (the 2025 numbers from its parameter table and text, the 2026 numbers from its abstract and Table 1), except ESA’s figure of 100,000 simulations. The 2025 study’s “most likely” 76 km/s and the 2026 study’s 46.7 ± 24.0 km/s do not name a frame, and the 2026 study takes its value from its authors’ earlier paper, which was not read. Journal versions were not read.',
+            text: 'all of these are read from the arXiv full texts of the two papers (the 2025 numbers from its parameter table, text and figures, also checked against the published Nature Astronomy text; the 2026 numbers from its text and Table 1), except the 2 percent chance of a head-on collision in 4 to 5 billion years, which is ESA’s statement and is not in the paper. The 2025 study’s “most likely” 76 km/s and the 2026 study’s 46.7 ± 24.0 km/s do not name a frame, and the 2026 study takes its value from its authors’ earlier paper, which was not read. Journal versions were not read.',
           },
         ]}
       />
@@ -315,23 +320,41 @@ export function LocalGroupCollisionResults({ fallGuess, passGuess }: { fallGuess
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2408.00064">Apocalypse When? No Certainty of a Milky Way – Andromeda Collision (Sawala and others, 2025)</ExternalLink>: the 2025 study, with its parameters, its probabilities and its method. Published in <em>Nature Astronomy</em>; this link is the free copy on arXiv.
+            <ExternalLink href="https://arxiv.org/abs/2408.00064">Apocalypse When? No Certainty of a Milky Way – Andromeda Collision (Sawala and others, 2025)</ExternalLink>: the 2025 study, with its parameters, its probabilities and its method. Published in <em>Nature Astronomy</em>; this link is the free copy on arXiv. <strong>Read in full.</strong> Its text says “just over 50%” merge, and its main figure shows 54 percent.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2603.22863">The Fate of the Milky Way–Andromeda System: To Merge or Not? (Wu and others, 2026)</ExternalLink>: the 2026 study, with the newer measurements and a test of how the chance of a merger depends on Andromeda’s motion.
+            <ExternalLink href="https://arxiv.org/abs/2603.22863">The Fate of the Milky Way–Andromeda System: To Merge or Not? (Wu and others, 2026)</ExternalLink>: the 2026 study, with the newer measurements and a test of how the chance of a merger depends on Andromeda’s motion. Accepted by <em>The Astrophysical Journal Letters</em>; not yet in print. <strong>Read in full.</strong>
           </li>
           <li>
-            <ExternalLink href="https://science.nasa.gov/missions/hubble/apocalypse-when-hubble-casts-doubt-on-certainty-of-galactic-collision/">NASA: Apocalypse When? Hubble casts doubt on certainty of galactic collision</ExternalLink>: NASA’s plain account of the 2025 study (June 2, 2025), and of the 2012 prediction it
+            <ExternalLink href="https://arxiv.org/abs/2612.10982">Proper Motions of M31 and M33 From Gaia DR4 (Wu, Huang and Zhang, December 2026)</ExternalLink>: the first of the two papers on Gaia’s new data for Andromeda, with a sideways speed of 19.4 ± 7.8 km/s and a merger probability of 94.3 percent. <strong>Abstract only; not yet peer reviewed.</strong>
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2612.07969">Implications of Gaia DR4 proper motions for the dynamics of the Local Group (Sawala, Häkkinen and Kivekäs, December 2026)</ExternalLink>: the second, with a sideways speed of 181 km/s relative to the Milky Way’s disc and a call to rethink the mass of the Local Group. <strong>Abstract only; not yet peer reviewed.</strong>
+          </li>
+          <li>
+            <ExternalLink href="https://www.cosmos.esa.int/web/gaia/dr4">ESA Cosmos: Gaia Data Release 4</ExternalLink>: ESA’s page for the release of 2 December 2026, with its 66 months of observations and its contents. <strong>Read.</strong>
+          </li>
+          <li>
+            <ExternalLink href="https://science.nasa.gov/missions/hubble/apocalypse-when-hubble-casts-doubt-on-certainty-of-galactic-collision/">NASA: Apocalypse When? Hubble casts doubt on certainty of galactic collision</ExternalLink>: NASA’s plain account of the 2025 study (June 2, 2025; the page was updated in May 2026), and of the 2012 prediction it
             questions.
           </li>
           <li>
-            <ExternalLink href="https://esahubble.org/news/heic2508/">ESA/Hubble: Hubble casts doubt on certainty of galactic collision</ExternalLink>: the same story from ESA, with a link to the paper.
+            <ExternalLink href="https://esahubble.org/news/heic2508/">ESA/Hubble: Hubble casts doubt on certainty of galactic collision</ExternalLink>: the same story from ESA, with a link to the paper. It says “50-50” and “about 2 percent” for a head-on collision in 4 to 5 billion years; the paper gives neither of those two statements in its text.
           </li>
           <li>
-            <ExternalLink href="https://science.nasa.gov/missions/hubble/nasas-hubble-shows-milky-way-is-destined-for-head-on-collision/">NASA: Hubble shows Milky Way is destined for a head-on collision</ExternalLink>: NASA’s 2012 account of the earlier result, from Hubble’s measurement of Andromeda’s sideways motion.
+            <ExternalLink href="https://science.nasa.gov/missions/hubble/nasas-hubble-shows-milky-way-is-destined-for-head-on-collision-with-andromeda-galaxy/">NASA: Hubble shows Milky Way is destined for a head-on collision with Andromeda galaxy</ExternalLink>: NASA’s 2012 account of the earlier result, from Hubble’s measurement of Andromeda’s sideways motion. The page now begins with an editor’s note that later Hubble and Gaia results cast doubt on its certainty.
           </li>
           <li>
-            <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_clocks_new_speeds_for_Milky_Way-Andromeda_collision">ESA: Gaia clocks new speeds for Milky Way–Andromeda collision</ExternalLink>: ESA’s 2019 account of a result from Gaia’s first measurements of Andromeda’s motion.
+            <ExternalLink href="https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-clocks-new-speeds-for-milky-way-andromeda-collision">ESA: Gaia clocks new speeds for Milky Way–Andromeda collision</ExternalLink>: ESA’s 2019 account of a result from Gaia’s first measurements of Andromeda’s motion (now an archive page).
+          </li>
+          <li>
+            <ExternalLink href="https://spaceplace.nasa.gov/galaxy/en/">NASA Space Place: What is a galaxy?</ExternalLink>: a plain definition of a galaxy, with the Milky Way and Andromeda as examples. It says that the two will bump into each other in about five billion years, which is why it is listed here and not before the run.
+          </li>
+          <li>
+            <ExternalLink href="https://science.nasa.gov/missions/hubble/what-happens-when-galaxies-collide-hubble-space-telescope-finds-new-surprises/">NASA Hubble: What happens when galaxies collide</ExternalLink>: a 1993 NASA release on what happens to the gas and stars when two galaxies collide (not about the Milky Way and Andromeda).
+          </li>
+          <li>
+            <ExternalLink href="https://www.esa.int/Enabling_Support/Space_Transportation/Types_of_orbits">ESA: Types of orbits</ExternalLink>: ESA’s plain account of orbits. It explains eccentricity as the test for an open or a closed path: above one, the object has more than enough speed to escape and never returns, which is the same idea as the “not bound” of this page.
           </li>
         </ul>
       </div>

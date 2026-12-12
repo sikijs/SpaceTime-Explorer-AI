@@ -9,7 +9,7 @@ import {
   SIDEWAYS_SPEED_2026_KM_S,
   SIDEWAYS_SPEED_2026_PLUS_MINUS_KM_S,
   APPROACH_SPEED_KM_S,
-  APPROACH_SPEED_ALTERNATIVE_KM_S,
+  APPROACH_SPEED_2026_PAPER_KM_S,
   distanceKpc,
   exampleSteps,
   fallAnswer,
@@ -184,8 +184,8 @@ export function LocalGroupCollisionTutor({ fallPrediction, passPrediction, onExp
           </p>
           <p style={paragraphStyle}>
             <strong>5. What the model leaves out, and how sure we are.</strong> It uses two points and Newton’s gravity alone. It leaves out M33, the Large Magellanic Cloud, the halos’ size and friction. It also does not draw the thousands of random trial runs that give the studies’ percentages. What is strong
-            evidence is that Andromeda is approaching. What is contested is whether the pair merge within 10 billion years. What is open is Andromeda’s real sideways motion, which Gaia’s next release (planned for December 2, 2026) may narrow. The papers do not say in which frame their sideways speeds are given,
-            and the approach speed of {APPROACH_SPEED_KM_S} km/s is rounded from the literature ({APPROACH_SPEED_ALTERNATIVE_KM_S} with the 2026 study’s own solar motion). No paper was read in full for this page, so check any number you want to rely on against its source.
+            evidence is that Andromeda is approaching. What is contested is whether the pair merge within 10 billion years. What is open is Andromeda’s real sideways motion: Gaia’s new data release (2 December 2026) has already produced two papers that disagree about it (Part 3 gives their numbers). The papers do not say in which frame their sideways speeds are given,
+            and the approach speed of {APPROACH_SPEED_KM_S} km/s is rounded from the literature (the 2026 paper says about {APPROACH_SPEED_2026_PAPER_KM_S}). The numbers of the two studies come from their papers, which were read in full; the two papers on Gaia’s new data were read as abstracts only. Check any number you want to rely on against its source.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>6. What was shown, and what was not.</strong> You saw that a straight fall takes {n2(c.straightFallGyr)} billion years, that a sideways speed of {sideways2026} km/s gives a first pass of {n1(c.firstPass2026Kpc)} kpc, and that the first pass changes a lot as the sideways speed changes. You did
