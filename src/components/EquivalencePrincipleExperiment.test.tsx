@@ -8,6 +8,7 @@ import {
   DrawingA,
   DrawingACaption,
   EquivalencePrincipleExperiment,
+  afterExplanationEntries,
   Part1Caption,
   Part1Graph,
 } from './EquivalencePrincipleExperiment'
@@ -55,12 +56,38 @@ describe('Gravity 1 renders', () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
   })
 
-  it('only the first link is shown at rest; the six held back are not', () => {
+  it('only the three plain pages are shown at rest; the pages that say the answer are held back until after the explanation', () => {
     const html = renderToStaticMarkup(createElement(EquivalencePrincipleExperiment, {}))
-    expect(html).toContain('free-fall-without-air-resistance')
-    for (const held of ['einstein-online.info', 'arxiv.org/abs/2209.15487', 'imperial.ac.uk', 'apollo_15_feather_drop', 'what-is-microgravity-grades-5-8', 'glenn/what-is-microgravity']) {
+    for (const shown of ['free-fall-without-air-resistance', 'spaceplace.nasa.gov/what-is-gravity', 'Enginesim/weight_and_mass.htm']) expect(html).toContain(shown)
+    for (const held of [
+      'einstein-online.info',
+      'arxiv.org/abs/2209.15487',
+      'imperial.ac.uk',
+      'apollo_15_feather_drop',
+      'what-is-microgravity-grades-5-8',
+      'glenn/what-is-microgravity',
+      'cnes.fr',
+      'spaceplace.nasa.gov/orbits',
+    ]) {
       expect(html).not.toContain(held)
     }
+    expect(html).toContain('Checked on 12 December')
+  })
+
+  it('opens with the hook, before "The question", that names the satellite but not what it found, and gives no answer', () => {
+    const html = renderToStaticMarkup(createElement(EquivalencePrincipleExperiment, {})).replace(/<!-- -->/g, '')
+    const hook = html.indexOf('A room with no windows.')
+    expect(hook).toBeGreaterThan(-1)
+    expect(hook).toBeLessThan(html.indexOf('The question.'))
+    const text = html.slice(hook, html.indexOf('The question.')).replace(/<[^>]+>/g, '')
+    expect(text).toContain('A satellite was launched in 2016')
+    expect(text).toContain('Make your guess first')
+    for (const spoiler of ['no difference', 'free fall', 'weightless', 'MICROSCOPE', 'equivalence principle', 'Einstein', 'happiest']) expect(text).not.toContain(spoiler)
+  })
+
+  it('shows nothing from the explanation at rest: no field guide, no extra words, no MICROSCOPE figure', () => {
+    const html = renderToStaticMarkup(createElement(EquivalencePrincipleExperiment, {})).replace(/<!-- -->/g, '')
+    for (const late of ['field guide', 'More words, now that you have the explanation', 'Surface tension', 'Eötvös parameter', 'parts in 10']) expect(html).not.toContain(late)
   })
 
   it('the introduction does not give the answer, and the words box does not either', () => {
@@ -195,9 +222,19 @@ describe('Gravity 1 renders', () => {
     const html = renderToStaticMarkup(createElement(EquivalencePrincipleExplanation, { predictionChoice: 'sameWay', result: at(1) }))
     expect(html).toContain('3. The same idea, the other way round: free fall.')
     expect(html).toContain('about 90 percent')
-    expect(html).toContain('17,500 miles an hour')
+    expect(html).toContain('88.8 percent at about 250 miles up')
+    expect(html).toContain('gives 88.5 percent')
+    expect(html).toContain('about 88 to 90 pounds')
+    expect(html).toContain('about 17,000 miles an hour: NASA says 17,500, and a circular orbit at the station')
+    expect(html).toContain('works out at 17,160')
     expect(html).toContain('images/gravity-equivalence/iss036e018295-nasa-water-bubble.jpg')
     expect(html).toContain('Image: NASA (Johnson Space Center)')
+    // the re-audit's corrections to the photograph: the image is refracted (not reflected), no photographer is claimed, and the round shape is surface tension
+    expect(html).toContain('her face appears upside down in the bubble')
+    expect(html).not.toContain('reflection')
+    expect(html).toContain('The NASA record names no photographer')
+    expect(html).not.toContain('photographed by astronauts')
+    expect(html).toContain('Water pulls itself into the shape with the smallest surface, a')
     for (const part of ['What you are looking at.', 'Why it matters.', 'Where the real picture comes from.']) expect(html).toContain(part)
     expect(html).toContain('4. This is where Einstein started.')
     expect(html).toContain('5. A word of care.')
@@ -206,5 +243,37 @@ describe('Gravity 1 renders', () => {
     expect(html.indexOf('3. The same idea')).toBeLessThan(html.indexOf('4. This is where Einstein started.'))
     // The page claims no more than the draft: no claim that free fall and empty space look the same from inside.
     expect(html).not.toContain('gravity can seem to disappear')
+  })
+
+  it('point 5 says MICROSCOPE found no difference to within a few parts in 10^15 and gathered about five months of data', () => {
+    const html = renderToStaticMarkup(createElement(EquivalencePrincipleExplanation, { predictionChoice: 'sameWay', result: at(1) })).replace(/<!-- -->/g, '')
+    expect(html).toContain('found no difference, to within a few parts in a thousand million million (about 2.7 in 10<sup>15</sup>, CNES)')
+    expect(html).toContain('two and a half years in orbit and gathered about 5 months')
+    expect(html).not.toContain('about one part in a thousand million million')
+  })
+
+  it('points 6 and 7 carry the module\'s numbers and point to Experiments 2 to 4 and Cosmic Horizons 8', () => {
+    const html = renderToStaticMarkup(createElement(EquivalencePrincipleExplanation, { predictionChoice: 'sameWay', result: at(1) })).replace(/<!-- -->/g, '')
+    expect(html).toContain('6. How sure are we?')
+    expect(html).toContain('7. Where next?')
+    expect(html).toContain('−1.5 ± 2.3 ± 1.5 parts in 10<sup>15</sup>')
+    expect(html).toContain('0.0 ± 1.1 ± 2.3')
+    expect(html).toContain('no sign of unaccounted systematic errors')
+    expect(html).toContain('between about 4 and 19 million times')
+    expect(html).toContain('Nobili and Anselmi, 2025')
+    expect(html).toContain('Cosmic Horizons 8')
+    expect(html).toContain('<strong>Experiment 2</strong>')
+    expect(html.indexOf('5. A word of care.')).toBeLessThan(html.indexOf('6. How sure are we?'))
+    expect(html.indexOf('6. How sure are we?')).toBeLessThan(html.indexOf('7. Where next?'))
+    expect(html.indexOf('7. Where next?')).toBeLessThan(html.indexOf('Try other accelerations in Part 2'))
+  })
+
+  it('the words shown after the explanation are the five in the draft, with the module\'s numbers, and the Words box above Part 1 does not hold them', () => {
+    const entries = afterExplanationEntries()
+    expect(entries.map((e) => e.term)).toEqual(['Free fall', 'Weightless', 'Orbit', 'Surface tension', 'Eötvös parameter (η)'])
+    expect(entries[1].meaning).toContain('88 to 90 percent')
+    expect(entries[4].meaning).toContain('−1.5 ± 2.3 ± 1.5')
+    const atRest = renderToStaticMarkup(createElement(EquivalencePrincipleExperiment, {}))
+    for (const e of entries) expect(atRest).not.toContain(`<strong>${e.term}:</strong>`)
   })
 })

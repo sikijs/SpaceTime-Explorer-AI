@@ -8,9 +8,14 @@ import {
   fixedTimeScaleEndSeconds,
   heightOnFixedScaleAt,
   fallTimeWorkedNumbers,
+  GRAVITY_SHARE_STOPS,
+  MICROSCOPE_RESULT,
+  NASA_STATION_GRAVITY_PERCENT,
+  gravityShareAtHeight,
 } from '../physics/equivalencePrincipleExperiment'
 import type { EquivalencePrincipleExperimentResult, PredictionChoice } from '../physics/equivalencePrincipleExperiment'
 import { EquivalencePrincipleTutor } from './EquivalencePrincipleTutor'
+import { EquivalencePrincipleFieldGuide } from './EquivalencePrincipleFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
@@ -108,7 +113,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-// Pages fetched on 11 November 2026 (see the audit's draft wording, section 2); the two NASA microgravity pages on 26 November 2026
+// Pages fetched on 11 November 2026 (see the audit's draft wording, section 2) and re-checked on 12 December 2026 (01-reaudit-source-recheck.md); the two NASA microgravity pages on 26 November 2026
 // (01-enrichment-draft-wording.md, section 2). The first is linked from the start. The others say
 // what the experiment is about and what real experiments found, so they appear only after the tutor's explanation (§12).
 const START_LINKS = [
@@ -116,6 +121,16 @@ const START_LINKS = [
     href: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-fall-without-air-resistance/',
     label: 'NASA Glenn: "Free Fall without Air Resistance"',
     what: 'a plain explanation of g: with no air, every object falls with the same acceleration, 9.8 metres per second every second at Earth’s surface. (NASA Glenn Research Center, Beginner’s Guide to Aeronautics; page dated 18 July 2024.)',
+  },
+  {
+    href: 'https://www.spaceplace.nasa.gov/what-is-gravity',
+    label: 'NASA Space Place: "What Is Gravity?"',
+    what: 'a plain account of what gravity is, and that it gets weaker with distance. (NASA Space Place; page updated 17 December 2020.)',
+  },
+  {
+    href: 'https://www.grc.nasa.gov/WWW/K-12/Enginesim/weight_and_mass.htm',
+    label: 'NASA Glenn: "Weight and Mass"',
+    what: 'the difference between how much stuff something is made of (mass) and how hard gravity pulls on it (weight). It uses g = 9.81 metres per second squared. (NASA Glenn Research Center, Beginner’s Guide to Aeronautics; no date shown.)',
   },
 ]
 
@@ -133,12 +148,12 @@ const AFTER_LINKS = [
   {
     href: 'https://www.einstein-online.info/en/spotlight/equivalence_principle/',
     label: 'Einstein Online: "The elevator, the rocket, and gravity: the equivalence principle"',
-    what: 'the cabin-and-rocket idea explained with an elevator and a rocket, and why nothing inside a closed room can tell the two apart. It ends with tidal effects, which this page leaves out. (Max Planck Institute for Gravitational Physics, by Markus Pössel; no date shown.)',
+    what: 'the cabin-and-rocket idea explained with an elevator and a rocket, and why nothing inside a closed room can tell the two apart. It ends with tidal effects, which this page leaves out. The site shows a server error in its sidebar, but the article reads normally. (Max Planck Institute for Gravitational Physics, by Markus Pössel; no date shown.)',
   },
   {
     href: 'https://arxiv.org/abs/2209.15487',
     label: 'MICROSCOPE mission: final results of the test of the Equivalence Principle',
-    what: 'the real test: a satellite compared how two different metals fall in orbit for two and a half years, and found no difference at the level of about one part in a thousand million million (1 in 10^15). This is the paper’s abstract page; the full paper is a technical one. (Touboul and colleagues, Physical Review Letters 129, 121102, 2022; submitted to arXiv on 30 September 2022.)',
+    what: 'the real test: a satellite compared how two different metals fall in orbit for two and a half years, and found no difference, to within a few parts in a thousand million million (a few in 10^15). This is the paper’s abstract page; the full paper is a technical one. (Touboul and colleagues, Physical Review Letters 129, 121102, 2022; submitted to arXiv on 30 September 2022.)',
   },
   {
     href: 'https://www.imperial.ac.uk/news/239852/satellite-mission-confirms-cornerstone-general-relativity/',
@@ -148,12 +163,50 @@ const AFTER_LINKS = [
   {
     href: 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html',
     label: 'NASA: "Apollo 15 Hammer-Feather Drop"',
-    what: 'the short account of a hammer and a feather dropped together on the Moon in 1971, where there is no air, and landing at the same moment. (NASA Space Science Data Coordinated Archive; page updated 31 March 2023.)',
+    what: 'the short account of a hammer and a feather dropped together by Commander David Scott in the last moonwalk of Apollo 15, where there is no air. They struck the lunar surface at the same moment. (NASA Space Science Data Coordinated Archive; page updated 31 March 2023.)',
+  },
+  {
+    href: 'https://cnes.fr/en/projects/microscope',
+    label: 'CNES: "MICROSCOPE"',
+    what: 'the French space agency’s own page on the satellite: a 300-kilogram microsatellite launched on 25 April 2016, with two concentric cylinders, one of titanium alloy and one of platinum-rhodium alloy. It says that if different accelerations had to be applied to the two cylinders, “the principle is violated”. (CNES; no date on the page.)',
+  },
+  {
+    href: 'https://spaceplace.nasa.gov/orbits/en',
+    label: 'NASA Space Place: "What Is an Orbit?"',
+    what: 'why an orbiting object is always falling toward the planet but never reaches it, because it is moving sideways fast enough. (NASA Space Place; page updated 29 September 2023.)',
   },
 ]
 
 // The "Words and formulas" box. Its numbers come from the physics module (CLAUDE.md §9). Nothing in it shows the answer to the
 // prediction.
+// The words the explanation and the field guide use, shown only after the tutor's explanation (the Words box above Part 1 is open from the start, CLAUDE.md §12).
+// Draft wording: docs/audit/gravity-and-curved-spacetime/01-reaudit-draft-wording.md, section 6. Numbers from the physics module.
+export function afterExplanationEntries(): { term: string; meaning: string }[] {
+  const stationPct = (gravityShareAtHeight(GRAVITY_SHARE_STOPS.find((s) => s.key === 'station')!.heightMeters) * 100).toFixed(1)
+  return [
+    {
+      term: 'Free fall',
+      meaning: 'falling with nothing holding you up. The space station and everything in it are in free fall around Earth, which is why they float.',
+    },
+    {
+      term: 'Weightless',
+      meaning: `feeling no push from a floor or a scale. It does not mean there is no gravity: at the station’s height gravity is still about ${Math.floor(parseFloat(stationPct))} to ${NASA_STATION_GRAVITY_PERCENT} percent as strong as on the ground.`,
+    },
+    {
+      term: 'Orbit',
+      meaning: 'a path round a planet, followed by something that is falling while moving sideways fast enough never to hit it.',
+    },
+    {
+      term: 'Surface tension',
+      meaning: 'water’s pull on itself that tries to make its surface as small as it can. It is why a floating drop is round.',
+    },
+    {
+      term: 'Eötvös parameter (η)',
+      meaning: `a number that measures any difference in how two materials fall. Zero means they fall exactly alike. MICROSCOPE measured it as ${(MICROSCOPE_RESULT.eta / 1e-15).toFixed(1).replace('-', '\u2212')} ± ${(MICROSCOPE_RESULT.statistical / 1e-15).toFixed(1)} ± ${(MICROSCOPE_RESULT.systematic / 1e-15).toFixed(1)} parts in a thousand million million (10^15).`,
+    },
+  ]
+}
+
 function referenceEntries(): { term: string; meaning: string }[] {
   const w = fallTimeWorkedNumbers()
   return [
@@ -739,6 +792,14 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
+            <strong>A room with no windows.</strong> You are sealed in a small room. Your feet press on the floor, and the floor presses
+            back, just as they do right now. You cannot look out. Is the room sitting on the ground, with Earth&rsquo;s gravity pulling
+            you down? Or is it floating in empty space, with a rocket engine pushing the whole room upward, faster and faster? You have
+            one tool: a ball you can drop. This page asks what the ball can tell you. It sounds like a puzzle for a quiet afternoon. A
+            satellite was launched in 2016 to check one version of it more closely than anyone had before. Make your guess first, then
+            watch.
+          </p>
+          <p style={paragraph}>
             <strong>The question.</strong> Imagine you&rsquo;re sealed inside a windowless cabin — no windows, no way to look
             outside. You drop a ball. Could you tell, just from watching the ball fall, whether your cabin is sitting still on a
             planet, or racing through empty space with a rocket pushing it?
@@ -805,7 +866,7 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
 
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-            <strong>Want to know more?</strong> A plain-language page from an official source is listed here. Checked on 11 November
+            <strong>Want to know more?</strong> Plain-language pages from official sources are listed here. Checked on 12 December
             2026. Each link opens in a new tab. More pages, about the idea behind this experiment and the real tests of it, appear
             below the tutor&rsquo;s explanation.
           </p>
@@ -1093,8 +1154,8 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
               <div style={{ marginTop: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                 <p style={{ marginTop: 0, marginBottom: '0.25rem' }}>
                   <strong>More to read, now that you have the explanation.</strong> These pages say what the experiment was about and
-                  what real experiments found, so they were held back until now. Checked on 11 November 2026 (the two NASA
-                  microgravity pages on 26 November 2026). Each link opens in a new tab.
+                  what real experiments found, so they were held back until now. Checked on 12 December 2026. Each link opens in a
+                  new tab.
                 </p>
                 <ul style={{ marginTop: 0, marginBottom: 0, paddingLeft: '1.25rem' }}>
                   {AFTER_LINKS.map((link) => (
@@ -1103,8 +1164,23 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
                     </li>
                   ))}
                 </ul>
+                <details
+                  style={{ marginTop: '1.25rem', padding: '0.75rem 1rem', border: '2px solid #0066cc', borderRadius: '8px', backgroundColor: '#f0f7ff' }}
+                >
+                  <summary style={{ cursor: 'pointer', fontWeight: 'bold', color: '#0066cc' }}>
+                    📖 More words, now that you have the explanation: click to open
+                  </summary>
+                  <ul style={{ margin: '0.75rem 0 0', paddingLeft: '1.25rem' }}>
+                    {afterExplanationEntries().map((entry) => (
+                      <li key={entry.term}>
+                        <strong>{entry.term}:</strong> {entry.meaning}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </div>
             )}
+            {explained && <EquivalencePrincipleFieldGuide />}
           </>
         )}
       </div>

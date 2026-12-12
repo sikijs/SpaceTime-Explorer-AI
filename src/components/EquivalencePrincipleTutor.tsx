@@ -1,5 +1,18 @@
 import { useState } from 'react'
-import { markGuess } from '../physics/equivalencePrincipleExperiment'
+import {
+  EOTVOS_PRECISION_SOURCES,
+  GRAVITY_SHARE_STOPS,
+  MICROSCOPE_RESULT,
+  NASA_GLENN_GRAVITY_PERCENT,
+  NASA_GLENN_HEIGHT_MILES,
+  NASA_STATION_GRAVITY_PERCENT,
+  NASA_STATION_SPEED_MPH,
+  circularOrbitSpeedAtHeight,
+  gravityShareAtHeight,
+  markGuess,
+  metersPerSecondToMilesPerHour,
+  timesTighterThan,
+} from '../physics/equivalencePrincipleExperiment'
 import type { EquivalencePrincipleExperimentResult, PredictionChoice } from '../physics/equivalencePrincipleExperiment'
 
 // Gravity and Curved Spacetime, Experiment 1's tutor (Part 4), audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
@@ -14,6 +27,14 @@ interface EquivalencePrincipleTutorProps {
   result: EquivalencePrincipleExperimentResult
   onExplained?: () => void
 }
+
+// Numbers for the re-audit's points (2026-12-12; docs/audit/gravity-and-curved-spacetime/01-reaudit-draft-wording.md, section 4). All from the physics module (CLAUDE.md §9).
+const STATION_HEIGHT_METERS = GRAVITY_SHARE_STOPS.find((s) => s.key === 'station')!.heightMeters
+const stationShare = gravityShareAtHeight(STATION_HEIGHT_METERS) * 100 // 88.5
+const stationMph = Math.round(metersPerSecondToMilesPerHour(circularOrbitSpeedAtHeight(STATION_HEIGHT_METERS)) / 10) * 10 // 17,160
+const parts15 = (v: number) => (v / 1e-15).toFixed(1).replace('-', '\u2212')
+const millions = (ratio: number) => Math.round(ratio / 1e6)
+const eotvosRatios = EOTVOS_PRECISION_SOURCES.filter((s) => s.precision >= 1e-8).map((s) => timesTighterThan(MICROSCOPE_RESULT.cnesPrecision, s.precision))
 
 const pointStyle = { marginTop: '1rem', marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
 
@@ -51,9 +72,12 @@ export function EquivalencePrincipleExplanation({
               <p style={pointStyle}>
                 <strong>3. The same idea, the other way round: free fall.</strong> Astronauts on the International Space Station float. A
                 common guess is that there is no gravity up there. There is: NASA says Earth's gravity at the station's height is still
-                about 90 percent of its strength on the ground. A person who weighs 100 pounds on the ground would weigh about 90 pounds at
-                that height. The astronauts float because they are in <em>free fall</em>. The station, the astronaut and every object inside
-                are all falling toward Earth together, and they also move sideways so fast (about 17,500 miles an hour) that they keep
+                about {NASA_STATION_GRAVITY_PERCENT} percent of its strength on the ground (NASA Glenn gives {NASA_GLENN_GRAVITY_PERCENT} percent at about{' '}
+                {NASA_GLENN_HEIGHT_MILES} miles up; our own calculation, at the 400 kilometres the station orbits at, gives {stationShare.toFixed(1)} percent). A person who
+                weighs 100 pounds on the ground would weigh about {Math.floor(stationShare)} to {NASA_STATION_GRAVITY_PERCENT} pounds there. The astronauts float
+                because they are in <em>free fall</em>. The station, the astronaut and every object inside are all falling toward Earth together, and they
+                also move sideways so fast (about {(Math.round(stationMph / 1000) * 1000).toLocaleString('en-US')} miles an hour: NASA says{' '}
+                {NASA_STATION_SPEED_MPH.toLocaleString('en-US')}, and a circular orbit at the station's height works out at {stationMph.toLocaleString('en-US')}) that they keep
                 falling <em>around</em> Earth and never hit it. Because everything falls together, nothing presses the astronaut against
                 the floor. The astronaut and a dropped apple fall at the same rate, so the apple seems to hang in the air beside them.
               </p>
@@ -64,23 +88,26 @@ export function EquivalencePrincipleExplanation({
               <figure style={{ margin: '1rem 0', padding: 0 }}>
                 <img
                   src={`${import.meta.env.BASE_URL}images/gravity-equivalence/iss036e018295-nasa-water-bubble.jpg`}
-                  alt="A smiling astronaut with her hair floating out around her head, and a round water bubble hanging in the air in front of her face, with her upside-down reflection in it."
+                  alt="A smiling astronaut with her hair floating out around her head and a round water bubble hanging in the air in front of her face; her face appears upside down in the bubble."
                   width={1280}
                   height={850}
                   style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: '6px' }}
                 />
                 <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', color: '#333', lineHeight: '1.6' }}>
-                  <strong>A real photograph from inside the space station.</strong> NASA astronaut Karen Nyberg, 12 July 2013, with a
-                  water bubble floating in front of her face. Her hair floats too. <em>Image: NASA (Johnson Space Center), NASA Image and
-                  Video Library, ID iss036e018295, "Faces in water bubbles".</em>
+                  <strong>A real photograph from inside the space station.</strong> NASA astronaut Karen Nyberg, 12 July 2013, in the
+                  station's Unity module, with a water bubble floating in front of her face. Her hair floats too. <em>Image: NASA (Johnson
+                  Space Center), NASA Image and Video Library, ID iss036e018295, "Faces in water bubbles". The NASA record names no
+                  photographer.</em>
                   <br />
-                  <strong>What you are looking at.</strong> Nothing here is drawn or calculated. The water has no "down": the bubble hangs
-                  in the air, and her hair floats up and out.
+                  <strong>What you are looking at.</strong> Nothing here is drawn or calculated. The bubble hangs in the air, her hair
+                  floats up and out, and her face shows upside down in the water, because the water bends the light like a lens.
                   <br />
                   <strong>Why it matters.</strong> The station is in free fall around Earth, and so are the astronaut, the water and the
-                  camera. Nothing presses the water against a floor, so it keeps its round shape and hangs there.
+                  camera, so nothing presses the water against a floor. Water pulls itself into the shape with the smallest surface, a
+                  sphere (NASA). On the ground its own weight would flatten it or make it run; in free fall nothing does, so the sphere stays.
                   <br />
-                  <strong>Where the real picture comes from.</strong> <em>Measured</em>: photographed by astronauts aboard the station. It
+                  <strong>Where the real picture comes from.</strong> <em>Measured</em>: a photograph taken aboard the station (the NASA
+                  record gives no photographer). It
                   is a real picture, not one of this page's drawings, and it carries no guess mark.
                 </figcaption>
               </figure>
@@ -93,9 +120,40 @@ export function EquivalencePrincipleExplanation({
                 <strong>5. A word of care.</strong> What you saw is a calculation. We used one formula for both cabins, so it was certain
                 that they would agree: the agreement was built in, and nothing here tested it. Whether a real ball in a real rocket and a
                 real ball on a real planet move the same way is a question for real experiments. Real experiments have tested it for real
-                objects. One of them, the MICROSCOPE satellite, compared how two different metals fall in orbit and reported no difference at
-                the level of about one part in a thousand million million. The links below this explanation lead to the paper and to plain
-                accounts of it.
+                objects. One of them, the MICROSCOPE satellite, compared how two different metals fall in orbit and found no difference, to
+                within a few parts in a thousand million million (about {parts15(MICROSCOPE_RESULT.cnesPrecision)} in 10<sup>15</sup>, CNES). It spent two and a
+                half years in orbit and gathered about {MICROSCOPE_RESULT.scienceMonths} months of the measurements that count. The links below this
+                explanation lead to the paper and to plain accounts of it.
+              </p>
+              <p style={pointStyle}>
+                <strong>6. How sure are we?</strong> Look at the ladder of tests, from old to new. In the 1890s the Hungarian physicist Loránd Eötvös
+                measured whether things of different materials are pulled alike, to roughly one part in a hundred million (his sources differ: one part in
+                10<sup>8</sup> to 10<sup>9</sup>). Lunar laser ranging, which fires lasers at mirrors left on the Moon, reached 7 parts in 10<sup>14</sup>. The MICROSCOPE
+                satellite (2016 to 2018) found <strong>{parts15(MICROSCOPE_RESULT.eta)} ± {parts15(MICROSCOPE_RESULT.statistical)} ± {parts15(MICROSCOPE_RESULT.systematic)} parts
+                in 10<sup>15</sup></strong>: the first ± is the statistical give-or-take, the second the possible systematic error, both at one standard error. As a check on
+                itself, the same satellite compared two cylinders of the <em>same</em> metal and found{' '}
+                <strong>{parts15(MICROSCOPE_RESULT.referenceEta)} ± {parts15(MICROSCOPE_RESULT.referenceStatistical)} ± {parts15(MICROSCOPE_RESULT.referenceSystematic)}</strong> parts in
+                10<sup>15</sup>: a difference of nothing from the same metal means it was not producing false differences (the paper says &ldquo;no sign of unaccounted
+                systematic errors&rdquo;).
+              </p>
+              <p style={pointStyle}>
+                <strong>What it means.</strong> Every test so far finds no difference, and the best one is roughly ten million times tighter than Eötvös&rsquo;s (between
+                about {millions(Math.min(...eotvosRatios))} and {millions(Math.max(...eotvosRatios))} million times, depending on which source you use for his result; this is
+                our arithmetic). <strong>Why it matters.</strong> A single crack, a tiny difference between how two materials fall, would mean the equivalence principle is
+                incomplete. None has been found, in a satellite that was built to look for one.
+              </p>
+              <p style={pointStyle}>
+                <strong>What is not settled.</strong> MICROSCOPE is the tightest test we found for ordinary matter as of December 2026; two 2026 tests (a torsion balance and
+                atoms on the China Space Station) were much less precise. One published study (Nobili and Anselmi, 2025) questions how MICROSCOPE&rsquo;s data were processed;
+                that is a disagreement about method, not a competing result. Two things are not covered by these tests: <strong>a cabin large enough to notice tides</strong>{' '}
+                (Experiment 3 of this chapter), and <strong>antimatter</strong> (Cosmic Horizons 8).
+              </p>
+              <p style={pointStyle}>
+                <strong>7. Where next?</strong> This page used one formula for two cabins and found that the ball did the same in both. <strong>Experiment 2</strong> of this
+                chapter (does gravity change time?) takes the same idea and asks what it means for clocks. <strong>Experiment 3</strong> (tidal effects) asks what happens when
+                the cabin is big enough that gravity is not the same everywhere in it: that is the one place where the two cabins can be told apart. <strong>Experiment 4</strong>{' '}
+                (curved spacetime) follows from it. If you want to see the idea tested on something unusual, <strong>Cosmic Horizons 8</strong> asks whether antimatter falls
+                down.
               </p>
               <p style={{ ...pointStyle, marginBottom: 0 }}>
                 Try other accelerations in Part 2 to see the same thing: whatever you choose, the two lines lie on top of each other.
