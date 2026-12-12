@@ -43,8 +43,11 @@ export function sidewaysRange2026(): { low: number; high: number } {
 }
 // The approach speed from converting the 2026 paper's own inputs (its line-of-sight speed and the solar motion it adopts), 114.4 km/s, mentioned on the page as a caveat; the model uses 109 (the owner's decision, 2026-10-28).
 export const APPROACH_SPEED_ALTERNATIVE_KM_S = 114
-// The number of Monte Carlo simulations ESA's release gives for the 2025 study (the paper itself says every quoted probability uses at least 2500 samples), and the samples per run of the 2026 study.
-export const MONTE_CARLO_TRIALS_2025 = 100000
+// The 2026 paper's own figure: a line-of-sight speed of about -300 km/s "corresponding to ~ -110 km/s in the Galactocentric frame" (Wu and others, Introduction, read in full 2026-12-12). The model keeps 109.
+export const APPROACH_SPEED_2026_PAPER_KM_S = 110
+// The number of Monte Carlo samples of the 2025 study's main (fiducial) model: 50,000 (Sawala and others, Methods, "Monte Carlo samples", read in full 2026-12-12; 2,500 for each other variant). ESA's release says 100,000 simulations,
+// which is not the paper's number. The samples per run of the 2026 study (Wu and others, read in full 2026-12-12) follow.
+export const MONTE_CARLO_TRIALS_2025 = 50000
 export const MONTE_CARLO_SAMPLES_2026_PER_RUN = 10000
 // Both studies call two galaxies merged when they come within this distance, in kpc.
 export const MERGER_DISTANCE_KPC = 20
