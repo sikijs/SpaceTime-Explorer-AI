@@ -124,7 +124,7 @@ export function FrontierRecap() {
 
       <h3>4. This page is a snapshot</h3>
       <p style={{ marginBottom: 0 }}>
-        Everything here is “as of November 2026”. Each experiment’s own page says “as of October 2026”, the date it was written. Some findings
+        Everything here is “as of December 2026”. Each experiment’s own page carries its own date (“as of October”, “November” or “December 2026”), the month its sources were last checked. Some findings
         may have moved since, and the “Want to know more?” list on each experiment’s page links to the papers and the official pages, so you
         can check for yourself. This page did not check that no newer result exists for every experiment: each experiment’s own page says what
         was and was not checked.

@@ -183,9 +183,12 @@ describe('frontier recap: the figures the specification quotes, each read from t
     expect(figureOf(24).value).toBeCloseTo(18.7, 1)
   })
 
-  it('Experiment 25: the 2026 study gave about 90 percent, and the claim names the 2025 study’s 50', () => {
+  it('Experiment 25: the 2026 study gave about 90 percent, and the claim names the 2025 study’s “just over 50”', () => {
     expect(figureOf(25).value).toBe(90)
     const claim = frontierClaims().find((c) => c.experiment === 25 && c.label === 'Contested')
-    expect(claim?.claim).toContain('50 percent')
+    expect(claim?.claim).toContain('just over 50 percent')
+    const open = frontierClaims().find((c) => c.experiment === 25 && c.label === 'Open')
+    expect(open?.claim).toContain('Data Release 4')
+    expect(open?.claim).not.toContain('next release')
   })
 })

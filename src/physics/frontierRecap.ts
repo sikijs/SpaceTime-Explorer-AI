@@ -260,10 +260,10 @@ export function frontierClaims(): Claim[] {
     {
       experiment: 25,
       label: 'Contested',
-      claim: `Andromeda’s sideways speed, and with it whether they merge within 10 billion years: the 2025 study gave ${PUBLISHED_2025.mergerPercentWithin10Gyr} percent`,
+      claim: `Andromeda’s sideways speed, and with it whether they merge within 10 billion years: the 2025 study gave just over ${PUBLISHED_2025.mergerPercentWithin10Gyr} percent`,
       figure: { value: PUBLISHED_2026.mergerPercent, decimals: 0, unit: 'percent', what: 'the 2026 study' },
     },
-    { experiment: 25, label: 'Open', claim: 'How much the other galaxies matter, and what newer measurements will show (Gaia’s next release is expected in December 2026)' },
+    { experiment: 25, label: 'Open', claim: 'How much the other galaxies matter, and what newer measurements will show: Gaia’s Data Release 4 came out on 2 December 2026, and the first two papers that use it disagree and are not yet peer reviewed' },
   ]
 }
 
