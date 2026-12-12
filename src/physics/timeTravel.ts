@@ -2,7 +2,7 @@
 // tunnel makes between them, and whether a path through the tunnel and back outside ends before it began (a closed timelike curve). Physics only: no React or browser code (CLAUDE.md §9).
 // It imports only Spacetime Geometry 2's event classification (to say whether the entry event lies inside the light cone of the exit event).
 // This is a TOY from the mathematics: no wormhole and no closed timelike curve has ever been seen. Idealised as the specification says: point mouths, a tunnel of zero length, steady speed
-// (the turning and acceleration of mouth B are not modelled), and a closed-path condition worked here from a search summary of Morris, Thorne and Yurtsever (1988): it is "to be checked at the paper".
+// (the turning and acceleration of mouth B are not modelled), and a closed-path condition that is confirmed in Visser (arXiv:hep-th/9202090, Sec. II.C, read as raw text on 2026-12-12): "a time machine forms once the physical distance between the wormhole mouths l is less than the time-shift T". Morris, Thorne and Yurtsever's 1988 abstract does not state it.
 // Units: speeds as a fraction of c (c = 1); times in years; distances in light-years.
 
 import { classifyEventPair } from './lightCones'
@@ -319,7 +319,31 @@ export function exampleSteps() {
   }
 }
 
-// Table 3, what has been tested. Data, not computed. Only NASA's Space Place page was read (2026-10-30); the other rows rest on search results and summaries of abstracts, and the page says so.
+// Hafele and Keating's four airliner clocks (October 1971), as the US Navy / USNO article of 15 October 2021 gives them (citing Science 177, 14 July 1972), in billionths of a second:
+// eastward predicted -40 +/- 23, measured -59 +/- 10 (a loss); westward predicted +275 +/- 21, measured +273 +/- 7 (a gain). NIST's blog of 25 February 2026 gives no numbers.
+export const HAFELE_KEATING = {
+  eastward: { predictedNs: -40, predictedPlusMinus: 23, measuredNs: -59, measuredPlusMinus: 10 },
+  westward: { predictedNs: 275, predictedPlusMinus: 21, measuredNs: 273, measuredPlusMinus: 7 },
+} as const
+
+// Visser's form of the same two results (arXiv:hep-th/9202090, Eqs. 2.4 and 2.6; the identification of t with the moving mouth's own clock is this module's algebra, not stated in the paper):
+// the time-shift is T = integral of (gamma - 1) over the moving mouth's own time, and the interval between the mouths' images is delta^2 = l^2 - T^2, spacelike (positive) before a time machine forms.
+export function visserTimeShiftNumericYears(beta: number, tripYears: number, steps: number = 100_000): number {
+  checkSpeed(beta)
+  checkPositive(tripYears, 'The trip time')
+  const gamma = 1 / Math.sqrt(1 - beta * beta)
+  const movingClock = tripYears / gamma // the moving mouth's own time for the trip
+  let sum = 0
+  const dt = movingClock / steps
+  for (let i = 0; i < steps; i++) sum += (gamma - 1) * dt
+  return sum
+}
+export function visserIntervalSquared(offsetYears: number, separationLy: number): number {
+  checkPositive(separationLy, 'The separation')
+  return separationLy * separationLy - offsetYears * offsetYears
+}
+
+// Table 3, what has been tested. Data, not computed. NASA's Space Place page was read on 2026-10-30; the pages behind the forward-time figures (ESA, NIST, the US Navy, NASA) were read as raw text on 2026-12-12; the other rows rest on abstracts, and the page says so.
 export interface TestedRow {
   idea: string
   what: string
@@ -328,7 +352,7 @@ export interface TestedRow {
 export const TESTED: readonly TestedRow[] = [
   {
     idea: 'Travel to the future',
-    what: 'A clock flown round the world on an aircraft came back slightly behind a clock left on the ground. GPS satellite clocks run at a different speed from clocks on the ground, and GPS has to allow for it (NASA Space Place).',
+    what: `Clocks flown round the world on aircraft in 1971 came back changed: the eastward clocks lost ${-HAFELE_KEATING.eastward.measuredNs} billionths of a second and the westward clocks gained ${HAFELE_KEATING.westward.measuredNs}, as predicted within the uncertainties (US Navy article). GPS satellite clocks run at a different speed from clocks on the ground, and GPS has to allow for it (NASA Space Place).`,
     status: 'Measured',
   },
   {

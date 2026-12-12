@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
+  HAFELE_KEATING,
+  visserTimeShiftNumericYears,
+  visserIntervalSquared,
   BUILD_UP_SLIDER,
   buildUpTimeFigures,
   gpsClockFigures,
@@ -401,3 +404,51 @@ describe('the field guide slider: how long the moving mouth must travel (audit, 
     expect(() => buildUpTimeFigures(1)).toThrow(RangeError)
   })
 })
+
+describe('the re-audit of 2026-12-12: the sources behind the closed-path rule and the real clocks', () => {
+  it('Hafele and Keating: the eastward clocks lost and the westward gained, each measured value within one combined standard error of its prediction', () => {
+    const { eastward, westward } = HAFELE_KEATING
+    expect(eastward.measuredNs).toBeLessThan(0)
+    expect(westward.measuredNs).toBeGreaterThan(0)
+    for (const leg of [eastward, westward]) {
+      const gap = Math.abs(leg.measuredNs - leg.predictedNs)
+      const combined = Math.hypot(leg.measuredPlusMinus, leg.predictedPlusMinus)
+      expect(gap).toBeLessThan(combined)
+    }
+    expect(Math.hypot(eastward.measuredPlusMinus, eastward.predictedPlusMinus)).toBeCloseTo(25.1, 1)
+    expect(Math.hypot(westward.measuredPlusMinus, westward.predictedPlusMinus)).toBeCloseTo(22.1, 1)
+  })
+
+  it('Table 3\'s first row carries both measured numbers from the constants, and no longer says the aircraft clock "came back slightly behind"', () => {
+    const row = TESTED[0]
+    expect(row.what).toContain(`lost ${-HAFELE_KEATING.eastward.measuredNs} billionths`)
+    expect(row.what).toContain(`gained ${HAFELE_KEATING.westward.measuredNs}`)
+    expect(row.what).not.toContain('came back slightly behind')
+    expect(row.what).toContain('US Navy article')
+  })
+
+  it('Visser\'s time-shift, the integral of (gamma - 1) over the moving mouth\'s own clock, is this page\'s offset at each of the five speeds for the preset trip', () => {
+    for (const beta of SPEED_CHOICES) {
+      expect(visserTimeShiftNumericYears(beta, PRESET_TRIP_YEARS)).toBeCloseTo(clockOffsetYears(beta, PRESET_TRIP_YEARS), 6)
+    }
+  })
+
+  it('Visser\'s interval l^2 - T^2 is positive exactly when this page says there is no closed path, and zero at the boundary, in all 20 cases', () => {
+    for (const beta of SPEED_CHOICES) {
+      for (const sep of SEPARATION_CHOICES_LY) {
+        const offset = clockOffsetYears(beta, PRESET_TRIP_YEARS)
+        const interval2 = visserIntervalSquared(offset, sep.ly)
+        expect(interval2 < 0).toBe(closedPathExists(offset, sep.ly))
+      }
+    }
+    expect(visserIntervalSquared(1, 1)).toBe(0)
+    expect(closedPathExists(1, 1)).toBe(false)
+  })
+
+  it('the preset closes by Visser\'s test: l = 1 light-year is below T = 4 years, with delta squared -15 (negative: closed)', () => {
+    const offset = clockOffsetYears(PRESET_SPEED, PRESET_TRIP_YEARS)
+    expect(offset).toBeCloseTo(4, 10)
+    expect(visserIntervalSquared(offset, PRESET_SEPARATION_LY)).toBeCloseTo(-15, 10)
+  })
+})
+
