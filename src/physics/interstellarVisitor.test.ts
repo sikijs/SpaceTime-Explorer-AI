@@ -58,8 +58,11 @@ const KM = 1e3
 
 describe('the real object and the constants', () => {
   it('holds the published orbit as listed (test 9)', () => {
-    expect(ATLAS_3I.eccentricity).toBe(6.14135)
-    expect(ATLAS_3I.closestApproachAu).toBe(1.35645)
+    // Spada, Krolikowska and Dones (arXiv:2603.00782), fit with the gas push: e = 6.141359, q = 1.3564917 AU.
+    expect(ATLAS_3I.eccentricity).toBe(6.14136)
+    expect(ATLAS_3I.closestApproachAu).toBe(1.35649)
+    expect(Math.abs(ATLAS_3I.eccentricity - 6.141359)).toBeLessThan(1e-5)
+    expect(Math.abs(ATLAS_3I.closestApproachAu - 1.3564917)).toBeLessThan(1e-5)
     expect(ATLAS_3I.inclinationDegrees).toBe(175.12)
     expect(GM_SUN).toBe(GM)
     expect(AU).toBe(ASTRONOMICAL_UNIT)
@@ -68,8 +71,8 @@ describe('the real object and the constants', () => {
 
 describe('the speeds of 3I/ATLAS', () => {
   it('has a speed far away of 58.0 km/s, derived from e and q, agreeing with the published 58 (test 1)', () => {
-    const q = 1.35645 * ASTRONOMICAL_UNIT
-    const separately = Math.sqrt((5.14135 * GM) / q)
+    const q = 1.35649 * ASTRONOMICAL_UNIT
+    const separately = Math.sqrt((5.14136 * GM) / q)
     expect(atlasSpeedFarAway()).toBeCloseTo(separately, 3)
     expect(Math.abs(atlasSpeedFarAway() / KM - 58.0)).toBeLessThan(0.1)
     expect(Math.abs(atlasSpeedFarAway() / KM - ATLAS_3I.publishedSpeedFarAwayKmS)).toBeLessThan(0.1)
@@ -100,10 +103,10 @@ describe('the eccentricity and the bend', () => {
     // A round trip with the speed formula.
     expect(speedFarAway(e, 1.356 * ASTRONOMICAL_UNIT)).toBeCloseTo(58 * KM, 6)
   })
-  it('the total bend is 2 arcsin(1 / e): 18.7 degrees for 3I/ATLAS, 112.9 for e = 1.2 and 34.2 for e = 3.4 (test 4)', () => {
+  it('the total bend is 2 arcsin(1 / e): 18.7 degrees for 3I/ATLAS, 112.7 for ʻOumuamua (e = 1.2011) and 34.7 for Borisov (e = 3.3565) (test 4)', () => {
     expect(atlasBendDegrees()).toBeCloseTo(18.74, 1)
-    expect(bendDegrees(OUMUAMUA_1I.eccentricity)).toBeCloseTo(112.9, 1)
-    expect(bendDegrees(BORISOV_2I.eccentricity)).toBeCloseTo(34.2, 1)
+    expect(bendDegrees(OUMUAMUA_1I.eccentricity)).toBeCloseTo(112.7, 1)
+    expect(bendDegrees(BORISOV_2I.eccentricity)).toBeCloseTo(34.7, 1)
     expect(bendDegrees(ATLAS_3I.eccentricity)).toBe(atlasBendDegrees())
   })
   it('the bend falls as the eccentricity rises, towards zero, and towards 180 degrees as the path closes', () => {
@@ -230,15 +233,15 @@ describe('the nearest-answer helper and the predictions (tests 8 and 10)', () =>
 
 describe('Picture 1: the path from above the Sun (Step 4)', () => {
   const pic = pictureOne()
-  it('puts the Sun at the origin and the closest approach on the +x axis, at 1.35645 AU', () => {
+  it('puts the Sun at the origin and the closest approach on the +x axis, at 1.35649 AU', () => {
     const c = pic.path[pic.closestIndex]
-    expect(c.x).toBeCloseTo(1.35645, 8)
+    expect(c.x).toBeCloseTo(1.35649, 8)
     expect(c.y).toBeCloseTo(0, 8)
-    expect(pic.closestApproachAu).toBe(1.35645)
+    expect(pic.closestApproachAu).toBe(1.35649)
   })
   it('every point lies on the hyperbola, and the two ends are at the view radius, symmetric about the closest approach', () => {
-    const e = 6.14135
-    const q = 1.35645
+    const e = 6.14136
+    const q = 1.35649
     for (const p of pic.path) {
       const r = Math.hypot(p.x, p.y)
       const t = Math.atan2(p.y, p.x)
@@ -408,8 +411,8 @@ describe('the results (Step 6)', () => {
     expect(compareToReference(67.4, 68, 1)).toBe('less')
     expect(compareToReference(152874, 153000, 1000)).toBe('the same')
     expect(compareToReference(246028, 250000, 10000)).toBe('the same')
-    expect(compareToReference(6.1437, 6.14135, 0.01)).toBe('the same')
-    expect(compareToReference(6.1437, 6.14135, 0.0001)).toBe('more')
+    expect(compareToReference(6.1437, 6.14136, 0.01)).toBe('the same')
+    expect(compareToReference(6.1437, 6.14136, 0.0001)).toBe('more')
     expect(() => compareToReference(1, 1, 0)).toThrow(RangeError)
   })
   it('the check-up reproduces the pictures and agrees with the published numbers at their own precision', () => {
@@ -432,8 +435,8 @@ describe('the results (Step 6)', () => {
   })
   it('the bend is less than ʻOumuamua\'s and Borisov\'s, worked out the same way', () => {
     const c = resultsCheckUp()
-    expect(c.oumuamuaBendDegrees).toBeCloseTo(112.9, 1)
-    expect(c.borisovBendDegrees).toBeCloseTo(34.2, 1)
+    expect(c.oumuamuaBendDegrees).toBeCloseTo(112.7, 1)
+    expect(c.borisovBendDegrees).toBeCloseTo(34.7, 1)
     expect(c.bendVersusOumuamua).toBe('less')
     expect(c.bendVersusBorisov).toBe('less')
   })
@@ -454,7 +457,7 @@ describe('the results (Step 6)', () => {
   it('the three known objects are in order of discovery, and a higher eccentricity means a smaller bend', () => {
     const k = knownObjects()
     expect(k.map((o) => o.year)).toEqual([2017, 2019, 2025])
-    expect(k.map((o) => o.eccentricity)).toEqual([1.2, 3.4, 6.14135])
+    expect(k.map((o) => o.eccentricity)).toEqual([1.2011, 3.3565, 6.14136])
     expect(k[2].bendDegrees).toBeCloseTo(atlasBendDegrees(), 10)
     expect(k[0].bendDegrees).toBeGreaterThan(k[1].bendDegrees)
     expect(k[1].bendDegrees).toBeGreaterThan(k[2].bendDegrees)

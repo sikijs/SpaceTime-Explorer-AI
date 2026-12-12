@@ -13,21 +13,24 @@ function checkPositive(x: number, what: string): void {
 
 // ---- The real object and its comparison objects ----
 
-// 3I/ATLAS: the published eccentricity and closest approach (Wikipedia's orbit table, 6.14135 +/- 0.00002 and 1.35645 AU; the discovery paper's abstract, arXiv:2507.02757, gives e ~ 6.1, q ~ 1.36 AU,
-// V-infinity ~ 58 km/s, inclination ~ 175 degrees). The speed far away is derived from these (below), not held.
+// 3I/ATLAS: the orbit fitted by Spada, Krolikowska and Dones (arXiv:2603.00782, Astronomy & Astrophysics 2026, read as full text 2026-12-12), their fit "ng1" with the push of the
+// comet's own gas: e = 6.141359 +/- 0.000011 and q = 1.3564917 +/- 0.0000015 AU, from observations up to 2026 Feb 19, before the passage near Jupiter on 2026 Mar 16. The discovery paper
+// (Seligman and others, arXiv:2507.02757, read 2026-12-12) gives e ~ 6.1, q ~ 1.36 AU, V-infinity ~ 58 km/s, inclination ~ 175 degrees (an early fit: 6.13 +/- 0.02, 1.356 +/- 0.002 AU).
+// NASA JPL's later fit (soln of 2026-10-21, after the Jupiter passage) is e = 6.1235, q = 1.3520 AU. The speed far away is derived from the held values (below), not held.
 export const ATLAS_3I = {
   name: '3I/ATLAS',
-  eccentricity: 6.14135,
-  closestApproachAu: 1.35645,
+  eccentricity: 6.14136,
+  closestApproachAu: 1.35649,
   inclinationDegrees: 175.12,
   publishedSpeedFarAwayKmS: 58,
   discoveryDate: '2025-07-01',
   closestApproachDate: '2025-10-29',
 } as const
 
-// The two earlier interstellar objects, from rounded values on the Wikipedia page (the primary values were not read): eccentricity and speed far away.
-export const OUMUAMUA_1I = { name: '1I/ʻOumuamua', eccentricity: 1.2, publishedSpeedFarAwayKmS: 26 } as const
-export const BORISOV_2I = { name: '2I/Borisov', eccentricity: 3.4, publishedSpeedFarAwayKmS: 32 } as const
+// The two earlier interstellar objects: eccentricity from NASA JPL's Small-Body Database (read 2026-12-12: 1I e = 1.2011, 2I e = 3.3565) and speed far away from the discovery paper of 3I/ATLAS
+// ("V-infinity ~ 26 km/s" and "~ 32 km/s"; JPL's orbits give 26.4 and 32.3).
+export const OUMUAMUA_1I = { name: '1I/ʻOumuamua', eccentricity: 1.2011, publishedSpeedFarAwayKmS: 26 } as const
+export const BORISOV_2I = { name: '2I/Borisov', eccentricity: 3.3565, publishedSpeedFarAwayKmS: 32 } as const
 
 // ---- The two-body formulas (SI units; speeds in m/s, distances in m) ----
 
@@ -403,7 +406,7 @@ export interface ResultsCheckUp {
   speedFarAwayKmS: number
   speedFarAwayPublishedKmS: number
   speedFarAwayComparison: Comparison
-  // The eccentricity worked out from the rounded 58 km/s and the closest approach, against the published 6.14135 (to two decimal places).
+  // The eccentricity worked out from the rounded 58 km/s and the closest approach, against the held 6.14136 (to two decimal places).
   eccentricityFromRounded: number
   eccentricityPublished: number
   eccentricityComparison: Comparison
@@ -513,7 +516,7 @@ export interface KnownObject {
   bendDegrees: number
 }
 
-// The three known interstellar objects in order of discovery. The eccentricity and speed of the first two are rounded values from the Wikipedia page; 3I/ATLAS's are the published ones.
+// The three known interstellar objects in order of discovery. The eccentricities of the first two are JPL's; 3I/ATLAS's is Spada and others' fit.
 export function knownObjects(): KnownObject[] {
   return [
     { name: OUMUAMUA_1I.name, year: 2017, eccentricity: OUMUAMUA_1I.eccentricity, speedFarAwayKmS: OUMUAMUA_1I.publishedSpeedFarAwayKmS, bendDegrees: bendDegrees(OUMUAMUA_1I.eccentricity) },
