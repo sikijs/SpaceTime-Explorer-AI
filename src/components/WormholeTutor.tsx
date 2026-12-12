@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CROSS_CHOICES, MASS_CHOICES, PREDICTION_THROAT_RADIUS_M, crossAnswer, crossGuessResult, exampleSteps, massAnswer, massGuessResult, resultsCheckUp, tutorFigures } from '../physics/wormholes'
+import { surfaceFractionText } from './WormholeResults'
 import type { CrossChoiceId, MassChoiceId } from '../physics/wormholes'
 import { WormholeFieldGuide } from './WormholeFieldGuide'
 
@@ -13,6 +14,8 @@ interface WormholeTutorProps {
   crossPrediction: CrossChoiceId
   massPrediction: MassChoiceId
   onExplained?: () => void
+  /** the step to open on; only the render tests set this, to read the explanation without clicking through the three questions */
+  initialStep?: TutorStep
 }
 
 const paragraphStyle = { marginBottom: '1rem', fontSize: '0.95rem', color: '#333', lineHeight: '1.6' } as const
@@ -25,8 +28,8 @@ function sci(x: number, digits: number = 1): string {
 }
 const n2 = (x: number) => x.toFixed(2)
 
-export function WormholeTutor({ crossPrediction, massPrediction, onExplained }: WormholeTutorProps) {
-  const [tutorStep, setTutorStep] = useState<TutorStep>('observe')
+export function WormholeTutor({ crossPrediction, massPrediction, onExplained, initialStep }: WormholeTutorProps) {
+  const [tutorStep, setTutorStep] = useState<TutorStep>(initialStep ?? 'observe')
   const [responseInput, setResponseInput] = useState('')
 
   const handleContinue = () => {
@@ -132,27 +135,27 @@ export function WormholeTutor({ crossPrediction, massPrediction, onExplained }: 
           </p>
           <p style={paragraphStyle}>
             <strong>2. Why holding a throat open needs negative energy.</strong> Ordinary matter pulls things together. Light rays passing a mass are bent towards each other, as a magnifying glass bends them. A throat needs the opposite: paths that come in must spread apart again on the far
-            side, which is the outward flare of its walls. Making space flare outward at the narrowest point takes something that acts against the pulling-together, and that is negative energy. (Physicists name this the null energy condition. This page uses the name only.)
+            side, which is the outward flare of its walls. Making space flare outward at the narrowest point takes something that acts against the pulling-together, and that is negative energy. (Strictly, what a throat needs is a tension, a pull along the radius, larger than the energy density; physicists call matter like that exotic, and “negative energy” is the usual shorthand. For this page’s throat the energy density is itself negative, but that is not true of every throat. Physicists name the condition the null energy condition. This page uses the name only.)
           </p>
           <p style={paragraphStyle}>
-            <strong>3. How big the cost is.</strong> A throat {PREDICTION_THROAT_RADIUS_M} m in radius needs π × {s.radiusM} × c² ÷ (2G) = {sci(s.closedFormKg)} kg of negative mass, {n2(s.jupiters)} Jupiters. A second formula, from a summary, gives {n2(c.secondaryJupiters)}. Both say about one Jupiter,
+            <strong>3. How big the cost is.</strong> A throat {PREDICTION_THROAT_RADIUS_M} m in radius needs π × {s.radiusM} × c² ÷ (2G) = {sci(s.closedFormKg)} kg of negative mass, {n2(s.jupiters)} Jupiters. Adding the energy up a second way (the coordinate volume) gives {n2(c.secondaryJupiters)}. Both say about one Jupiter,
             for a tunnel {2 * PREDICTION_THROAT_RADIUS_M} metres across. The tension at the throat is {sci(s.tensionPa)} Pa. For a 3 km throat it is {sci(c.tension3kmPa)} Pa, which is the same size as the pressure at the centre of a massive neutron star.
           </p>
           <p style={paragraphStyle}>
-            <strong>4. Why the Casimir effect is not enough.</strong> Two plates {c.casimirGapM * 1e6} µm apart hold {sci(c.casimirJPerM2)} J per square metre, a real, measured negative energy. The throat needs {sci(c.neededJ)} J, so the plates fall short by {sci(c.shortfall)} times. To make up
-            the gap you would need plates covering {n2(c.fractionOfUniverseSurface)} times the surface of the observable universe. It is also not known that negative energy of that kind can be gathered in bulk.
+            <strong>4. Why the Casimir effect is not enough.</strong> Two plates {c.casimirGapM * 1e6} µm apart hold {sci(c.casimirJPerM2)} J per square metre, a real negative energy, whose force has been measured. The throat needs {sci(c.neededJ)} J, so the plates fall short by {sci(c.shortfall)} times. To make up
+            the gap you would need plates covering {surfaceFractionText(c.fractionOfUniverseSurface)}. It is also not known that negative energy of that kind can be gathered in bulk.
           </p>
           <p style={paragraphStyle}>
             <strong>5. What the 2022 “wormhole” on a quantum computer was and was not.</strong> In 2022 a team reported a “traversable wormhole” on a quantum processor. It simulated a mathematical equivalent of one on a few of the processor’s basic memory units (qubits). It was not a tunnel in space, and whether it shows what was claimed
-            is debated.
+            is debated. Caltech’s own press release says it “has not created an actual wormhole”, and a published objection and reply followed in 2025.
           </p>
           <p style={paragraphStyle}>
             <strong>6. About the question you were asked.</strong> A throat twice as wide needs {n2(t.massRatio)} times the negative mass, {sci(t.doubledMassKg)} kg ({n2(t.doubledJupiters)} Jupiters), because b₀ appears once in the formula. Its tension is {n2(t.tensionRatio)} times as much,{' '}
             {sci(t.doubledTensionPa)} Pa, because b₀ is squared in the denominator. So a bigger tunnel costs more mass but pulls less hard per square metre.
           </p>
           <p style={paragraphStyle}>
-            <strong>7. What is not settled, and how sure we are.</strong> The mathematics allows wormholes, and the simplest one closes. Holding one open needs negative energy that we have only in traces. No wormhole has been seen, and two searches for echoes found nothing significant. Whether a larger
-            source of negative energy can exist is open. I am not saying wormholes exist, and I am not saying they cannot. I read the abstracts of the Fuller–Wheeler and Einstein–Rosen papers. I could not read the text of Morris and Thorne’s paper, so the throat’s shape, the tension formula and the “about one Jupiter per metre” figure come from this page’s own calculation and from secondary summaries, not from that paper. No paper was read in full. If you want to go further, the field guide below covers each of these ideas.
+            <strong>7. What is not settled, and how sure we are.</strong> The mathematics allows wormholes, and the simplest one closes. Holding one open needs negative energy that we have only in traces. No wormhole has been seen, and two searches for echoes found nothing significant, and the collaboration that runs the detectors reported in March 2026 that it found no evidence for echoes in the events it analysed. Whether a larger
+            source of negative energy can exist is open. I am not saying wormholes exist, and I am not saying they cannot. I read the abstracts of the Fuller–Wheeler and Einstein–Rosen papers. I could not read the text of Morris and Thorne’s paper. I read its abstract, and I read open papers that reproduce its equations (Lobo, Visser and Hochberg, and Kuhfittig): they confirm the throat’s shape, the flare-out condition, the tension formula and that holding a throat open breaks the null energy condition. The “about one Jupiter per metre” figure is this page’s own calculation, and it depends on how the energy is added up. I read the abstracts and parts of several papers, and Lobo’s review in full, but no other paper in full. If you want to go further, the field guide below covers each of these ideas.
           </p>
           <WormholeFieldGuide />
         </div>

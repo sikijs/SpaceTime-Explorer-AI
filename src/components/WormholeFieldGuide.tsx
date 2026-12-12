@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ExternalLink } from './TidalEffectExperiment'
 import { WormholeArtFigure } from './WormholeImages'
-import { FIELD_GUIDE_FIGURES, FIELD_GUIDE_SLIDER, casimirEnergyPerAreaJPerM2, throatRadiusFraction } from '../physics/wormholes'
+import { CASIMIR_FORCE_MEASUREMENTS, FIELD_GUIDE_FIGURES, FIELD_GUIDE_SLIDER, casimirEnergyPerAreaJPerM2, throatRadiusFraction } from '../physics/wormholes'
 
 // Evidence and Imagination, Experiment 1, audit (Gravity 7 pass), Stage 3: the wormhole field guide, shown after the tutor's explanation.
 // Wording: docs/audit/evidence-and-imagination/01-draft-wording.md, Stage 3 (approved by the owner on 2026-12-03, "all defaults"). Every link was read (abstract or page) on
@@ -50,7 +50,7 @@ const LINK = {
   cosmicopia: { href: 'https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html', label: 'NASA Cosmicopia: Are wormholes in space real?', what: 'NASA’s short answer (a 2005 page, kept in NASA’s archive).' },
   nasaBlackHoles: { href: 'https://science.nasa.gov/universe/black-holes/', label: 'NASA Science: Black Holes', what: 'says that black holes are not shortcuts or portals.' },
   lobo: { href: 'https://arxiv.org/abs/1604.02082', label: 'Lobo (2016), arXiv abstract', what: 'a review; states that the flare-out entails a violation of the null energy condition in general relativity.' },
-  landis: { href: 'https://ntrs.nasa.gov/citations/20200000366', label: 'NASA Glenn, Landis (2019), abstract', what: 'a technical talk on negative mass and whether it could be made.' },
+  landis: { href: 'https://ntrs.nasa.gov/citations/20200000366', label: 'NASA Glenn, Landis (2019), abstract', what: 'a conference paper on negative mass and whether it could be made.' },
   visser: { href: 'https://arxiv.org/abs/gr-qc/9710001', label: 'Visser and Hochberg (1997), arXiv abstract', what: 'why the weighted energy through a throat must go negative.' },
   lamoreaux: { href: 'https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.78.5', label: 'Lamoreaux (1997), abstract page', what: 'the torsion-pendulum measurement; only the abstract is free.' },
   physicsWorld: { href: 'https://physicsworld.com/a/thermal-casimir-force-seen-for-the-first-time/', label: 'Physics World: Thermal Casimir force seen for the first time (2011)', what: 'a plain news piece on a Casimir measurement. It is a trade magazine, not an official lab page, and it does not mention negative energy.' },
@@ -62,7 +62,17 @@ const LINK = {
   ligo: { href: 'https://www.ligo.caltech.edu/page/what-are-gw', label: 'LIGO Lab: What are gravitational waves?', what: 'a plain account of gravitational waves.' },
   caltech: { href: 'https://inqnet.caltech.edu/wormhole2022/', label: 'Caltech INQNET: Wormhole2022', what: 'the experiment team’s own page, with a plain-English summary and a Q&A.' },
   google: { href: 'https://research.google/blog/making-a-dual-of-a-traversable-wormhole-with-a-quantum-computer/', label: 'Google Research: Making a Dual of a Traversable Wormhole with a Quantum Computer (2022)', what: 'a popular account by two of the team.' },
-  weinstein: { href: 'https://arxiv.org/abs/2308.00697', label: 'Weinstein (2023), arXiv abstract', what: 'one author’s commentary on the debate over the experiment’s model; an unreviewed preprint.' },
+  weinstein: { href: 'https://arxiv.org/abs/2308.00697', label: 'Weinstein (2023), arXiv abstract', what: 'one author’s commentary on an earlier stage of the debate over the experiment’s model; an unreviewed preprint.' },
+  jafferis: { href: 'https://doi.org/10.1038/s41586-022-05424-3', label: 'Jafferis and others, Nature 612, 51 (2022), abstract page', what: 'the experiment’s own paper; only the abstract is free (30 November 2022).' },
+  kobrin: { href: 'https://doi.org/10.1038/s41586-025-08939-7', label: 'Kobrin, Schuster and Yao, Nature 643, E17 (2025)', what: 'the published objection: the model does not show the features of gravity that were claimed. Only the abstract was read.' },
+  reply: { href: 'https://doi.org/10.1038/s41586-025-08995-z', label: 'The authors’ reply, Nature 643, E20 (2025)', what: 'the team’s answer. Only the abstract was read.' },
+  mohideen: { href: 'https://arxiv.org/abs/physics/9805038', label: 'Mohideen and Roy (1998), arXiv abstract', what: 'the Casimir force between a metal-coated ball and a plate, measured to about 1 percent at the closest gap.' },
+  bressi: { href: 'https://arxiv.org/abs/quant-ph/0203002', label: 'Bressi and others (2002), arXiv abstract', what: 'the Casimir force between two flat plates, to about 15 percent.' },
+  squeezed1: { href: 'https://arxiv.org/abs/1806.01269', label: 'arXiv:1806.01269 (2019), abstract', what: 'a paper on negative energy density in squeezed light, and a test of a quantum inequality with published data.' },
+  squeezed2: { href: 'https://arxiv.org/abs/1005.5682', label: 'arXiv:1005.5682, abstract', what: 'says the two main ways to make negative energy density are the Casimir effect and the squeezed vacuum.' },
+  lvk: { href: 'https://arxiv.org/abs/2603.19021', label: 'LIGO–Virgo–KAGRA, Tests of the Remnants (March 2026), arXiv abstract', what: 'the collaboration’s own search for echoes. Only the abstract was read.' },
+  neural: { href: 'https://arxiv.org/abs/2609.18337', label: 'Searching for gravitational wave echo with group equivariant neural posterior estimation (2026), arXiv abstract', what: 'a neural-network search of events from the fourth observing run.' },
+  nr: { href: 'https://arxiv.org/abs/2610.13206', label: 'Binary Ellis–Bronnikov wormholes in 3+1 numerical relativity (October 2026), arXiv abstract', what: 'the first full simulations of two wormholes orbiting each other, for one model.' },
 }
 
 // Section 2's interactive: the throat's remaining size on a chosen slice T. The numbers come from the physics module.
@@ -102,6 +112,8 @@ export function WormholeFieldGuide() {
   const q = FIELD_GUIDE_FIGURES.quantumExperiment
   const casimir = casimirEnergyPerAreaJPerM2(1e-6)
   const lam = FIELD_GUIDE_FIGURES.lamoreaux1997
+  const mo = CASIMIR_FORCE_MEASUREMENTS.find((x) => x.id === 'mohideen1998')!
+  const br = CASIMIR_FORCE_MEASUREMENTS.find((x) => x.id === 'bressi2002')!
   return (
     <div style={{ marginTop: '2rem', padding: '1.5rem', border: `2px solid ${GUIDE}`, borderRadius: '8px' }}>
       <h3 style={{ margin: '0 0 0.5rem', color: GUIDE }}>The wormhole field guide</h3>
@@ -143,16 +155,24 @@ export function WormholeFieldGuide() {
         <Deeper items={[LINK.lobo, LINK.landis, LINK.visser]} />
       </Section>
 
-      <Section n={4} title="The one negative energy we have measured: the Casimir effect">
+      <Section n={4} title="The best-known negative energy we have measured: the Casimir effect">
         <p style={paragraph}>
           In 1997 S. K. Lamoreaux used a <strong>torsion pendulum</strong> (a thin wire that twists when pushed, like a very sensitive door-closer) to measure the force between two metal surfaces {lam.minGapM * 1e6} to {lam.maxGapM * 1e6} micrometres apart, in a vacuum. His
-          abstract reports agreement with theory “at the level of {lam.agreementPercent}%”. That force is the Casimir effect, and it is the only direct measurement of an energy slightly below that of empty space. (Later work questioned some details, so we say <em>reported</em>.) For
+          abstract reports agreement with theory “at the level of {lam.agreementPercent}%”. That force is the Casimir effect, and it is the best-known, most directly measured example of an energy slightly below that of empty space. (Later work questioned some details, so we say <em>reported</em>.) For
           plates a micrometre apart the energy is {sci(casimir)} joules per square metre, and Table 1 shows how far that is from what a throat needs.
         </p>
         <p style={{ ...paragraph, ...small }}>
           <em>Where the number comes from:</em> this page’s own calculation with the standard Casimir formula (shown in the Words and formulas box); the formula itself was not read in a paper.
         </p>
-        <Deeper items={[LINK.lamoreaux, LINK.physicsWorld]} />
+        <p style={paragraph}>
+          What was measured was a <em>force</em>; the energy is worked out from theory. In {mo.year} {mo.who} measured the force between a metal-coated ball and a plate at gaps from {mo.minGapUm} to {mo.maxGapUm} micrometres and found it within about{' '}
+          {mo.percent} percent at the closest gap. In {br.year} {br.who} used two flat plates (the arrangement in this page’s pictures) and reached about {br.percent} percent, over {br.minGapUm} to {br.maxGapUm} micrometres.
+        </p>
+        <p style={paragraph}>
+          <strong>A second kind of negative energy.</strong> Physicists also say that <strong>squeezed light</strong>, a special state of light that the LIGO detectors use to make their measurements more sensitive, has negative energy density in places and for short
+          moments. We found no plain official page that says so, so this is a pointer to the research papers, not something we measured.
+        </p>
+        <Deeper items={[LINK.lamoreaux, LINK.mohideen, LINK.bressi, LINK.squeezed1, LINK.squeezed2, LINK.physicsWorld]} />
       </Section>
 
       <Section n={5} title="Do the quantum rules allow it? Two papers that disagree in tone">
@@ -176,7 +196,12 @@ export function WormholeFieldGuide() {
           events and sets limits; it says it does not rule out all echoes. The other looked at one very heavy event and found a Bayes factor whose natural logarithm is {FIELD_GUIDE_FIGURES.laiLogBayesFactor}, but says the result depends on the choices of waveform and prior and
           “does not provide robust evidence”. Both support the ordinary black-hole reading.
         </p>
-        <Deeper items={[LINK.cardosoPani, LINK.wu, LINK.lai, LINK.ligo]} />
+        <p style={paragraph}>
+          The collaboration that runs the detectors, LIGO, Virgo and KAGRA, ran its own tests on the events in its fourth catalogue and reported in March 2026: “We find no evidence for post-merger echoes in the events that were analyzed.” A neural-network search of events from the same
+          run (revised 30 October 2026) also found “no significant evidence”. And in October 2026 the first full computer simulations of two wormholes orbiting each other, for one particular model, found that the throats “do not survive more than a few orbital periods”, so that the pair
+          does not spiral together. None of this rules out every kind of wormhole: each looks for one sign, in one model.
+        </p>
+        <Deeper items={[LINK.cardosoPani, LINK.wu, LINK.lai, LINK.lvk, LINK.neural, LINK.nr, LINK.ligo]} />
       </Section>
 
       <Section n={7} title="A wormhole on a quantum computer: what it was, and what it was not">
@@ -187,12 +212,11 @@ export function WormholeFieldGuide() {
           <strong>“dual to”</strong> a wormhole, which is a statement about the mathematics, not about a tunnel. The signal is very delicate: with {Math.round((q.noiseThatHidesSignalFactor - 1) * 100)} percent more noise it would have vanished.
         </p>
         <p style={paragraph}>
-          <strong>A debate.</strong> After the paper appeared, physicists Bryce Kobrin, Thomas Schuster and Norman Yao raised concerns about whether the simplified model really behaves like the original; the team answered; and a 2023 commentary by Galina Weinstein says she remains
-          “skeptical” of the answers. <em>This is one author’s report of a debate, not a settled verdict; we have not read the original objections.</em>
+          <strong>A debate.</strong> After the paper appeared, physicists Bryce Kobrin, Thomas Schuster and Norman Yao argued that the simplified model does not show the features of gravity that were claimed: “it does not thermalize and the teleportation signal does not resemble traversable wormhole behaviour”. Their objection was published in <em>Nature</em> in July 2025, together with the team’s reply: “it is meaningful to ask only about the interpretation of particular processes, here the two-sided teleportation; asking whether the Hamiltonian itself is ‘gravitational’ is not a meaningful question.” Caltech’s own press release says the experiment “has not created an actual wormhole”. <em>This is a disagreement between researchers, not a settled verdict. We read the two abstracts, not the papers; the original paper’s full text is behind a paywall.</em> A 2023 commentary by Galina Weinstein, which the guide links, is one author’s report of an earlier stage of the debate.
         </p>
-        <Deeper items={[LINK.caltech, LINK.google, LINK.weinstein]} />
+        <Deeper items={[LINK.caltech, LINK.google, LINK.jafferis, LINK.kobrin, LINK.reply, LINK.weinstein]} />
         <p style={{ ...small, marginTop: '0.25rem' }}>
-          <em>The Nature paper’s own page could not be fetched, so it is not linked.</em>
+          <em>The Nature paper’s page was fetched, but only its abstract is free, so we link its abstract page.</em>
         </p>
       </Section>
 
@@ -218,10 +242,7 @@ export function WormholeFieldGuide() {
       <section style={{ marginTop: '1.75rem', paddingTop: '1rem', borderTop: `2px solid ${GUIDE}` }}>
         <h4 style={{ margin: '0 0 0.5rem', color: GUIDE, fontSize: '1rem' }}>Where the guide’s facts come from</h4>
         <p style={{ ...small, margin: 0 }}>
-          <strong>Read for this page</strong> (abstracts or pages, not full papers unless stated): the APS abstract pages of Einstein–Rosen (1935), Fuller–Wheeler (1962) and Lamoreaux (1997); the arXiv abstracts of Ford–Roman, Maeda, Lobo, Cardoso–Pani, Weinstein, Wu and others and Lai and others;
-          NASA Glenn’s Landis abstract; the Caltech and Google Research pages on the 2022 experiment; Physics World’s 2011 piece. <strong>This page’s own</strong> (not from a source): the trampoline comparison, the torsion-pendulum comparison, the three headline questions, the pictures’
-          calculations, the slider, and all plain-language definitions. <strong>Not read:</strong> Morris and Thorne (1988) in any form; the full text of every paper above; the Nature paper; Kobrin, Schuster and Yao’s objections; Cardoso and Pani’s longer review.{' '}
-          <strong>Not found:</strong> a plain official page for the Casimir effect, negative energy or echoes. <strong>Dates:</strong> pages read 3 December 2026.
+          <strong>Read for this page</strong> (abstracts or pages, not full papers unless stated): the APS abstract pages of Einstein–Rosen (1935), Fuller–Wheeler (1962) and Lamoreaux (1997) (through a copy of the abstract text, because the APS pages are blocked); the arXiv abstracts of Ford–Roman, Cardoso–Pani, Weinstein, Wu and others, Lai and others, Mohideen and Roy, Bressi and others, the LVK remnant tests, the neural-network echo search and the numerical-relativity wormhole binaries; Lobo’s 2016 and 2007 reviews, Visser and Hochberg, Kuhfittig and Maeda in full; the abstract of Morris and Thorne (1988) through Crossref and the abstracts of the Kobrin–Schuster–Yao exchange in <em>Nature</em>; NASA Glenn’s Landis abstract; the Caltech, Fermilab and Google Research pages of 30 November 2022; NIST’s news item on the Casimir force; Physics World’s 2011 piece. <strong>This page’s own</strong> (not from a source): the trampoline comparison, the torsion-pendulum comparison, the three headline questions, the pictures’ calculations, the slider, and all plain-language definitions. <strong>Not read:</strong> Morris and Thorne (1988) beyond its abstract; Visser’s book; the Nature paper of 2022 (the full text is paywalled) and its 2025 Author Correction; Lamoreaux’s paper; Visser, Kar and Dadhich (only through Lobo’s review); the full text of the other papers above; Cardoso and Pani’s longer review. <strong>Not found:</strong> a plain official page for negative energy, the null energy condition or echoes (the Casimir effect has one: NIST, 2013). <strong>Dates:</strong> pages read 3 and 12 December 2026.
         </p>
       </section>
     </div>

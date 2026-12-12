@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
-import { CROSS_CHOICES, ECHO_SEARCHES, MASS_CHOICES, PREDICTION_THROAT_RADIUS_M, exampleSteps, resultsCheckUp } from '../physics/wormholes'
+import { CROSS_CHOICES, ECHO_SEARCHES, MASS_CHOICES, PREDICTION_THROAT_RADIUS_M, MASS_DEFINITIONS, bayesFactorFromLog, exampleSteps, resultsCheckUp, surfaceFractionPhrase } from '../physics/wormholes'
 import type { Comparison, CrossChoiceId, MassChoiceId } from '../physics/wormholes'
 import { ResultsTable } from './WideBinariesExperiment'
+
+// The plate area beside the surface of the observable universe, said as a percent below 1 and as a count at 1 or above (re-audit 2026-12-12; physics module).
+export function surfaceFractionText(fraction: number): string {
+  const phrase = surfaceFractionPhrase(fraction)
+  return phrase.kind === 'percent' ? `about ${phrase.value} percent of the surface of the observable universe` : `${phrase.value} times the surface of the observable universe`
+}
 
 // Evidence and Imagination, Experiment 1: Part 3, the results (CLAUDE.md §14, "Reading the Results" and "Predictions and the Real Results").
 // Every number is read from the physics module (CLAUDE.md §9); this file only sets it out. The tables are the real numbers and never change with the learner's guesses or settings. The wording is the
@@ -63,7 +69,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026): Open.</strong>
+        <strong>Where this stands (as of December 2026): Open.</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> what the equations say. The simplest throat closes, and an open throat needs negative energy.
@@ -71,7 +77,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
           <li>
             <strong>Open:</strong> whether any wormhole exists. No one has seen one, and the {ECHO_SEARCHES.length} searches for echoes listed in Table 3 found nothing significant.
           </li>
-          <li>The numbers come from abstracts and summaries, and from this page’s own calculation. No paper was read in full.</li>
+          <li>The numbers come from this page’s own calculation, checked against the open papers named in the list after the run. Morris and Thorne’s own paper was not read.</li>
         </ul>
       </div>
 
@@ -106,7 +112,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
           [
             `Negative mass, ${PREDICTION_THROAT_RADIUS_M} m throat${tag2}`,
             `${sci(c.massKg)} kg (${n2(c.massJupiters)} Jupiters)`,
-            `a secondary summary’s formula: ${sci(c.secondaryMassKg)} kg (${n2(c.secondaryJupiters)} Jupiters)`,
+            `the same density added up over the coordinate volume: ${sci(c.secondaryMassKg)} kg (${n2(c.secondaryJupiters)} Jupiters)`,
             `${comparisonWord(c.massVersusSecondary)}: ${n2(c.massRatio)} times.`,
           ],
           [
@@ -133,15 +139,15 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
         items={[
           {
             label: 'What it is',
-            text: 'the main numbers from this page’s calculation, each set beside a reference: the throat’s own starting size, a formula from a summary, a published figure, or the energy a throat needs. Two units appear. Tension is given in dyn/cm², an older unit of force per area, where 1 pascal (the unit used in the pictures) is 10 dyn/cm². Energy is given in joules (J), where lifting a small apple one metre takes about 1 joule.',
+            text: 'the main numbers from this page’s calculation, each set beside a reference: the throat’s own starting size, the same mass added up a second way, a published figure, or the energy a throat needs. Two units appear. Tension is given in dyn/cm², an older unit of force per area, where 1 pascal (the unit used in the pictures) is 10 dyn/cm². Energy is given in joules (J), where lifting a small apple one metre takes about 1 joule.',
           },
           {
             label: 'What it means',
             text: (
               <>
-                The simplest throat shrinks to {n2(f1)}, {n2(f2)} and {n2(f3)} of its opening size at T = {t1}, {t2} and {t3}, and is shut at T = {c.shutAtT}. A throat {PREDICTION_THROAT_RADIUS_M} m in radius needs {sci(c.massKg)} kg of negative mass, which is {n2(c.massJupiters)} Jupiters. The summary’s formula gives {n2(c.secondaryJupiters)} Jupiters,
-                so the two differ by {n2(c.massRatio)} times, but both say “about one Jupiter”. The tension at a 10 m throat is {n2(c.tension10mRatio)} times Kuhfittig’s figure, and a 3 km throat has a tension of {sci(c.tension3kmDynPerCm2)} dyn/cm², which the published statement puts at the size of the pressure at the centre of a massive neutron star. The plates hold{' '}
-                {sci(c.casimirJPerM2)} J per square metre, which is {sci(c.shortfall)} times too little. To make up the gap you would need plates covering {n2(c.fractionOfUniverseSurface)} times the surface of the observable universe, which is a rough illustration and not a design.
+                The simplest throat shrinks to {n2(f1)}, {n2(f2)} and {n2(f3)} of its opening size at T = {t1}, {t2} and {t3}, and is shut at T = {c.shutAtT}. A throat {PREDICTION_THROAT_RADIUS_M} m in radius needs {sci(c.massKg)} kg of negative mass, which is {n2(c.massJupiters)} Jupiters: that is what you get by adding up the negative energy along the throat itself (the proper volume). Adding it up in the plain
+                coordinates the equations are written in (the coordinate volume) gives {n2(c.secondaryJupiters)} Jupiters. The two differ by π ÷ 2 = {n2(c.massRatio)} times because they measure volume in two ways; neither is wrong, and both say “about one Jupiter”. Another throat shape, in Maeda’s paper, comes to {n2(MASS_DEFINITIONS.maedaJupitersForOneMetre)} Jupiters for a 1 metre throat. The tension at a 10 m throat is {n2(c.tension10mRatio)} times Kuhfittig’s figure, and a 3 km throat has a tension of {sci(c.tension3kmDynPerCm2)} dyn/cm², which the published statement puts at the size of the pressure at the centre of a massive neutron star. The plates hold{' '}
+                {sci(c.casimirJPerM2)} J per square metre, which is {sci(c.shortfall)} times too little. To make up the gap you would need plates covering {surfaceFractionText(c.fractionOfUniverseSurface)}, which is a rough illustration and not a design.
               </>
             ),
           },
@@ -151,7 +157,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
           },
           {
             label: 'How sure the numbers are',
-            text: `the mass formula is worked out on this page, and the only other formula found is from a summary, so the two differ and neither is confirmed against Morris and Thorne’s paper. The closing of the simplest throat uses a standard relation that was not checked against Fuller and Wheeler’s paper. Kuhfittig’s figure is read from a 2022 paper that repeats Morris and Thorne’s, and the Casimir energy is a standard formula for ideal plates, which real plates only approach.`,
+            text: `the mass is worked out on this page, and two ways of adding it up give ${n2(MASS_DEFINITIONS.properVolumeJupiters(PREDICTION_THROAT_RADIUS_M))} and ${n2(MASS_DEFINITIONS.coordinateVolumeJupiters(PREDICTION_THROAT_RADIUS_M))} Jupiters for a ${PREDICTION_THROAT_RADIUS_M} metre throat (Lobo’s 2007 review gives the second as a standard integral). This is the total for a throat that extends for ever; a wormhole whose negative energy is cut off close to the throat needs less (Visser, Kar and Dadhich, which we read only through Lobo’s review). Morris and Thorne’s paper itself was not read. The closing of the simplest throat uses a standard relation that was not checked against Fuller and Wheeler’s paper. Kuhfittig’s figure is read from a 2022 paper that repeats Morris and Thorne’s, and the Casimir energy is a standard formula for ideal plates, which real plates only approach.`,
           },
         ]}
       />
@@ -213,7 +219,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
             label: 'What it means',
             text: (
               <>
-                The first search found no statistically significant evidence of echoes in {ECHO_SEARCHES[0].events.length} events. The second gives a log Bayes factor of {ECHO_SEARCHES[1].logBayesFactor} for echoes in {ECHO_SEARCHES[1].events.join(', ')}. A Bayes factor above 1 favours echoes and below 1 disfavours them, and the authors say that this one is not robust evidence.
+                The first search found no statistically significant evidence of echoes in {ECHO_SEARCHES[0].events.length} events. The second gives a <strong>log Bayes factor</strong> of {ECHO_SEARCHES[1].logBayesFactor} for echoes in {ECHO_SEARCHES[1].events.join(', ')}: that is the natural logarithm of the Bayes factor, so the Bayes factor itself is about {bayesFactorFromLog(ECHO_SEARCHES[1].logBayesFactor ?? 0).toFixed(1)} (this page’s own arithmetic). A Bayes factor above 1, which is a log above 0, favours echoes and a value below 1 disfavours them. The authors say that this one is not robust evidence: it depends on the waveform and prior they chose, and it is not unusual among simulated black-hole data.
               </>
             ),
           },
@@ -238,7 +244,7 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
             conditions.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/gr-qc/9710001">Visser and Hochberg, “Geometric wormhole throats” (1997)</ExternalLink>: why the weighted energy through a throat must go negative.
+            <ExternalLink href="https://arxiv.org/abs/gr-qc/9710001">Visser and Hochberg, “Generic wormhole throats” (1997)</ExternalLink>: why the weighted energy through a throat must go negative.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2202.00051">Kuhfittig, “Accounting for exotic matter and the extreme radial tension in Morris–Thorne wormholes” (2022)</ExternalLink>: the tension at the throat, the figure used in Table 1.
@@ -252,7 +258,18 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
           </li>
           <li>
             <ExternalLink href="https://doi.org/10.1038/s41586-022-05424-3">Jafferis and others, “Traversable wormhole dynamics on a quantum processor”, Nature (2022)</ExternalLink> and{' '}
-            <ExternalLink href="https://arxiv.org/abs/2308.00697">a 2023 paper debating it</ExternalLink>: the quantum-processor “wormhole” and the debate over what it shows.
+            <ExternalLink href="https://doi.org/10.1038/s41586-025-08939-7">Kobrin, Schuster and Yao, “Experiments implementing small commuting models lack gravitational features”, <em>Nature</em> 643, E17 (23 July 2025)</ExternalLink> and{' '}
+            <ExternalLink href="https://doi.org/10.1038/s41586-025-08995-z">the authors’ reply</ExternalLink>: the published objection to the quantum-processor “wormhole”, and the team’s answer. Only the abstracts were read.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2308.00697">Weinstein, “Debating the Reliability and Robustness of the Learned Hamiltonian in the Traversable Wormhole Experiment” (2023)</ExternalLink>: one author’s commentary on the debate, not a paper by the people who had it; unreviewed.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/physics/9805038">Mohideen and Roy, “Precision Measurement of the Casimir Force from 0.1 to 0.9 microns” (1998)</ExternalLink> and{' '}
+            <ExternalLink href="https://arxiv.org/abs/quant-ph/0203002">Bressi and others (2002)</ExternalLink>: how well the Casimir force has been measured, between a ball and a plate (about 1 percent) and between two flat plates (about 15 percent).
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2603.19021">LIGO–Virgo–KAGRA, “GWTC-4.0: Tests of General Relativity III: Tests of the Remnants” (March 2026)</ExternalLink>: the collaboration’s own search for echoes. Only the abstract was read.
           </li>
           <li>
             <ExternalLink href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.128.919">Fuller and Wheeler, “Causality and Multiply Connected Space-Time”, <em>Physical Review</em> 128, 919 (1962)</ExternalLink>: the paper whose abstract says the Schwarzschild throat “pinches off in a finite time”. Only the abstract is free; the full paper needs a subscription.
@@ -262,6 +279,18 @@ export function WormholeResults({ crossGuess, massGuess }: { crossGuess: CrossCh
           </li>
           <li>
             <strong>Not linked:</strong> Morris and Thorne, <em>American Journal of Physics</em> 56, 395 (1988). The full text could not be read for this page.
+          </li>
+        </ul>
+        <p style={{ marginTop: '1rem', marginBottom: '0.5rem' }}>
+          <strong>Plainer pages, held back until now</strong> because they hint at what a tunnel would cost.
+        </p>
+        <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+          <li>
+            <ExternalLink href="https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html">NASA Cosmicopia: Are wormholes in space real, or are they only science fiction?</ExternalLink>: NASA’s short answer (a 2005 page, now in NASA’s archive): the mathematics allows
+            wormholes, nobody knows how one would be made, and there is no evidence for one. It adds that nobody knows how to make the enormous amount of negative energy one would need.
+          </li>
+          <li>
+            <ExternalLink href="https://ntrs.nasa.gov/citations/20200000366">NASA Glenn, Landis: Negative Mass in Contemporary Physics and its Application to Propulsion</ExternalLink>: a conference paper (10 November 2019) by a NASA scientist on negative mass (“exotic matter”) and whether it could be made. More technical than the other links.
           </li>
         </ul>
       </div>

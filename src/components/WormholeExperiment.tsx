@@ -35,7 +35,7 @@ const STAGE_LINES = [
   `Panel B shows the outline of a throat ${PREDICTION_THROAT_RADIUS_M} metre in radius.`,
   'Picture 2 shows the simplest wormhole at four moments, with a ray of light sent in.',
   `Picture 3 shows the negative mass that a ${PREDICTION_THROAT_RADIUS_M} metre throat needs, and the tension at the throat.`,
-  'Astronomers have searched gravitational-wave data for echoes that a wormhole might leave. As of October 2026 none has been found. The searches are listed with the results.',
+  'Astronomers have searched gravitational-wave data for echoes that a wormhole might leave. As of December 2026 none has been found. The searches are listed with the results.',
 ]
 const radiusLabel = (m: number) => (m < 1 ? `${m * 1000} millimetre` : m >= 1000 ? `${m / 1000} kilometre${m === 1000 ? '' : 's'}` : `${m} metre`)
 // Rounded to 6 figures so that 1e-7 × 1e6 reads 0.1, not 0.09999999999999999.
@@ -114,10 +114,16 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
       <h2>Experiment 1 — Can a Wormhole Exist? (What Would It Take to Hold One Open?)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>Status as of October 2026: Open. “Open” means that nobody knows whether any wormhole exists. The mathematics allows them on paper, and no one has seen one.</strong>
+          <strong>Status as of December 2026: Open. “Open” means that nobody knows whether any wormhole exists. The mathematics allows them on paper, and no one has seen one.</strong>
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <p style={paragraph}>
+            <strong>A wormhole in a computer?</strong> On 30 November 2022 Google, Caltech and Fermilab each announced that a team of physicists had made something that behaves like a traversable wormhole on a quantum computer. Caltech’s
+            headline said they had observed “wormhole dynamics”. Caltech’s own press release then said plainly that the experiment “has not created an actual wormhole”. So what would it take to make a real one: a tunnel through space that something could
+            cross? This page asks two plain questions about the simplest tunnel in the mathematics. Will it stay open? And what would it take to hold one open? Make your guesses first, then watch.
+          </p>
+
           <p style={paragraph}>
             <strong>The question.</strong> Films often show a wormhole as a tunnel that joins two faraway places, so that a ship can cross the galaxy in minutes. Could such a tunnel really exist? Einstein’s theory of gravity, general relativity, allows
             tunnel-like shapes in its equations. This experiment asks two plain questions about the simplest ones: will the tunnel stay open, and what would it take to hold one open? It does not say that wormholes exist, and it does not say that they cannot.
@@ -168,7 +174,7 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
 
           <p style={paragraph}>
             <strong>Where the idea comes from.</strong> The first tunnel-like shape was found in 1935 by Albert Einstein and Nathan Rosen, who were trying to model a particle, not a tunnel. In 1962 Robert Fuller and John Wheeler studied whether such a shape
-            could be crossed. In 1988 Michael Morris and Kip Thorne worked out tunnels that a traveller could in principle pass through, and wrote it up, in their paper’s own words, as “a tool for teaching general relativity”.
+            could be crossed. In 1988 Michael Morris and Kip Thorne worked out tunnels that a traveller could in principle pass through, and wrote it up with the subtitle “a tool for teaching general relativity”.
           </p>
 
           <p style={paragraph}>
@@ -191,14 +197,10 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the numbers are listed after the run, because they give the answers to the
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. The sources were last checked on 12 December 2026. The papers behind the numbers are listed after the run, because they give the answers to the
             predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
-            <li>
-              <ExternalLink href="https://science.gsfc.nasa.gov/attic/cosmicopia.gsfc.nasa.gov/qa_sp_sl.html">NASA Cosmicopia: Are wormholes in space real, or are they only science fiction?</ExternalLink>: NASA’s short answer: the mathematics of general
-              relativity allows wormholes, and there is no evidence that any exists. It is a 2005 page, now kept in NASA’s archive.
-            </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/universe/black-holes/">NASA Science: Black Holes</ExternalLink>: a plain account of what black holes are, including that they are not shortcuts to other places.
             </li>
@@ -209,11 +211,14 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
               <ExternalLink href="https://www.ligo.caltech.edu/page/what-are-gw">LIGO Lab: What are gravitational waves?</ExternalLink>: a plain account of what gravitational waves are, for the idea of an “echo”.
             </li>
             <li>
-              <ExternalLink href="https://ntrs.nasa.gov/citations/20200000366">NASA Glenn, Landis: Negative Mass in Contemporary Physics and its Application to Propulsion</ExternalLink>: a NASA scientist’s technical review of negative mass (“exotic matter”) and whether it could be made. More technical than the other links.
+              <ExternalLink href="https://www.nist.gov/news-events/news/2013/10/reins-casimir-engineered-nanostructures-could-offer-way-control-quantum">
+                NIST: The Reins of Casimir: Engineered Nanostructures Could Offer Way to Control Quantum Effect… Once a Mystery Is Solved
+              </ExternalLink>
+              : a plain news item on the Casimir force: even empty space is full of quantum energy, and two surfaces placed very close together feel a pressure from it. It is about a 2013 experiment with grooved surfaces. (NIST news, 22 October 2013.)
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain NASA or ESA page was found for negative energy, exotic matter, the Casimir effect or gravitational-wave echoes (as of 3 December 2026), so this page explains them in its own words. The NASA Glenn link above is a technical abstract.
+            No plain NASA or ESA page was found for negative energy, exotic matter, the null energy condition or gravitational-wave echoes (as of 12 December 2026), so this page explains them in its own words. The NIST page covers the Casimir effect without calling it negative energy.
           </p>
         </div>
 
@@ -305,8 +310,7 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
                   <strong>The throat radius.</strong> How wide the narrowest part of the tunnel is.
                 </li>
                 <li>
-                  <strong>The gap between two metal plates.</strong> Two metal plates held very close together in a vacuum have a tiny amount of negative energy between them (the Casimir effect, explained in the introduction). It is the only negative energy anyone has
-                  measured, so it shows how far we are from what a tunnel would need.
+                  <strong>The gap between two metal plates.</strong> Two metal plates held very close together in a vacuum have a tiny amount of negative energy between them (the Casimir effect, explained in the introduction). It is the best-known, most directly measured example of an energy below that of empty space, so it shows how far we are from what a tunnel would need.
                 </li>
               </ol>
               <p style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>One drawing then shows, for your choices:</p>

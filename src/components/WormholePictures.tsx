@@ -449,7 +449,7 @@ export function pictureThreeCaption(): ReactNode {
       ]}
       whereFrom={
         <>
-          <strong>Measured:</strong> nothing about a wormhole. <strong>Calculated here:</strong> the mass and the tension for the simplest throat. The mass formula is derived here, and a secondary source’s formula gives {n2(pic.secondaryJupiters)} Jupiters, which
+          <strong>Measured:</strong> nothing about a wormhole. <strong>Calculated here:</strong> the mass and the tension for the simplest throat. The mass is worked out here by adding the density up along the throat itself; adding it up a second way (over the coordinate volume) gives {n2(pic.secondaryJupiters)} Jupiters, which
           is the same order. The {marks[1].radiusM / 1000} km comparison is the published statement of Kuhfittig 2022, repeating Morris and Thorne. <strong>Imagined for the question:</strong> the {pic.throatRadiusM} m wormhole.
         </>
       }
@@ -575,7 +575,7 @@ export function trialCaption(trial: TrialPicture): ReactNode {
         {
           look: 'the two marks on the bottom ruler, and the dashed line between them.',
           means: `they are ${sci(trial.shortfall)} times apart. Changing the plate gap moves only the cyan mark, and changing the throat radius moves only the pink one.`,
-          matters: 'the only negative energy we know how to make is a tiny fraction of what a tunnel would need, however the plates are set.',
+          matters: 'the best-known negative energy we can measure is a tiny fraction of what a tunnel would need, however the plates are set.',
         },
         ...(trial.isPublishedNeutronStarMatch
           ? [

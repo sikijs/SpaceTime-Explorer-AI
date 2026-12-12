@@ -344,8 +344,8 @@ function wormholeSummary(): string {
   return (
     `Can a wormhole exist? A wormhole is a tunnel through spacetime that the equations of general relativity allow. It is mathematics: no one has seen one. The simplest one, the Einstein–Rosen bridge, is not a shortcut. ` +
     `Its throat shrinks to ${n2(f1)}, ${n2(f2)} and ${n2(f3)} of its opening size at T = ${t1}, ${t2} and ${t3}, and it is shut at T = ${c.shutAtT}, before a ray of light from one side can cross. ` +
-    `A tunnel that stays open needs matter with negative energy, so that its walls flare outward. For a throat 1 metre in radius that is about ${sci(c.massKg)} kg of negative mass, ${n2(c.massJupiters)} Jupiters (a second formula gives ${n2(c.secondaryJupiters)}), and a throat twice as wide needs ${n2(t.massRatio)} times as much. ` +
-    `The only negative energy measured, the Casimir effect between plates ${c.casimirGapM * 1e6} µm apart, is ${sci(c.casimirJPerM2)} J per square metre, which is ${sci(c.shortfall)} times too small. ` +
+    `A tunnel that stays open needs matter with negative energy, so that its walls flare outward. For a throat 1 metre in radius that is about ${sci(c.massKg)} kg of negative mass, ${n2(c.massJupiters)} Jupiters (adding it up a second way gives ${n2(c.secondaryJupiters)}), and a throat twice as wide needs ${n2(t.massRatio)} times as much. ` +
+    `The best-known negative energy we can measure, the Casimir effect between plates ${c.casimirGapM * 1e6} µm apart, is ${sci(c.casimirJPerM2)} J per square metre, which is ${sci(c.shortfall)} times too small. ` +
     `${whEchoSearches.length === 2 ? 'Two' : String(whEchoSearches.length)} searches of gravitational-wave data for echoes found nothing significant. ` +
     `What the equations say is settled. Whether any wormhole exists is open: this page says neither that they exist nor that they cannot. ` +
     `The numbers come from abstracts and summaries, with no paper read in full, and the mass formula and the throat's shape were not checked against Morris and Thorne's paper.`

@@ -1,4 +1,4 @@
-import { exampleSteps, resultsCheckUp } from '../physics/wormholes'
+import { MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M, exampleSteps, resultsCheckUp } from '../physics/wormholes'
 
 // Evidence and Imagination, Experiment 1, audit (Gravity 7 pass), Stage 2: the "Words and formulas" box
 // (wording in docs/audit/evidence-and-imagination/01-draft-wording.md, Stage 2 section 1, approved by the owner on 2026-12-03, "all defaults").
@@ -25,9 +25,9 @@ export function wormholeReferenceEntries(afterRun: boolean): { term: string; mea
     { term: 'Tension', meaning: 'a stretching pull, like the pull along a taut rope. Here it is measured as force per square metre.' },
     { term: 'Pascal (Pa) and dyn/cm²', meaning: 'a pascal is one newton of force on one square metre. The air around you presses with about 100,000 Pa. A dyn/cm² is an older unit: 1 dyn/cm² = 0.1 Pa.' },
     { term: 'Joule (J)', meaning: 'a unit of energy. Lifting an apple (about 100 grams) one metre takes about 1 joule.' },
-    { term: 'Casimir effect', meaning: 'two uncharged metal plates held very close together in a vacuum are pushed together by a tiny force. The energy in the gap is slightly below that of empty space, which is a very small amount of negative energy. It has been measured.' },
+    { term: 'Casimir effect', meaning: 'two uncharged metal plates held very close together in a vacuum are pushed together by a tiny force. The energy in the gap is slightly below that of empty space, which is a very small amount of negative energy. Its force has been measured.' },
     { term: 'Echo (gravitational-wave echo)', meaning: 'a faint repeat of a signal, a little later, in gravitational-wave data. Some ideas say a wormhole, unlike a black hole, would leave one. Gravitational waves are ripples in spacetime from violent events such as two black holes merging (see the LIGO link).' },
-    { term: 'Bayes factor', meaning: 'a number that says how much better one explanation fits the data than another. A value near 1 means the data cannot tell them apart. Table 3 uses it.' },
+    { term: 'Bayes factor', meaning: 'a number that says how much better one explanation fits the data than another. A value near 1 means the data cannot tell them apart. Some papers give its natural logarithm, written ln B or the log Bayes factor: a log of 0 means the data cannot tell them apart. Table 3 uses the log.' },
     { term: 'Log scale (the rulers of masses)', meaning: 'each step along the ruler multiplies the number by the same amount, here a million, so a car and the Sun fit on one ruler.' },
     { term: 'Qubit', meaning: 'the basic memory unit of a quantum computer. The tutor uses the word when it describes the 2022 experiment.' },
     { term: 'Jupiter mass', meaning: 'the mass of Jupiter, about 1.9 × 10²⁷ kg, used here as a yardstick.' },
@@ -45,7 +45,7 @@ export function wormholeReferenceEntries(afterRun: boolean): { term: string; mea
     },
     {
       term: 'Formula 2: the tension at the throat',
-      meaning: `τ = c⁴ ÷ (8π G b₀²). For ${s.radiusM} m: ${sci(s.tensionPa)} Pa. For 3 km: ${sci(c.tension3kmPa)} Pa (${sci(c.tension3kmDynPerCm2)} dyn/cm²), the same size as the pressure at the centre of a massive neutron star.`,
+      meaning: `τ = c⁴ ÷ (8π G b₀²). For ${s.radiusM} m: ${sci(s.tensionPa)} Pa. For 3 km: ${sci(c.tension3kmPa)} Pa (${sci(c.tension3kmDynPerCm2)} dyn/cm²), the same size as the pressure at the centre of a massive neutron star. (Morris and Thorne’s own anchor is the pressure at the centre of the most massive neutron stars, for a throat ${MORRIS_THORNE_ANCHOR_CIRCUMFERENCE_M / 1000} kilometres round.)`,
     },
     {
       term: 'Formula 3: the Casimir energy',
