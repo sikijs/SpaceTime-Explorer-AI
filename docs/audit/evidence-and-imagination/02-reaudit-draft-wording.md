@@ -1,0 +1,94 @@
+# Draft wording: Evidence and Imagination Experiment 2 (Can You Travel Back in Time?), re-audit
+Date: 2026-12-12 | Status: **DRAFT for the owner's line-by-line approval (CLAUDE.md §28.1). Nothing here is built. The specification, `DEVELOPMENT-STATE.md` and the tracker are not changed.** Written from the approved gap report (`02-reaudit-gap-report.md`) and source re-check (`02-reaudit-source-recheck.md`), both "all defaults". Every figure is quoted from a source named beside it, computed by the physics module (§9), or marked as this page's own.
+
+## Read this first
+1. **The approved physics, predictions, pictures' numbers, three tables, the opening "strange fact" hook and all tutor points stay**, except where named below.
+2. **Corrections** (section 1): the closed-path rule is now credited to Visser instead of "the page's own working"; the sign convention to Lobo; the Kim–Thorne caution replaced by what each paper says; Hafele and Keating's numbers credited to the US Navy article alone; the one-sided aircraft row; the Stanford Encyclopedia described accurately; "a jammed pistol" labelled as the page's own example; "as yet unclear" with its true subject; four dates; two stale addresses; two stale "what was read" lines.
+3. **Moves** NASA Cosmicopia to after the run (it hints at Prediction 2), as in Experiment 1.
+4. **Adds** (sections 2 to 4): two plain pages before the run (UCLA light cones; NASA nanosecond), a "held back until now" list after the run with Cosmicopia and a twin-paradox page, Visser's and Lobo's passages and Kim and Thorne's abstract in the papers list, a sentence on the 2026 papers, and a small tested addition to the module for the Hafele–Keating figures.
+5. **Not added** (Decision 1, default): Gödel's rotation limit.
+
+## 1. Corrections to wording already built
+### 1.1 The closed-path rule is Visser's (tutor points 3 and 9, guide section 1)
+- **Tutor point 3** (`TimeTravelTutor.tsx:133`), add at the end:
+> This is the rule physicists give for a wormhole time machine. Visser wrote in 1993 that "a time machine forms once the physical distance between the wormhole mouths ℓ is less than the time-shift T" (arXiv:hep-th/9202090, section II.C). In this page's numbers the distance is the {1 light-year} and the time-shift is the gap between the clocks.
+- **Tutor point 9** (`:162`): replace "it gives no formula for how long the trip must be, and it does not give the rule that the gap must beat the light-travel time." with "it gives no formula for how long the trip must be, and it does not state the rule that the gap must beat the light-travel time. That rule is in Visser's 1993 paper (point 3), which also says that one can keep the time-shift growing while keeping the mouths a fixed distance apart, as this page does."
+- **Guide section 1** (`:104`): replace "that rule is this page's own working." with "that rule is stated by Visser (1993)."
+- **Tutor point 2**, add at the end: "The same set-up is described in Lobo's 2007 review: mouth A stays at rest, mouth B goes out and returns, and a traveller who enters the moved mouth leaves the other at an earlier time by the difference between the two clocks (arXiv:0710.4474, section IV)."
+- **Tutor point 5**, extend the flag: "(This is this page's own reading of the model. … The Stanford Encyclopedia's entry on time machines says, in general, that such machines 'do not have the magical ability to transport the would-be time traveler to the past of the events that constitute the operation of the time machine'; that is not about this exact model.)"
+- **Constant speed.** Tutor point 1 or the assumptions line says: "The gap is worked out for a trip at one steady speed. Visser's formula adds up the clock difference over the whole trip, so a real trip with turning round would need that sum; this page does not compute it." (Visser Eq. 2.4, T = ∫(γ − 1)dt; the sign and form are consistent with this page's formula, which is our algebra.)
+
+### 1.2 Kim and Thorne, Hawking and Visser (guide section 4)
+Replace the bullets and the closing paragraph with:
+> • **Hawking (1992).** The abstract says: "It seems the back reaction would prevent closed timelike curves from appearing. These results strongly support the chronology protection conjecture."
+> • **Kim and Thorne (1991).** They found the energy build-up "extremely weak" and **conjectured the opposite**: that quantum gravity cuts it off and "spacetime… develops closed timelike curves without difficulty". Their abstract sets the two conjectures side by side and does not settle them.
+> • **Visser (1993; posted 1992).** In the model problems he studies, the build-up of energy becomes large before quantum gravity would matter, "thus supporting Hawking's conjecture"; he says his estimate is "radically different from that of Kim and Thorne".
+> • **Luminet's survey (2021).** Such mechanisms "remain presently unknown, even when quantum fluctuations near horizons are taken into account."
+> • **Two recent papers (2024, 2025).** In the two particular black-hole models they study, chronology stays protected, by different means: one says the conjecture is "proven" in its black-hole spacetime, the other that the region with closed curves is hidden behind a new singularity. Neither had a journal reference on arXiv when we looked; the second says "Accepted in PLB".
+> • **The Stanford Encyclopedia (2023).** "There are several partial results that do not fully settle the question."
+> **In short:** argued for, supported in some models, contested by Kim and Thorne's conjecture, unproved in general. **October to December 2026.** Papers from this period still treat the question model by model: one proves that a whole class of spacetimes cannot contain a closed timelike curve (arXiv:2610.33706), and another finds a collapse model in which a short-lived region of closed curves disappears (arXiv:2612.10509). Neither settles the general question. (Abstracts read.)
+Sources: INSPIRE abstracts of Hawking, Kim and Thorne (raw); Visser's abstract and section VI (raw); Luminet's abstract; the arXiv histories (raw). The Kim–Thorne link added to the "Go deeper" list: "Kim and Thorne (1991), journal record" (doi.org/10.1103/PhysRevD.43.3929; only the abstract was read, through INSPIRE).
+
+### 1.3 Hafele and Keating (table, Table 3)
+- **Real-clocks table, "Source" cell for airliners:** "US Navy / USNO 50th-anniversary article" becomes "US Navy / USNO 50th-anniversary article (the numbers); NIST (says the results agreed with the predictions within the margin of error)".
+- **Table 3, first row** (`timeTravel.ts:329`, text from the module): replace "A clock flown round the world on an aircraft came back slightly behind a clock left on the ground." with "Clocks flown round the world on aircraft in 1971 came back changed: the eastward clocks lost {59} billionths of a second and the westward clocks gained {273}, as predicted within the uncertainties (US Navy article)." The GPS sentence stays.
+- **"Not linked: Hafele and Keating…"** (`TimeTravelResults.tsx:243`): "come from the US Navy's article and NIST" becomes "come from the US Navy's article".
+
+### 1.4 The Stanford Encyclopedia: what was read
+All four statements become one accurate statement, because the re-check read the entry's wormhole, toy-model and conclusion passages in raw text on 12 December and verified every quotation the page uses:
+- **Link text** (`TimeTravelExperiment.tsx:242`): "It is not a plain-language page, and we read its last section only in summary." becomes "It is not a plain-language page. About three quarters of it was read word for word on 3 December and its conclusions and the passages we quote on 12 December."
+- **Intro block** (`TimeTravelIntroBlocks.tsx:54`): "We read most of the entry word for word; its closing section was read only in summary and is not used here." becomes "We read most of the entry word for word, and checked each statement quoted on this page against its text on 12 December."
+- **Intro block** (`:83`): "…the entry's closing section, which sums up what is left of the paradox, was read only in summary and is not used." becomes "…the entry's conclusions, which sum up what is left of the paradox, were read word for word on 12 December and are quoted below."
+- **Guide source note** (`TimeTravelFieldGuide.tsx:200`): "Read word for word: the Stanford Encyclopedia of Philosophy entry (3 December 2026)" becomes "Read word for word (most of it on 3 December, and every statement we quote again on 12 December): the Stanford Encyclopedia of Philosophy entry".
+Verified verbatim (read by me, raw): "kill your grandfather, thereby preventing your own existence"; "largely reversed this consensus"; "does not follow that time travel is physically possible"; "The only serious proof of the possibility of time travel would be a demonstration of its actuality"; "several partial results that do not fully settle the question".
+
+### 1.5 The grandfather paradox (intro block and tutor point 10)
+- **Intro, "What physicists say about it"** (`TimeTravelIntroBlocks.tsx:75`): replace "something always makes the attempt fail: a jammed pistol, a second event nobody planned." with "some circumstance will have to occur that makes the attempt fail (the Encyclopedia's wording). A jammed pistol would be one; that example is ours." Keep "largely reversed" and "many different ways" (both verified: "the story can be consistently completed in many different ways").
+- **Tutor point 10** (`:165`): replace "In some model worlds the equations give a consistent story: something always stops you. Whether realistic models are like that is "as yet unclear"." with "In some model worlds the equations give a consistent story, in which some circumstance always makes the attempt fail. How far realistic models over-constrain or under-constrain the story is, in its words, "as yet unclear"."
+
+### 1.6 Real forward-time pages (no change in numbers)
+All numbers are confirmed. **Stale or inaccurate text only:** Results line 67 ("read by a helper and not by the author in full detail. NASA's Space Place page was read. No paper was read in full") becomes: "The real measurements in the introduction come from the pages linked there (ESA, NIST, the US Navy and NASA), all read in full on 12 December 2026. No paper was read in full, but the passages the guide names (Visser's closed-path statement and Lobo's section on time machines) were read in the text." The comment in `timeTravel.ts:327` ("Only NASA's Space Place page was read") is updated the same way. The Linda Hall blurb (guide) "with Sagan's letter" becomes "describing Sagan's letter".
+
+### 1.7 Dates and addresses
+- **"As of October 2026" becomes "as of December 2026"** in: `TimeTravelExperiment.tsx:35` (the opening block's sentence), `:114` (status line), `:206` ("The sources were last checked on 12 December 2026."), and `TimeTravelResults.tsx:59`. The note under the links, "(Searched on 3 December 2026.)", becomes "(Searched on 3 and 12 December 2026.)".
+- **ESA's address:** `esa.int/ESA_Multimedia/Images/2019/02/Timing_is_everything` becomes `esa.int/media/timing-is-everything` (it redirected; the new address answered HTTP 200).
+- **NASA's media guidelines:** `nasa.gov/multimedia/guidelines/index.html` becomes `nasa.gov/nasa-brand-center/images-and-media/`.
+- **The GPS picture's alt text and caption** keep "teal" (the rings in the file are teal), with "NASA's own caption calls the US colour cyan" added to the caption's credit line.
+
+## 2. NASA Cosmicopia moves after the run; plain pages added
+- **Before the run:** remove NASA Cosmicopia (it says general relativity "does seem to allow some paths through space-time that may indicate a possibility for time travel", which hints at Prediction 2). **Keep NASA Space Place** (Decision 2, default: its subject is forward time).
+- **Add before the run** (both read raw; neither says a path back is possible or impossible):
+> **UCLA Astronomy, Ned Wright: "Space-Time Diagrams"** — a short plain page on spacetime diagrams: "The set of all light speed world lines going through an event defines the light cones of that event: the past light cone and the future light cone." (A university page; no date shown; written for cosmology.)
+> **NASA: "What Is an Atomic Clock?"** — how very accurate clocks work and why timing matters for navigation. It defines the nanosecond ("one billionth of a second") and the millisecond ("one thousandth of a second"); it does not define the microsecond. (NASA Technology Demonstration Missions page; date not shown.)
+- **The note under the list** (`TimeTravelExperiment.tsx:252`) becomes: "We found no plain NASA or ESA page that explains closed timelike curves, a wormhole used as a time machine, or chronology protection (searched on 3 and 12 December 2026), so this page explains those in its own words. UCLA's page covers light cones and spacetime diagrams. We also found no plain official page that defines a microsecond (NASA's defines the nanosecond), so the box below defines both."
+- **After the run, a short second list, "Plainer pages, held back until now, because they hint at the answers":**
+> **NASA Cosmicopia: "Wormholes, Time Travel, and Faster-Than-Speed-of-Light Theories"** — NASA's short answers (a 2005 page, now in NASA's archive, signed Dr. Eric Christian): wormholes "are allowed to exist in the math of 'General Relativity'", nobody knows how they would be created, general relativity "does seem to allow some paths through space-time that may indicate a possibility for time travel, but these are way beyond our ability to test", and "at the moment, there is certainly no known way for time travel". It also says "a wormhole is not really a means of going back in time, it's a shortcut".
+> **Virginia Tech Physics, "Twin Paradox"** — a physicist's worked answer to the twin paradox, with 1 light-year at 0.8 c: both twins agree that the travelling twin has aged less. (A 1997 university page; it gives the forward-time answer, so it waits until after the run.)
+
+## 3. The papers list after the run
+Changes: the Visser entry becomes "**Visser, "From wormhole to time machine: comments on Hawking's chronology protection conjecture", *Physical Review D* 47, 554 (1993)** (arXiv 1992): the paper whose section II states that a time machine forms once the distance between the mouths is less than the time-shift, and a reply to Hawking that supports him." New entries:
+> **Lobo, "Exotic solutions in General Relativity: Traversable wormholes and 'warp drive' spacetimes" (2007)** (arXiv:0710.4474): its section IV describes how a wormhole is turned into a time machine by moving one mouth, and which way the traveller goes. Read in part.
+> **Kim and Thorne, "Do vacuum fluctuations prevent the creation of closed timelike curves?", *Physical Review D* 43, 3929 (1991)**: they conjecture that closed curves form without difficulty, against Hawking's conjecture. Only the abstract was read.
+The "Only the abstracts … were read" sentence under the heading becomes "Only the abstracts … were read, except Visser's closed-path statement and Lobo's section IV, read in the text."
+
+## 4. Physics module (tests first, §9, §10)
+- **`HAFELE_KEATING`** (in `timeTravel.ts`; source: US Navy / USNO article, 15 October 2021, citing *Science* 177, 14 July 1972): `{ eastward: { predictedNs: -40, predictedPlusMinus: 23, measuredNs: -59, measuredPlusMinus: 10 }, westward: { predictedNs: 275, predictedPlusMinus: 21, measuredNs: 273, measuredPlusMinus: 7 } }`. The table's text and Table 3's first row read their numbers from it.
+- **Tests:** (1) each measured value lies within one combined standard error of its prediction (eastward: 19 against √(10² + 23²) = 25.1; westward: 2 against √(7² + 21²) = 22.1); (2) the eastward clocks lose and the westward gain; (3) Visser's form agrees with the page's formula: the integral of (γ − 1) over the moving mouth's own clock, computed numerically, equals `clockOffsetYears` at constant speed for each of the five speeds and the preset trip; (4) Visser's test agrees with `closedPathExists`: for the 20 cases, the sign of (offset − separation) decides, and the boundary case (equal) is not closed; (5) the module's `TESTED` first row contains both numbers. Deliberate breaks for each.
+
+## 5. Specification and records (drafted for approval; nothing edited yet, §28.2)
+- **Sources table:** Visser (1993) read raw (section II.C; Eq. 2.4 and 2.6); Visser, gr-qc/9702043 (the Roman ring); Lobo 2007 (section IV); the Stanford Encyclopedia ("Time Travel and Modern Physics" and "Time Machines") read raw; Hawking, Kim and Thorne abstracts (INSPIRE); the arXiv histories of the 2024, 2025 and 2026 papers; Su and Chu (arXiv:0902.4575) and Saadeh and others (arXiv:1605.07178), recorded as **found and not used**; the 1988 paper's CaltechAUTHORS record (abstract; PDF marked "Open", not downloaded).
+- **Open items:** (a) closed-path condition: **closed** (Visser); (b) sign bookkeeping: **closed** (Lobo section IV); (c) the turn-around: **open** (Visser's integral includes it; the page does not compute it); (d) the time-zone comparison and "the earliest moment" remain the page's own; the latter is supported in general terms by the SEP "Time Machines" entry; (e) rotation limits: found, not used; (f) plain pages: UCLA, NASA (nanosecond) found; closed timelike curves, chronology protection and the microsecond still none (§29 rule 3(c)); Kim and Thorne's verdict: **closed** (the abstracts say what each concludes).
+- **Facts that may change:** the 2026 papers; Park and Maeda's journal status.
+- **`DEVELOPMENT-STATE.md` and `docs/audit/PROGRESS.md`:** a re-audit entry with the commits; `App.tsx`: the chapter summary re-read, no change drafted; the group blurb waits for the end of Step 7.
+
+## 6. Questions for the owner (the defaults are the first option; "all defaults" takes them)
+- **A.** The Visser sentence in tutor point 3 with the short quotation (default), or paraphrased without quoting.
+- **B.** The Kim–Thorne bullet in the guide (default: yes).
+- **C.** The sentence on October to December 2026 papers, naming two (default: yes).
+- **D.** The Virginia Tech twin-paradox page after the run (default: yes; old, 1997).
+- **E.** The `HAFELE_KEATING` constants in the module (default: yes).
+
+## 7. What was and was not checked
+- **Checked:** every quotation above against the re-check; the existing text at each place named (read in this step); the GPS picture (viewed: its rings are teal); the Stanford Encyclopedia quotations (raw, by me).
+- **Not checked:** how the new text reads on screen; the field guide in a browser; narrow widths; the chapter summary's rendered text.
+- **Not read** (as in the re-check): the 1988 paper's body (not re-read), Gödel's paper, the journal pages for the 2024 to 2026 papers.
