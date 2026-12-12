@@ -32,7 +32,7 @@ describe('the energy page renders', () => {
     expect(html).toContain('Want to know more?')
     expect(html).not.toContain('YOUR GUESS:') // the drawn mark's text; the introduction names the box in words
     expect(html).not.toContain('Change prediction')
-    expect(html).not.toContain('Start over') // shown only once a prediction is locked by pressing Run
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/) // always visible, greyed out until there is something to clear
     expect(html).not.toContain('Formula: orbital energy left')
     expect(html).not.toContain('NaN')
   })
@@ -142,5 +142,12 @@ describe('Gravitational Waves 3: the added introduction and tutor points', () =>
     expect(l.match(/<a /g)?.length).toBe(2)
     expect(l.match(/target="_blank"/g)?.length).toBe(2)
     expect(l).toContain('Nobel Prize’s own page could not be read')
+  })
+})
+
+describe('Gravitational Waves 3: no lock note before the first Run', () => {
+  it('says nothing about a locked prediction on the first screen', () => {
+    const page = renderToStaticMarkup(createElement(GravitationalWaveEnergyExperiment, {}))
+    expect(page).not.toContain('Your prediction is locked')
   })
 })

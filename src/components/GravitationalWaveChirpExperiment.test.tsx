@@ -70,3 +70,16 @@ describe('Gravitational Waves 2: the tutor\'s new points', () => {
     expect(l.match(/target="_blank"/g)?.length).toBe(6)
   })
 })
+
+describe('Gravitational Waves 2: Start over on the first screen', () => {
+  const page = html(createElement(GravitationalWaveChirpExperiment))
+
+  it('shows a Start over button from the start, greyed out because there is nothing to clear', () => {
+    expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
+  })
+
+  it('has no "Change prediction" button and no lock note before the first Run', () => {
+    expect(page).not.toContain('Change prediction')
+    expect(page).not.toContain('Your prediction is locked')
+  })
+})

@@ -772,17 +772,16 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
         >
           {part1Running ? 'Running...' : part1Done ? 'Run again' : 'Run'}
         </button>
-        {hasSubmitted && (
-          <button
-            type="button"
-            className="toggle-button"
-            onClick={handleStartOver}
-            disabled={part1Running || part2Running}
-            style={{ marginLeft: '0.75rem' }}
-          >
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={handleStartOver}
+          disabled={part1Running || part2Running || (!hasSubmitted && directionPrediction === null && afterPrediction === null)}
+          style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+        >
+          Start over
+        </button>
         {!hasAllPredictions && (
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Answer both predictions above to press Run.</p>
         )}

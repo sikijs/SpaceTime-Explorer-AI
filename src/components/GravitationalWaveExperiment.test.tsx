@@ -248,3 +248,16 @@ describe('Gravitational Waves 1: the field guide (2026-11-28)', () => {
     }
   })
 })
+
+describe('Gravitational Waves 1: Start over on the first screen', () => {
+  const page = render(GravitationalWaveExperiment)
+
+  it('shows a Start over button from the start, greyed out because there is nothing to clear', () => {
+    expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
+  })
+
+  it('has no "Change prediction" button and no lock note before the first Run', () => {
+    expect(page).not.toContain('Change prediction')
+    expect(page).not.toContain('Your prediction is locked')
+  })
+})

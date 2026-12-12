@@ -870,17 +870,16 @@ export function GravitationalWaveEnergyExperiment({ onComplete, onTutorComplete 
         >
           {part1Running ? 'Running...' : part1Done ? 'Run again' : 'Run'}
         </button>
-        {locked && (
-          <button
-            type="button"
-            onClick={handleStartOver}
-            disabled={part1Running || part2Running}
-            className="secondary-button"
-            style={{ marginLeft: '0.75rem', padding: '0.5rem 1.25rem', fontSize: '0.875rem', cursor: 'pointer', backgroundColor: 'rgba(124, 58, 237, 0.22)' }}
-          >
-            Start over
-          </button>
-        )}
+        {/* Always visible; greyed out until there is something to clear (a chosen guess or a run) and while a run is playing. */}
+        <button
+          type="button"
+          onClick={handleStartOver}
+          disabled={part1Running || part2Running || (!locked && !hasPrediction)}
+          className="secondary-button"
+          style={{ marginLeft: '0.75rem', padding: '0.5rem 1.25rem', fontSize: '0.875rem', cursor: 'pointer', backgroundColor: 'rgba(124, 58, 237, 0.22)' }}
+        >
+          Start over
+        </button>
         {!hasPrediction && <p style={smallNote}>Answer the prediction above to press Run.</p>}
 
         <Block>

@@ -281,6 +281,14 @@ textarea {
   background: rgba(124, 58, 237, 0.06);
 }
 
+/* A disabled secondary button (for example "Start over" before there is anything to clear) must look greyed out. !important because some
+   pages set a background and a cursor inline. */
+.secondary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+  transform: none;
+}
+
 .event-dot {
   background: var(--gradient-primary);
   box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
