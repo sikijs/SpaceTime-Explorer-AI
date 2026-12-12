@@ -80,7 +80,7 @@ export function smallestSeedSolar(finalSolar: number, years: number, efficiency:
   return finalSolar / Math.exp(years / growthTimeYears(efficiency))
 }
 
-// ---- The real object: CAPERS-LRD-z9 (arXiv:2505.04609; abstract through summaries, 2026-10-27) ----
+// ---- The real object: CAPERS-LRD-z9 (arXiv:2505.04609; read in full 2026-12-12) ----
 export const CAPERS_LRD_Z9 = {
   name: 'CAPERS-LRD-z9',
   redshift: 9.288,
@@ -93,7 +93,7 @@ export const CAPERS_LRD_Z9 = {
 // ---- The second published object: J1504+6252, "Dun Aonghasa" (Addendum of 2026-11-24) ----
 // ESA, "Euclid breaks own quasar record by 40 million years" (24 Nov 2026, read 2026-11-24): the most distant QUASAR found so far (CAPERS-LRD-z9
 // is farther), redshift 8.13, "just 630 million years after the Big Bang", a black hole of "approximately 360 million Suns" (from Webb). ESA gives
-// no range for the mass; the paper (Wolf et al., A&A, DOI 10.1051/0004-6361/202662243) was not read (HTTP 403), so none is held here.
+// no range for the mass; the paper (Wolf et al., A&A, DOI 10.1051/0004-6361/202662243, arXiv:2611.31385) was read as an abstract only on 2026-12-12; its spread is held in blackHoleGrowthGuide.ts.
 export const DUN_AONGHASA = {
   name: 'J1504+6252',
   nickname: 'Dún Aonghasa',
@@ -413,9 +413,9 @@ export function pictureTwo(): PictureTwo {
 
 // ---- Results (Step 6): the check-up, the steps from the limit to the time, and the other settings ----
 
-// References for the check-up. Both come from search summaries, not from a page that was read (see the specification's "Sources").
-export const EDDINGTON_TIME_REFERENCE_YEARS = 450e6 // "approximately 450 million years" (the Salpeter time), as a search summary gave it
-export const OBJECT_AGE_REFERENCE_YEARS = 500e6 // "about half a billion years old", as summaries of the discovery paper gave it
+// References for the check-up. Both were checked against papers read on 2026-12-12 (see docs/audit/cosmic-horizons/23-reaudit-source-recheck.md).
+export const EDDINGTON_TIME_REFERENCE_YEARS = 450e6 // 0.45 Gyr, the constant in Eq. 1 of Inayoshi, Visbal and Haiman (arXiv:1911.05791, read 2026-12-12)
+export const OBJECT_AGE_REFERENCE_YEARS = 500e6 // the discovery paper says "≲ 500 Myr" (read in full 2026-12-12); its own cosmology gives about 515 Myr at z = 9.288
 
 export type Comparison = 'the same' | 'more' | 'less'
 
