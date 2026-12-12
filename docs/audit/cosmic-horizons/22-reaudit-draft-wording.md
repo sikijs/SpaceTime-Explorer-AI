@@ -85,3 +85,47 @@ NRAO's page before the run (replaced); the artist's concept "Pulsar Timing Array
 - **The field guide's two descriptive lines are marked as ours:** the Green Bank caption says only the quoted words are NANOGrav's, and its "receiver is held in front of the dish" is our description; the LIGO note says the two ranges "end at different points in the signal".
 - **New physics-module items:** `mpta` and `five-arrays` in `PUBLISHED_RESULTS` and a `note` on every result; `pulsarTimingBackgroundGuide.ts`, tested. The four 2023 results keep their order and numbers, so the tutor's indexes did not change.
 - **Not added, by the default:** the held artwork (`black holes.avif`), the Tonia Klein and MPIfR concept pictures, an NSF or ESA page (none found).
+
+## 10. Addendum (2026-12-12): a new section 7 in the field guide, "Before a pair can hum" (the learner's Experiment 21). DRAFT, for the owner's approval (CLAUDE.md §28.1). Nothing below is built.
+Owner's decision of 2026-12-12: the held artwork `black holes.avif` goes into this field guide ("add in exp 21 field guide"). The wording is still the owner's to approve. The present section 7 ("What this guide does not tell you") becomes section 8, and the guide's lead line changes from "seven short sections" to "eight".
+
+**Sources read (2026-12-12, by me, raw page text):** NASA, "NASA's Chandra Confirms Record-Breaking Black Hole Pair" (Megan Watzke, 9 Dec 2026), and the image's own description in NASA's file. **Not read:** the two papers it reports (*Astrophysical Journal* and *Astrophysical Journal Letters*; Chandra data led by Dan Schwartz, MUSE data co-led by Julia Sisk-Reynes and Jianghao Huyan).
+
+**The file.** NASA's own picture, not the CNN crop. NASA's file is 6000 × 4000 (8 MB); I would resize it to 1600 pixels wide (about 280 KB) and change nothing else. I looked at it: two red, cloud-like discs of gas and dust, each with a tiny bright ring at the centre and a pair of white beams through it (the larger disc at lower left, the smaller one farther away at upper right), over a starry grey-blue background; a dark inset at lower right with three purple blobs; the labels "ARTIST'S CONCEPT" (lower left) and "X-RAY & INFRARED" (inside the inset) are part of the picture and stay.
+**Credit line, shown under the picture:** X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Illustration: NASA/CXC/SAO/M.Weiss; Image Processing: NASA/CXC/SAO/N. Wolk. Chandra's policy (read 2026-12-11): no claim to copyright is asserted; used in accordance with NASA guidelines, with acknowledgement.
+
+### Section 7. Before a pair can hum: two black holes still far apart
+Label: *What the sources say, in our words* (the picture and its facts) and *Our own explanation, not a source's* (the orbit sum).
+
+> Experiment 21's hum comes from pairs of supermassive black holes that are close enough to circle each other in a few years. This section shows a real pair that is not close enough yet.
+
+Alt text: "An artist's picture of two thick red clouds of gas and dust in space, one large at lower left and one smaller farther away at upper right. Through the middle of each, a thin white beam shoots out in two opposite directions. At lower right is a small dark box with three purple blobs, labelled X-ray and infrared."
+
+Caption draft:
+> **An artist's picture of a real pair of black holes, 570 light-years apart.** NASA's Chandra X-ray Observatory and the European Very Large Telescope found two supermassive black holes in a system called MG B2016+112, seen when the universe was about 2 billion years old. The drawing is an artist's; the numbers are measured.
+> **How to read it.**
+> • **The two red shapes** are thick clouds ("cocoons") of gas and dust, one round each black hole. NASA describes them as red discs of material in the centre of a galaxy made when two galaxies merged. The black holes themselves are far too small to show at this scale.
+> • **The white beams** are jets of material blasted outwards by each black hole.
+> • **The dark box at lower right** is real data, not part of the drawing: X-rays (purple) and infrared light, put together. NASA says the two black holes could only be told apart because the system's own light is magnified by gravitational lensing, a natural magnifying glass. The labels "ARTIST'S CONCEPT" and "X-RAY & INFRARED" are NASA's.
+> • **The distance** between the two shapes in the drawing is not to scale: the artist cannot show 570 light-years.
+> **A worked sum (ours).** NASA says each black hole has at least 10 million times the mass of the Sun. NASA also says the two are **not yet bound to each other**, so they are not yet orbiting. But suppose they were, with 10 million Suns each and 570 light-years (about 175 parsecs) between them. One orbit would take about **48 million years**, so one cycle of the gravitational wave about **24 million years**, a frequency of about 1.3 × 10⁻¹⁵ hertz. The lowest frequency a 15-year timing array can pick out is about 2.1 × 10⁻⁹ hertz (Experiment 21's Table), roughly **1.6 million times higher**. Compare this page's own example pair, two 1-billion-Sun black holes 0.01 parsecs apart: one orbit in about 2.1 years, one wave cycle in 1.05 years, 30 nanohertz, inside the band.
+> **What to look for.**
+> • **Look at** the two separate red clouds. **What it means:** two black holes, each with its own gas, left over from two galaxies that crashed together. **Why it matters:** a hum needs pairs like this, but only after they have drawn much closer.
+> • **Look at** the gap between them (remembering it is not to scale). **What it means:** 570 light-years, about 17,000 times the 0.01 parsecs of Experiment 21's example pair. NASA says that to become bound they would need to be "much less than 100 light-years" apart, and the whole inward spiral "may take about two billion years". **Why it matters:** it shows how long the road is from two galaxies meeting to a pair that can hum, and why the hum we look for must come from pairs that got there long ago.
+> • **Look at** the box with the three purple blobs. **What it means:** the real X-ray and infrared picture of the system; this page does not explain which blob is which. **Why it matters:** it is the evidence behind the drawing, so that the drawing is not just a guess.
+> **Where the picture comes from.** *Measured:* the 570 light-years, the age of the universe at the system and the masses of at least 10 million Suns each, by the Chandra and MUSE teams (NASA's release, read); the inset is their real data. *Calculated here:* the orbit's period and frequency, with Experiment 21's own formula, for a pair that, as NASA says, is not yet orbiting. *Imagined:* the whole drawing: the clouds, the jets, the black holes' look and their distance apart on the page.
+> *Credit: X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Illustration: NASA/CXC/SAO/M.Weiss; Image Processing: NASA/CXC/SAO/N. Wolk.*
+>
+> Plain account: <NASA: NASA's Chandra Confirms Record-Breaking Black Hole Pair> (9 December 2026), opens in a new tab.
+
+**Numbers for the module (new, in `pulsarTimingBackgroundGuide.ts`, with tests; no existing function changes):** the separation 570 light-years converted to parsecs (174.8); the masses 10 million Suns each (NASA: "at least"); the period from the existing `orbitalPeriodSeconds` (4.84 × 10⁷ years, from my check); the wave cycle (half the period) and frequency (1.31 × 10⁻¹⁵ Hz); its ratio to the 15-year array's lowest frequency (about 1.6 million); and the ratio of the separation to the example pair's 0.01 parsecs (about 17,500). The tests check the formula's own consistency (period grows as separation to the power 3/2, halving the mass raises the period by √2, the example pair gives 2.09 years) and that the wide pair is far below the lowest frequency.
+
+**Choices I made, for you to change:**
+1. The sum uses 10 million Suns each, the lowest value NASA gives. A heavier pair circles faster, so this is the case with the *widest* gap from the hum: 1.6 million times below the lowest frequency a 15-year array can pick out. With 1 billion Suns each the wave would be at about 1.3 × 10⁻¹⁴ hertz, still about 160,000 times below it. The caption says so in one clause, so that the number is not read as exact.
+2. The caption names the two papers' topics only through NASA's page, because I have not read the papers.
+3. The section sits before "What this guide does not tell you", so the guide ends as it did.
+4. A link to the NASA release is added at the end of the section and **not** to the list after the results (that list is for the numbers behind Tables 1 to 3).
+
+**Not checked:** the two papers; whether the masses of "at least 10 million" apply to each black hole (NASA's wording: "each have at least ten million times the mass of the Sun"); the redshift (3.273, from an earlier note, not on the page I read, and not used).
+Section 3's numbers were changed to "2.4 × 10⁻¹⁵" at the owner's request ("change it", 2026-12-12).
+
