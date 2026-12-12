@@ -363,8 +363,7 @@ export function pictureOneCaption(stage: number): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Estimated from measurements:</strong> the path’s eccentricity, {pic.eccentricity}, and closest approach, {pic.closestApproachAu} AU, come from the published orbit of 3I/ATLAS, which astronomers worked out from many observations (read from Wikipedia’s orbit table, in part; the discovery
-          paper’s abstract, arXiv:2507.02757, gives 6.1 and 1.36). Different published fits of the orbit differ by a few thousandths in the eccentricity, so its third figure is less certain than the first two. <strong>Calculated here:</strong> the curve of the path (the standard formula for a path under the Sun’s gravity alone), the directions and the bend. The planets’ circles are drawn at their average distances, for scale (standard
+          <strong>Estimated from measurements:</strong> the path’s eccentricity, {pic.eccentricity}, and closest approach, {pic.closestApproachAu} AU, come from the orbit that Spada and others (2026) fitted to observations up to February 2026, including the push of the comet’s own gas (read in the paper). The discovery paper’s first fit, from six weeks of observations, gave 6.13 ± 0.02 and 1.356 ± 0.002 AU. Different fits differ by a few thousandths in the eccentricity, so its third figure is less certain than the first two. <strong>Calculated here:</strong> the curve of the path (the standard formula for a path under the Sun’s gravity alone), the directions and the bend. The planets’ circles are drawn at their average distances, for scale (standard
           values; no source was read for them). <strong>Imagined for the question:</strong> nothing. Your guess is drawn in white and never changes the real picture.
         </>
       }
@@ -555,7 +554,7 @@ export function trialCaption(trial: TrialPicture): ReactNode {
       whereFrom={
         <>
           <strong>Calculated here:</strong> your trial path, its eccentricity, bend and speeds, with the same formulas as Pictures 1 and 2. <strong>Imagined for the question:</strong> the trial visitor and its two settings, in pink, which you chose. 0.3, 1.36 and 3 AU and 5, 26, 58 and 100 km/s are
-          numbers to try; 26 km/s is about the speed of ʻOumuamua far from the Sun (Wikipedia), and 58 km/s and 1.36 AU are those of 3I/ATLAS. <strong>Estimated from measurements:</strong> the faint cyan path (as in Picture 1). These are trial values and do not say that a real visitor is like that.
+          numbers to try; 26 km/s is about the speed of ʻOumuamua far from the Sun (the discovery paper of 3I/ATLAS), and 58 km/s and 1.36 AU are those of 3I/ATLAS. <strong>Estimated from measurements:</strong> the faint cyan path (as in Picture 1). These are trial values and do not say that a real visitor is like that.
         </>
       }
     />

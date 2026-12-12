@@ -19,6 +19,7 @@ import type { BendChoiceId, SpeedChoiceId } from '../physics/interstellarVisitor
 import { EARTH } from '../physics/fastestSpacecraft'
 import { InterstellarVisitorResults } from './InterstellarVisitorResults'
 import { InterstellarVisitorTutor } from './InterstellarVisitorTutor'
+import { InterstellarVisitorFieldGuide } from './InterstellarVisitorFieldGuide'
 import { PictureOne, PictureTwo, TRIAL_CLOSEST_LABELS, TRIAL_SPEED_LABELS, TrialDrawing, pictureOneCaption, pictureTwoCaption, trialCaption } from './InterstellarVisitorPictures'
 
 // Cosmic Horizons, Experiment 24 (docs/experiments/cosmic-horizons/24-a-visitor-from-another-star.md).
@@ -126,6 +127,7 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothPredicted = bendGuess !== null && speedGuess !== null
+  const [explained, setExplained] = useState(false)
   // Presentation only: advances one stage at a time. The numbers do not depend on this timer (CLAUDE.md §11).
   useEffect(() => {
     if (status !== 'running') return
@@ -145,6 +147,7 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
     setTrialClosest(TRIAL_DEFAULT_CLOSEST_AU)
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -164,12 +167,42 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
     <div>
       <h2>Experiment 23 — A Visitor From Another Star (How Far Does the Sun Bend Its Path?)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): settled. In July 2025 astronomers found a comet, named 3I/ATLAS, that had come from outside our solar system, from the space between the stars. Its path round the Sun is known well, and this experiment uses only that path. What the object is made of, and
-            how old it is, are separate questions that are still being studied, and they are not part of this experiment. The numbers, and where each comes from, are shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+          <strong>In July 2025 a telescope in Chile spotted a comet that did not belong to our solar system.</strong> It had come from the space between the stars, going round the Sun the opposite way to every planet, and the Sun could not hold on to it. It is only
+          the third visitor from another star ever seen. This experiment asks what the Sun’s gravity did to its path as it swept past, between the orbits of Earth and Mars.
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-24/hubble-3i-atlas-2025-07-21.jpg`}
+            alt="A telescope picture of a comet on a dark blue-black background. A bright white point sits inside a fuzzy blue cloud of gas and dust that spreads to the right. Around it are eight short, bright, flat streaks, all slanting the same way."
+            width={3000}
+            height={2210}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '640px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>Hubble’s picture of the comet, taken on 21 July 2025.</strong> This is a real photograph, not a drawing. NASA’s caption does not say how the colour was chosen, so do not read it as the comet’s true colour.
+            <br />
+            <strong>How to read it.</strong>
+            <br />
+            &bull; <strong>The bright centre inside the fuzzy cloud:</strong> NASA says Hubble shows “a teardrop-shaped cocoon of dust coming off its solid, icy nucleus”. This is what a comet looks like near the Sun: ice and dust warmed by sunlight spread into a glowing cloud.
+            <br />
+            &bull; <strong>The short bright streaks</strong> are not part of the comet. They are stars in the background, smeared into streaks. (This is our own explanation, not NASA’s: it is what happens when a telescope follows a moving object, so that the stars move across the picture while it is taken.)
+            <br />
+            &bull; <strong>The picture shows its glow, not its path.</strong> One picture cannot show which way it is going or how its path bends.
+            <br />
+            <strong>What to look for.</strong>
+            <br />
+            &bull; <strong>Look at</strong> the cloud and the bright centre. <strong>What it means:</strong> an ordinary-looking comet. <strong>Why it matters:</strong> nothing about its look shows that it came from another star; that is known only from its path, which is what this experiment is about.
+            <br />
+            &bull; <strong>Look at</strong> the streaks. <strong>What it means:</strong> the comet was moving against the stars, so it had to be followed. <strong>Why it matters:</strong> the comet’s motion is real and can be measured, which is how its path is worked out.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> by the Hubble Space Telescope (NASA and ESA), prepared by STScI. <em>Calculated here:</em> nothing. <em>Imagined:</em> nothing, but the colour is a choice of the picture’s makers.
+            <br />
+            <em>Credit: NASA, ESA, David Jewitt (UCLA); Image Processing: Joseph DePasquale (STScI).</em>
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={paragraph}>
@@ -215,7 +248,7 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers, and the NASA and ESA pages about 3I/ATLAS itself, are listed after the run, because they give
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers, and the NASA and ESA pages about 3I/ATLAS itself, are listed after the run, because they give
             the numbers that the predictions ask for.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -228,6 +261,10 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
                 Smithsonian National Air and Space Museum: What speed must a spacecraft reach to escape the Earth’s gravity?
               </ExternalLink>
               : a short answer from the Museum’s “How Things Fly” site, giving the Earth’s escape speed (about 11 kilometres a second) and saying that other planets, moons and stars have their own.
+            </li>
+            <li>
+              <ExternalLink href="https://www.esa.int/Enabling_Support/Space_Transportation/Types_of_orbits">ESA: Types of orbits</ExternalLink>: ESA’s plain account of orbits. It explains eccentricity as the test for an open or a closed path: one is just enough speed to escape,
+              above one the path is open and the object never returns, and comets have very eccentric orbits.
             </li>
           </ul>
         </div>
@@ -300,10 +337,19 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (bendGuess === null && speedGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>}
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
@@ -401,9 +447,18 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
                   Some parts use a worked sum or an everyday comparison.
                 </li>
               </ul>
-              <InterstellarVisitorTutor bendPrediction={bendGuess} speedPrediction={speedGuess} onExplained={onTutorComplete} />
+              <InterstellarVisitorTutor
+                bendPrediction={bendGuess}
+                speedPrediction={speedGuess}
+                onExplained={() => {
+                  setExplained(true)
+                  onTutorComplete?.()
+                }}
+              />
             </div>
           )}
+
+          {done && explained && <InterstellarVisitorFieldGuide />}
         </div>
       </div>
     </div>

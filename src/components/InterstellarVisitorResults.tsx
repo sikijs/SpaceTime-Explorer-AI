@@ -65,16 +65,21 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026).</strong>
+        <strong>Where this stands (as of December 2026).</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
-            <strong>Settled:</strong> that 3I/ATLAS came from outside our solar system, and its path round the Sun, to about three figures (an eccentricity of about {n2(c.eccentricityPublished)} and a closest approach of about {n2(s.closestApproachAu)} AU; published fits of the orbit differ by a few thousandths in the eccentricity). The Sun’s gravity alone gives the speeds and
+            <strong>Settled:</strong> that 3I/ATLAS came from outside our solar system, and its path round the Sun, to about three figures. This page uses the orbit fitted by Spada and others (2026) from observations up to February 2026: an eccentricity of about {n2(c.eccentricityPublished)} and a closest approach of about {n2(s.closestApproachAu)} AU. Other fits differ by a few thousandths in the eccentricity. The Sun’s gravity alone gives the speeds and
             the bend in this page’s pictures.
+          </li>
+          <li>
+            <strong>The orbit has two versions:</strong> the comet passed Jupiter on 16 March 2026, at about 0.36 times the Earth’s distance from the Sun, and NASA’s later orbit fit, made after that, differs a little (an eccentricity of about 6.12 and a closest approach of about 1.35 AU). This page shows the path before that passage, which is the one that passed the Sun.
           </li>
           <li>
             <strong>Not part of this experiment:</strong> what 3I/ATLAS is made of, how old it is and how its gas and dust behave. They are being studied, and some are debated.
           </li>
-          <li>The numbers come from the discovery paper’s abstract, a Wikipedia table of its orbit, and the pages of NASA and ESA. No paper was read in full for this page, so each published number should be checked against its source.</li>
+          <li>
+            <strong>Sources:</strong> the orbit comes from the paper by Spada and others (read in full). The discovery paper (read) gives the same orbit to two figures. NASA’s database (read) gives the later fit and the orbits of the two earlier visitors. NASA’s and ESA’s pages (read) give the dates and the speeds.
+          </li>
         </ul>
       </div>
 
@@ -104,13 +109,13 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
           [
             'Speed far from the Sun',
             `${n1(c.speedFarAwayKmS)} km/s, worked out from the eccentricity and the closest approach`,
-            `${c.speedFarAwayPublishedKmS} km/s, in the discovery paper’s abstract`,
+            `${c.speedFarAwayPublishedKmS} km/s, in the discovery paper`,
             `${comparisonWord(c.speedFarAwayComparison)}, to the nearest km/s.`,
           ],
           [
             'Eccentricity, from the rounded speed far away and the closest approach',
             n2(c.eccentricityFromRounded),
-            `${c.eccentricityPublished}, in Wikipedia’s table of the orbit (the abstract gives about 6.1)`,
+            `${c.eccentricityPublished}, from the fit by Spada and others (2026); the discovery paper gives about 6.1`,
             `${comparisonWord(c.eccentricityComparison)}, to two decimal places.`,
           ],
           [
@@ -161,7 +166,7 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
           },
           {
             label: 'How sure the numbers are',
-            text: 'the eccentricity and the closest approach come from Wikipedia’s table of the orbit, which is a secondary source (the discovery paper’s abstract agrees to two figures; the astronomers’ own orbit tables were not read). Different published fits of the orbit differ by a few thousandths in the eccentricity, because they treat the push of the comet’s own gas and the errors of the observations in different ways (a 2026 paper on that push says that these systematic uncertainties are larger than the formal errors), so the eccentricity is certain to about three figures and not to the six that are printed. A change of that size would alter the speeds by less than 0.02 km/s and the bend by about 0.01 degrees. NASA and ESA do not say how their speeds were worked out, so the agreement checks this arithmetic and may not be an independent test of it. The calculation leaves out the planets’ pulls and the push of the comet’s own gas; astronomers have measured a tiny push of that kind, and its effect on these numbers was not worked out here. The formulas are standard results for a path under the Sun’s gravity alone, worked out by hand and by a separate script, and not read at a source.',
+            text: 'the eccentricity and the closest approach come from the paper by Spada and others (2026), a primary source, which fitted the orbit to observations up to February 2026 including the push of the comet’s own gas; the discovery paper agrees to two figures, and NASA’s database, whose fit was made after the passage near Jupiter, gives a slightly different eccentricity (6.12). Different fits of the orbit differ by a few thousandths in the eccentricity, because they treat the push of the comet’s own gas and the errors of the observations in different ways (Spada and others say that their systematic uncertainties are larger than the formal errors), so the eccentricity is certain to about three figures and not to the six that are printed. A change of that size would alter the speeds by less than 0.02 km/s and the bend by about 0.01 degrees. NASA and ESA do not say how their speeds were worked out, so the agreement checks this arithmetic and may not be an independent test of it. The calculation leaves out the planets’ pulls and the push of the comet’s own gas; astronomers have measured a tiny push of that kind, and its effect on these numbers was not worked out here. The formulas are standard results for a path under the Sun’s gravity alone, worked out by hand and by a separate script; Wikipedia’s pages on the vis-viva equation and the hyperbolic trajectory give them in forms that lead to the same numbers.',
           },
         ]}
       />
@@ -173,7 +178,7 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
         rows={[
           ['The strength of the Sun’s pull (GM)', gmText, 'A number for how strong the Sun’s gravity is: the Sun’s mass times the constant of gravity. A standard value.'],
           ['Closest approach (q)', `${s.closestApproachAu} AU, which is ${commas(s.closestApproachMillionKm)} million km`, 'How near the object came to the Sun. Published.'],
-          ['Eccentricity (e)', `${s.eccentricity}`, 'How open the path is. Published, in Wikipedia’s table of the orbit; other fits differ in the third figure (see the note below).'],
+          ['Eccentricity (e)', `${s.eccentricity}`, 'How open the path is. From the fit by Spada and others (2026); other fits differ in the third figure (see the note below).'],
           ['Speed far from the Sun', `${n1(s.speedFarAwayKmS)} km/s`, `The square root of (e − 1) × GM ÷ q, which is the square root of ${n2(s.eccentricity - 1)} × GM ÷ q.`],
           ['Escape speed at closest approach', `${n1(s.escapeSpeedKmS)} km/s`, 'The square root of 2 × GM ÷ q: the speed above which the Sun cannot hold an object at that distance.'],
           [
@@ -260,7 +265,7 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
           },
           {
             label: 'How sure the numbers are',
-            text: 'the eccentricities and speeds of ʻOumuamua and Borisov are rounded values from a Wikipedia page, and the primary sources were not read. The bends are calculated here, and no published bend was found for any of the three.',
+            text: 'the eccentricities of ʻOumuamua and Borisov are from NASA’s Small-Body Database (read: 1.2011 and 3.3565), and their speeds far away are the discovery paper’s rounded ones (about 26 and 32 km/s; the database’s orbits give 26.4 and 32.3). The bends are calculated here, and no published bend was found for any of the three.',
           },
         ]}
       />
@@ -271,22 +276,28 @@ export function InterstellarVisitorResults({ bendGuess, speedGuess }: { bendGues
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2507.02757">Discovery and Preliminary Characterization of a Third Interstellar Object: 3I/ATLAS (Seligman and others, 2025)</ExternalLink>: the paper that announced it, with the discovery on July 1, 2025 and its first orbit (an eccentricity of
-            about {c.eccentricityPublished.toFixed(1)}, a closest approach of about {s.closestApproachAu.toFixed(2)} AU and a speed far from the Sun of about {c.speedFarAwayPublishedKmS} km/s). Only its abstract was read for this page.
+            <ExternalLink href="https://arxiv.org/abs/2507.02757">Discovery and Preliminary Characterization of a Third Interstellar Object: 3I/ATLAS (Seligman and others, 2025)</ExternalLink>: the paper that announced it, with the discovery on July 1, 2025 by the ATLAS survey telescope in Chile and a first fit of the
+            orbit from six weeks of observations (an eccentricity of 6.13 ± 0.02 and a closest approach of 1.356 ± 0.002 AU; the abstract gives about {c.eccentricityPublished.toFixed(1)}, about {s.closestApproachAu.toFixed(2)} AU and a speed far from the Sun of about {c.speedFarAwayPublishedKmS} km/s). <strong>The orbit parts were read.</strong>
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2603.00782">Spada, Królikowska and Dones (2026), <em>Astronomy &amp; Astrophysics</em></ExternalLink>: the paper that fitted the orbit this page uses, to observations from May 2025 to February 2026, with and without the push of the comet’s own gas. <strong>Read in full.</strong> It says that its
+            systematic uncertainties are larger than its formal errors, and that its fits are for the comet before the passage near Jupiter on March 16, 2026.
           </li>
           <li>
             <ExternalLink href="https://science.nasa.gov/solar-system/comets/3i-atlas/3i-atlas-facts-and-faqs/">NASA: 3I/ATLAS facts and FAQs</ExternalLink>: NASA’s plain account of the discovery, of a path that was too fast to be held by the Sun’s gravity, of its speed at closest approach
-            (about {commas(c.nasaMph)} miles an hour) and of its leaving the solar system. NASA’s page gives October 30, 2025 for the closest approach; ESA and Wikipedia give October 29.
+            (about {commas(c.nasaMph)} miles an hour) and of its leaving the solar system. NASA’s page gives October 30, 2025 for the closest approach; ESA, NASA’s database and the papers give October 29. It also gives a speed at discovery, 137,000 miles an hour (61.4 km/s), when the comet was 670 million km from the Sun: that is a speed at that
+            distance, not the speed far from the Sun (58 km/s). <strong>Read.</strong>
           </li>
           <li>
-            <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Comet_3I_ATLAS_frequently_asked_questions">ESA: Comet 3I/ATLAS frequently asked questions</ExternalLink>: ESA’s questions and answers, with what an interstellar object is, its speed at closest approach (roughly {commas(c.esaKmH)} km/h) and
-            its closest approaches to Mars, the Earth and the Sun.
+            <ExternalLink href="https://www.esa.int/articles/about-us/directorates/science/comet-3i-atlas-frequently-asked-questions">ESA: Comet 3I/ATLAS frequently asked questions</ExternalLink>: ESA’s questions and answers (updated regularly), with what an interstellar object is, its speed at closest approach (roughly 250,000 km/h) and
+            its closest approaches to Mars, the Earth (about 270 million km, on December 19, 2025) and the Sun (203 million km, on October 29, 2025). <strong>Read.</strong>
           </li>
           <li>
-            <ExternalLink href="https://en.wikipedia.org/wiki/3I/ATLAS">Wikipedia: 3I/ATLAS</ExternalLink>: a secondary source. This page took the eccentricity ({c.eccentricityPublished}) and the closest approach ({s.closestApproachAu} AU) from the orbit table on this page, and the rounded speeds and eccentricities of ʻOumuamua and Borisov.
+            <ExternalLink href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">NASA JPL Small-Body Database</ExternalLink>: where NASA’s Jet Propulsion Laboratory keeps the orbits of comets and asteroids. Its record for 3I/ATLAS is a later fit (October 2026, after the passage near Jupiter), with an eccentricity of about 6.12 and
+            a closest approach of about 1.35 AU. The orbits of ʻOumuamua (eccentricity 1.2011) and Borisov (3.3565) in Part 3 are from this database. <strong>Read as data.</strong>
           </li>
           <li>
-            <ExternalLink href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">NASA JPL Small-Body Database</ExternalLink>: where NASA’s Jet Propulsion Laboratory keeps the orbits of comets and asteroids, for a learner who wants the astronomers’ own orbit tables. It was not read for this page.
+            <ExternalLink href="https://science.nasa.gov/solar-system/comets/3i-atlas/">NASA: 3I/ATLAS</ExternalLink>: NASA’s page for the comet, with a timeline of the observations made of it. <strong>Read.</strong>
           </li>
         </ul>
       </div>
