@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { PUBLISHED_RESULTS, NANOGRAV_15_YEAR } from '../physics/pulsarTimingBackground'
-import { GUIDE_TIMELINE, PULSAR_COUNTS, STRENGTH_ROWS, shiftWorkedSum } from '../physics/pulsarTimingBackgroundGuide'
+import { GUIDE_TIMELINE, PULSAR_COUNTS, STRENGTH_ROWS, WIDE_PAIR, shiftWorkedSum, widePairSum } from '../physics/pulsarTimingBackgroundGuide'
 import { ExternalLink } from './TidalEffectExperiment'
 
 // Cosmic Horizons, Experiment 22 in the specification's numbering (the learner's 21): the field guide, shown after the tutor's explanation so it gives away nothing before the
@@ -9,6 +9,13 @@ import { ExternalLink } from './TidalEffectExperiment'
 // criticism of the amplitude, the Fermi and Indian-array limits and the 2026 review. Our own wording, not from a source: section 3's worked sum and section 5.
 
 const GUIDE = '#7c3aed'
+const commas = (x: number): string => Math.round(x).toLocaleString('en-US')
+// 1.31e-15 as "1.3 × 10⁻¹⁵", so that a learner can read it.
+const SUPERSCRIPT: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
+const sci = (x: number, digits = 1): string => {
+  const [m, e] = x.toExponential(digits).split('e')
+  return `${m} × 10${[...String(Number(e))].map((c) => SUPERSCRIPT[c] ?? c).join('')}`
+}
 const paragraph = { margin: '0 0 0.75rem', lineHeight: 1.6 } as const
 const captionStyle: CSSProperties = { marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }
 const cell = { padding: '0.45rem 0.6rem', borderBottom: '1px solid var(--border-color, #ddd)', textAlign: 'left' as const, verticalAlign: 'top' as const }
@@ -101,11 +108,12 @@ function statements(): Array<{ q: string; verdict: string; answer: ReactNode }> 
 
 export function PulsarTimingBackgroundFieldGuide() {
   const sum = shiftWorkedSum()
+  const wide = widePairSum()
   return (
     <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: `6px solid ${GUIDE}` }}>
       <h3 style={{ margin: '0 0 0.5rem', color: GUIDE }}>Field guide: the hum, the clocks and what we know</h3>
       <p style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-        <strong>What we are about to do.</strong> You have guessed, watched, read the results and heard the tutor. This guide gathers what is left in seven short sections, each marked with where its words come from. Nothing here changes the results.
+        <strong>What we are about to do.</strong> You have guessed, watched, read the results and heard the tutor. This guide gathers what is left in eight short sections, each marked with where its words come from. Nothing here changes the results.
       </p>
 
       <Section n={1} title="Where the pulses are timed">
@@ -157,10 +165,10 @@ export function PulsarTimingBackgroundFieldGuide() {
         </p>
         <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem' }}>
           <li>
-            Strength {(sum.strain * 1e15).toFixed(1)} × 10⁻¹⁵ ({NANOGRAV_15_YEAR.referenceFrequencyHz.toExponential(1)} hertz is one cycle a year, the reference frequency the paper uses).
+            Strength {(sum.strain * 1e15).toFixed(1)} × 10⁻¹⁵ ({sci(NANOGRAV_15_YEAR.referenceFrequencyHz)} hertz is one cycle a year, the reference frequency the paper uses).
           </li>
           <li>
-            2π × frequency = {sum.twoPiF.toExponential(2)} per second, so the shift is {(sum.strain).toExponential(1)} ÷ {sum.twoPiF.toExponential(2)} = about <strong>{sum.shiftNanoseconds.toFixed(0)} nanoseconds</strong>.
+            2π × frequency = {sci(sum.twoPiF, 2)} per second, so the shift is {sci(sum.strain)} ÷ {sci(sum.twoPiF, 2)} = about <strong>{sum.shiftNanoseconds.toFixed(0)} nanoseconds</strong>.
           </li>
           <li>The European team’s press release says the pulses arrive “less than {sum.epta.lessThanNanoseconds} nanoseconds” off. That describes the total scatter of the timing, a different quantity, so the two are not in conflict, but treat our figure as good to within a few times.</li>
         </ul>
@@ -200,7 +208,62 @@ export function PulsarTimingBackgroundFieldGuide() {
         </p>
       </Section>
 
-      <Section n={7} title="What this guide does not tell you">
+      <Section n={7} title="Before a pair can hum: two black holes still far apart">
+        <Label kind="summary" />
+        <Label kind="ours" />
+        <p style={paragraph}>The hum in this experiment comes from pairs of supermassive black holes that are close enough to circle each other in a few years. This section shows a real pair that is not close enough yet.</p>
+        <figure style={{ margin: '0 0 0.75rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-22/chandra-two-black-holes.jpg`}
+            alt="An artist's picture of two thick red clouds of gas and dust in space, one large at lower left and one smaller farther away at upper right. Through the middle of each, a thin white beam shoots out in two opposite directions. At lower right is a small dark box with three purple blobs, labelled X-ray and infrared."
+            width={1600}
+            height={1067}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '640px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={captionStyle}>
+            <strong>An artist’s picture of a real pair of black holes, {wide.separationLightYears} light-years apart.</strong> NASA’s Chandra X-ray Observatory and the European Very Large Telescope found two supermassive black holes in a system called MG B2016+112, seen when the universe
+            was about {WIDE_PAIR.universeAgeBillionYears} billion years old. The drawing is an artist’s; the numbers are measured.
+            <br />
+            <strong>How to read it.</strong>
+            <br />
+            &bull; <strong>The two red shapes</strong> are thick clouds (“cocoons”) of gas and dust, one round each black hole. NASA describes them as red discs of material in the centre of a galaxy made when two galaxies merged. The black holes themselves are far too small to show at this scale.
+            <br />
+            &bull; <strong>The white beams</strong> are jets of material blasted outwards by each black hole.
+            <br />
+            &bull; <strong>The dark box at lower right</strong> is real data, not part of the drawing: X-rays (purple) and infrared light, put together. NASA says the two black holes could only be told apart because the system’s own light is magnified by gravitational lensing, a natural magnifying
+            glass. The labels “ARTIST’S CONCEPT” and “X-RAY &amp; INFRARED” are NASA’s.
+            <br />
+            &bull; <strong>The distance</strong> between the two shapes in the drawing is not to scale: the artist cannot show {wide.separationLightYears} light-years.
+            <br />
+            <strong>A worked sum (ours).</strong> NASA says each black hole has at least {commas(wide.massEachSolar / 1e6)} million times the mass of the Sun. NASA also says the two are <strong>not yet bound to each other</strong>, so they are not yet orbiting. But suppose they were, with {commas(wide.massEachSolar / 1e6)} million
+            Suns each and {wide.separationLightYears} light-years (about {Math.round(wide.separationPc)} parsecs) between them. One orbit would take about <strong>{Math.round(wide.orbitYears / 1e6)} million years</strong>, so one cycle of the gravitational wave about <strong>{Math.round(wide.waveCycleYears / 1e6)} million years</strong>, a
+            frequency of about {sci(wide.waveFrequencyHz)} hertz. The lowest frequency a 15-year timing array can pick out is about {sci(wide.lowestArrayFrequencyHz)} hertz, roughly <strong>{(wide.belowLowestByFactor / 1e6).toFixed(1)} million times higher</strong>. With 1 billion Suns each, the wave
+            would be at about {sci(wide.heavierWaveFrequencyHz)} hertz, still about {commas(Math.round(wide.heavierBelowLowestByFactor / 1e4) * 1e4)} times lower. So the 1.6 million is not exact, but the gap is huge either way. Compare this page’s own example pair, two 1-billion-Sun black holes {wide.exampleSeparationPc} parsecs apart: one orbit in about {wide.exampleOrbitYears.toFixed(1)} years,
+            one wave cycle in {wide.exampleWaveCycleYears.toFixed(2)} years, inside the band.
+            <br />
+            <strong>What to look for.</strong>
+            <br />
+            &bull; <strong>Look at</strong> the two separate red clouds. <strong>What it means:</strong> two black holes, each with its own gas, left over from two galaxies that crashed together. <strong>Why it matters:</strong> a hum needs pairs like this, but only after they have drawn much closer.
+            <br />
+            &bull; <strong>Look at</strong> the gap between them (remembering it is not to scale). <strong>What it means:</strong> {wide.separationLightYears} light-years, about {commas(Math.round(wide.separationOverExample / 100) * 100)} times the {wide.exampleSeparationPc} parsecs of this page’s example pair. NASA says that to become bound they would need to be
+            “much less than {WIDE_PAIR.boundBelowLightYears} light-years” apart, and the whole inward spiral “may take about {WIDE_PAIR.spiralInwardBillionYears === 2 ? 'two' : WIDE_PAIR.spiralInwardBillionYears} billion years”. <strong>Why it matters:</strong> it shows how long the road is from two galaxies meeting to a pair that can hum.
+            <br />
+            &bull; <strong>Look at</strong> the box with the three purple blobs. <strong>What it means:</strong> the real X-ray and infrared picture of the system; this page does not explain which blob is which. <strong>Why it matters:</strong> it is the evidence behind the drawing, so that the drawing is not just a guess.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> the {wide.separationLightYears} light-years, the age of the universe at the system and the masses of at least {commas(wide.massEachSolar / 1e6)} million Suns each, by the Chandra and MUSE teams (NASA’s release, read); the box is their real data.
+            <em> Calculated here:</em> the orbit’s period and frequency, with this page’s own formula, for a pair that, as NASA says, is not yet orbiting. <em>Imagined:</em> the whole drawing: the clouds, the jets, the black holes’ look and their distance apart on the page.
+            <br />
+            <em>Credit: X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Illustration: NASA/CXC/SAO/M.Weiss; Image Processing: NASA/CXC/SAO/N. Wolk (Chandra asserts no copyright; used in accordance with NASA guidelines).</em>
+          </figcaption>
+        </figure>
+        <p style={paragraph}>
+          For a plain account, see{' '}
+          <ExternalLink href="https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/">NASA: NASA’s Chandra Confirms Record-Breaking Black Hole Pair</ExternalLink> (9 December 2026). The two papers behind it were not read for this page.
+        </p>
+      </Section>
+
+      <Section n={8} title="What this guide does not tell you">
         <p style={paragraph}>
           It does not say how the teams remove each pulsar’s own noise, how many pairs of black holes there are, or what else could make the signal (cosmic strings and early-universe events are only named in the papers). It does not say whether a fifth sigma is near.
           For the sources see the list in Part 3, and for a plain account see{' '}
