@@ -202,7 +202,7 @@ export function BlackHoleGrowthTutor({ timePrediction, seedPrediction, onExplain
           </p>
           <p style={paragraphStyle}>
             <strong>6. How sure we are.</strong> That a black hole feeding at the Eddington limit multiplies its mass by the same factor in every equal span of time is settled physics, but the growth time here rests on a textbook formula and on an efficiency chosen for the question. That the James Webb Space Telescope sees growing black holes very early is strong evidence. What those black holes
-            started as, how fast they fed, and what the little red dots are, is open. The numbers on this page come from abstracts, summaries and a textbook formula, no paper was read in full, so check any number you want to rely on against its paper.
+            started as, how fast they fed, and what the little red dots are, is open. The numbers for CAPERS-LRD-z9 come from its discovery paper, which was read in full. The growth time rests on a formula from a published review (Inayoshi, Visbal and Haiman, 2020) and on an efficiency chosen for the question. The numbers for Dún Aonghasa come from ESA’s release and the abstract of its paper. Check any number you want to rely on against its source.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>7. What was shown, and what was not.</strong> You saw that a black hole feeding at the limit multiplies its mass by {Math.E.toFixed(2)} every {myr(p1.growthTimeYears)} at {efficiencyPercent(e)} percent efficiency; that a seed of 10 Suns would need {myr(c.neededYears)} to reach {suns(objectMassSolar())}, against {myr(available)} available; and that the smallest seed that fits is

@@ -20,6 +20,7 @@ import type { ObjectId, SeedChoiceId, TimeChoiceId } from '../physics/blackHoleG
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BlackHoleGrowthResults } from './BlackHoleGrowthResults'
 import { BlackHoleGrowthTutor } from './BlackHoleGrowthTutor'
+import { BlackHoleGrowthFieldGuide } from './BlackHoleGrowthFieldGuide'
 import { OBJECT_BUTTON_LABELS, PictureOne, PictureTwo, TRIAL_SEED_LABELS, TrialDrawing, efficiencyPercent, pictureOneCaption, pictureTwoCaption, trialCaption, trialVerdict } from './BlackHoleGrowthPictures'
 
 // Cosmic Horizons, Experiment 23 (docs/experiments/cosmic-horizons/23-how-fast-can-a-black-hole-grow.md).
@@ -88,6 +89,7 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
   const [trialObject, setTrialObject] = useState<ObjectId>('capers')
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [explained, setExplained] = useState(false)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothPredicted = timeGuess !== null && seedGuess !== null
@@ -111,6 +113,7 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
     setTrialObject('capers')
     setStatus('idle')
     setStage(0)
+    setExplained(false)
   }
   const run = () => {
     setStage(1)
@@ -123,13 +126,47 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
     <div>
       <h2>Experiment 22 — How Fast Can a Black Hole Grow? (The “Little Red Dots”)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-          <strong>
-            Where this stands (as of October 2026): the speed limit on how fast a black hole can take in gas, and so grow, is settled physics. There is strong evidence that the James Webb Space Telescope sees growing black holes
-            very early in the history of the universe. It is still an open question whether any of them grew faster than that limit, or started out heavy, and what the “little red dots” really are: experts
-            disagree, and some of the early black hole masses may be much smaller than first thought. The numbers, and where each comes from, are shown after you press Run, so that you can guess first.
-          </strong>
+        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+          <strong>A tiny red dot in a telescope image may be a black hole that was already as heavy as 38 million Suns when the universe was only about half a billion years old.</strong> That is young: if the universe’s whole history were a 90-year life, this
+          black hole is seen at about 3½ years old. The James Webb Space Telescope has found many of these odd red dots, and nobody is sure yet what they all are. This experiment asks how fast a black hole can possibly grow, and whether there was time.
         </p>
+
+        <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
+          <img
+            src={`${import.meta.env.BASE_URL}images/cosmic-horizons-23/webb-little-red-dots.jpg`}
+            alt="Six square telescope pictures in a grid of three by two. Each is black with a single round glowing dot in the middle, white-yellow at its heart and red around it. In each corner is a white label with a name and a number."
+            width={1548}
+            height={1032}
+            decoding="async"
+            style={{ display: 'block', maxWidth: '640px', width: '100%', height: 'auto', borderRadius: '6px' }}
+          />
+          <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+            <strong>Six “little red dots”, photographed by the James Webb Space Telescope.</strong> These are real pictures, not drawings, but the colours are not what your eye would see: Webb sees infrared light, which human eyes cannot, and the colours are
+            chosen so that the longest wavelengths show as red. CAPERS-LRD-z9, the object this page is about, is <strong>not</strong> one of these six: its redshift (9.288) is higher than any of theirs.
+            <br />
+            <strong>How to read it.</strong>
+            <br />
+            &bull; <strong>Each square</strong> is one little red dot. <strong>The name</strong> (for example CEERS 14448) is the survey that found it and its number in that survey’s list. <strong>“z”</strong> is the redshift (Cosmic Horizons Experiment 5): the bigger the
+            number, the farther away we see it, and so the further back in time. z = 8.92 means we see that dot as it was when the universe was a little older than at z = 9.288 (about half a billion years).
+            <br />
+            &bull; <strong>The yellow-white centre and the red glow:</strong> a very small, very bright centre in a red halo.
+            <br />
+            <strong>What to look for.</strong>
+            <br />
+            &bull; <strong>Look at</strong> how small and round each dot is. <strong>What it means:</strong> the object is far smaller on the sky than a normal galaxy would be at that distance. <strong>Why it matters:</strong> that is why astronomers first called them “dots”,
+            and why it is hard to say what they are.
+            <br />
+            &bull; <strong>Look at</strong> the red colour. <strong>What it means:</strong> the light has been stretched by the expansion of the universe on its way here, and, for many of them, may also be reddened by thick gas around them. <strong>Why it matters:</strong> the
+            page returns to the idea of a black hole inside a cocoon of gas.
+            <br />
+            &bull; <strong>Look at</strong> the six different “z” numbers. <strong>What it means:</strong> the dots are found at many distances, from z = 4.75 to z = 8.92. <strong>Why it matters:</strong> the one this page is about is seen even earlier than any of these six.
+            <br />
+            <strong>Where the picture comes from.</strong> <em>Measured:</em> by the James Webb Space Telescope (NASA, ESA and CSA), selected and prepared by D. Kocevski (Colby College) and the Space Telescope Science Institute. <em>Calculated here:</em> nothing.
+            <em> Imagined:</em> nothing, but the colours are assigned, as above.
+            <br />
+            <em>Credit: NASA, ESA, CSA, STScI, D. Kocevski (Colby College), via ESA/Webb (CC BY 4.0), unaltered.</em>
+          </figcaption>
+        </figure>
 
         <div style={{ marginBottom: '1.5rem' }}>
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -200,13 +237,12 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
             way here. Because light takes time to travel, looking far away means looking back in time. Soon after it began observing, in 2022, JWST revealed many small, very red objects in the young universe that
             astronomers called <strong>little red dots</strong>. They are tiny on the sky and unlike anything seen before. Some of them show broad lines in their spectrum, the sign of gas moving fast near a
             black hole, and one of them, called CAPERS-LRD-z9, is seen as it was when the universe was about half a billion years old (a redshift of 9.288, an idea from Cosmic Horizons Experiment 5). The
-            estimate for its black hole is about 38 million times the mass of the Sun, but with a wide give-or-take: from about 4.5 million to 316 million Suns, because the mass is worked out from the width of
-            a line in the spectrum.
+            paper’s main estimate for its black hole is about 38 million times the mass of the Sun, worked out from the width of a line in the spectrum. The authors give a deliberately wide range, from about 4.5 million to 316 million Suns, and say the method may be off by a factor of 3 to 5 for objects this far away.
           </p>
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
             <strong>What the little red dots are is still debated.</strong> One leading idea is that a little red dot is a young, growing black hole wrapped in a thick cocoon of gas that makes its light red. In this
             idea, the broad lines may be widened by light bouncing off electrons in the cocoon and not only by fast-moving gas, and if so, the black hole masses could be much smaller than first estimated. Other
-            ideas have been proposed too, and this page does not choose between them.
+            ideas have been proposed too, and this page does not choose between them. (That idea was worked out for other little red dots, at lower redshifts than CAPERS-LRD-z9. The discovery paper chose its lowest mass so that it would still stand if this idea is right.)
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
@@ -227,7 +263,7 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers, and the pages that go into the numbers, are listed
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026. The papers, and the pages that go into the numbers, are listed
             after the run, so that they do not give away the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
@@ -242,10 +278,8 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
               : NASA’s January 2025 account of the little red dots found by the James Webb Space Telescope, what they look like, and why astronomers are interested in them.
             </li>
             <li>
-              <ExternalLink href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years">
-                ESA: Euclid breaks own quasar record by 40 million years
-              </ExternalLink>
-              : ESA’s 24 November 2026 account of Dún Aonghasa, the most distant quasar found so far, seen 630 million years after the Big Bang, and why such an early, massive black hole is a puzzle.
+              <ExternalLink href="https://science.nasa.gov/missions/chandra/nasa-connects-little-red-dots-with-chandra-webb/">NASA: NASA connects little red dots with Chandra, Webb</ExternalLink>: NASA’s April 2026 account of an “X-ray dot”, a little red dot that may be turning
+              into an ordinary growing black hole, and of the “black hole star” idea in plain words.
             </li>
           </ul>
         </div>
@@ -320,10 +354,19 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
           <button type="button" className="action-button" onClick={run} disabled={!bothPredicted || recorded} style={{ padding: '0.6rem 1.5rem' }}>
             Run
           </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={startOver}
+            disabled={status === 'running' || (timeGuess === null && seedGuess === null && !recorded)}
+            style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}
+          >
+            Start over
+          </button>
           {recorded && (
-            <button type="button" className="secondary-button" onClick={startOver} style={{ marginLeft: '0.75rem', padding: '0.6rem 1.25rem' }}>
-              Start over
-            </button>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>
+              Your prediction is locked while you try other settings. To change it, press Start over.
+            </p>
           )}
           {!bothPredicted && !recorded && (
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 0 }}>Answer both predictions above to run the experiment.</p>
@@ -450,9 +493,18 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
                   Some parts use a worked sum or an everyday comparison.
                 </li>
               </ul>
-              <BlackHoleGrowthTutor timePrediction={timeGuess} seedPrediction={seedGuess} onExplained={onTutorComplete} />
+              <BlackHoleGrowthTutor
+                timePrediction={timeGuess}
+                seedPrediction={seedGuess}
+                onExplained={() => {
+                  setExplained(true)
+                  onTutorComplete?.()
+                }}
+              />
             </div>
           )}
+
+          {done && explained && <BlackHoleGrowthFieldGuide />}
         </div>
       </div>
     </div>

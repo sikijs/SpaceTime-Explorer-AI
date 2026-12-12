@@ -88,8 +88,8 @@ describe('the approved wording of Step 3', () => {
 
   it('the results card has the new Open line about slow feeding and the shortest time', () => {
     const r = html(createElement(BlackHoleGrowthResults, { timeGuess: null, seedGuess: null }))
-    expect(r).toContain('ESA says Dún Aonghasa feeds at a relatively slow rate')
-    expect(r).toContain('gives the <em>shortest</em> time it could have taken. How it grew so fast is not settled.')
+    expect(r).toContain('ESA says it feeds at a relatively slow rate')
+    expect(r).toContain('gives the <em>shortest</em> time it could have taken.')
   })
 })
 
@@ -106,7 +106,7 @@ describe('the ESA link of Step 5', () => {
     const r = html(createElement(BlackHoleGrowthResults, { timeGuess: null, seedGuess: null }))
     expect(r).toContain('href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years"')
     expect(r).toContain('the source of the redshift of 8.13')
-    expect(r).toContain('The paper behind the release could not be read for this page.')
+    expect(r).toContain('was read as an abstract only')
     expect(r).not.toContain('aanda.org')
   })
 })

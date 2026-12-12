@@ -493,7 +493,7 @@ function blackHoleGrowthSummary(): string {
     `The smallest seed that fits is ${suns(p2.smallestSeedSolar)}. Both the seed and the efficiency matter: at ${(low * 100).toFixed(1)} percent a seed of ${p1.seedSolar} Suns needs ${my(grid[0][0].yearsNeeded)}, so the model leaves it only barely in time, and at 40 percent no seed in the table is in time. ` +
     `So the calculation neither shows that a seed from a single star could not grow this big, nor that it could. Heavier seeds, feeding faster than the limit, mergers, or masses that are much lower than first estimated have each been proposed, and the sources do not agree. ` +
     `The speed limit is settled physics, and there is strong evidence that the James Webb Space Telescope sees growing black holes very early; how they grew, and what the little red dots are, is open. ` +
-    `The numbers come from abstracts, summaries and a textbook formula, with no paper read in full, and the model assumes the black hole feeds at the limit all the time, with no mergers.`
+    `The numbers for CAPERS-LRD-z9 come from its discovery paper, read in full, and the growth time from a published review; the model assumes the black hole feeds at the limit all the time, with no mergers.`
   )
 }
 

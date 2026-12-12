@@ -76,7 +76,7 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026).</strong>
+        <strong>Where this stands (as of December 2026).</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> the speed limit on how fast a black hole can take in gas (the Eddington limit), and that a black hole feeding at that limit multiplies its mass by the same factor in every equal span of time.
@@ -85,12 +85,17 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
             <strong>Strong evidence:</strong> that the James Webb Space Telescope sees growing black holes very early in the history of the universe, such as the one in CAPERS-LRD-z9, seen as it was when the universe was about {millionYears(c.ageYears)} old.
           </li>
           <li>
-            <strong>Open:</strong> whether any of these black holes grew faster than the limit or started out heavy, and what the little red dots really are. Their black hole masses have a wide give-or-take and may be much smaller than first estimated.
+            <strong>An estimate, with a wide give-or-take:</strong> that black hole’s mass is about 38 million Suns. The discovery paper gives a deliberately wide range, 4.5 to 316 million Suns, and says the method itself may be off by a factor of 3 to 5. It did not measure how fast the black hole is feeding.
           </li>
           <li>
-            <strong>Open:</strong> ESA says Dún Aonghasa feeds at a relatively slow rate, so this page’s at-the-limit calculation gives the <em>shortest</em> time it could have taken. How it grew so fast is not settled.
+            <strong>Open:</strong> whether any of these black holes grew faster than the limit or started out heavy, and what the little red dots really are. More models have been published since the summer: one says some little red dots are galaxies where black holes form heavy (Whalen and others, October 2026), another that they are “black hole stars”, a black hole inside dense gas (NASA and ESA, June 2026). Experts disagree.
           </li>
-          <li>The numbers come from abstracts and summaries. No paper was read in full for this page, so each published number should be checked against its paper.</li>
+          <li>
+            <strong>A different object:</strong> ESA’s 24 November 2026 release is about Dún Aonghasa, a quasar seen 630 million years after the Big Bang with a black hole of about 360 million Suns, uncertain by a factor of about 2.7. It is not CAPERS-LRD-z9. ESA says it feeds at a relatively slow rate, so this page’s at-the-limit calculation gives the <em>shortest</em> time it could have taken.
+          </li>
+          <li>
+            <strong>Sources:</strong> the numbers for CAPERS-LRD-z9 come from its discovery paper, which was read in full. The numbers for Dún Aonghasa come from ESA’s release and the abstract of its paper; the full paper was not read.
+          </li>
         </ul>
       </div>
 
@@ -128,7 +133,7 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
           [
             'Age of the universe when the light of CAPERS-LRD-z9 left it',
             millionYears(c.ageYears),
-            `about half a billion years (${millionYears(c.ageReferenceYears)}), in summaries of the discovery paper`,
+            `about half a billion years (${millionYears(c.ageReferenceYears)}), the discovery paper’s “≲ 500 million years” (its own cosmology gives about 515 million)`,
             `${comparisonWord(c.ageComparison)}, to the nearest 100 million years.`,
           ],
           [
@@ -140,7 +145,7 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
           [
             'The Eddington time',
             millionYears1(c.eddingtonYears),
-            `about ${millionYears(c.eddingtonReferenceYears)}, in a search summary of what sources give (not read at a page)`,
+            `about ${millionYears(c.eddingtonReferenceYears)}, in a published review (Inayoshi, Visbal and Haiman, 2020)`,
             `${comparisonWord(c.eddingtonComparison)}, to the nearest 10 million years.`,
           ],
           [
@@ -179,7 +184,7 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
           },
           {
             label: 'How sure the numbers are',
-            text: 'the growth time rests on a textbook formula and on a 10 percent efficiency that was chosen for the question, and on feeding at the limit, all the time, from a start at 100 million years, which is imagined. The mass of the black hole and its range are read from a summary of the discovery paper, and come from the width of a line in a spectrum under one reading of that line; the other reading would give a much lower mass. The references for the age and the Eddington time come from search summaries and not from a page that was read.',
+            text: 'the growth time rests on a formula from a published review (read in part) and on a 10 percent efficiency that was chosen for the question, and on feeding at the limit, all the time, from a start at 100 million years, which is imagined. The mass of the black hole and its range are from the discovery paper, which was read in full. They come from the width of a line in a spectrum under one reading of that line, and the paper says the method may be uncertain by a factor of 3 to 5; the other reading (a cocoon of gas) would give a lower mass. The references for the age and the Eddington time are the paper’s and a published review’s.',
           },
         ]}
       />
@@ -261,28 +266,43 @@ export function BlackHoleGrowthResults({ timeGuess, seedGuess }: { timeGuess: Ti
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2505.04609">CAPERS-LRD-z9: A Gas Enshrouded Little Red Dot Hosting a Broad-line AGN at z=9.288</ExternalLink> (Taylor and others, 2025): the paper behind the redshift of 9.288 and the black hole mass, log(M ÷ Suns) = 7.58 ± 0.15, with the
-            wider range of 6.65 to 8.50 in the logarithm, which is the 4.5 to 316 million Suns of Table 1. Only its abstract was read for this page.
+            wider range of 6.65 to 8.50 in the logarithm, which is the 4.5 to 316 million Suns of Table 1. <strong>Read in full.</strong> It says the method may be uncertain by a factor of 3 to 5, gives no measured feeding rate, and says that either a heavy seed or a lighter seed with bursts of faster-than-limit feeding is needed.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2503.16595">Little red dots as young supermassive black holes in dense ionized cocoons</ExternalLink> (Rusakov and others, 2025, published in <em>Nature</em>; the arXiv copy was last revised in February 2026): the paper that proposes that the
-            broad lines of little red dots are widened by light bouncing off electrons in a cocoon, which would make the black hole masses about a hundred times lower than first estimated. Only its abstract was read for this page.
+            broad lines of little red dots are widened by light bouncing off electrons in a cocoon, which would make the black hole masses about a hundred times lower than first estimated. <strong>Read in full.</strong> Its 30 little red dots are at redshifts 2.3 to 6.8, so it does not cover CAPERS-LRD-z9.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2601.14368">The Little Red Dots Are Direct Collapse Black Holes</ExternalLink> (Pacucci, Ferrara and Kocevski, January 2026): a model in which little red dots are black holes that began very heavy, which would save growth time, as in Table 3. <strong>Read in full.</strong> It is a
+            model that reproduces the light of little red dots, not a measurement of any black hole’s mass. Whether it is right is open.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/2609.12049">Little Red Dots are Direct-Collapse Black Hole-Forming Galaxies</ExternalLink> (Whalen and others, <em>Astrophysical Journal Letters</em>, October 2026): a model of CAPERS-LRD-z9 as a galaxy in which a heavy-seed black hole of about 10 million Suns
+            feeds at the limit, alongside its stars. <strong>Read in full.</strong> It is a model fit, not a new measurement of the mass.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/1911.05791">The Assembly of the First Massive Black Holes</ExternalLink> (Inayoshi, Visbal and Haiman, <em>Annual Review of Astronomy and Astrophysics</em>, 2020): a review that is the source for the growth time of about 50 million years at 10 percent
+            efficiency, and for the ranges of seed masses. The sections on growth and seeds were read; not all of it.
           </li>
           <li>
             <ExternalLink href="https://science.nasa.gov/missions/webb/nasa-webb-finds-strongest-evidence-yet-for-black-hole-stars/">NASA: Webb finds strongest evidence yet for “black hole stars”</ExternalLink> (June 2026), and{' '}
             <ExternalLink href="https://esawebb.org/news/weic2610/">ESA Webb’s account of the same result</ExternalLink>: a growing black hole in a dense gas cocoon, seen in the most detailed spectrum of a little red dot so far (an object called GLIMPSE-17775). NASA’s page says that the black
-            hole masses need not be as high to explain the broad lines. Read in summary only.
+            hole masses need not be as high to explain the broad lines. Both pages were read.
           </li>
           <li>
-            <ExternalLink href="https://www.nasa.gov/missions/chandra/nasas-chandra-finds-black-hole-with-tremendous-growth/">NASA: Chandra finds a black hole with tremendous growth</ExternalLink>: NASA’s plain account of the Eddington limit, and of a black hole that appears to feed faster
-            than it, at about 2.4 times the limit. Read in summary only.
-          </li>
-          <li>
-            <ExternalLink href="https://arxiv.org/abs/2601.14368">The Little Red Dots Are Direct Collapse Black Holes</ExternalLink> (Pacucci, Ferrara and Kocevski, January 2026): one proposal that little red dots are black holes that began very heavy, which would save growth time, as in Table 3. Only its
-            abstract was read for this page. Whether this is right is open.
+            <ExternalLink href="https://www.nasa.gov/missions/chandra/nasas-chandra-finds-black-hole-with-tremendous-growth/">NASA: Chandra finds a black hole with tremendous growth</ExternalLink> (September 2025): NASA’s plain account of the Eddington limit, and of a black hole (RACS J0320-35, about a billion Suns,
+            seen 920 million years after the Big Bang) that is estimated to feed at about 2.4 times the limit. The page says that if it has done so for long, it could have begun with less than a hundred Suns. The page was read.
           </li>
           <li>
             <ExternalLink href="https://www.esa.int/articles/about-us/directorates/science/euclid/euclid-breaks-own-quasar-record-by-40-million-years">ESA: Euclid breaks own quasar record by 40 million years</ExternalLink> (24 November 2026): the source of the redshift of 8.13, the age of 630 million years and
-            the black hole mass of about 360 million Suns used for Dún Aonghasa in Part 2. ESA says it feeds at a relatively slow rate and gives no number. The paper behind the release could not be read for this page.
+            the black hole mass of about 360 million Suns used for Dún Aonghasa in Part 2. ESA says it feeds at a relatively slow rate and must have grown in extremely rapid episodes early on. The release was read. The paper behind it (Wolf and others, <ExternalLink href="https://arxiv.org/abs/2611.31385">arXiv:2611.31385</ExternalLink>)
+            was read as an abstract only: it gives the mass as about 360 million Suns with a spread of about 2.7 times either way.
+          </li>
+          <li>
+            <ExternalLink href="https://www.nasa.gov/universe/nasa-telescopes-discover-record-breaking-black-hole/">NASA: NASA telescopes discover record-breaking black hole</ExternalLink> (November 2023): a plain account of heavy and light seeds and why a heavy seed has a head start.
+          </li>
+          <li>
+            <ExternalLink href="https://esawebb.org/news/weic2522/">ESA/Webb: Webb spots greedy supermassive black hole in early Universe</ExternalLink> (November 2025): a growing black hole in a little red dot 570 million years after the Big Bang, growing “far faster than we would expect in such a galaxy”.
           </li>
         </ul>
       </div>

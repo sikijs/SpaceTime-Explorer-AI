@@ -416,7 +416,7 @@ export function pictureOneCaption(stage: number): ReactNode {
       ]}
       whereFrom={
         <>
-          <strong>Estimated from a measurement:</strong> the redshift of CAPERS-LRD-z9, 9.288, was measured from JWST’s spectrum (arXiv:2505.04609, read in its abstract through summaries). <strong>Calculated here:</strong> the growth time (from the Eddington limit, with a textbook
+          <strong>Estimated from a measurement:</strong> the redshift of CAPERS-LRD-z9, 9.288, was measured from JWST’s spectrum (arXiv:2505.04609, read in full). <strong>Calculated here:</strong> the growth time (from the Eddington limit, with a textbook
           value, {commas(eddingtonTimeYears() / 1e6)} million years, for the Eddington time, and {e} percent efficiency), the staircase, the time needed, and the age of the universe at that redshift (Experiment 5’s model, with the Planck satellite’s values). <strong>Imagined for the question:</strong> the
           seed of {pic.seedSolar} Suns, that it feeds at the limit all the time, the {e} percent efficiency and the start at {myr(pic.startAgeYears)}. Your guess is drawn in white and never changes the real picture.
         </>
@@ -473,7 +473,7 @@ export function pictureTwoCaption(): ReactNode {
       ]}
       whereFrom={
         <>
-          <strong>Estimated from a measurement:</strong> the mass of the black hole of CAPERS-LRD-z9 and its range (arXiv:2505.04609, read in its abstract through summaries), worked out from a line in JWST’s spectrum under one reading of that line. <strong>Calculated here:</strong> the smallest
+          <strong>Estimated from a measurement:</strong> the mass of the black hole of CAPERS-LRD-z9 and its range (arXiv:2505.04609, read in full), worked out from a line in JWST’s spectrum under one reading of that line. <strong>Calculated here:</strong> the smallest
           seed, from the growth time and the time available. <strong>Imagined for the question:</strong> that the seed starts to feed at {myr(p1.startAgeYears)}, that it feeds at the limit all the time, and the {e} percent efficiency. Your guess is drawn in white and never changes the real picture.
         </>
       }
