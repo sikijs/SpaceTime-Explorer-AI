@@ -2,7 +2,7 @@
 // Wording: docs/audit/cosmic-horizons/22-reaudit-draft-wording.md (owner's "all defaults", 2026-12-11). The papers below were read as full text by a research agent on
 // 2026-12-11 (NANOGrav 15-year, EPTA DR2, PPTA DR3, CPTA DR1, the MeerKAT first search and the five-array search, version 4); the later items were read through page summaries only.
 
-import { NANOGRAV_15_YEAR, exampleTimingShiftSeconds } from './pulsarTimingBackground'
+import { EXAMPLE_PAIR, METRES_PER_PARSEC, NANOGRAV_15_YEAR, exampleTimingShiftSeconds, lowestFrequencyHz, orbitalPeriodSeconds } from './pulsarTimingBackground'
 
 export const SECONDS_PER_YEAR = 365.25 * 24 * 3600
 
@@ -61,3 +61,58 @@ export const GUIDE_TIMELINE: TimelineRow[] = [
   { when: 'October 2026', what: 'One team argues that the usual statistical settings inflate the strength by more than 2 sigma.', how: 'Abstract through a page summary only; one paper.' },
   { when: '6 December 2026', what: 'Version 4 of the five-array paper: 4.8 sigma for one method, 4.0 and 3.9 for two others, a Bayes factor of about 28,000.', how: 'The paper, read in full. It is not yet in a journal as far as its arXiv page shows.' },
 ]
+
+// Section 7 (added 2026-12-12, owner-approved wording in 22-reaudit-draft-wording.md, section 10): a real pair that is too wide to hum. NASA's release of 9 Dec 2026
+// (read as page text 2026-12-12): MG B2016+112, "only 570 light-years apart", "each have at least ten million times the mass of the Sun", "not bound to each other by gravity yet",
+// bound only "much less than 100 light-years" apart, and the inward spiral "may take about two billion years". The orbit below is for a pair that is NOT yet orbiting (NASA's words), so it
+// is a "suppose they were" sum with this page's own formula, T = 2 pi sqrt(a^3 / (G M)).
+export const LIGHT_YEAR_IN_METRES = 9.4607304725808e15
+export const WIDE_PAIR = { separationLightYears: 570, massEachSolar: 1e7, universeAgeBillionYears: 2, spiralInwardBillionYears: 2, boundBelowLightYears: 100 } as const
+
+export interface WidePairSum {
+  separationLightYears: number
+  separationPc: number
+  massEachSolar: number
+  orbitYears: number
+  waveCycleYears: number
+  waveFrequencyHz: number
+  lowestArrayFrequencyHz: number
+  belowLowestByFactor: number
+  heavierMassEachSolar: number
+  heavierWaveFrequencyHz: number
+  heavierBelowLowestByFactor: number
+  exampleSeparationPc: number
+  separationOverExample: number
+  exampleOrbitYears: number
+  exampleWaveCycleYears: number
+}
+
+export function widePairSum(massEachSolar: number = WIDE_PAIR.massEachSolar): WidePairSum {
+  const separationPc = (WIDE_PAIR.separationLightYears * LIGHT_YEAR_IN_METRES) / METRES_PER_PARSEC
+  const orbit = (m: number) => orbitalPeriodSeconds(m, m, separationPc)
+  const lowest = lowestFrequencyHz()
+  const period = orbit(massEachSolar)
+  const heavier = EXAMPLE_PAIR.massSolar
+  const heavierPeriod = orbit(heavier)
+  const examplePeriod = orbitalPeriodSeconds(EXAMPLE_PAIR.massSolar, EXAMPLE_PAIR.massSolar, EXAMPLE_PAIR.separationPc)
+  // The gravitational wave goes through one cycle in half an orbit, so its frequency is twice the orbital one.
+  const waveHz = 2 / period
+  const heavierHz = 2 / heavierPeriod
+  return {
+    separationLightYears: WIDE_PAIR.separationLightYears,
+    separationPc,
+    massEachSolar,
+    orbitYears: period / SECONDS_PER_YEAR,
+    waveCycleYears: period / 2 / SECONDS_PER_YEAR,
+    waveFrequencyHz: waveHz,
+    lowestArrayFrequencyHz: lowest,
+    belowLowestByFactor: lowest / waveHz,
+    heavierMassEachSolar: heavier,
+    heavierWaveFrequencyHz: heavierHz,
+    heavierBelowLowestByFactor: lowest / heavierHz,
+    exampleSeparationPc: EXAMPLE_PAIR.separationPc,
+    separationOverExample: separationPc / EXAMPLE_PAIR.separationPc,
+    exampleOrbitYears: examplePeriod / SECONDS_PER_YEAR,
+    exampleWaveCycleYears: examplePeriod / 2 / SECONDS_PER_YEAR,
+  }
+}
