@@ -91,7 +91,7 @@ export function EarlyUniverseRecipeResults({ shareGuess, atomGuess }: { shareGue
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026): Settled for helium and deuterium, Open for lithium.</strong>
+        <strong>Where this stands (as of December 2026): Settled for helium and deuterium, Open for lithium.</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> for deuterium, and for the helium measurement made with the Large Binocular Telescope (LBT), the published calculation and the measurement agree within their give-or-takes (Table 1). These are long-standing tests, not a new result. A second helium
@@ -104,10 +104,13 @@ export function EarlyUniverseRecipeResults({ shareGuess, atomGuess }: { shareGue
             <strong>Still open:</strong> the temperature of {n2(FREEZE_OUT_KT_MEV)} MeV in this page’s own calculation is chosen, not measured; the lithium gap; and which helium measurement is closest to the truth.
           </li>
           <li>
-            <strong>What was read:</strong> a 2026 review of the calculations (Burns), the abstract and parts of the LBT paper, the abstracts of two EMPRESS papers, NIST’s page on the neutron’s lifetime and two Berkeley Lab pages. Parts of the 2026 review were read through a summary. In December 2026 the text of the Particle Data Group’s review (sections 24.1 to 24.5, not its tables) was read, and it agrees with the neutron’s mass difference and lifetime, with deuterium and with the measured lithium-7. Its own calculated lithium-7 differs from the one quoted here (see the lithium note under Table 1).
+            <strong>What was read:</strong> a 2026 review of the calculations (Burns), the LBT paper and EMPRESS XV (all three read as full text on 13 December 2026; the LBT paper is submitted and not yet in a journal, EMPRESS XV is accepted by the Astrophysical Journal and Burns’s review is in Physics Reports), the abstract of an earlier EMPRESS paper, NIST’s page on the neutron’s lifetime and two Berkeley Lab pages. In December 2026 the Particle Data Group’s review (the text of sections 24.1 to 24.5 on 6 December, and its two tables, of D/H and of helium, and its Figure 24.1 on 13 December; it has no table of predicted against observed abundances) was read, and it agrees with the neutron’s mass difference and lifetime, with deuterium and with the measured lithium-7. Its own calculated lithium-7 differs from the one quoted here (see the lithium note under Table 1).
           </li>
           <li>
-            <strong>Not checked here:</strong> the full chain of nuclear reactions that the real calculations follow; how the amounts depend on the density of ordinary matter and on the number of kinds of neutrino; the body of the EMPRESS paper (only its abstract was read); and any newer result beyond one limited search.
+            <strong>Not checked here:</strong> the full chain of nuclear reactions that the real calculations follow; how the amounts depend on the density of ordinary matter and on the number of kinds of neutrino; and any newer result beyond a search on 13 December 2026 (see the next item).
+          </li>
+          <li>
+            <strong>Newer work</strong> (searched on 13 December 2026 with a tool that returns summaries; none of these was read in full): nothing was found dated after 6 December. The 2026 LBT team’s companion paper (arXiv:2601.22239) combines helium, deuterium and the microwave background and reports agreement with the standard picture. A July 2026 paper (Poulin and others, arXiv:2607.20635) says the latest deuterium measurement is in about 2 σ tension with several calculations when the microwave background’s matter density is used; on this page’s own numbers the gap is about 1.6 give-or-takes. The lithium problem persists, with new proposals and no accepted cause. The neutron’s lifetime from beam and from bottle experiments still differs by about 5 σ (CERN Courier, September 2025).
           </li>
         </ul>
       </div>
@@ -327,11 +330,11 @@ export function EarlyUniverseRecipeResults({ shareGuess, atomGuess }: { shareGue
 
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because some of them give away the answers. Links open in a new tab. The arXiv abstract pages and the Berkeley Lab pages were opened on 1 November 2026. The Particle Data Group review, the CERN page and the NASA page were read on 6 December 2026. No paper was read in full.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because some of them give away the answers. Links open in a new tab. The Particle Data Group review, the CERN page and the NASA page were read on 6 December 2026 and again as page text on 13 December 2026, when the three papers on helium and the review of calculations were read as full text.
         </p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
           <li>
-            <ExternalLink href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-bbang-nucleosynthesis.pdf">The Particle Data Group’s review, “Big-Bang nucleosynthesis” (B. D. Fields, P. Molaro and S. Sarkar, revised August 2025)</ExternalLink>: the standard summary scientists use for these numbers. <strong>Read here:</strong> the text of sections 24.1 to 24.5; its tables and figures were not read. It gives the neutron’s {PDG_NEUTRON_LIFETIME_S}-second lifetime, the {PDG_MASS_DIFFERENCE_MEV} MeV mass difference, 1 neutron in {PDG_FREEZE_OUT_ONE_IN} protons at the start and 1 in {PDG_WHEN_NUCLEI_BEGIN_ONE_IN} when nuclei began to form, the same counting rule for helium that this page uses, and the lithium gap.
+            <ExternalLink href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-bbang-nucleosynthesis.pdf">The Particle Data Group’s review, “Big-Bang nucleosynthesis” (B. D. Fields, P. Molaro and S. Sarkar, revised August 2025)</ExternalLink>: the standard summary scientists use for these numbers. <strong>Read here:</strong> the text of sections 24.1 to 24.5 (6 December 2026) and its two tables and Figure 24.1 (13 December 2026); it has no table of predicted against observed abundances, and its helium list predates the 2026 papers. It gives the neutron’s {PDG_NEUTRON_LIFETIME_S}-second lifetime, the {PDG_MASS_DIFFERENCE_MEV} MeV mass difference, 1 neutron in {PDG_FREEZE_OUT_ONE_IN} protons at the start and 1 in {PDG_WHEN_NUCLEI_BEGIN_ONE_IN} when nuclei began to form, the same counting rule for helium that this page uses, and the lithium gap.
           </li>
           <li>
             <ExternalLink href="https://home.cern/science/physics/early-universe">CERN: The early universe</ExternalLink>: a short outline from the Big Bang to the first stars, including the minutes when nuclei formed. It names helium and hydrogen as the first atoms and gives no share. No date is shown on the page.
@@ -341,19 +344,19 @@ export function EarlyUniverseRecipeResults({ shareGuess, atomGuess }: { shareGue
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2601.22238">Aver, Skillman, Pogge, Rogers, Weller, Olive, Berg, Salzer, Miller and Méndez-Delgado, “The LBT Y_p Project IV: A New Value of the Primordial Helium Abundance”, arXiv:2601.22238 (29 January 2026)</ExternalLink>: the
-            “LBT” helium measurement, {n2(c.helium.found.value)} ± {n2(c.helium.found.giveOrTake)} percent, from 54 gas clouds in small galaxies with very few heavy elements (15 of them in the final average). Submitted to the journals of the American Astronomical Society. The abstract and parts of the full text were read.
+            “LBT” helium measurement, {n2(c.helium.found.value)} ± {n2(c.helium.found.giveOrTake)} percent, from 54 gas clouds in small galaxies with very few heavy elements (15 of them in the final average). Submitted to the journals of the American Astronomical Society and not yet published in a journal. Read as full text on 13 December 2026.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2506.24050">Yanagisawa and 20 others, “EMPRESS. XV. A New Determination of the Primordial Helium Abundance Suggesting a Moderately Low Y_P Value”, arXiv:2506.24050 (first version 30 June 2025, latest 30 July 2026)</ExternalLink>: the EMPRESS value,{' '}
             {n2(c.heliumEmpress.found.value)} ± {n2(c.heliumEmpress.found.giveOrTake)} percent, in the abstracts of the second and third versions. The first version’s abstract gave {n2(HELIUM_EMPRESS_VERSION_ONE.value * 100)} percent (+{n2(HELIUM_EMPRESS_VERSION_ONE.plus * 100)}, −{n2(HELIUM_EMPRESS_VERSION_ONE.minus * 100)}), and that is the figure the LBT paper’s table lists. The arXiv page says the paper was accepted for the
-            Astrophysical Journal. Only the abstract pages were read.
+            Astrophysical Journal (final version of 30 July 2026). Read as full text on 13 December 2026.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2203.09617">Matsumoto, Ouchi and 43 others, “EMPRESS. VIII. A New Determination of Primordial He Abundance with Extremely Metal-Poor Galaxies”, arXiv:2203.09617 (17 March 2022)</ExternalLink>: an earlier EMPRESS paper, whose abstract gives 23.70 percent (+0.34, −0.33). This page does not draw it. Only the abstract was read.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/2603.22414">Burns, “Inside the Black Box of Big Bang Nucleosynthesis: A Comprehensive Sensitivity Atlas for the Precision Era”, arXiv:2603.22414 (23 March 2026, revised 31 July 2026), Physics Reports 1194 (2026) 1–40</ExternalLink>: the 2026 review that this page takes the published
-            calculations, the deuterium and lithium-7 figures and the neutron’s mass difference from. The start of the text was read as written and the rest through a summary. The neutron, deuterium and measured lithium-7 figures were then checked against the Particle Data Group review (December 2026) and agree.
+            calculations, the deuterium and lithium-7 figures and the neutron’s mass difference from. Read as full text on 13 December 2026. The deuterium and lithium-7 calculations on this page, 2.445 and 5.52, are Burns’s own computed values with one set of reaction rates (his Table 7); his headline published values are 2.439 ± 0.037 and 5.464 ± 0.220. The helium value, 0.2467 ± 0.0002, is his headline value. The neutron, deuterium and measured lithium-7 figures were checked against the Particle Data Group review and agree.
           </li>
           <li>
             <ExternalLink href="https://arxiv.org/abs/1307.6955">Coc, Uzan and Vangioni, “Standard Big-Bang Nucleosynthesis after Planck”, arXiv:1307.6955 (26 July 2013)</ExternalLink>: an older calculation, whose abstract says the calculated lithium-7 is about 3 times the measurement. Its text was read in full, but it is a 2013 paper and its measured values are older.
@@ -363,11 +366,20 @@ export function EarlyUniverseRecipeResults({ shareGuess, atomGuess }: { shareGue
             the tutor are from this page.
           </li>
           <li>
-            <ExternalLink href="https://www2.lbl.gov/abc/wallchart/chapters/10/0.html">Berkeley Lab, The ABC of Nuclear Science, Chapter 10, “Origin of the Elements” (last updated 9 August 2000)</ExternalLink>: a plain account that helium is about a quarter of the mass. It is old: it gives the age of the universe as about 15 billion years, which today’s figure replaces.
+            <ExternalLink href="https://abc.lbl.gov/wallchart/chapters/10/0.html">Berkeley Lab, The ABC of Nuclear Science, Chapter 10, “Origin of the Elements” (last updated 9 August 2000)</ExternalLink>: a plain account that helium is about a quarter of the mass. It is old: it gives the age of the universe as about 15 billion years, which today’s figure replaces.
           </li>
           <li>
-            <strong>Not linked:</strong> the papers behind the deuterium and lithium-7 measurements, which were not read. <strong>The chosen temperature of {FREEZE_OUT_KT_MEV} MeV in step 2 of Table 2 still has no source.</strong> The review gives “about 1 MeV” and 1 neutron in 6 protons at the start, and this page’s temperature is the one that gives 1 in 6. No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed
-            without also giving the answers (checked again on 6 December 2026), and none was found on very metal-poor galaxies or on the lithium problem, so the pages above are the nearest, listed after the run.
+            <ExternalLink href="https://arxiv.org/abs/1710.11129">Cooke, Pettini and Steidel, “One Percent Determination of the Primordial Deuterium Abundance”, Astrophysical Journal 855, 102 (2018), arXiv:1710.11129</ExternalLink>: the deuterium measurement behind this page’s D/H. It gives (2.527 ± 0.030) × 10⁻⁵ from seven systems. The Particle Data Group’s 2.508 ± 0.029 is a different quantity, a weighted mean of 12 systems, and the two agree. Read as text on 13 December 2026.
+          </li>
+          <li>
+            <ExternalLink href="https://arxiv.org/abs/1003.4510">Sbordone and others, “The metal-poor end of the Spite plateau”, Astronomy and Astrophysics 522, A26 (2010), arXiv:1003.4510</ExternalLink>: the lithium in old stars. Above a certain heavy-element level the lithium is steady, at 1.58 × 10⁻¹⁰; below it the “plateau melts down”, which is why the Particle Data Group calls its own 1.45 ± 0.25 a lower bound. Read as text on 13 December 2026.
+          </li>
+          <li>
+            <ExternalLink href="https://cerncourier.com/a/n_tof-deepens-search-for-missing-cosmic-lithium/">CERN Courier, “n_TOF deepens search for missing cosmic lithium”</ExternalLink> (11 November 2016): a plain account of the lithium problem from CERN’s magazine, which is published with IOP Publishing. It says the lithium seen is about three times smaller than calculated, and reports one reaction measured at CERN and ruled out as the cause. Read as page text on 13 December 2026.
+          </li>
+          <li>
+            <strong>Not read:</strong> the body of Matas Pinto and others (2021), which the Particle Data Group uses for its lithium-7 range. <strong>The chosen temperature of {FREEZE_OUT_KT_MEV} MeV in step 2 of Table 2 has no source of its own, and sources do not agree on one.</strong> The Particle Data Group’s review gives “about 1 MeV” and 1 neutron in 6 protons at the start. Cyburt and others (2016) and Pitrou and others (2018) give about 0.8 MeV, which gives about 1 in 5 by the simple rule. This page’s temperature is the one that gives 1 in 6, so it is a tuning to the review’s figure and not any source’s number. No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed
+            without also giving the answers (checked again on 13 December 2026), and none was found on very metal-poor galaxies or on the lithium problem apart from the CERN Courier article listed above, so the pages above are the nearest, listed after the run.
           </li>
         </ul>
       </div>

@@ -98,7 +98,7 @@ export function EarlyUniverseRecipeWordsBox({ afterRun }: { afterRun: boolean })
           <strong>Dwarf galaxy:</strong> a small galaxy, much smaller than our Milky Way (the ESA/Webb picture’s own description of I Zwicky 18).
         </li>
         <li style={entry}>
-          <strong>Afterglow:</strong> the light left over from when the universe became see-through, about 380,000 years after the start (the NASA timeline says 375,000). It is now seen as the microwave background, which the Cosmology chapter looks at.
+          <strong>Afterglow:</strong> the light left over from when the universe became see-through, about 380,000 years after the start (ESA’s Planck map says 380,000 years; the NASA timeline says 375,000 years after inflation). It is now seen as the microwave background, which the Cosmology chapter looks at.
         </li>
         <li style={entry}>
           <strong>Baryon:</strong> a proton or a neutron. “Baryon density” is how many there are in a given volume.

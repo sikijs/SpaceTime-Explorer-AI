@@ -127,7 +127,7 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of October 2026: Settled for two of the light elements (helium and deuterium), and Open for one (lithium). “Settled” means that it has been tested by real measurements and scientists no longer doubt it. “Open” means that scientists do
+            Status as of December 2026: Settled for two of the light elements (helium and deuterium), and Open for one (lithium). “Settled” means that it has been tested by real measurements and scientists no longer doubt it. “Open” means that scientists do
             not yet agree on the answer. These are long-standing tests. Nothing here is a new discovery. The page shows what has been tested, and which part is still unsolved.
           </strong>
         </p>
@@ -265,7 +265,7 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and plain pages from Berkeley Lab on where the elements came from, are listed after the run,
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was checked as of December 2026. The papers behind the tests, and plain pages from Berkeley Lab on where the elements came from, are listed after the run,
             because they give away what the tests found.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
@@ -273,7 +273,7 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
               <ExternalLink href="https://www.energy.gov/science/doe-explainsnuclei">DOE Explains…Nuclei</ExternalLink>: a plain account of what the nucleus of an atom is made of and how small it is.
             </li>
             <li>
-              <ExternalLink href="https://www.energy.gov/science/doe-explainsisotopes">DOE Explains…Isotopes</ExternalLink>: what an isotope is, with carbon-12, carbon-13 and carbon-14 as examples, and the names deuterium and tritium for forms of hydrogen.
+              <ExternalLink href="https://www.energy.gov/science/doe-explainsisotopes">DOE Explains…Isotopes</ExternalLink>: what an isotope is, with carbon-12, carbon-13 and carbon-14 as examples, and the names deuterium and tritium for forms of hydrogen (those two names appear in a picture caption on that page).
             </li>
             <li>
               <ExternalLink href="https://esawebb.org/images/potm2403b/">ESA/Webb: I Zwicky 18 (wide-field view)</ExternalLink>: the Webb telescope’s picture of the small galaxy above, with a plain account of its bursts of star formation and its very low content of elements heavier than helium. It says nothing about how much helium it holds.
@@ -284,7 +284,7 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed without also giving the answers to the questions in this experiment. This was checked again on 6 December 2026. So this page explains the idea in its own words, and the pages that give the answers
+            No plain page from NASA, ESA or another official source was found that explains how the first nuclei formed without also giving the answers to the questions in this experiment. This was checked again on 13 December 2026. So this page explains the idea in its own words, and the pages that give the answers
             are listed after the run.
           </p>
         </div>

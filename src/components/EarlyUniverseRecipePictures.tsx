@@ -620,7 +620,7 @@ export function pictureThreeCaption(stage: number): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Measured:</strong> the green values, as quoted in a 2026 paper (the helium values read from its text; the deuterium and lithium-7 values checked against the Particle Data Group review in December 2026, which gives the same). How each was measured is not shown here. <strong>Calculated by others:</strong> the dashed cyan values (the same paper; its older 2013 pair is mentioned in the lithium item). <strong>Calculated here:</strong> only the differences and the
+          <strong>Measured:</strong> the green values, as quoted in a 2026 paper (the helium values read from its text; the deuterium and lithium-7 values checked against the Particle Data Group review in December 2026, which gives the same). How each was measured is not shown here. <strong>Calculated by others:</strong> the dashed cyan values (the same paper; the deuterium and lithium-7 values are Burns’s own computed set with one set of reaction rates, and his headline published values are 2.439 ± 0.037 and 5.464 ± 0.220; its older 2013 pair is mentioned in the lithium item). The Particle Data Group’s deuterium value is a weighted mean of 12 systems; Cooke, Pettini and Steidel’s own, from seven, is 2.527 ± 0.030. <strong>Calculated here:</strong> only the differences and the
           ratio. <strong>Imagined for the question:</strong> nothing.
         </>
       }

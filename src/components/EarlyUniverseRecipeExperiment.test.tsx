@@ -87,7 +87,7 @@ describe('Evidence 6 Stage 2: links and source statements', () => {
   it('before the run keeps its three links and adds the ESA/Webb page, adds none that gives an answer, and records the new search date', () => {
     expect((beforeLinks.match(/<a [^>]*>/g) ?? []).length).toBe(4)
     expect(beforeLinks).toContain('esawebb.org/images/potm2403b/')
-    expect(beforeLinks).toContain('checked again on 6 December 2026')
+    expect(beforeLinks).toContain('checked again on 13 December 2026')
     for (const h of ['home.cern', 'science.nasa.gov/universe/overview', 'pdg.lbl.gov']) expect(beforeLinks).not.toContain(h)
   })
   it('after the run adds the PDG review, CERN and NASA, each opening in a new tab', () => {
@@ -102,7 +102,7 @@ describe('Evidence 6 Stage 2: links and source statements', () => {
   it('no longer says the review could not be read or that its figures are unverified, and still says the temperature has no source', () => {
     expect(results).not.toContain('could not be read')
     expect(results).not.toContain('are not verified at the page itself')
-    expect(results).toContain('still has no source')
+    expect(results).toContain('has no source of its own, and sources do not agree on one')
     expect(results).toContain('lower bound')
   })
   it('shows the review\'s lithium factor beside the page\'s, from the module', () => {
@@ -140,14 +140,15 @@ describe('Evidence 6 Stage 3: the field guide', () => {
     expect(guide).toContain(`<strong>${pdgLithiumGapOverGiveOrTake().toFixed(1)}</strong> of the two doubts added together`)
     expect(guide).toContain('not a test')
   })
-  it('says what was not read, including the tables and the deuterium–lithium tension', () => {
-    expect(guide).toContain('not its tables or figures')
-    expect(guide).toContain('not discussed here')
+  it('says what was read and not read, including the tables, and that the newer work is summary-level', () => {
+    expect(guide).toContain('has no table of predicted against observed abundances')
+    expect(guide).toContain('Read only as summaries (13 December 2026)')
+    expect(guide).not.toContain('not discussed here')
     expect(guide).toContain('has no source of its own')
   })
   it('the tutor source carries the four corrected sentences and points 9 to 11, and no longer the old wording', () => {
     for (const gone of ['stated from memory', 'which this page did not check at a source', 'saw them only in search summaries', 'and it did not read the Particle Data Group']) expect(tutorSource).not.toContain(gone)
-    for (const here of ['the one the Particle Data Group review gives', 'The Particle Data Group review gives the same account', 'the leading resolution', 'in December 2026, the text of the Particle Data Group’s review', '9. A third helium number', '10. Lithium: a lower bound', '11. A second route to the same number']) expect(tutorSource).toContain(here)
+    for (const here of ['the one the Particle Data Group review gives', 'The Particle Data Group review gives the same account', 'the leading resolution', 'in December 2026, the Particle Data Group’s review (its text, its two tables and its Figure 24.1)', '9. A third helium number', '10. Lithium: a lower bound', '11. A second route to the same number']) expect(tutorSource).toContain(here)
     expect(tutorSource.indexOf('<EarlyUniverseRecipeFieldGuide />')).toBeGreaterThan(tutorSource.indexOf('11. A second route'))
     expect(tutorSource.indexOf('9. A third helium number')).toBeGreaterThan(tutorSource.indexOf('8. What is settled'))
   })
@@ -184,7 +185,7 @@ describe('Evidence 6 introduction additions (timeline, ruler, how could anyone k
     expect(at('How could anyone know what the universe was made of so long ago?')).toBeLessThan(order[4])
   })
   it('gives each new picture its credit, licence and alt text, and the image files exist', () => {
-    expect(html).toContain('Credit: NASA/WMAP Science Team (original NASA; modified by Cherkash). Licence: public domain.')
+    expect(html).toContain('Credit: NASA/WMAP Science Team (original NASA; modified by Cherkash). Licence: public domain in the United States, as Wikimedia Commons states.')
     expect(html).toContain('Credit: ESA/Webb, NASA, CSA, A. Hirschauer, M. Meixner et al. Licence: CC BY 4.0.')
     expect(html).toMatch(/<img src="[^"]*wmap-timeline\.jpg" alt="A trumpet-shaped picture/)
     expect(html).toMatch(/<img src="[^"]*i-zwicky-18-webb\.jpg" alt="A small, irregular galaxy/)
@@ -204,5 +205,55 @@ describe('Evidence 6 introduction additions (timeline, ruler, how could anyone k
   it('the introduction before the run still gives none of the held-back answers (section 12)', () => {
     const intro = html.slice(0, part1)
     for (const held of ['a quarter', '24.6', '23.8', '8.15', '1 in 7', '3 minutes', 'three minutes', 'lithium problem', '0.2458']) expect(intro).not.toContain(held)
+  })
+})
+
+describe('Evidence 6 re-audit (Step 7f, 13 December 2026)', () => {
+  const html = clean(renderToStaticMarkup(createElement(EarlyUniverseRecipeExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(EarlyUniverseRecipeResults, { shareGuess: 'about-25', atomGuess: 'about-8' })))
+  const tutorSource = readFileSync('src/components/EarlyUniverseRecipeTutor.tsx', 'utf8')
+
+  it('says "as of December 2026" in every place and no longer "as of October 2026"', () => {
+    expect(html).toContain('Status as of December 2026')
+    expect(html).toContain('This page was checked as of December 2026.')
+    expect(results).toContain('(as of December 2026): Settled for helium')
+    expect(html + results).not.toMatch(/as of October 2026/)
+  })
+
+  it('keeps the 12-06 opening paragraph as the hook, before "The question", with neither answer', () => {
+    const at = ['Before anything else: the first cooking in the universe.', 'The question.'].map((x) => html.indexOf(x))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect(at[0]).toBeLessThan(at[1])
+  })
+
+  it('says the PDG review has no table of predicted against observed abundances and that the three papers were read as full text', () => {
+    expect((results.match(/no table of predicted against observed abundances/g) ?? []).length).toBe(2)
+    expect(results).toContain('its helium list predates the 2026 papers')
+    expect(results).toContain('Read as full text on 13 December 2026')
+    expect(results).not.toMatch(/only the abstract pages were read|rest through a summary|its tables and figures were not read/i)
+    expect(tutorSource).toContain('its text, its two tables and its Figure 24.1')
+  })
+
+  it('names Burns’s computed set, and sets the freeze-out temperature beside the sources', () => {
+    expect(results).toContain('are Burns’s own computed values with one set of reaction rates')
+    expect(results).toContain('2.439 ± 0.037 and 5.464 ± 0.220')
+    expect(results).toContain('Cyburt and others (2016) and Pitrou and others (2018) give about 0.8 MeV')
+    expect(results).toContain('a tuning to the review’s figure and not any source’s number')
+  })
+
+  it('states the newer work at summary level, with the mild deuterium tension and the lithium problem persisting', () => {
+    expect(results).toContain('searched on 13 December 2026 with a tool that returns summaries')
+    expect(results).toContain('about 2 σ tension')
+    expect(results).toContain('The lithium problem persists')
+    expect(results).toContain('about 5 σ')
+  })
+
+  it('adds Cooke, Sbordone and the CERN Courier after the run only, and the Berkeley address', () => {
+    for (const href of ['arxiv.org/abs/1710.11129', 'arxiv.org/abs/1003.4510', 'cerncourier.com/a/n_tof-deepens-search-for-missing-cosmic-lithium/']) {
+      expect(results).toContain(href)
+      expect(html).not.toContain(href)
+    }
+    expect(results).toContain('abc.lbl.gov/wallchart/chapters/10/0.html')
+    expect(results).not.toContain('www2.lbl.gov')
   })
 })

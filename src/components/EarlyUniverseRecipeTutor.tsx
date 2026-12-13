@@ -163,7 +163,7 @@ export function EarlyUniverseRecipeTutor({ shareGuess, atomGuess, onExplained }:
             waiting longer leaves fewer neutrons to make helium. That is the bucket with the leak.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-            <strong>8. What is settled, and what this page does not show.</strong> The light elements’ amounts are long-standing results, and for helium (the LBT value) and deuterium the calculations and measurements agree. This page read a 2026 review (parts of it only through a summary), parts of the LBT paper, NIST’s page on the neutron’s lifetime and two Berkeley Lab pages, and, in December 2026, the text of the Particle Data Group’s review (not its tables). Its own calculation
+            <strong>8. What is settled, and what this page does not show.</strong> The light elements’ amounts are long-standing results, and for helium (the LBT value) and deuterium the calculations and measurements agree. This page read a 2026 review, the LBT paper and the EMPRESS XV paper as full text (13 December 2026), NIST’s page on the neutron’s lifetime and two Berkeley Lab pages, and, in December 2026, the Particle Data Group’s review (its text, its two tables and its Figure 24.1). The deuterium and lithium-7 calculations used here are the 2026 review’s own computed set, and the temperature of this page’s own calculation is chosen, not taken from a source. Its own calculation
             leaves out the chain of nuclear reactions, how the amounts depend on the density of ordinary matter, and the number of kinds of neutrino. So it shows the idea and the size of the effect, not the papers’ full analysis, and it does not explain the lithium gap.
           </p>
           <p style={paragraphStyle}>

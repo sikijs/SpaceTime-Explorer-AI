@@ -70,7 +70,7 @@ export function EarlyUniverseTimelineFigure() {
         part in {Math.round(oneIn / 1e12)} trillion of the 13.77 billion years, and the oval’s glow was set free when the universe was about {spaced(tail)} times younger than it is today, so on a drawing to scale the minutes would be far too thin to see. Nobody can look at that stretch directly, which is why the test of it is indirect.
         <br />
         <em>
-          Credit: NASA/WMAP Science Team (original NASA; modified by Cherkash). Licence: public domain. Source: Wikimedia Commons, “CMB Timeline300 no WMAP.jpg”. Resized, no other change.
+          Credit: NASA/WMAP Science Team (original NASA; modified by Cherkash). Licence: public domain in the United States, as Wikimedia Commons states. Source: Wikimedia Commons, “CMB Timeline300 no WMAP.jpg”. Resized, no other change.
         </em>
       </figcaption>
     </figure>
