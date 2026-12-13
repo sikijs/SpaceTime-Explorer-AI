@@ -174,7 +174,7 @@ export function HorizonAreaLawTutor({ directionPrediction, sizePrediction, onExp
           {/* The predictions are marked here, in the explanation, and nowhere earlier, so the learner reasons first (CLAUDE.md §12). */}
           <p style={paragraphStyle}>
             <strong>Your predictions.</strong> Now that you have thought about it, here is how each one compared with the result. For Prediction 1 you answered: <em>the total area {directionWords[directionPrediction]}</em>.
-            The real area went <em>{directionWords[dir.real]}</em>: from {thousands(change.beforeKm2)} to {thousands(change.afterKm2)} km². {dir.matched ? 'Your prediction matched.' : 'Your prediction did not match.'}{' '}
+            The real area <em>{directionWords[dir.real]}</em>: from {thousands(change.beforeKm2)} to {thousands(change.afterKm2)} km². {dir.matched ? 'Your prediction matched.' : 'Your prediction did not match.'}{' '}
             For Prediction 2 you answered: <em>about {sizePrediction} times the area before</em>. The real number is {two(change.ratio)} times by the formula, and {two(press.ratio)} by the press figures, so the nearest answer is{' '}
             <em>about {rightSize} times</em>. {gap.matched ? 'Your prediction matched.' : 'Your prediction did not match.'}
             {gap.verdict === 'below' && ` The real area after is ${two(gap.times)} times your answer.`}
