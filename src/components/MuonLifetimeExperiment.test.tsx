@@ -200,7 +200,7 @@ describe('Evidence 4 Words and formulas box, links and sources (Stage 2)', () =>
   })
 
   it('keeps Fermilab and adds the Auger and Berkeley Lab pages before Part 1, and holds back the pages that hint at the answers', () => {
-    for (const href of ['fnal.gov/pub/science/particle-physics/experiments/muons.html', 'auger.org/index.php/outreach/cosmic-rays/cosmic-ray-mystery', 'www2.lbl.gov/abc/wallchart/chapters/03/0.html']) {
+    for (const href of ['fnal.gov/pub/science/particle-physics/experiments/muons.html', 'auger.org/index.php/outreach/cosmic-rays/cosmic-ray-mystery', 'abc.lbl.gov/wallchart/chapters/03/0.html']) {
       expect(html).toContain(href)
       expect(html.indexOf(href)).toBeLessThan(part1)
     }
@@ -209,8 +209,8 @@ describe('Evidence 4 Words and formulas box, links and sources (Stage 2)', () =>
     }
   })
 
-  it('says it searched again on 5 December 2026 and names what was not found', () => {
-    expect(html).toContain('Searched again on 5 December 2026')
+  it('says it searched again on 13 December 2026 and names what was not found', () => {
+    expect(html).toContain('Searched again on 13 December 2026')
     expect(html).toContain('storage ring')
   })
 
@@ -319,7 +319,7 @@ describe('Evidence 4 tutor points 8 to 11 and the field guide (Stage 3)', () => 
   })
 
   it('links the pages it names, each opening in a new tab', () => {
-    for (const href of ['www2.lbl.gov/abc/wallchart/chapters/03/0.html', 'energy.gov/science/doe-explainsmuons', 'web.archive.org/web/20260919024254/https://journals.aps.org/pr/abstract/10.1103/PhysRev.59.223', 'frisch-smith-1963.pdf', 'archive.org/details/TimeDilation', 'cerncourier.com/a/muon-g-2-the-promise-of-a-generation/', 'nature.com/articles/268301a0', 'arxiv.org/abs/2406.05150', 'news.fnal.gov/2025/06/muon-g-2-most-precise-measurement-of-muon-magnetic-anomaly/', 'fnal.gov/pub/science/particle-physics/experiments/muons.html', 'cerncourier.com/a/cosmic-rays-for-cultural-heritage/', 'home.cern/science/physics/cosmic-rays-particles-outer-space', 'energy.gov/science/doe-explainsrelativity']) {
+    for (const href of ['abc.lbl.gov/wallchart/chapters/03/0.html', 'energy.gov/science/doe-explainsmuons', 'web.archive.org/web/20260919024254/https://journals.aps.org/pr/abstract/10.1103/PhysRev.59.223', 'frisch-smith-1963.pdf', 'archive.org/details/TimeDilation', 'cerncourier.com/a/muon-g-2-the-promise-of-a-generation/', 'nature.com/articles/268301a0', 'arxiv.org/abs/2406.05150', 'news.fnal.gov/2025/06/muon-g-2-most-precise-measurement-of-muon-magnetic-anomaly/', 'fnal.gov/pub/science/particle-physics/experiments/muons.html', 'cerncourier.com/a/cosmic-rays-for-cultural-heritage/', 'home.cern/science/physics/cosmic-rays-particles-outer-space', 'energy.gov/science/doe-explainsrelativity']) {
       expect(guide).toContain(href)
     }
     expect(guide).not.toMatch(/<a [^>]*href="http[^"]*"(?![^>]*target="_blank")/)
@@ -328,5 +328,52 @@ describe('Evidence 4 tutor points 8 to 11 and the field guide (Stage 3)', () => 
   it('does not name the next experiment’s answer', () => {
     expect(guide).toContain('turns from motion to gravity')
     expect(guide).not.toMatch(/arrives late because|delay is about|microseconds late/i)
+  })
+})
+
+describe('Evidence 4 re-audit (Step 7d, 13 December 2026)', () => {
+  const html = clean(renderToStaticMarkup(createElement(MuonLifetimeExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(MuonLifetimeResults, { shareGuess: 'about-75', lifetimeGuess: 'about-65' })))
+  const tutorSource = source('./MuonLifetimeTutor.tsx')
+
+  it('opens with the hook, before "The question", and gives neither prediction’s answer', () => {
+    const at = ['Status as of December 2026', 'A stopwatch that nobody can see.', 'The question.'].map((x) => html.indexOf(x))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    const hook = html.slice(html.indexOf('A stopwatch that nobody can see.'), html.indexOf('The question.'))
+    expect(hook).toContain('659 metres')
+    expect(hook).toContain('more than twenty times that distance')
+    expect(hook).not.toMatch(/longer than|lasts longer|time dilation|factor of|slow(s|ed) down|percent|of every 100/i)
+  })
+
+  it('says "as of December 2026" in both places and no longer "as of October 2026"', () => {
+    expect(results).toContain('(as of December 2026): Settled.')
+    expect(html + results).not.toMatch(/as of October 2026/)
+  })
+
+  it('credits the 15 km to the Particle Data Group’s review and links it, with NASA’s page, after the run only', () => {
+    expect(html).toContain('October 2021 edition, says most muons are made')
+    expect(html).not.toContain('it comes from an educational page')
+    for (const href of ['pdg.lbl.gov/2021/reviews/rpp2021-rev-cosmic-rays.pdf', 'imagine.gsfc.nasa.gov/ask_astro/relativity.html']) {
+      expect(results).toContain(href)
+      expect(html).not.toContain(href)
+    }
+    expect(results).toContain('no longer have this passage')
+  })
+
+  it('says the paper’s own rest lifetime was 2.211 microseconds, in the results note and the tutor', () => {
+    expect(results).toContain('2.211 microseconds')
+    expect(tutorSource).toContain('2.211 microseconds')
+  })
+
+  it('says the ring’s 0.99942 c is worked out here from the paper’s γ, and gives the corrected references', () => {
+    expect(results).toContain('0.99942 c, is worked out here from the paper’s γ = 29.33')
+    expect(results).toContain('Physics Letters B 866 (2025) 139511')
+    expect(results).toContain('Physical Review D 87, 052003 (2013)')
+  })
+
+  it('names the Fermilab check page and the pages found and not linked', () => {
+    expect(html).toContain('shows a check page to automated tools')
+    expect(html).toContain('NASA’s “Stargaze”')
   })
 })

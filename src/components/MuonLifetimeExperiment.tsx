@@ -28,6 +28,8 @@ import {
 // docs/audit/evidence-and-imagination/04-draft-wording.md. Nothing here says whether a moving muon lasts longer or shorter than a muon at rest, gives the factor by which a moving clock is slowed,
 // or gives either test's result, because the two predictions and the results ask for them (CLAUDE.md §12). The papers are listed only after the run.
 // Every number comes from the physics module (CLAUDE.md §9).
+// Re-audit (Step 7d, 2026-12-13, run end to end at the owner's instruction and left uncommitted; docs/audit/evidence-and-imagination/04-reaudit-draft-wording.md): an opening hook, 'as of December 2026',
+// the 15 km credited to the Particle Data Group's cosmic-ray review, the links re-checked and the rule 3(c) note re-dated.
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -133,12 +135,23 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of October 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The two tests used on this page are old ones, from 1962 and 1977. Nothing here is a new result. The page
+            Status as of December 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The two tests used on this page are old ones, from 1962 and 1977. Nothing here is a new result. The page
             shows how the idea has been tested, not a discovery.
           </strong>
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+            <p style={paragraph}>
+              <strong>A stopwatch that nobody can see.</strong> Every muon carries one. A muon is made in a collision high in the air, typically about 15 kilometres up, and about two millionths of a second later, on average, it falls apart. In that time even light
+              travels only about {lightMetres.toFixed(0)} metres, less than half a mile.
+            </p>
+            <p style={{ ...paragraph, marginBottom: 0 }}>
+              So here is a puzzle that real experiments have tested. A muon made 15 kilometres up has to cover more than twenty times that distance. By the everyday way of counting, almost none should get far. How many are still alive when they reach the ground? And
+              what happens to a muon’s stopwatch when the muon moves very fast? Before the page tells you what was found, you will make a guess of your own.
+            </p>
+          </div>
+
           <p style={paragraph}>
             <strong>The question.</strong> Some particles do not last. They fall apart after a short time, and the time is always about the same for every particle of that kind. That makes the falling apart useful: it can be used as a clock. This
             experiment is about one such particle, the muon. A muon at rest lasts, on average, only about {REST_LIFETIME_US.toFixed(1)} millionths of a second. The question is how long a muon really lasts when it is moving, and what has actually been measured.
@@ -164,7 +177,7 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
             </li>
             <li>
               <strong>How far did the muons actually travel?</strong> Cosmic rays make muons high in the air. A typical height is about 15 km, which is about as high as a jet airliner flies, or a little higher. That is far more than {(lightMetres / 1000).toFixed(2)} km:
-              it is about {heightInLightDistances(15000).toFixed(0)} times as far. Muons are in fact made over a range of heights, so 15 km is a typical figure (it comes from an educational page, not from a measurement on this page). The puzzle does not depend on it: even for muons
+              it is about {heightInLightDistances(15000).toFixed(0)} times as far. Muons are in fact made over a range of heights, so 15 km is a typical figure (the Particle Data Group’s cosmic-ray review, in its October 2021 edition, says most muons are made “typically” 15 km up, and HyperPhysics says the same; it is not a measurement made on this page). The puzzle does not depend on it: even for muons
               made as low as 5 km, that is still about {heightInLightDistances(5000).toFixed(1)} times as far.
             </li>
             <li>
@@ -253,23 +266,23 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026 and its links were opened and read between 31 October and 5 December 2026. The papers behind the tests, and the pages that say
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of December 2026 and its links were opened and read between 31 October and 13 December 2026. The papers behind the tests, and the pages that say
             how cosmic rays make muons and what muons do on the way down, are listed after the run, because they give away the answers to the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
-              <ExternalLink href="https://www.fnal.gov/pub/science/particle-physics/experiments/muons.html">Fermilab: Muons</ExternalLink>: a short, plain account of what muons are and why physicists use them. It says muons are “heavy, ephemeral cousins of the electron, living for two millionths of a second before decaying”.
+              <ExternalLink href="https://www.fnal.gov/pub/science/particle-physics/experiments/muons.html">Fermilab: Muons</ExternalLink>: a short, plain account of what muons are and why physicists use them. It says muons are “heavy, ephemeral cousins of the electron, living for two millionths of a second before decaying”. (Fermilab’s site shows a check page to automated tools; it opens in an ordinary browser.)
             </li>
             <li>
               <ExternalLink href="https://auger.org/index.php/outreach/cosmic-rays/cosmic-ray-mystery">Pierre Auger Observatory: The Mystery of High-Energy Cosmic Rays</ExternalLink>: what cosmic rays are, where they may come from, and what an “air shower” is: one fast particle hits an air molecule high up and the pieces fly out and hit more air molecules.
             </li>
             <li>
-              <ExternalLink href="https://www2.lbl.gov/abc/wallchart/chapters/03/0.html">Berkeley Lab: Radioactivity (Nuclear Science Wall Chart)</ExternalLink>: why a crowd of unstable particles shrinks in a regular way, and how the half-life and the average lifetime are related (half-life = 0.693 × average lifetime). The page is dated 2000.
+              <ExternalLink href="https://abc.lbl.gov/wallchart/chapters/03/0.html">Berkeley Lab: Radioactivity (Nuclear Science Wall Chart)</ExternalLink>: why a crowd of unstable particles shrinks in a regular way, and how the half-life and the average lifetime are related (half-life = 0.693 × average lifetime). The page is dated 2000.
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: '0.5rem', fontSize: '0.875rem' }}>
-            <strong>Searched again on 5 December 2026.</strong> No plain page from NASA, ESA, CERN, Fermilab or another official source was found that explains a decaying particle as a clock, or that explains a storage ring. Where a page was found but would give away an answer, it is held back until
-            after the run. The introduction explains the decaying clock and the storage ring in its own words.
+            <strong>Searched again on 13 December 2026.</strong> No plain page from NASA, ESA, CERN, Fermilab or another official source was found that explains a decaying particle as a clock, or that explains a storage ring. Where a page was found but would give away an answer, it is held back until
+            after the run. The introduction explains the decaying clock and the storage ring in its own words. (A few pages turned up and were not linked: NASA’s “Stargaze”, an archival page from 2008 with one sentence on muons; a Brookhaven technical note; and a Fermilab high-school laboratory write-up. None was read in full.)
           </p>
           <MuonLifetimeWordsBox afterRun={done} />
         </div>

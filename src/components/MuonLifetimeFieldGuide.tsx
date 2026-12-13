@@ -102,7 +102,7 @@ function Figure({ src, alt, width, height, caption }: { src: string; alt: string
 }
 
 const LINK = {
-  berkeley: { href: 'https://www2.lbl.gov/abc/wallchart/chapters/03/0.html', label: 'Berkeley Lab: Radioactivity (Nuclear Science Wall Chart)', what: 'why a crowd of unstable particles shrinks in a regular way, and the relation half-life = 0.693 × average lifetime. A plain page, dated 2000.' },
+  berkeley: { href: 'https://abc.lbl.gov/wallchart/chapters/03/0.html', label: 'Berkeley Lab: Radioactivity (Nuclear Science Wall Chart)', what: 'why a crowd of unstable particles shrinks in a regular way, and the relation half-life = 0.693 × average lifetime. A plain page, dated 2000.' },
   doeMuons: { href: 'https://www.energy.gov/science/doe-explainsmuons', label: 'US Department of Energy: DOE Explains…Muons', what: 'a plain page on muons, with a Fast Facts list: about one muon hits every square centimetre of the Earth every minute at sea level, and scientists use muons to peer inside the pyramids.' },
   rossi: { href: 'http://web.archive.org/web/20260919024254/https://journals.aps.org/pr/abstract/10.1103/PhysRev.59.223', label: 'Rossi and Hall (1941), abstract page (a copy on the Internet Archive)', what: 'the publisher’s abstract of the first test. The full text is behind a subscription and was not read.' },
   fs: { href: 'https://web.archive.org/web/2023/https://web.mit.edu/8.13/8.13c/references-fall/muons/frisch-smith-1963.pdf', label: 'Frisch and Smith (1963), a scan of the whole paper', what: 'the paper, with its Table I of hourly counts on page 7 and its final calculation on page 14. A scan of a teaching copy, so some figures are hard to read.' },
@@ -249,7 +249,7 @@ export function MuonLifetimeFieldGuide() {
       <Section n={5} title="Try other speeds">
         <p style={paragraph}>
           The page&rsquo;s mountain muons moved at {MOUNT_BETA} c. Move the slider to try other speeds. It shows how long a muon lasts, as the ground&rsquo;s clocks measure it, and how far it goes on average before it falls apart. For comparison, light goes only {lightM.toFixed(0)} metres in one average lifetime
-          at rest. It also shows the share of muons born {spaced(GUIDE_BIRTH_HEIGHT_M)} metres up (a typical height, from an educational page) that would still be alive at the ground. These are your own trial values for a simple model: the real muons were made at many heights and speeds.
+          at rest. It also shows the share of muons born {spaced(GUIDE_BIRTH_HEIGHT_M)} metres up (a typical height, from the Particle Data Group’s cosmic-ray review of October 2021) that would still be alive at the ground. These are your own trial values for a simple model: the real muons were made at many heights and speeds.
         </p>
         <div style={{ margin: '0.75rem 0' }}>
           <label htmlFor="muon-guide-speed" style={{ ...small, display: 'block', fontWeight: 'bold' }}>
@@ -329,8 +329,8 @@ export function MuonLifetimeFieldGuide() {
       </Section>
 
       <p style={{ ...small, marginTop: '1.75rem', paddingTop: '1rem', borderTop: `2px solid ${GUIDE}`, color: 'var(--text-muted)' }}>
-        <strong>Where this guide comes from.</strong> <em>Read by the author, in a browser, on 5 December 2026:</em> Berkeley Lab&rsquo;s Radioactivity page; Fermilab&rsquo;s Muons page and Muon g-2 release; DOE&rsquo;s Muons page; both CERN Courier articles; the abstract pages of Rossi and Hall and of
-        Lobo and others; and the text of the 14-page scan of Frisch and Smith, with Table I and the final calculation checked as images. <em>Not read:</em> the full text of Rossi and Hall, Bailey and others, and Lobo and others; the film (not played). <em>Our own:</em> sections 1, 5 and 7 are this page&rsquo;s own explanation and arithmetic, and
+        <strong>Where this guide comes from.</strong> <em>Read by the author, in a browser, on 5 December 2026, and again as page text on 13 December 2026 (Fermilab&rsquo;s Muons page through an Internet Archive copy of 5 November):</em> Berkeley Lab&rsquo;s Radioactivity page; Fermilab&rsquo;s Muons page and Muon g-2 release; DOE&rsquo;s Muons page; both CERN Courier articles; the abstract pages of Rossi and Hall and of
+        Lobo and others; and the text of the 14-page scan of Frisch and Smith, with Table I and the final calculation checked as images (eight of its fourteen pages viewed as images on 13 December 2026). The Particle Data Group&rsquo;s cosmic-ray review of October 2021 was read as text from its PDF. <em>Not read:</em> the full text of Rossi and Hall, Bailey and others, and Lobo and others; the film (not played). <em>Our own:</em> sections 1, 5 and 7 are this page&rsquo;s own explanation and arithmetic, and
         section 7 is a summary, not a source. <em>Not found:</em> any official page that gives the ring&rsquo;s lifetime of about 64 millionths of a second, or that explains a storage ring in plain words. The two pictures are credited under each.
       </p>
     </div>

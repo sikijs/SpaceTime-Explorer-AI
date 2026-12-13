@@ -59,16 +59,16 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
       </p>
 
       <div className="exp-card" style={{ padding: '1rem', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
-        <strong>Where this stands (as of October 2026): Settled.</strong>
+        <strong>Where this stands (as of December 2026): Settled.</strong>
         <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
           <li>
             <strong>Settled:</strong> muons that are moving have been timed in two old tests, one on a mountain in 1962 and one in a storage ring at CERN in 1977, and the results agree with special relativity. These tests are old. This page reports them. It does not report a new result.
           </li>
           <li>
-            <strong>What was read:</strong> the Particle Data Group’s page for the muon’s lifetime at rest, the abstract of the CERN ring paper, Frisch and Smith’s 1963 paper on the mountain test (its text read from a scan on 5 December 2026, with the key figures checked on the page images), the abstract of Rossi and Hall’s 1941 paper, and the plain pages listed below. Earlier versions of this page took the mountain figures from Wikipedia’s account of the paper, which differs from the paper in places (it gave 1,917 m and 412 muons an hour at sea level, where the paper gives 1,907 m and an average of 408). The CERN ring paper and Rossi and Hall’s paper were read only as abstracts.
+            <strong>What was read:</strong> the Particle Data Group’s page for the muon’s lifetime at rest, the abstract of the CERN ring paper, Frisch and Smith’s 1963 paper on the mountain test (read from a scan of a teaching copy: its text on 5 December 2026, and pages 342 and 343, 346 to 348 and 353 to 355 as page images on 13 December 2026), the Particle Data Group’s cosmic-ray review of October 2021 (read as text from its PDF), the abstract of Rossi and Hall’s 1941 paper, and the plain pages listed below. Earlier versions of this page took the mountain figures from Wikipedia’s account of the paper, which differs from the paper in places (it gave 1,917 m and 412 muons an hour at sea level, where the paper gives 1,907 m and an average of 408). The CERN ring paper and Rossi and Hall’s paper were read only as abstracts.
           </li>
           <li>
-            <strong>Not checked here:</strong> how muons are made and how high up, beyond the plain pages from CERN and the Department of Energy and one educational page; the full text of the CERN ring paper and of Rossi and Hall’s paper; and whether the scan of the mountain paper matches the printed journal.
+            <strong>Not checked here:</strong> how muons are made and how high up, beyond the Particle Data Group’s review of October 2021 (its later editions were rewritten and no longer carry the passage), the plain pages from CERN and the Department of Energy and one educational page; the full text of the CERN ring paper and of Rossi and Hall’s paper; and whether the scan of the mountain paper matches the printed journal.
           </li>
         </ul>
       </div>
@@ -169,7 +169,7 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           },
           {
             label: 'How sure the numbers are',
-            text: `the calculated numbers are exact arithmetic for the page’s simple model. The counts of ${MOUNT_COUNT_TOP_PER_HOUR} (give-or-take ${MOUNT_COUNT_TOP_GIVE_OR_TAKE}) and ${MOUNT_COUNT_SEA_PER_HOUR} (give-or-take ${MOUNT_COUNT_SEA_GIVE_OR_TAKE}) muons an hour are the averages in Frisch and Smith’s paper, read from a scan. The paper’s own “statistical” give-or-take covers chance only, and the authors add that their overall error is probably somewhat greater. The ring’s figures are from the CERN paper’s abstract. The model is simpler than the real mountain test: it uses one steady speed, ${MOUNT_BETA} c, which is the speed of the muons at the top, while the paper gives an average of about ${MOUNT_BETA_IN_FLIGHT_AVERAGE} c once the slowing in the air is allowed for (this model would give ${n1(c.mount.slowAtInFlightSpeed * 100)} of every 100 at that speed). So its ${n1(c.mount.slow * 100)} is not meant to match the count exactly.`,
+            text: `the calculated numbers are exact arithmetic for the page’s simple model. The counts of ${MOUNT_COUNT_TOP_PER_HOUR} (give-or-take ${MOUNT_COUNT_TOP_GIVE_OR_TAKE}) and ${MOUNT_COUNT_SEA_PER_HOUR} (give-or-take ${MOUNT_COUNT_SEA_GIVE_OR_TAKE}) muons an hour are the averages in Frisch and Smith’s paper, read from a scan of a teaching copy. The paper’s own calculation used a rest lifetime of 2.211 microseconds, where this page uses the modern 2.197. The paper’s own “statistical” give-or-take covers chance only, and the authors add that their overall error is probably somewhat greater. The ring’s figures are from the CERN paper’s abstract, and the ring’s speed, 0.99942 c, is worked out here from the paper’s γ = 29.33, which the abstract gives. The model is simpler than the real mountain test: it uses one steady speed, ${MOUNT_BETA} c, which is the speed of the muons at the top, while the paper gives an average of about ${MOUNT_BETA_IN_FLIGHT_AVERAGE} c once the slowing in the air is allowed for (this model would give ${n1(c.mount.slowAtInFlightSpeed * 100)} of every 100 at that speed). So its ${n1(c.mount.slow * 100)} is not meant to match the count exactly.`,
           },
         ]}
       />
@@ -233,14 +233,14 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
           },
           {
             label: 'How sure the numbers are',
-            text: 'the rest lifetime is from the Particle Data Group’s listing. The mountain count is from Frisch and Smith’s paper, read from a scan. The ring figures are from the CERN paper’s abstract only.',
+            text: 'the rest lifetime is from the Particle Data Group’s listing. The mountain count is from Frisch and Smith’s paper, read from a scan of a teaching copy. The ring figures are from the CERN paper’s abstract only, and its speed is worked out here from the paper’s γ.',
           },
         ]}
       />
       <div style={{ marginTop: '1.5rem', fontSize: '0.875rem' }}>
         <p style={{ marginTop: 0, marginBottom: '0.5rem' }}>
-          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. The links marked “read in a browser” were opened and read in full on 5 December 2026. The others were opened on 31 October 2026, and
-          of those only the abstracts of the CERN ring and MuLan papers, and the Particle Data Group’s listing, were read. Frisch and Smith’s paper was read from a scan.
+          <strong>The papers and pages behind these numbers.</strong> They are listed here, after the run, because they give away the answers to your predictions. Links open in a new tab. The links marked “read in a browser” were opened and read in full on 5 December 2026, and the plain pages were read again as page text on 13 December 2026 (Fermilab’s through a copy at the Internet Archive of 5 November). The others were opened on 31 October 2026, and
+          of those only the abstracts of the CERN ring and MuLan papers, and the Particle Data Group’s listing, were read. Frisch and Smith’s paper was read from a scan of a teaching copy (eight of its fourteen pages as images).
         </p>
         <p style={{ margin: '0.5rem 0 0.25rem', fontWeight: 'bold' }}>The tests and the numbers</p>
         <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
@@ -258,13 +258,13 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
             publisher’s page, which shows the abstract. The rest of the paper is behind a subscription and was not read.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2406.05150">Lobo, Pfeifer and Morais, “Experimental Bounds on Deformed Muon Lifetime Dilation”, Physics Letters B 866 (2025), arXiv:2406.05150</ExternalLink>: a recent paper that uses the lifetimes measured in the CERN ring to ask whether the effect changes at the very highest energies. Its abstract (read in a browser) says it sets a first limit of this kind. Only the abstract was read in a browser; the journal’s own page was not opened.
+            <ExternalLink href="https://arxiv.org/abs/2406.05150">Lobo, Pfeifer and Morais, “Experimental Bounds on Deformed Muon Lifetime Dilation”, Physics Letters B 866 (2025) 139511, arXiv:2406.05150</ExternalLink>: a recent paper that uses the lifetimes measured in the CERN ring to ask whether the effect changes at the very highest energies. Its abstract (read in a browser) says it sets a first limit of this kind. Only the abstract was read in a browser; the journal’s own page was not opened.
           </li>
           <li>
             <ExternalLink href="https://pdglive.lbl.gov/view/S004T">Particle Data Group, the muon’s mean life</ExternalLink>: the listing that gives the average lifetime of a muon at rest, {n4(c.rest.us)} µs, used throughout this page. The group collects published measurements, and each entry names the experiment it comes from.
           </li>
           <li>
-            <ExternalLink href="https://arxiv.org/abs/2108.09182">The MuLan collaboration, “Mulan: a part-per-million measurement of the muon lifetime and determination of the Fermi constant” (arXiv, 2021)</ExternalLink>: the experiment that gives most of the weight to the lifetime at rest. This link goes to the abstract. The paper was not read.
+            <ExternalLink href="https://arxiv.org/abs/2108.09182">The MuLan collaboration, “Mulan: a part-per-million measurement of the muon lifetime and determination of the Fermi constant” (arXiv, 2021)</ExternalLink>: the experiment that gives most of the weight to the lifetime at rest. This link goes to the abstract. The paper was not read. The refereed report behind the Particle Data Group’s average is Tishchenko and others, Physical Review D 87, 052003 (2013), which was not opened.
           </li>
         </ul>
         <p style={{ margin: '0.75rem 0 0.25rem', fontWeight: 'bold' }}>Plainer pages from official sources (all read in a browser)</p>
@@ -282,7 +282,13 @@ export function MuonLifetimeResults({ shareGuess, lifetimeGuess }: { shareGuess:
             <ExternalLink href="https://news.fnal.gov/2025/06/muon-g-2-most-precise-measurement-of-muon-magnetic-anomaly/">Fermilab: Muon g-2 announces most precise measurement of the magnetic anomaly of the muon</ExternalLink> (3 June 2025): the final result of a muon experiment in a storage ring, to 127 parts per billion. It measures the muon’s tiny wobble, not its lifetime, and does not mention time dilation, so it is not a test of what this page is about.
           </li>
           <li>
-            <ExternalLink href="https://hyperphysics.gsu.edu/hbase/Particles/muonatm.html">HyperPhysics, “Atmospheric Muons” (Georgia State University)</ExternalLink>: an educational page that says most muons are thought to be made at about 15,000 metres. It is not an official source and gives no measurement, so this page calls 15 km “typical”. (Opened 31 October 2026.)
+            <ExternalLink href="https://pdg.lbl.gov/2021/reviews/rpp2021-rev-cosmic-rays.pdf">Particle Data Group, “Cosmic Rays” (October 2021 edition, section 30.3.1, “Muons”)</ExternalLink>: the official source for where most muons are made (“typically 15 km”) and for the rate at sea level, about one muon per square centimetre per minute. Later editions of the review were rewritten and no longer have this passage. A technical review, not a plain page. Read as text from its PDF on 13 December 2026.
+          </li>
+          <li>
+            <ExternalLink href="https://imagine.gsfc.nasa.gov/ask_astro/relativity.html">NASA, Imagine the Universe, “Ask an Astrophysicist” on relativity</ExternalLink> (updated 22 October 2020): a short, plain NASA answer that says muons are made in the upper air, fall apart quickly, and last longer as seen from the ground because they move near the speed of light. Read as page text on 13 December 2026.
+          </li>
+          <li>
+            <ExternalLink href="https://hyperphysics.gsu.edu/hbase/Particles/muonatm.html">HyperPhysics, “Atmospheric Muons” (Georgia State University)</ExternalLink>: an educational page that says most muons are thought to be made at about 15,000 metres. It is not an official source and gives no measurement, so this page calls 15 km “typical”; the Particle Data Group’s review above gives the same figure. (Read again on 13 December 2026.)
           </li>
         </ul>
         <p style={{ margin: '0.75rem 0 0', fontSize: '0.875rem' }}>
