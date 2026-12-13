@@ -55,7 +55,8 @@ describe('Evidence 3 field guide (audit, Stage 3)', () => {
   it('links the sources read, each in a new tab, and names what was and was not read', () => {
     for (const href of ['academie-sciences.fr/pdf/dossiers/Fizeau', 'wikisource.org/wiki/Influence_of_Motion', 'docente.unife.it/guido.zavattini/allegati/alvaeger-pl1964.pdf', 'doi.org/10.1016/0031-9163(64)91095-9', 'nist.gov/pml/owm/si-units-length', 'bipm.org/en/si-base-units/metre', 'nasa.gov/universe/fermi-telescope', 'arxiv.org/abs/0908.1832', 'nasa.gov/solar-system/three-ways-to-travel', 'home.cern/science/accelerators/how-accelerator-works', 'home.cern/science/accelerators/large-hadron-collider', 'science.nasa.gov/solar-system/10-things-einstein-got-right', 'energy.gov/science/doe-explainsrelativity']) expect(guide).toContain(href)
     expect(guide).toContain('Not read:')
-    expect(guide).toContain('Abstract page only:')
+    expect(guide).toContain('Partly read:')
+    expect(guide).toContain('Abstract only:')
     expect(guide).toContain('Our own:')
     expect(guide).toContain('this page’s own summary')
     expect(guide).not.toMatch(/machine-read|machine read/)
@@ -83,12 +84,12 @@ describe('Evidence 3 tutor (audit, Stage 3)', () => {
   })
 
   it('gives the paper\u2019s figures in points 8 and 9 and NASA\u2019s in point 10', () => {
-    for (const f of ['below about 0.1', 'k = -3 ± 13 in a hundred thousand', '“different theoretical doubts”', '31.45 metres', 'about 105 billionths', '15 billionths of a second', 'about 60 metres of air', 'about 5 kilometres', '1.2 percent', '7.3 billion light-years', '1,000,000 times', 'about 0.9 of a second', 'about 7 billion years']) expect(explained).toContain(f)
+    for (const f of ['below about 0.1', 'k = -3 ± 13 in a hundred thousand', '“either of low accuracy or subject to different theoretical doubts”', '31.45 metres', 'about 105 billionths', '15 billionths of a second', 'about 60 metres of air', 'about 5 kilometres', '1.2 percent', '7.3 billion light-years', '1,000,000 times', 'within about 0.9 of a second', 'under 0.859 seconds', 'about 7 billion years']) expect(explained).toContain(f)
   })
 
   it('says what was read: page images of the 1964 paper and part of Fizeau\u2019s, and no longer says "machine-read"', () => {
     expect(explained).toContain('read from the page images of the 1964 paper')
-    expect(explained).toContain('Fizeau’s own paper, which I also read in part, prints a shift of 0.46 for water at 7.069 metres a second, where complete carrying of the light would give 0.92')
+    expect(explained).toContain('Fizeau’s own paper, which I read as page images in French, prints a shift of 0.46 for water at 7.069 metres a second, where complete carrying of the light would give 0.92')
     expect(explained).toContain('the page read Fizeau’s paper and the 1964 paper as scans, and Michelson and Morley’s as a typed copy')
     expect(explained).not.toMatch(/machine-read|Wikipedia account and/)
   })
@@ -96,5 +97,43 @@ describe('Evidence 3 tutor (audit, Stage 3)', () => {
   it('still marks the predictions in the explanation and keeps the approved points 1 to 7', () => {
     expect(explained).toContain('Your predictions.')
     for (const n of ['1. Why the everyday sum works so well on a train', '2. How the rule keeps the result below c', '3. Why a flash of light comes out at c', '4. What Fizeau’s water tells us', '5. What the 1964 test adds', '6. About the question you were asked']) expect(explained).toContain(n)
+  })
+})
+
+describe('Evidence 3 re-audit, guide and tutor (Step 7c, 13 December 2026)', () => {
+  const guide = clean(renderToStaticMarkup(createElement(AddingSpeedsFieldGuide)))
+  const explained = clean(renderToStaticMarkup(createElement(AddingSpeedsTutor, { shipPrediction: 'point8', flashPrediction: 'about-c', initialStep: 'explained' })))
+
+  it('describes Fizeau’s air test as an earlier test reported in his paper', () => {
+    expect(guide).toContain('He reports an earlier test with moving air')
+    expect(guide).not.toContain('He also tried moving air')
+    expect(guide).toContain('pages 2 to 8')
+  })
+
+  it('gives NASA’s 0.9 s as NASA’s figure and the paper’s own upper limit, and says the paper was partly read', () => {
+    expect(guide).toContain('NASA says, within about 0.9 of a second of each other')
+    expect(guide).toContain('under 0.859 seconds')
+    expect(guide).toContain('0.903')
+    expect(guide).toContain('0.829 seconds')
+    expect(guide).toContain('Partly read:')
+    const point10 = explained.slice(explained.indexOf('10. Today’s check on the same idea'), explained.indexOf('Field guide: adding speeds, then and now'))
+    expect(point10).toContain('under 0.859 seconds')
+    expect(point10).toContain('are NASA’s own and are not in the paper')
+    expect(explained).not.toContain('the paper’s own delay figures were not read')
+  })
+
+  it('adds the LHAASO sentence and link, and the OpenStax link in section 1', () => {
+    expect(guide).toContain('GRB 221009A')
+    expect(guide).toContain('arxiv.org/abs/2402.06009')
+    expect(guide).toContain('openstax.org/books/university-physics-volume-3/pages/5-6-relativistic-velocity-transformation')
+  })
+
+  it('credits the two-beams statement to CERN’s LHC page, not to general knowledge', () => {
+    expect(guide).toContain('travel in opposite directions in separate beam pipes')
+    expect(guide).not.toContain('general knowledge')
+  })
+
+  it('says the earlier terrestrial tests carry the “theoretical doubts” in the paper’s words', () => {
+    expect(explained).toContain('either of low accuracy or subject to different theoretical doubts')
   })
 })

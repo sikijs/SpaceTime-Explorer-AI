@@ -80,7 +80,7 @@ const LINK = {
   mm: {
     href: 'https://en.wikisource.org/wiki/Influence_of_Motion_of_the_Medium_on_the_Velocity_of_Light',
     label: 'Michelson and Morley (1886), Wikisource copy',
-    what: 'the repeat of Fizeau’s experiment with longer tubes. A typed copy; its figures and equations were not seen.',
+    what: 'the repeat of Fizeau’s experiment with longer tubes. A typed copy; its figures and equations were also checked in a scan of the journal.',
   },
   alvager: {
     href: 'https://docente.unife.it/guido.zavattini/allegati/alvaeger-pl1964.pdf',
@@ -110,7 +110,7 @@ const LINK = {
   fermiArxiv: {
     href: 'https://arxiv.org/abs/0908.1832',
     label: 'Fermi GBM/LAT Collaborations (2009), arXiv abstract',
-    what: 'the paper behind it (Nature 462, 331). We read only the abstract page.',
+    what: 'the paper behind it (Nature 462, 331). We read the abstract page and part of the text.',
   },
   nasaThree: {
     href: 'https://www.nasa.gov/solar-system/three-ways-to-travel-at-nearly-the-speed-of-light',
@@ -126,6 +126,16 @@ const LINK = {
     href: 'https://home.cern/science/accelerators/large-hadron-collider',
     label: 'CERN: The Large Hadron Collider',
     what: 'an overview of the machine NASA names. It says the protons run close to the speed of light, but gives no exact fraction.',
+  },
+  openstax: {
+    href: 'https://openstax.org/books/university-physics-volume-3/pages/5-6-relativistic-velocity-transformation',
+    label: 'OpenStax, University Physics Volume 3, section 5.6',
+    what: 'the rule as a free university textbook prints it, with a worked example of a ship sending a laser signal. It does not mention Fizeau.',
+  },
+  lhaaso: {
+    href: 'https://arxiv.org/abs/2402.06009',
+    label: 'LHAASO Collaboration (2024), arXiv abstract',
+    what: 'a later gamma-ray-burst test of whether light’s speed depends on its energy (Physical Review Letters 133, 071501). We read the abstract.',
   },
   nasaTen: {
     href: 'https://science.nasa.gov/solar-system/10-things-einstein-got-right/',
@@ -230,6 +240,7 @@ export function AddingSpeedsFieldGuide() {
           }
           matters="it shows both halves of the story at once: the everyday sum is a good rule at low speeds, and the rule never lets two speeds below c add up to more than c."
         />
+        <Deeper items={[LINK.openstax]} />
       </Section>
 
       <Section n={2} title="Fizeau’s water, in his own numbers">
@@ -240,7 +251,7 @@ export function AddingSpeedsFieldGuide() {
           His paper sets three pictures of the invisible &ldquo;ether&rdquo; that some people then thought carried light beside what he saw. Not carried along at all: no shift. Carried along completely by the water: a shift of {fz.fullDragShift.toFixed(2)} of a stripe&rsquo;s width. Partly carried, as Fresnel had proposed: {fz.fresnelShift.toFixed(2)}. He found {fz.observedShift.toFixed(2)}, the mean of {fz.observations} observations (the one-way shift was {fz.oneWayShift.toFixed(2)}). He calls that &ldquo;very close&rdquo; to Fresnel&rsquo;s number, and adds that a correction he could not work out, for the water not moving at the same speed in every part of the tube, would probably bring them closer still.
         </p>
         <p style={paragraph}>
-          He also tried moving air, at {air.airSpeedMPerS} metres a second, and saw no noticeable shift. Complete carrying would have given {air.fullDragShift}, and Fresnel&rsquo;s rule {air.fresnelShift}, too small to see. The title of his paper says the experiment &ldquo;appears to demonstrate&rdquo; that the motion of bodies changes the speed of light inside them.
+          He reports an earlier test with moving air, at {air.airSpeedMPerS} metres a second, that showed no noticeable shift. Complete carrying would have given {air.fullDragShift}, and Fresnel&rsquo;s rule {air.fresnelShift}, too small to see. The title of his paper says the experiment &ldquo;appears to demonstrate&rdquo; that the motion of bodies changes the speed of light inside them.
         </p>
         <LookFor
           look={`the three numbers for water: ${fz.fullDragShift.toFixed(2)}, ${fz.observedShift.toFixed(2)} and ${fz.fresnelShift.toFixed(2)}.`}
@@ -252,7 +263,7 @@ export function AddingSpeedsFieldGuide() {
           matters={`the everyday sum would add all of the water's speed to the light's, a fraction of 1. The measurement was a fraction of about a half. This page's rule gives ${n3(water.share)} for the water Michelson and Morley used.`}
         />
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          <strong>Where this comes from:</strong> <em>measured</em> by Fizeau (1851) and, with longer tubes, by Michelson and Morley (1886). We read four of the eight pages of Fizeau&rsquo;s scan as pictures (pages 1, 5, 6 and 7), in French, so the translation is ours. The claim that von Laue showed in 1907 that the rule gives Fresnel&rsquo;s fraction comes from a Wikipedia account; we did not read his paper.
+          <strong>Where this comes from:</strong> <em>measured</em> by Fizeau (1851) and, with longer tubes, by Michelson and Morley (1886). We read Fizeau&rsquo;s paper, pages 2 to 8 of the scan on 13 December 2026 and page 1 on 4 December, as page images, in French, so the translation is ours. That von Laue showed in 1907 that the rule gives Fresnel&rsquo;s fraction is stated in the English translation of his paper on Wikisource and in a Wikipedia account (both read as summaries, 13 December 2026); we did not read the German original.
         </p>
         <Deeper items={[LINK.fizeau, LINK.mm]} />
       </Section>
@@ -309,15 +320,18 @@ export function AddingSpeedsFieldGuide() {
           </figcaption>
         </figure>
         <p style={paragraph}>
-          In 2009 NASA&rsquo;s Fermi telescope caught a gamma-ray burst in a galaxy {fm.distanceBillionLightYears} billion light-years away. Two of its photons, whose energies differ by {fm.energyFactor.toLocaleString('en-US')} times, arrived about {fm.arrivalGapSeconds} of a second apart, after about {fm.travelBillionYears} billion years of travel. In the words NASA quotes from the Fermi team&rsquo;s Peter Michelson, &ldquo;To one part in 100 million billion, these two photons traveled at the same speed.&rdquo;
+          In 2009 NASA&rsquo;s Fermi telescope caught a gamma-ray burst in a galaxy {fm.distanceBillionLightYears} billion light-years away. Two of its photons, whose energies differ by {fm.energyFactor.toLocaleString('en-US')} times, arrived, NASA says, within about {fm.arrivalGapSeconds} of a second of each other, after about {fm.travelBillionYears} billion years of travel. (The paper itself gives an upper limit on any delay, under 0.859 seconds, not a measured gap.) In the words NASA quotes from the Fermi team&rsquo;s Peter Michelson, &ldquo;To one part in 100 million billion, these two photons traveled at the same speed.&rdquo;
         </p>
         <p style={paragraph}>
           <strong>What this tests, and what it does not.</strong> It asks whether light&rsquo;s speed depends on its <em>energy</em>. It does not ask whether it depends on the speed of its source, which is what the 1964 test asked. Both are tests of the same family of ideas about light, made in very different ways.
         </p>
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          <strong>Where this comes from:</strong> NASA&rsquo;s account of the result (read by a helper, 4 December 2026; its summaries are close paraphrase). We read only the abstract page of the paper itself, not its delay figures.
+          <strong>Where this comes from:</strong> NASA&rsquo;s account of the result (read as a summary, 13 December 2026), and the paper itself, <em>partly read</em>: text decompressed from the PDF, with its tables garbled. NASA&rsquo;s figures (7.3 billion light-years, a million times the energy, about 7 billion years) are NASA&rsquo;s own and are not in the paper. The paper&rsquo;s redshift is 0.903 and its 31 GeV photon came 0.829 seconds after the burst began.
         </p>
-        <Deeper items={[LINK.fermiNasa, LINK.fermiArxiv, LINK.nasaTen]} />
+        <p style={paragraph}>
+          <strong>A later burst.</strong> GRB 221009A, seen by the LHAASO observatory in China, gave stronger limits: its 2024 paper says the effect would have to be more than 10 times the Planck energy for a linear dependence on energy, improving earlier bounds by factors of 5 to 7 (<em>Physical Review Letters</em> 133, 071501; abstract read only).
+        </p>
+        <Deeper items={[LINK.fermiNasa, LINK.fermiArxiv, LINK.lhaaso, LINK.nasaTen]} />
       </Section>
 
       <Section n={6} title="Particles today">
@@ -333,7 +347,7 @@ export function AddingSpeedsFieldGuide() {
           matters="it shows why such machines need the rule at every step, and why a direct subtraction of two numbers this close to c loses the answer in rounding."
         />
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          <strong>Where this comes from:</strong> the percentage is NASA&rsquo;s (read by a helper). That machines of this kind send two beams the other way is general knowledge, not from a page we read. The arithmetic is <em>calculated here</em>. It describes this model of two particles, not a measurement.
+          <strong>Where this comes from:</strong> the percentage is NASA&rsquo;s (read by a helper). CERN&rsquo;s Large Hadron Collider page says its two beams &ldquo;travel in opposite directions in separate beam pipes&rdquo; (read as a summary, 13 December 2026). The arithmetic is <em>calculated here</em>. It describes this model of two particles, not a measurement.
         </p>
         <Deeper items={[LINK.nasaThree, LINK.cernHow, LINK.cernLhc]} />
       </Section>
@@ -370,7 +384,7 @@ export function AddingSpeedsFieldGuide() {
       </Section>
 
       <p style={{ ...small, marginTop: '1.75rem', paddingTop: '1rem', borderTop: `2px solid ${GUIDE}`, color: 'var(--text-muted)' }}>
-        <strong>Where this guide comes from.</strong> <em>Read by the author, as pictures of the pages:</em> all three pages of the 1964 paper, and pages 1, 5, 6 and 7 of the 8-page scan of Fizeau&rsquo;s paper (in French; the translation is ours). <em>Read by a helper, whose summaries are close paraphrase:</em> NIST, the BIPM, NASA (the Fermi article, &ldquo;Three Ways&rdquo;) and CERN pages. <em>Abstract page only:</em> the Fermi paper. <em>Not read:</em> von Laue (1907), the Mattingly review, the body of the Fermi paper, and pages 2 to 4 and 8 of Fizeau&rsquo;s scan. <em>Our own:</em> the divisions of Fizeau&rsquo;s shifts, the head-on arithmetic, and sections 7 and 8. We found no plain official page that explains adding speeds, Fizeau&rsquo;s experiment, refractive index in text, or a neutral pion falling apart while it is moving, so this page explains those in its own words.
+        <strong>Where this guide comes from.</strong> <em>Read by the author, as pictures of the pages:</em> all three pages of the 1964 paper, Fizeau&rsquo;s paper (pages 2 to 8 on 13 December 2026, page 1 on 4 December; in French, the translation is ours), and five pages of a scan of Michelson and Morley&rsquo;s paper. <em>Read by helpers, whose summaries are close paraphrase (13 December 2026 or earlier):</em> OpenStax, the English translation of von Laue&rsquo;s paper, NIST, the BIPM, NASA (the Fermi article, &ldquo;Three Ways&rdquo;) and CERN pages. <em>Partly read:</em> the Fermi paper (text decompressed from the PDF, tables garbled). <em>Abstract only:</em> the LHAASO paper. <em>Not read:</em> the German original of von Laue (1907) and the Mattingly review. <em>Our own:</em> the divisions of Fizeau&rsquo;s shifts, the head-on arithmetic, and sections 7 and 8. We found no plain official page that explains adding speeds, Fizeau&rsquo;s experiment, refractive index in text, or a neutral pion falling apart while it is moving (searched again on 13 December 2026), so this page explains those in its own words.
       </p>
     </div>
   )

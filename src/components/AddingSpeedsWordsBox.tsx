@@ -44,7 +44,7 @@ export function AddingSpeedsWordsBox({ afterRun }: { afterRun: boolean }) {
           <strong>Fraction of c:</strong> a speed written as a part of the speed of light. 0.5 c is half of it, about 150,000 kilometres per second, and 1 c is the speed of light itself.
         </li>
         <li style={entry}>
-          <strong>The speed of light, exactly:</strong> {SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} metres a second. Since 1983 the metre has been <em>defined</em> from it: one metre is the distance light travels in 1/{SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} of a second (NIST; BIPM).
+          <strong>The speed of light, exactly:</strong> {SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} metres a second. Today the metre is <em>defined</em> from it: one metre is the distance light travels in 1/{SPEED_OF_LIGHT_M_PER_S.toLocaleString('en-US')} of a second (NIST; BIPM).
         </li>
         <li style={entry}>
           <strong>Probe:</strong> in this page&rsquo;s imagined spaceship, a small object that the spaceship fires straight ahead.

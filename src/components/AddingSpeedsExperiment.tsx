@@ -22,6 +22,7 @@ import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, 
 // Drawing A (all in `AddingSpeedsPictures.tsx`), the results (`AddingSpeedsResults.tsx`, which also holds the papers list) and the tutor as Part 4 (`AddingSpeedsTutor.tsx`). The wording of all of these was approved by the owner on 2026-10-30.
 // Audit (Gravity 7 pass), Stage 1, owner-approved 2026-12-04 (docs/audit/evidence-and-imagination/03-draft-wording.md): Start over from the first screen, the locked-prediction note, the Fermi all-sky picture
 // (`AddingSpeedsImages.tsx`), and Prediction 2's step 2 reworded (the pions' speed is worked out from their energy, as the 1964 paper says "according to special relativity", not measured separately).
+// Re-audit (Step 7c, owner-approved 2026-12-13, docs/audit/evidence-and-imagination/03-reaudit-draft-wording.md): an opening hook, 'as of December 2026', the pion link described as read, rule 3(c) re-dated.
 // Stage 2 (owner-approved 2026-12-04): the collapsed "Words and formulas" box (`AddingSpeedsWordsBox.tsx`, its after-run part shown only when the run is complete), four more plain links before Part 1,
 // the "Some new words" line, and the extended rule 3(c) note (searched again on 4 December 2026).
 // Nothing here gives the result of adding 0.5 c and 0.5 c, says what happens when one of the speeds is the speed of light, or gives either test's result, because the predictions and the results ask for them
@@ -138,12 +139,23 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of October 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The two tests used on this page are old ones, from 1851 and 1964. Nothing here is a new result. The
+            Status as of December 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The two tests used on this page are old ones, from 1851 and 1964. Nothing here is a new result. The
             page shows how the rule has been tested, not a discovery.
           </strong>
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+            <p style={paragraph}>
+              <strong>A sum you have used all your life.</strong> Throw a ball forward from a moving car, and someone standing on the road sees the ball move at the car’s speed plus your throw. Add the two numbers. You have done this sum, one way or another, for
+              as long as you have thought about speed, and nobody has ever seen it go wrong on a road, a train or a plane.
+            </p>
+            <p style={{ ...paragraph, marginBottom: 0 }}>
+              But has anyone tried it where the speeds are enormous? Here the question is a real one: is that plain sum <em>exactly</em> true, or only true for the slow things we meet every day? Two real experiments, one from 1851 with water flowing past a beam of
+              light, and one from 1964 with a flash of light from a particle moving at almost the speed of light, put it to the test. Before the page tells you what they found, you will make a guess of your own.
+            </p>
+          </div>
+
           <p style={paragraph}>
             <strong>The question.</strong> Everyone knows how to add speeds. If you walk forward at 1 metre per second on a train that moves at 20 metres per second, a person standing on the platform sees you move at 21 metres per second. You just add the
             two. This experiment asks whether that everyday rule keeps working when the speeds are very large, as large as a good fraction of the speed of light, and what has actually been measured.
@@ -211,7 +223,7 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, and plain pages that say what the speed of light does, are listed after the run, because
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was checked as of December 2026. The papers behind the tests, and plain pages that say what the speed of light does, are listed after the run, because
             they give away the answers to the predictions.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
@@ -228,11 +240,11 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
               <ExternalLink href="https://home.cern/science/accelerators/proton-synchrotron">CERN: The Proton Synchrotron</ExternalLink>: the machine used for the 1964 test (first run in 1959, a ring of magnets 628 metres round). A short, plain page.
             </li>
             <li>
-              <ExternalLink href="https://www.energy.gov/science/henp/articles/precise-measurement-pions-confirms-understanding-fundamental-symmetry">US Department of Energy: Precise Measurement of Pions Confirms Understanding of Fundamental Symmetry</ExternalLink>: says that a neutral pion falls apart into two photons. It is about how long the pion lasts, not about its speed.
+              <ExternalLink href="https://www.energy.gov/science/henp/articles/precise-measurement-pions-confirms-understanding-fundamental-symmetry">US Department of Energy: Precise Measurement of Pions Confirms Understanding of Fundamental Symmetry</ExternalLink>: shows a pion falling apart into two photons. It is about how long the pion lasts, not about its speed.
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            We found no plain NASA, ESA, CERN, NIST or Department of Energy page that explains how to add speeds near the speed of light, that explains Fizeau’s water experiment, that explains refractive index in text, or that explains a neutral pion falling apart while it is moving, so this page explains those in its own words. (Searched again on 4 December 2026. The Fizeau and 1964 papers themselves are linked after the run.)
+            We found no plain NASA, ESA, CERN, NIST or Department of Energy page that explains how to add speeds near the speed of light, that explains Fizeau’s water experiment, that explains refractive index in text, or that explains a neutral pion falling apart while it is moving, so this page explains those in its own words. (Searched again on 13 December 2026. One university course page on adding speeds, by John Norton of the University of Pittsburgh, and one APS News page on Fizeau turned up but were not read, so they are not linked. The Fizeau and 1964 papers themselves are linked after the run.)
           </p>
           <AddingSpeedsWordsBox afterRun={done} />
         </div>

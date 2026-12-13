@@ -109,8 +109,9 @@ describe('Evidence 3 Words and formulas box, links and sources (audit, Stage 2)'
     for (const href of ['nasa.gov/solar-system/three-ways-to-travel', 'energy.gov/science/doe-explainsrelativity', 'science.nasa.gov/solar-system/10-things-einstein-got-right']) expect(html).not.toContain(href)
   })
 
-  it('says it searched again on 4 December 2026 and names the four gaps, and names the new words', () => {
-    expect(html).toContain('Searched again on 4 December 2026')
+  it('says it searched again on 13 December 2026 and names the four gaps, and names the new words', () => {
+    expect(html).toContain('Searched again on 13 December 2026')
+    expect(html).toContain('John Norton')
     for (const gap of ['how to add speeds near the speed of light', 'Fizeau’s water experiment', 'refractive index in text', 'a neutral pion falling apart while it is moving']) expect(html).toContain(gap)
     expect(html).toContain('Some new words')
   })
@@ -121,7 +122,7 @@ describe('Evidence 3 Words and formulas box, links and sources (audit, Stage 2)'
       expect(results).toContain(href)
     }
     expect(results).toContain('in French')
-    expect(results).toContain('Not linked')
+    expect(results).toContain('Not read:')
     expect(results).toContain('von Laue')
     expect(results).toContain('according to special relativity')
     expect(results).not.toMatch(/computer turned into text|still need checking against its pages|Fizeau’s own number was not read/)
@@ -143,7 +144,7 @@ describe('Evidence 3 Picture 2, Picture 3 and Table 1 source statements (audit, 
   it('Picture 2\u2019s caption explains the green box and says the division is ours, and its source line says the paper was read as page images', () => {
     expect(pic2).toContain('gives the numbers from Fizeau’s own 1851 paper')
     expect(pic2).toContain('that division is ours, not his')
-    expect(pic2).toContain('read as page images of the Académie des sciences’ scan of his paper, in French, four of its eight pages')
+    expect(pic2).toContain('read as page images of the Académie des sciences’ scan of his paper, in French, with our own translation')
     expect(pic2).not.toContain('his own paper was not opened')
     expect(pic2).not.toContain('Wikipedia account; his own paper')
   })
@@ -156,6 +157,51 @@ describe('Evidence 3 Picture 2, Picture 3 and Table 1 source statements (audit, 
   })
 
   it('Table 1\u2019s note adds Fizeau\u2019s own numbers and keeps the table\u2019s numbers as Michelson and Morley\u2019s', () => {
-    expect(results).toContain('Fizeau’s own 1851 paper, read in part, prints a shift of 0.46 against 0.92 for complete carrying, about half (0.50; our division), and 0.40 by Fresnel’s rule. The table’s numbers are Michelson and Morley’s.')
+    expect(results).toContain('Fizeau’s own 1851 paper, read as page images, prints a shift of 0.46 against 0.92 for complete carrying, about half (0.50; our division), and 0.40 by Fresnel’s rule. The table’s numbers are Michelson and Morley’s.')
+  })
+})
+
+describe('Evidence 3 re-audit (Step 7c, 13 December 2026)', () => {
+  const html = clean(renderToStaticMarkup(createElement(AddingSpeedsExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(AddingSpeedsResults, { shipGuess: 'point8', flashGuess: 'about-c' })))
+  const words = clean(renderToStaticMarkup(createElement(AddingSpeedsWordsBox, { afterRun: false })))
+
+  it('opens with the hook, before "The question", and gives neither prediction’s answer', () => {
+    const at = ['Status as of December 2026', 'A sum you have used all your life.', 'The question.'].map((x) => html.indexOf(x))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    const hook = html.slice(html.indexOf('A sum you have used all your life.'), html.indexOf('The question.'))
+    expect(hook).toContain('exactly')
+    expect(hook).not.toMatch(/0\.8 c|0\.99975 c|same for (every|any)|cannot|speed limit/i)
+  })
+
+  it('says "as of December 2026" in every place and no longer "as of October 2026"', () => {
+    expect(html).toContain('This page was checked as of December 2026.')
+    expect(results).toContain('(as of December 2026): Settled.')
+    expect(html + results).not.toMatch(/as of October 2026/)
+  })
+
+  it('no longer says "Since 1983" or that a neutral pion "falls apart", and says what the pion page shows', () => {
+    expect(words + html + results).not.toContain('Since 1983')
+    expect(words).toContain('Today the metre is')
+    expect(html).not.toContain('a neutral pion falls apart')
+    expect(html).toContain('shows a pion falling apart into two photons')
+  })
+
+  it('says the rule was checked against OpenStax and describes the two DOE and NASA pages as read', () => {
+    expect(results).toContain('OpenStax University Physics Volume 3, section 5.6')
+    expect(results).not.toContain('Wikipedia article, not a textbook')
+    expect(results).toContain('whatever the motion of the observer or of the light’s source')
+    expect(results).not.toContain('cannot be passed')
+  })
+
+  it('links OpenStax, the von Laue translation and LHAASO after the run only, and marks Mattingly not read', () => {
+    for (const href of ['openstax.org/books/university-physics-volume-3/pages/5-6-relativistic-velocity-transformation', 'wikisource.org/wiki/Translation:The_Entrainment_of_Light', 'arxiv.org/abs/2402.06009']) {
+      expect(results).toContain(href)
+      expect(html).not.toContain(href)
+    }
+    expect(results).toContain('may be behind a paywall')
+    expect(results).toContain('Mattingly')
+    expect(results).toContain('could not be extracted')
   })
 })
