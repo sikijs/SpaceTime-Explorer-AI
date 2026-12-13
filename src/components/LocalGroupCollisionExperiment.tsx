@@ -169,9 +169,9 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
             50-50. In 2026 another said about 90 percent. How can two careful studies disagree? This experiment shows that the answer depends on one number that is very hard to measure.
           </p>
 
-          <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
-            <strong>Words you will need.</strong>
-          </p>
+          <details style={{ margin: '0.75rem 0 1rem', padding: '0.5rem 0.75rem', border: '1px solid #ccc', borderRadius: '6px', fontSize: '0.875rem' }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>Words and formulas</summary>
+            <p style={{ margin: '0.75rem 0 0.25rem', fontWeight: 'bold' }}>Words you will need</p>
           <ul style={list}>
             <li>
               <strong>Galaxy:</strong> a huge family of stars, gas and dust held together by gravity. The Milky Way holds a few hundred billion stars.
@@ -217,6 +217,7 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
               <strong>Give-or-take:</strong> how far a measured number might be off. {sideways2026} ± {plusMinus} km/s means the true value is probably between about {lowRange} and about {highRange}.
             </li>
           </ul>
+          </details>
 
           <p style={paragraph}>
             <strong>What a “collision” means.</strong> Almost no stars would hit each other. If the Sun were a grain of sand, the nearest star would be about 30 km away. Two galaxies passing through each other are like two swarms of bees flying through
