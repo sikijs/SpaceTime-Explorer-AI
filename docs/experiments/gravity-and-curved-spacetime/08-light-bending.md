@@ -308,3 +308,24 @@ Built to `docs/audit/gravity-and-curved-spacetime/08-enrichment-draft-wording.md
 * **The 300,000, 40,075 and seven-and-a-half figures have no source read** (Experiment 9 of Spacetime Geometry says "about seven times").
 * **Not checked:** narrow widths, dark mode, other browsers, a real learner; every caption read line by line on screen.
 * **Checked in Chrome on 2026-11-27 (about 1,295 px):** the run with three passes and the three prompts answered; tutor point 3's new part, the three lensing pictures (loaded at 1,200, 420 and 1,280 px) and the link to Will's review; the new introduction (the three NASA pictures loaded at 500, 1,020 and 800 px, the two links, the drawing before and after two layout fixes) and no console errors.
+
+## Audit Update: field guide (2026-12-13)
+
+Built as the **fifth experiment of Step 10 of the clean-up plan** (field guides for the 43 chapters that lack one; one experiment at a time; Gravity 3, 4, 5 and 6 were first), at the owner's "all defaults"; the owner then asked to update the documents and commit ("update and commit", 2026-12-13). Draft and source table: `docs/audit/gravity-and-curved-spacetime/08-fieldguide-draft-wording.md`. Committed `995e00b` (code). The wording was built on the owner's defaults and is **not yet approved line by line** (§28.1). The introduction, Parts 1 to 3, the Words and formulas box, the tutor's points 1 to 6 (the factor of two, the radio tests, the 1919 eclipse, the lensing pictures), the two link lists and every earlier number do not change.
+
+**What changed.** A "light-bending field guide" (`LightBendingFieldGuide.tsx`) appears after the tutor's explanation, below "Want to know more?". It is not shown earlier, so it gives nothing away before the guesses (§12). Eight sections:
+1. Myth, fact or still a mystery? (light has no mass; seeing the bend; the Earth bends light too; only clusters are lenses; a lensed star shows once; lenses only for pictures).
+2. How big is the bend? The rule 4GM ÷ (c² × distance), **called a calculation made on this page** (no plain official page states it) and **checked against two published Sun values**: 1.751 arcseconds from NASA's Sun sheet (GM 132,712 × 10⁶ km³/s², radius 695,700 km) against Physics Today's 1.75 (0.07 percent) and Will's 1.7505 (0.04 percent); half at 2 Sun-radii (0.876), a tenth at 10 (0.175); the Earth's surface 0.00057 arcseconds, about 3,050 times less (332,900 ÷ 109.2); a coin 1 cm wide at about 1.2 km. **Our own log-scale bar diagram** with a published-value marker, a "How to read this diagram" caption, a worked moment, three look-at / what-it-means / why-it-matters items and a "Where the real picture comes from" line.
+3. One exploding star, four pictures (ESA/Hubble, 5 March and 16 December 2015: four images, an Einstein cross, Refsdal's 1964 proposal, seven cluster models, reappearance on 11 December 2015).
+4. A cluster as a telescope: Webb's first deep field (NASA, 12 July 2022: SMACS 0723, 4.6 and 13.1 billion years, a grain of sand at arm's length).
+5. Lensing by a single star or planet (NASA Roman page: "a natural magnifying glass", a few hours to a couple of days, about 2 percent of known exoplanets, 200 million stars; no year printed for the 2 percent; the guide does **not** say how a planet shows up, because the page does not).
+6. A timeline. 7. How sure are we? 8. Where the sources differ, and what this guide does not tell you.
+Then "Going further" (six links, none repeated from the page's own list) and a source note.
+
+**Physics module (CLAUDE.md §9, §10).** `lightBendArcseconds`, `sunBendCheck`, `earthBendCheck`, `coinDistanceMetres`, `logAxisFraction`, `bendDiagramBars`, `BEND_AXIS`, `PUBLISHED_SUN_BEND` and `LIGHT_GUIDE_FACTS` in `src/physics/lightBendingExperiment.ts` (5 new tests); 7 new render tests in `LightBendingExperiment.test.tsx`. Full suite 6,716 tests, `tsc` and `npm run build` pass.
+
+**Corrections made on the way:** the draft's "better than 0.05 percent" was wrong for Physics Today's rounded 1.75 (now "within 0.1" and "within 0.05"); the Earth's bend is about 3,000 times smaller, not a thousand; the planet-adds-a-blip sentence was dropped; the coin comparison's units were fixed. Every quoted fragment was re-checked against the live page (all matched).
+
+**Gaps recorded (§29 rule 3(c)), searched 2026-12-13:** a plain official page stating the bend rule (calculated and checked instead); the first gravitational lens, 1979 (left out); NASA's own Refsdal pages (404; ESA/Hubble cited); a dated count of microlensing planets (NASA's undated "about 2 percent" used); photon rings round black holes (pointed to Cosmic Horizons).
+
+**Not checked:** narrow widths, dark mode, other browsers. Checked in Chrome on the dev server (about 1,295 px): the whole flow to the guide, the eight sections, the diagram and its caption, six links, no bad numbers.
