@@ -12,6 +12,7 @@ import {
 } from '../physics/curvedSpacetimeExperiment'
 import type { CurvedSpacetimeExperimentResult, CurvedSpacetimeScene, PredictionChoice } from '../physics/curvedSpacetimeExperiment'
 import { CurvedSpacetimeTutor } from './CurvedSpacetimeTutor'
+import { CurvedSpacetimeFieldGuide } from './CurvedSpacetimeFieldGuide'
 import { SetupSketch, SetupSketchCaption } from './CurvedSpacetimePictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
@@ -1184,6 +1185,7 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
                 </ul>
               </div>
             )}
+            {explained && <CurvedSpacetimeFieldGuide />}
           </>
         )}
       </div>

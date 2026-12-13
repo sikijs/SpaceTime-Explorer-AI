@@ -13,6 +13,13 @@ import {
   FIXED_DISTANCE_AXIS_METERS,
   gravityProbeBNumbers,
   MILLIARCSECONDS_PER_DEGREE,
+  greatCircleExample,
+  gravityProbeBFrameDragging,
+  gravityProbeBNumbers as gpbNumbers,
+  CURVED_SPACETIME_GUIDE_FACTS,
+  KILOMETRES_PER_MILE,
+  ASTRONOMICAL_UNIT_KM,
+  EARTH_RADIUS_METERS,
 } from './curvedSpacetimeExperiment'
 import type { PredictionChoice } from './curvedSpacetimeExperiment'
 
@@ -227,5 +234,85 @@ describe('Separation Over Distance Traveled', () => {
       expect(g.drawnAngleDegrees).toBe(25)
       expect(Math.round(g.drawnAngleOverRealAngle / 1000) * 1000).toBe(14000)
     })
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  const g = greatCircleExample()
+
+  it('two imagined cities at 45 degrees north, 90 degrees apart: the parallel is 7,076 km and the great circle 6,672 km', () => {
+    expect(g.parallelKm).toBeCloseTo(7076.4, 1)
+    expect(g.greatCircleKm).toBeCloseTo(6671.7, 1)
+    expect(g.savingKm).toBeCloseTo(404.7, 1)
+    expect(g.savingPercent).toBeCloseTo(5.72, 2)
+  })
+
+  it('the great circle is shorter than the circle of latitude, and its highest latitude is farther north than either city (54.74 degrees)', () => {
+    expect(g.greatCircleKm).toBeLessThan(g.parallelKm)
+    expect(g.maxLatitudeDegrees).toBeCloseTo(54.74, 2)
+    expect(g.maxLatitudeDegrees).toBeGreaterThan(g.latitudeDegrees)
+  })
+
+  it('the great-circle path starts and ends at the two cities, and every point lies on the sphere (unit length once the height is restored)', () => {
+    const first = g.greatCirclePoints[0]
+    const last = g.greatCirclePoints[g.greatCirclePoints.length - 1]
+    expect(first.x).toBeCloseTo(g.cityA.x, 9)
+    expect(first.y).toBeCloseTo(g.cityA.y, 9)
+    expect(last.x).toBeCloseTo(g.cityB.x, 9)
+    expect(last.y).toBeCloseTo(g.cityB.y, 9)
+    for (const p of g.greatCirclePoints) expect(Math.hypot(p.x, p.y)).toBeLessThanOrEqual(1 + 1e-9)
+  })
+
+  it('the middle of the great circle is closer to the pole (the picture\'s centre) than the circle of latitude is', () => {
+    const mid = (pts: { x: number; y: number }[]) => pts[Math.floor(pts.length / 2)]
+    const gm = mid(g.greatCirclePoints)
+    const pm = mid(g.parallelPoints)
+    expect(Math.hypot(gm.x, gm.y)).toBeLessThan(Math.hypot(pm.x, pm.y))
+    expect(Math.hypot(pm.x, pm.y)).toBeCloseTo(Math.cos((45 * Math.PI) / 180), 9)
+  })
+
+  it('on the equator the circle of latitude is itself a great circle, so nothing is saved', () => {
+    const e = greatCircleExample(0, 90)
+    expect(e.parallelKm).toBeCloseTo(e.greatCircleKm, 6)
+    expect(e.savingKm).toBeCloseTo(0, 6)
+  })
+
+  it('the saving grows with latitude, and is zero when the two cities are the same place', () => {
+    expect(greatCircleExample(60, 90).savingKm).toBeGreaterThan(greatCircleExample(30, 90).savingKm)
+    const same = greatCircleExample(45, 0)
+    expect(same.parallelKm).toBe(0)
+    expect(same.greatCircleKm).toBeCloseTo(0, 6)
+  })
+
+  it('a quarter of a great circle is a quarter of 40,000 km: two points on the equator 90 degrees apart are about 10,008 km apart', () => {
+    const q = greatCircleExample(0, 90)
+    expect(q.greatCircleKm).toBeCloseTo((EARTH_RADIUS_METERS / 1000) * (Math.PI / 2), 6)
+    expect(Math.abs(q.greatCircleKm - CURVED_SPACETIME_GUIDE_FACTS.greatCircleCircumferenceKm / 4) / q.greatCircleKm).toBeLessThan(0.005)
+  })
+
+  it('Gravity Probe B frame dragging: -37.2 +/- 7.2 against -39.2, about 19 percent uncertain; the geodetic result is about 0.3 percent', () => {
+    const f = gravityProbeBFrameDragging()
+    expect(f.uncertaintyPercent).toBeCloseTo(19.35, 2)
+    expect(f.measuredMasPerYear).toBe(37.2)
+    expect(f.predictedMasPerYear).toBe(39.2)
+    expect(Math.abs(f.predictedMasPerYear - f.measuredMasPerYear)).toBeLessThan(f.uncertaintyMasPerYear)
+    expect(gpbNumbers().uncertaintyPercent).toBeCloseTo(0.277, 3)
+    expect(f.uncertaintyPercent).toBeGreaterThan(gpbNumbers().uncertaintyPercent)
+  })
+
+  it('the sources agree with themselves: 17,500 miles an hour is about 28,000 km an hour; 120 Earth-Sun distances is under 20 billion km', () => {
+    const s = CURVED_SPACETIME_GUIDE_FACTS.station
+    expect(Math.abs(s.milesPerHour * KILOMETRES_PER_MILE - s.kilometresPerHourNasa) / s.kilometresPerHourNasa).toBeLessThan(0.01)
+    const s2 = CURVED_SPACETIME_GUIDE_FACTS.s2
+    expect(s2.closestApproachInEarthSunDistances * ASTRONOMICAL_UNIT_KM).toBeLessThan(s2.closestApproachBelowKm)
+  })
+
+  it('the S2 numbers are as the paper and ESO print them, and the 2024 detection is stronger than the 2020 one', () => {
+    const f = CURVED_SPACETIME_GUIDE_FACTS
+    expect(f.s2Precession2020).toEqual({ arcminutesPerOrbit: 12, fSP: 1.1, fSPUncertainty: 0.19 })
+    expect(f.s2.orbitYears).toBe(16)
+    expect(f.s2Detection2024Sigma).toBe(10)
+    expect(f.s2Precession2020.fSP / f.s2Precession2020.fSPUncertainty).toBeGreaterThan(5)
+    expect(f.s2Detection2024Sigma).toBeGreaterThan(f.s2Precession2020.fSP / f.s2Precession2020.fSPUncertainty)
   })
 })

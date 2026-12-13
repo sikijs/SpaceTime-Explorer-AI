@@ -5,6 +5,7 @@ import { runCurvedSpacetimeExperiment } from '../physics/curvedSpacetimeExperime
 import type { PredictionChoice } from '../physics/curvedSpacetimeExperiment'
 import { CurvedSpacetimeExperiment, DrawingA, DrawingACaption, Part1Caption, Part1Graph, Scene } from './CurvedSpacetimeExperiment'
 import { CurvedSpacetimeExplanation, CurvedSpacetimeTutor } from './CurvedSpacetimeTutor'
+import { CurvedSpacetimeFieldGuide } from './CurvedSpacetimeFieldGuide'
 import { GravityProbeBCaption, GravityProbeBDrawing, SetupSketch, SetupSketchCaption } from './CurvedSpacetimePictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
@@ -271,3 +272,69 @@ describe('Gravity 4 renders', () => {
     expect(caption).toContain('Where the real picture comes from.')
   })
 })
+
+describe('Gravity 4 field guide (Step 10)', () => {
+  const html = () => renderToStaticMarkup(createElement(CurvedSpacetimeFieldGuide))
+
+  it('has its heading and all nine sections', () => {
+    const h = html()
+    expect(h).toContain('The curved spacetime field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'Straight paths on a curved surface',
+      'Free fall is a straight path too',
+      'A star that follows a curved path',
+      'A second result from Gravity Probe B',
+      'Where the theory is least tested',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the great-circle diagram with labels, the module numbers and a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['North Pole', 'City A (imagined)', 'City B (imagined)', 'equator', 'Path 1', 'Path 2']) expect(h).toContain(label)
+    expect(h).toContain('How to read this diagram.')
+    expect(h).toContain('A worked moment.')
+    expect(h).toContain('Look at:')
+    expect(h).toContain('What it means:')
+    expect(h).toContain('Why it matters:')
+    for (const n of ['7,076', '6,672', '405', '5.7 percent', '54.7']) expect(h).toContain(n)
+    expect(h).toContain('Where the real picture comes from.')
+    expect(h).toContain('Imagined for the question:')
+  })
+
+  it("quotes the sources' numbers: the station's 17,500 miles an hour and 88.8 percent; S2's 16 years, 12 arcminutes and 10 sigma; Gravity Probe B's frame dragging", () => {
+    const h = html()
+    for (const x of ['17,500', '28,000', '88.8 percent', '26,000 light-years', '16 years', '12 arcminutes', '10 σ', '37.2', '39.2', '7.2', '19 percent', '6,601.8']) expect(h).toContain(x)
+  })
+
+  it('names the gaps: no airline example, no Mercury, no gravitational-wave page, the rubber sheet\'s other two limits', () => {
+    const h = html()
+    for (const x of ['airline route', 'Mercury', 'gravitational waves', 'the other two limits']) expect(h).toContain(x)
+  })
+
+  it('keeps out what the checks removed: no sigma claimed for the 2020 paper, no "37:2" typed as a value, no copied image', () => {
+    const h = html()
+    expect(h).toContain('The 2020 abstract states no sigma')
+    expect(h).not.toContain('<img')
+    expect(h).not.toContain('NaN')
+    expect(h).not.toContain('1.1 sigma')
+  })
+
+  it('has five links that open in a new tab', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(5)
+    expect(h).toContain('einstein-online.info/en/GeomGravity')
+    expect(h).toContain('eso.org/public/news/eso2006')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(CurvedSpacetimeExperiment, {}))
+    expect(page).not.toContain('The curved spacetime field guide')
+  })
+})
+

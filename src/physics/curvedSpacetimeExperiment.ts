@@ -249,3 +249,107 @@ export function gravityProbeBNumbers(): GravityProbeBNumbers {
     drawnAngleOverRealAngle: GRAVITY_PROBE_B_DRAWN_ANGLE_DEGREES / predictedDegrees,
   }
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravity-and-curved-spacetime/04-fieldguide-draft-wording.md).
+// The great-circle example: two IMAGINED cities, A and B, at the same latitude and a stated number of degrees of longitude apart, on a sphere of the Earth's mean
+// radius (6,371 km, NASA's Earth Fact Sheet). Path 1 follows the circle of latitude (it never turns north or south); path 2 is the great circle through A and B, the
+// straightest path on a sphere (USGS, NASA). The picture looks down on the north pole: the pole is at the centre and the cities are at the bottom. Points are on a unit
+// sphere, projected straight down onto the plane through the equator (x = cos(lat) sin(lon), y = -cos(lat) cos(lon)).
+export interface PlanePoint {
+  x: number
+  y: number
+}
+
+export interface GreatCircleExample {
+  latitudeDegrees: number
+  longitudeSeparationDegrees: number
+  radiusKm: number
+  parallelKm: number
+  greatCircleKm: number
+  savingKm: number
+  savingPercent: number
+  maxLatitudeDegrees: number
+  cityA: PlanePoint
+  cityB: PlanePoint
+  parallelPoints: PlanePoint[]
+  greatCirclePoints: PlanePoint[]
+}
+
+export function greatCircleExample(
+  latitudeDegrees: number = 45,
+  longitudeSeparationDegrees: number = 90,
+  radiusKm: number = EARTH_RADIUS_METERS / 1000,
+  steps: number = 48
+): GreatCircleExample {
+  const lat = (latitudeDegrees * Math.PI) / 180
+  const dLon = (longitudeSeparationDegrees * Math.PI) / 180
+  const half = dLon / 2
+  const project = (latRad: number, lonRad: number): PlanePoint => ({ x: Math.cos(latRad) * Math.sin(lonRad), y: -Math.cos(latRad) * Math.cos(lonRad) })
+  const vec = (lonRad: number): [number, number, number] => [Math.cos(lat) * Math.sin(lonRad), -Math.cos(lat) * Math.cos(lonRad), Math.sin(lat)]
+  const a = vec(-half)
+  const b = vec(half)
+  const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))
+  const angle = Math.acos(dot)
+  const parallelKm = radiusKm * Math.cos(lat) * dLon
+  const greatCircleKm = radiusKm * angle
+  const parallelPoints: PlanePoint[] = []
+  const greatCirclePoints: PlanePoint[] = []
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    parallelPoints.push(project(lat, -half + t * dLon))
+    if (angle === 0) {
+      greatCirclePoints.push({ x: a[0], y: a[1] })
+    } else {
+      const wa = Math.sin((1 - t) * angle) / Math.sin(angle)
+      const wb = Math.sin(t * angle) / Math.sin(angle)
+      greatCirclePoints.push({ x: wa * a[0] + wb * b[0], y: wa * a[1] + wb * b[1] })
+    }
+  }
+  return {
+    latitudeDegrees,
+    longitudeSeparationDegrees,
+    radiusKm,
+    parallelKm,
+    greatCircleKm,
+    savingKm: parallelKm - greatCircleKm,
+    savingPercent: parallelKm === 0 ? 0 : ((parallelKm - greatCircleKm) / parallelKm) * 100,
+    maxLatitudeDegrees: (Math.atan(Math.tan(lat) / Math.cos(half)) * 180) / Math.PI,
+    cityA: project(lat, -half),
+    cityB: project(lat, half),
+    parallelPoints,
+    greatCirclePoints,
+  }
+}
+
+// Gravity Probe B's second result, frame dragging, as Stanford's results page (4 May 2011) and Everitt and others (Physical Review Letters 106, 221101, 2011,
+// arXiv:1105.3456) print it: measured -37.2 +/- 7.2 against -39.2 predicted, in milliarcseconds a year (the page's "statistical uncertainties"). The first result,
+// the geodetic effect, is in gravityProbeBNumbers() above. The uncertainty as a share of the value is calculated here, not printed by the sources.
+export interface FrameDraggingNumbers {
+  measuredMasPerYear: number
+  uncertaintyMasPerYear: number
+  predictedMasPerYear: number
+  uncertaintyPercent: number
+}
+
+export function gravityProbeBFrameDragging(): FrameDraggingNumbers {
+  const measured = 37.2
+  const uncertainty = 7.2
+  return { measuredMasPerYear: measured, uncertaintyMasPerYear: uncertainty, predictedMasPerYear: 39.2, uncertaintyPercent: (uncertainty / measured) * 100 }
+}
+
+// Other facts the field guide quotes, as the pages print them (all read on 12 and 13 December 2026, then re-checked sentence by sentence).
+export const KILOMETRES_PER_MILE = 1.609344
+export const ASTRONOMICAL_UNIT_KM = 1.495978707e8
+export const CURVED_SPACETIME_GUIDE_FACTS = {
+  // NASA, "What is Microgravity?" (updated 25 July 2023)
+  station: { milesPerHour: 17500, kilometresPerHourNasa: 28000, gravityAt250MilesPercent: 88.8 },
+  // ESO, release eso2006 (16 April 2020): the star S2 around Sagittarius A*
+  s2: { orbitYears: 16, closestApproachBelowKm: 20e9, closestApproachInEarthSunDistances: 120, speedPercentOfLightAlmost: 3, distanceLightYears: 26000 },
+  // GRAVITY collaboration, arXiv:2004.07187 (15 April 2020): 12 arcminutes per orbit, f_SP = 1.10 +/- 0.19 (0 is Newton, 1 is general relativity)
+  s2Precession2020: { arcminutesPerOrbit: 12, fSP: 1.1, fSPUncertainty: 0.19 },
+  // GRAVITY collaboration, arXiv:2409.12261 (18 September 2024), A&A 692, A242: "approximately 10 sigma"
+  s2Detection2024Sigma: 10,
+  // USGS and NASA Goddard (archived eclipse page): a great circle's circumference is the equator's, 40,000 km
+  greatCircleCircumferenceKm: 40000,
+}
+
