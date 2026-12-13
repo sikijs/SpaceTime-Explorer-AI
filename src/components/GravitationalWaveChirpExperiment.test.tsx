@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { GravitationalWaveChirpExperiment } from './GravitationalWaveChirpExperiment'
+import { GravitationalWaveChirpFieldGuide } from './GravitationalWaveChirpFieldGuide'
 import { SpiralCaption, SpiralDrawing } from './GravitationalWaveChirpPictures'
 import {
   GravitationalWaveChirpHearIt,
@@ -81,5 +82,65 @@ describe('Gravitational Waves 2: Start over on the first screen', () => {
   it('has no "Change prediction" button and no lock note before the first Run', () => {
     expect(page).not.toContain('Change prediction')
     expect(page).not.toContain('Your prediction is locked')
+  })
+})
+
+describe('Gravitational Waves 2 field guide (Step 10)', () => {
+  const guide = () => html(createElement(GravitationalWaveChirpFieldGuide))
+
+  it('has its heading and all eight sections', () => {
+    const h = guide()
+    expect(h).toContain('The chirp field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'The rule behind “heavier means a shorter chirp”, with a picture',
+      'A check on GW150914',
+      'A check on GW170817, the neutron stars',
+      'Chirps from space: LISA',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the log-log graph with both curves labelled, published marks, and a caption with the three-part look-for items', () => {
+    const h = guide()
+    for (const label of ['GW170817: two neutron stars', 'GW150914: two black holes', 'published: 0.2 s, 35 Hz', 'published: about 100 s, about 24 Hz', 'Both axes are logarithmic']) expect(h).toContain(label)
+    for (const x of ['How to read this graph.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('<polyline')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the checks: 0.17 s and 8.7 cycles for GW150914; 1.19 Suns, 24 hertz and 101 seconds for GW170817; the factor of about 217', () => {
+    const h = guide()
+    for (const x of ['0.17 seconds', '8.7 wave cycles', 'about 1.19 Suns', '24 hertz', '101 seconds', 'about 217 times']) expect(h).toContain(x)
+    expect(h).toContain('a calculation made on this page')
+    expect(h).toContain('This page’s own simulation does not use it')
+  })
+
+  it('states the sources’ numbers: two-tenths of a second, over 100 seconds, 12 orbits, 1.17 to 1.60, 40 megaparsecs, 1.7 seconds, 2.5 million km, 2035, 196', () => {
+    const h = guide()
+    for (const x of ['two-tenths of a second', 'for over 100 seconds', 'about 12 orbits every second', '1.17 and 1.60', '40 megaparsecs', '1.7 seconds', '2.5 million km', '~2035', '25 January 2024', 'about 196 times']) expect(h).toContain(x)
+  })
+
+  it('claims no numeric LIGO or LISA band and no month-or-year signals, and shows no copied image', () => {
+    const h = guide()
+    expect(h).toContain('no numeric frequency band')
+    expect(h).not.toContain('months or years signals')
+    expect(h).not.toContain('<img')
+  })
+
+  it('has four links that open in a new tab, none repeated from the page’s own lists', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(4)
+    expect(h).toContain('GW170817BNS')
+    expect(h).not.toContain('gw-sources')
+    expect(h).not.toContain('arxiv.org')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    expect(html(createElement(GravitationalWaveChirpExperiment))).not.toContain('The chirp field guide')
   })
 })

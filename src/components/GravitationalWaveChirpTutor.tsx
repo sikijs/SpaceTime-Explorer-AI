@@ -13,6 +13,7 @@ import {
   timingGuessMatches,
 } from '../physics/gravitationalWaveChirpExperiment'
 import { ExternalLink } from './TidalEffectExperiment'
+import { GravitationalWaveChirpFieldGuide } from './GravitationalWaveChirpFieldGuide'
 import type { LoudnessChoice, PitchChoice, TimingChoice } from '../physics/gravitationalWaveChirpExperiment'
 
 // Gravitational Waves, Experiment 2's tutor (Part 4), audited to the newer rules
@@ -192,6 +193,7 @@ export function GravitationalWaveChirpTutor({
           <GravitationalWaveChirpRealInspiral />
           <GravitationalWaveChirpHearIt />
           <GravitationalWaveChirpLinks />
+          <GravitationalWaveChirpFieldGuide />
         </div>
       )}
     </div>

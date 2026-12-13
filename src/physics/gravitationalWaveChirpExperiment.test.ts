@@ -440,3 +440,97 @@ describe('heavyOverLightRiseSpeed', () => {
     expect(h.lightRise).toBeCloseTo(3.16, 2)
   })
 })
+
+import {
+  CHIRP_GRAPH_AXES,
+  chirpCurve,
+  chirpLogFraction,
+  chirpMassSuns,
+  cyclesBetween,
+  gw150914Check,
+  gw170817Check,
+  lisaArmInEarthDiameters,
+  pitchAtTimeLeft,
+  timeLeftSeconds,
+} from './gravitationalWaveChirpExperiment'
+
+describe('Gravitational Waves 2 field guide numbers (Step 10)', () => {
+  it('the chirp mass of two equal masses is each mass times 2^(-1/5), about 0.87 of one mass', () => {
+    expect(chirpMassSuns(1, 1)).toBeCloseTo(2 ** -0.2, 12)
+    expect(chirpMassSuns(10, 10)).toBeCloseTo(8.7055, 3)
+  })
+
+  it('pitch and time left are inverse to each other', () => {
+    for (const mc of [1.19, 30]) {
+      const t = timeLeftSeconds(mc, 50)
+      expect(pitchAtTimeLeft(mc, t)).toBeCloseTo(50, 9)
+    }
+  })
+
+  it('a heavier chirp mass leaves less time at the same pitch, in proportion to chirp mass^(-5/3)', () => {
+    expect(timeLeftSeconds(30, 35) / timeLeftSeconds(1.188, 35)).toBeCloseTo((1.188 / 30) ** (5 / 3), 10)
+    expect(timeLeftSeconds(30, 35)).toBeLessThan(timeLeftSeconds(1.188, 35))
+  })
+
+  it('GW150914: chirp mass about 28 (source frame) and 31 (detector frame); 0.17 s from 35 Hz; 8.7 cycles from 35 to 150 Hz', () => {
+    const g = gw150914Check()
+    expect(g.sourceFrameChirpMass).toBeCloseTo(28.1, 1)
+    expect(g.detectorFrameChirpMass).toBeCloseTo(30.6, 1)
+    expect(g.timeLeftFrom35HzSeconds).toBeCloseTo(0.1704, 3)
+    expect(g.secondsFrom35To150Hz).toBeCloseTo(0.1669, 3)
+    expect(g.cyclesFrom35To150Hz).toBeGreaterThan(8)
+    expect(g.cyclesFrom35To150Hz).toBeLessThan(9)
+    expect(Math.abs(g.timeLeftFrom35HzSeconds - 0.2)).toBeLessThan(0.05)
+  })
+
+  it('GW170817: chirp mass about 1.19; 12 orbits a second is 24 Hz; the rule gives about 101 s, near LIGO\'s about 100 s; 217 times longer than GW150914 at the same pitch', () => {
+    const g = gw170817Check()
+    expect(g.chirpMass).toBeCloseTo(1.188, 3)
+    expect(g.pitchHz).toBe(24)
+    expect(g.timeLeftSeconds).toBeGreaterThan(99)
+    expect(g.timeLeftSeconds).toBeLessThan(103)
+    expect(g.chirpMassRatioToGw150914).toBeCloseTo(25.25, 1)
+    expect(g.timeLeftRatioAtSamePitch).toBeCloseTo(217.3, 0)
+  })
+
+  it('cycles between two pitches: more cycles for a lighter pair, and none when the pitches are equal', () => {
+    expect(cyclesBetween(30, 40, 40)).toBeCloseTo(0, 12)
+    expect(cyclesBetween(1.188, 24, 150)).toBeGreaterThan(cyclesBetween(30, 24, 150))
+  })
+
+  it('the two curves are straight and parallel on log-log axes (slope -3/8) and rise toward the merger', () => {
+    const slope = (mc: number) => {
+      const c = chirpCurve(mc, 30, 150)
+      const a = c[0]
+      const b = c[c.length - 1]
+      return (Math.log10(b.pitchHz) - Math.log10(a.pitchHz)) / (Math.log10(b.secondsBeforeMerger) - Math.log10(a.secondsBeforeMerger))
+    }
+    expect(slope(30)).toBeCloseTo(-3 / 8, 10)
+    expect(slope(1.188)).toBeCloseTo(-3 / 8, 10)
+    const c = chirpCurve(30, 35, 150)
+    for (let i = 1; i < c.length; i++) {
+      expect(c[i].pitchHz).toBeGreaterThan(c[i - 1].pitchHz)
+      expect(c[i].secondsBeforeMerger).toBeLessThan(c[i - 1].secondsBeforeMerger)
+    }
+  })
+
+  it('both curves fall inside the graph axes, and the worked-moment pitches are about 101 Hz and 24 Hz', () => {
+    const { minSeconds, maxSeconds, minHz, maxHz } = CHIRP_GRAPH_AXES
+    for (const [mc, f0, f1] of [[30, 35, 150], [1.188, 24, 150]] as const) {
+      for (const p of chirpCurve(mc, f0, f1)) {
+        const x = chirpLogFraction(p.secondsBeforeMerger, minSeconds, maxSeconds)
+        const y = chirpLogFraction(p.pitchHz, minHz, maxHz)
+        expect(x).toBeGreaterThan(0)
+        expect(x).toBeLessThan(1)
+        expect(y).toBeGreaterThan(0)
+        expect(y).toBeLessThan(1)
+      }
+    }
+    expect(pitchAtTimeLeft(30, 0.01)).toBeCloseTo(101.4, 0)
+    expect(pitchAtTimeLeft(1.188, 100)).toBeCloseTo(24.4, 0)
+  })
+
+  it("LISA's arm is about 196 Earth diameters", () => {
+    expect(lisaArmInEarthDiameters()).toBeCloseTo(196.2, 1)
+  })
+})

@@ -433,3 +433,110 @@ export function timingGuessTargetsBetween(choice: TimingChoice, massA: number, m
   const lighter = massA < massB ? 0 : 1
   return choice === 'small-mass' ? [lighter] : [1 - lighter]
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravitational-waves/02-fieldguide-draft-wording.md).
+// The standard first-order (leading-order) rule for how long a pair of compact objects has left before it merges, when the wave's pitch is f, depends only on the chirp mass:
+// time left = (5/256) (pi f)^(-8/3) (G Mc / c^3)^(-5/3). No plain official page states it, so the guide calls it a calculation made here and checks it against LIGO's published numbers.
+// This is NOT the toy formula the page's own simulation uses (chirpRunFor); it is used only by the guide. G x (one solar mass) = 1.32712440018e20 m^3/s^2 (the Sun's GM; NASA's Sun
+// Fact Sheet prints 132,712 x 10^6 km^3/s^2); the speed of light is exact.
+const GM_SUN = 1.32712440018e20
+const C = 299792458
+const SUN_TIME_SECONDS = GM_SUN / C ** 3 // G x one solar mass / c^3, about 4.925 microseconds
+
+export function chirpMassSuns(massA: number, massB: number): number {
+  return (massA * massB) ** 0.6 / (massA + massB) ** 0.2
+}
+
+export function timeLeftSeconds(chirpMass: number, pitchHz: number): number {
+  return (5 / 256) * (Math.PI * pitchHz) ** (-8 / 3) * (chirpMass * SUN_TIME_SECONDS) ** (-5 / 3)
+}
+
+export function pitchAtTimeLeft(chirpMass: number, secondsBeforeMerger: number): number {
+  return (1 / Math.PI) * (5 / (256 * secondsBeforeMerger)) ** (3 / 8) * (chirpMass * SUN_TIME_SECONDS) ** (-5 / 8)
+}
+
+export function cyclesBetween(chirpMass: number, lowHz: number, highHz: number): number {
+  return (1 / (32 * Math.PI ** (8 / 3))) * (chirpMass * SUN_TIME_SECONDS) ** (-5 / 3) * (lowHz ** (-5 / 3) - highHz ** (-5 / 3))
+}
+
+// GW150914: masses about 36 and 29 Suns (LIGO science summary; source frame), redshift z = 0.09 (Abbott et al. 2016 abstract); 35 to about 150 Hz over "two tenths of a second"; "about 8 cycles"
+// (the tutor's point 7). The detector-frame chirp mass is the source-frame one times (1 + z); the tutor's "about 30" is that figure rounded, and the check uses 30.
+export interface Gw150914Check {
+  sourceFrameChirpMass: number
+  detectorFrameChirpMass: number
+  usedChirpMass: number
+  timeLeftFrom35HzSeconds: number
+  secondsFrom35To150Hz: number
+  cyclesFrom35To150Hz: number
+}
+
+export function gw150914Check(): Gw150914Check {
+  const source = chirpMassSuns(36, 29)
+  const used = 30
+  return {
+    sourceFrameChirpMass: source,
+    detectorFrameChirpMass: source * 1.09,
+    usedChirpMass: used,
+    timeLeftFrom35HzSeconds: timeLeftSeconds(used, 35),
+    secondsFrom35To150Hz: timeLeftSeconds(used, 35) - timeLeftSeconds(used, 150),
+    cyclesFrom35To150Hz: cyclesBetween(used, 35, 150),
+  }
+}
+
+// GW170817 (LIGO science summary): masses between 1.17 and 1.60 Suns for low spin; "about 100 seconds before the neutron stars merged ... about 12 orbits every second". The wave's pitch is
+// twice the orbit's (the tutor's point 7), so about 24 Hz. The chirp mass and the pitch are calculated here; the summary prints neither.
+export interface Gw170817Check {
+  chirpMass: number
+  orbitsPerSecond: number
+  pitchHz: number
+  timeLeftSeconds: number
+  chirpMassRatioToGw150914: number
+  timeLeftRatioAtSamePitch: number
+}
+
+export function gw170817Check(): Gw170817Check {
+  const chirpMass = chirpMassSuns(1.17, 1.6)
+  const orbits = 12
+  const pitch = 2 * orbits
+  return {
+    chirpMass,
+    orbitsPerSecond: orbits,
+    pitchHz: pitch,
+    timeLeftSeconds: timeLeftSeconds(chirpMass, pitch),
+    chirpMassRatioToGw150914: 30 / chirpMass,
+    timeLeftRatioAtSamePitch: (30 / chirpMass) ** (5 / 3),
+  }
+}
+
+export interface ChirpCurvePoint {
+  secondsBeforeMerger: number
+  pitchHz: number
+}
+
+// The guide's graph: pitch against time before the merger for a pair of a given chirp mass, from a starting pitch up to an end pitch (log-spaced). On log-log axes it is a straight line.
+export function chirpCurve(chirpMass: number, startHz: number, endHz: number, points = 24): ChirpCurvePoint[] {
+  const out: ChirpCurvePoint[] = []
+  for (let i = 0; i < points; i++) {
+    const hz = startHz * (endHz / startHz) ** (i / (points - 1))
+    out.push({ secondsBeforeMerger: timeLeftSeconds(chirpMass, hz), pitchHz: hz })
+  }
+  return out
+}
+
+export const CHIRP_GRAPH_AXES = { minSeconds: 1e-3, maxSeconds: 1e3, minHz: 10, maxHz: 1000 } as const
+
+export function chirpLogFraction(value: number, axisMin: number, axisMax: number): number {
+  return (Math.log10(value) - Math.log10(axisMin)) / (Math.log10(axisMax) - Math.log10(axisMin))
+}
+
+// ESA, "LISA factsheet": about 2.5 million km between the spacecraft. The Earth's diameter is twice the mean radius (6,371 km on NASA's Earth Fact Sheet). Calculated here.
+export function lisaArmInEarthDiameters(): number {
+  return 2.5e6 / (2 * 6371)
+}
+
+// Other facts the field guide quotes, as the pages print them (read, then re-checked against the live pages, 13 December 2026).
+export const CHIRP_GUIDE_FACTS = {
+  gw150914: { published: '14 September 2015', massesSuns: [36, 29], publishedSeconds: 0.2, publishedStartHz: 35, summaryEndHz: 150, paperEndHz: 250, redshift: 0.09 },
+  gw170817: { published: '17 August 2017', massesSunsLowSpin: [1.17, 1.6], massesSunsAnySpin: [0.86, 2.26], distanceMegaparsecs: 40, distanceMillionLightYears: 130, publishedSeconds: 100, separationKm: 400, gammaRayBurstSeconds: 1.7 },
+  lisa: { arms: 2.5e6, launch: '~2035', selected: '20 June 2017', adopted: '25 January 2024', plannedLaunchYear: 2035 },
+}
