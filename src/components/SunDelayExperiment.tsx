@@ -150,12 +150,23 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of October 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The tests used on this page are old ones, from the 1960s and from 2002. Nothing here is a new result. The page
+            Status as of December 2026: Settled. “Settled” means that it has been tested by real measurements and scientists no longer doubt it. The tests used on this page are old ones, from the 1960s and from 2002. Nothing here is a new result. The page
             shows how the idea has been tested, not a discovery.
           </strong>
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
+          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+            <p style={paragraph}>
+              <strong>A half-hour trip, timed to a millionth of a second.</strong> In 1964 the physicist Irwin Shapiro suggested a strange test of Einstein’s gravity. Wait until Venus is on the far side of the Sun, send a radar pulse that just grazes the Sun’s edge, and time
+              the round trip. With no help or hindrance from the Sun, the trip takes about {venusGrazingMinutes.toFixed(1)} minutes.
+            </p>
+            <p style={{ ...paragraph, marginBottom: 0 }}>
+              Could anyone notice a change of even one millionth of a second in a trip that long? That is like spotting that a clock has gone wrong by one second in more than fifty years. And does the Sun’s gravity change the trip at all? Before the page tells you what was found,
+              you will make a guess of your own.
+            </p>
+          </div>
+
           <p style={paragraph}>
             <strong>The question.</strong> A radio signal can be sent from the Earth to a planet or a spacecraft and back, and the time of the round trip can be measured very precisely. Suppose the signal passes close to the Sun on its way. The Sun is by far the
             heaviest thing in the solar system, so its gravity is strong. Does that change how long the round trip takes? If it does, by how much? This experiment is about that question, and about what has actually been measured.
@@ -258,7 +269,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was written as of October 2026. The papers behind the tests, a plain dictionary entry on the Shapiro delay itself and a NASA release about the Cassini test are listed after the run, because they say
+            <strong>Want to know more?</strong> Plainer-language pages are listed here. Links open in a new tab. This page was checked as of December 2026. The papers behind the tests, a plain dictionary entry on the Shapiro delay itself and a NASA release about the Cassini test are listed after the run, because they say
             what the tests found.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
@@ -272,7 +283,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
               <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2015/09/Spacetime_curvature">ESA: Spacetime curvature</ExternalLink>: a short caption explaining that general relativity links gravity to the curvature of spacetime.
             </li>
             <li>
-              <ExternalLink href="https://public.nrao.edu/news/astronomical-radar-illuminating-our-understanding-of-the-solar-system/">NRAO: Astronomical Radar</ExternalLink> (the National Radio Astronomy Observatory, funded by the US National Science Foundation): how astronomers send radio signals to the Moon, asteroids and planets and time the echo to find distances. It does not cover Venus or Mercury, or relativity.
+              <ExternalLink href="https://public.nrao.edu/news/astronomical-radar-illuminating-our-understanding-of-the-solar-system/">NRAO: Astronomical Radar</ExternalLink> (the National Radio Astronomy Observatory, funded by the US National Science Foundation): how astronomers send radio signals to the Moon, asteroids and planets and time the echo to find distances. It does not cover Venus or relativity; it does mention Mercury.
             </li>
             <li>
               <ExternalLink href="https://www.jpl.nasa.gov/news/whats-mars-solar-conjunction-and-why-does-it-matter/">JPL: What’s Mars Solar Conjunction, and Why Does It Matter?</ExternalLink>: what happens when the Sun is between the Earth and a spacecraft, and how the hot gas from the Sun’s outer atmosphere can interfere with radio signals. It does not mention relativity.
@@ -288,7 +299,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            A plain explanation of the Shapiro delay itself, from the Max Planck Institute’s Einstein-Online, is listed after the run, because it says what was found. No plain page from NASA, ESA or another official source was found for the Viking radio test, or for a new test that is planned, so this page explains those ideas in its own words.
+            A plain explanation of the Shapiro delay itself, from the Max Planck Institute’s Einstein-Online, is listed after the run, because it says what was found (its live page no longer works, so an archive copy is linked). Two plain NASA pages that tell the Mariner and Viking story are listed there too. No plain page from NASA, ESA or another official source was found for the Viking radio test, for how a signal passing behind the Sun is calibrated with two frequencies, or for a new test that is planned, so this page explains those ideas in its own words. (Searched again on 13 December 2026.)
           </p>
         </div>
 

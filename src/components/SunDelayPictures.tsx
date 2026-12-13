@@ -4,7 +4,7 @@ import {
   CLOSEST_CHOICES_RADII,
   EARTH_DISTANCE_AU,
   FARTHEST_CLOSEST_RADII,
-  FULLER_TERM_RECALLED_US,
+  shapiro1964Eq2,
   willRoundedFormUs,
   PREDICTION_TWO_FAR_RADII,
   SHAPIRO_1964_DELAY_US,
@@ -322,8 +322,7 @@ export function pictureTwoCaption(): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Calculated here:</strong> the solid cyan mark, from a formula for the extra time. It is the main part of the formula, applied to a straight path: the same leading term that Clifford Will’s review gives, whose own rounded form for a path close to the Sun gives {n1(willRoundedFormUs('venus', 1))} µs for this trip. A fuller calculation is thought to add another, smaller term, which this page leaves out; it is thought to add about {Math.round(FULLER_TERM_RECALLED_US)} µs for this trip, a figure remembered and not read from a
-          source, and not in Will’s formula, so the page does not use it. The planets’ distances are round figures. <strong>Estimated by someone else, quoted here:</strong> the dashed mark (Shapiro, 1964, as summarised by Wikipedia; the paper was not read). <strong>Measured:</strong> nothing in this picture; the real tests are in Picture 4.{' '}
+          <strong>Calculated here:</strong> the solid cyan mark, from a formula for the extra time. It is the main part of the formula, applied to a straight path: the same leading term that Clifford Will’s review gives, whose own rounded form for a path close to the Sun gives {n1(willRoundedFormUs('venus', 1))} µs for this trip. Shapiro’s own 1964 formula has a second term, which this page leaves out; it subtracts about {Math.round(shapiro1964Eq2('venus', 1).secondTermUs)} µs for this trip. Will’s formula and the Viking and Cassini papers do not have it. The planets’ distances are round figures. <strong>Estimated by someone else, quoted here:</strong> the dashed mark (Shapiro, 1964: “increased by almost 2×10⁻⁴ sec”, from the paper, read in full; it names no planet or closest distance). <strong>Measured:</strong> nothing in this picture; the real tests are in Picture 4.{' '}
           <strong>Imagined for the question:</strong> the straight path and the planets’ positions, as in Picture 1.
         </>
       }
@@ -535,8 +534,7 @@ export function pictureFourCaption(): ReactNode {
       lookFor={lookFor}
       whereFrom={
         <>
-          <strong>Measured by others, quoted here:</strong> the Viking figure and the Cassini figure, as they are stated in NASA’s release about the Cassini test. The papers behind them were not read in full. <strong>Estimated by someone else, quoted here:</strong> the dashed bar (Shapiro, 1964, as summarised by Wikipedia;
-          the paper was not read). <strong>Calculated here:</strong> only the conversion into parts per million. <strong>Imagined for the question:</strong> nothing. Your guesses are not drawn on this picture.
+          <strong>Measured by others, quoted here:</strong> the Viking figure and the Cassini figure, as they are stated in NASA’s release about the Cassini test. The Viking and Cassini papers were read in full on 13 December 2026. <strong>Estimated by someone else, quoted here:</strong> the dashed bar (Shapiro, 1964: 5 to 10 percent, from the paper, read in full). <strong>Calculated here:</strong> only the conversion into parts per million. <strong>Imagined for the question:</strong> nothing. Your guesses are not drawn on this picture.
         </>
       }
     />

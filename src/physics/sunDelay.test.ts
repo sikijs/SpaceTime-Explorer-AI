@@ -23,7 +23,7 @@ import {
   compare,
   delayParts,
   roadTripExample,
-  FULLER_TERM_RECALLED_US,
+  shapiro1964Eq2,
   NASA_RANGING_PRECISION_M,
   delayGuessResult,
   distanceGuessResult,
@@ -413,12 +413,29 @@ describe('the tutor', () => {
     const drop = trialDelay('venus', 2).delayUs - trialDelay('venus', 20).delayUs
     expect(Math.abs(drop - f.tenfoldStepUs)).toBeLessThan(0.3)
   })
-  it('the gap to Shapiro is 32.5 us; the fuller term is recalled at 19.7 us and would take the grazing delay to 252.2 us', () => {
+  it('the gap to Shapiro is 32.5 us; his own Eq. (2) has a second term of about 36.6 us that gives about 195.8 us for the same trip', () => {
     const f = tutorFigures()
     expect(f.shapiroDifferenceUs).toBeCloseTo(32.5, 1)
-    expect(f.fullerTermUs).toBeCloseTo(19.7, 1)
-    expect(f.fullerTermUs).toBe(FULLER_TERM_RECALLED_US)
-    expect(f.fullerGrazingUs).toBeCloseTo(252.2, 1)
+    expect(f.shapiroEq2.secondTermUs).toBeCloseTo(36.6, 1)
+    expect(f.shapiroEq2.totalUs).toBeCloseTo(195.8, 1)
+    expect(f.shapiroEq2.totalUs).toBe(f.shapiroEq2.logTermUs - f.shapiroEq2.secondTermUs)
+  })
+  it('shapiro1964Eq2 reproduces the paper\'s own worked number (Mercury at 2 solar radii: 1.6e-4 s) and is below the logarithm alone', () => {
+    const m = shapiro1964Eq2('mercury', 2)
+    expect(m.totalUs).toBeGreaterThan(155)
+    expect(m.totalUs).toBeLessThan(165)
+    expect(m.logTermUs).toBeCloseTo(192.9, 0)
+    expect(m.totalUs).toBeLessThan(m.logTermUs)
+    // independent arithmetic for Venus at one solar radius, with the module's own constants
+    const re = ASTRONOMICAL_UNIT_M
+    const rt = 0.72 * ASTRONOMICAL_UNIT_M
+    const b = SUN_RADIUS_M
+    const xe = Math.sqrt(re * re - b * b)
+    const xp = Math.sqrt(rt * rt - b * b)
+    const v = shapiro1964Eq2('venus', 1)
+    expect(v.logTermUs).toBeCloseTo(4 * SUN_GM_OVER_C3_US * Math.log((4 * xe * xp) / (b * b)), 6)
+    expect(v.secondTermUs).toBeCloseTo(4 * SUN_GM_OVER_C3_US * ((3 * xe + xp) / (2 * xe)), 6)
+    expect(v.totalUs).toBeLessThan(200)
   })
   it('the ordinary picture\'s gamma - 1 is -1, which is about 43,478 times the Cassini give-or-take of 2.3e-5', () => {
     const f = tutorFigures()

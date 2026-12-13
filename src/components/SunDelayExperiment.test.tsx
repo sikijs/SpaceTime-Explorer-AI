@@ -171,9 +171,9 @@ describe('Evidence 5 links (Stage 2)', () => {
   })
 
   it('says after the run which pages were not linked and why, and that Will is the formula\'s source', () => {
-    expect(results).toContain('Not linked')
-    expect(results).toContain('returned “not found”')
-    expect(results).toContain('Shapiro’s own papers were not read')
+    expect(results).toContain('Not linked and not read')
+    expect(results).toContain('read in full on 13 December 2026')
+    expect(results).toContain('Shapiro’s 1968 and 1971 papers were not read')
     expect(results).toContain('Section 4.1.2')
     expect(results).toContain('Creative Commons Attribution 4.0')
   })
@@ -200,11 +200,11 @@ describe('Evidence 5 field guide (Stage 3)', () => {
   })
 
   it('has its seven numbered sections in order, and the struck Jupiter section is absent', () => {
-    const titles = ['1. Five tests in a row', '2. How the real tests worked', '3. The Sun’s atmosphere gets in the way', '4. A rival theory in 1970', '5. The same delay, used to weigh a star', '6. Today, as of October 2026', '7. Try it', '8. What was read']
+    const titles = ['1. Five tests in a row', '2. How the real tests worked', '3. The Sun’s atmosphere gets in the way', '4. A rival theory in 1970', '5. The same delay, used to weigh a star', '6. Today, as of December 2026', '7. Try it', '8. What was read']
     const at = titles.map((x) => guide.indexOf(x))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    expect(guide).not.toMatch(/Jupiter|speed of gravity|quasar/)
+    expect(guide).not.toMatch(/speed of gravity|quasar|Fomalont|Jupiter’s gravity/)
   })
 
   it('opens every link in a new tab and links the pages the draft names', () => {
@@ -226,7 +226,7 @@ describe('Evidence 5 field guide (Stage 3)', () => {
 
   it('says plainly what is the author\'s own wording and what was only read by a helper', () => {
     expect(guide).toContain('That reading of “dispersive” is the author’s')
-    expect(guide).toContain('Read only by a helper')
+    expect(guide).toContain('Read as abstracts only')
     expect(guide).toContain('Not read:')
   })
 
@@ -239,5 +239,61 @@ describe('Evidence 5 field guide (Stage 3)', () => {
     expect(guide).toContain(String(Math.round(r.gapOverGiveOrTake)).replace(/\B(?=(\d{3})+(?!\d))/g, ','))
     expect(guide).toContain('could tell the full value from half of it')
     expect(guide).toContain('These are your own trial values.')
+  })
+})
+
+describe('Evidence 5 re-audit (Step 7e, 13 December 2026)', () => {
+  const html = clean(renderToStaticMarkup(createElement(SunDelayExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(SunDelayResults, { delayGuess: 'about-200', distanceGuess: 'about-2-times-smaller' })))
+  const guide = clean(renderToStaticMarkup(createElement(SunDelayFieldGuide)))
+  const tutorSource = readFileSync(new URL('./SunDelayTutor.tsx', import.meta.url), 'utf8')
+
+  it('opens with the hook, before "The question", and gives neither prediction’s answer', () => {
+    const at = ['Status as of December 2026', 'A half-hour trip, timed to a millionth of a second.', 'The question.'].map((x) => html.indexOf(x))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    const hook = html.slice(html.indexOf('A half-hour trip, timed to a millionth of a second.'), html.indexOf('The question.'))
+    expect(hook).toContain('Irwin Shapiro')
+    expect(hook).toContain('28.6 minutes')
+    expect(hook).not.toMatch(/232|hundred|microseconds longer|logarithm|10 times|tenth/i)
+  })
+
+  it('says "as of December 2026" in every place and no longer "as of October 2026"', () => {
+    expect(html).toContain('This page was checked as of December 2026.')
+    expect(results).toContain('(as of December 2026): Settled.')
+    expect(guide).toContain('6. Today, as of December 2026')
+    expect(html + results + guide).not.toMatch(/as of October 2026/)
+  })
+
+  it('explains the 232.5 versus 200 µs difference from Shapiro’s own formula and no longer calls the second term "remembered"', () => {
+    expect(results).toContain('Explained, with one question left open')
+    expect(results).toContain('subtracts about 37 µs')
+    expect(results).not.toMatch(/about 20 µs” fuller term|remembered, not read/)
+    expect(guide).toContain('195.8 µs for the same trip')
+    expect(tutorSource).toContain('shapiroEq2.secondTermUs')
+    expect(tutorSource).not.toContain('fullerTermUs')
+    expect(tutorSource).toContain('We did not find a source that says why')
+  })
+
+  it('names the Einstein-Online archive copy, NRAO’s Mercury and the Ka frequencies', () => {
+    expect(html).toContain('it does mention Mercury')
+    expect(html).not.toContain('Venus or Mercury, or relativity')
+    expect(results).toContain('web.archive.org/web/20260414221053/https://www.einstein-online.info/en/explandict/shapiro-delay/')
+    expect(guide).toContain('34,316 MHz up, 32,028 MHz down')
+    expect(guide).not.toContain('Ka-band downlink (34,316 MHz)')
+  })
+
+  it('links the three papers now read and the two NASA pages after the run only', () => {
+    for (const href of ['lweb.cfa.harvard.edu/~loeb/Shapiro_D.pdf', 'lorentz.leidenuniv.nl/research/vanbaal/DECEASED/ART/gr-test.pdf', 'articles.adsabs.harvard.edu/pdf/1979ApJ...234L.219R', 'science.nasa.gov/universe/10-things-einstein-got-right/', 'nasa.gov/universe/eclipsing-pulsar-promises-clues-to-crushed-matter/']) {
+      expect(results).toContain(href)
+      expect(html).not.toContain(href)
+    }
+  })
+
+  it('says in the guide what was found on new tests, and the Fizeau-style "not read" list is current', () => {
+    expect(guide).toContain('no published measurement of this delay after Cassini’s')
+    expect(guide).toContain('6 and 13 parts in a million')
+    expect(guide).toContain('Juno')
+    expect(guide).toContain('Why the later papers drop the second term in Shapiro’s formula')
   })
 })

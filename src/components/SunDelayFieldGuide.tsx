@@ -43,7 +43,7 @@ const n5 = (x: number) => x.toFixed(5)
 const spaced = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
 const LINK = {
-  einstein: <ExternalLink href="https://www.einstein-online.info/en/explandict/shapiro-delay/">Einstein-Online: Shapiro delay</ExternalLink>,
+  einstein: <ExternalLink href="http://web.archive.org/web/20260414221053/https://www.einstein-online.info/en/explandict/shapiro-delay/">Einstein-Online: Shapiro delay (an archive copy of 14 April 2026; the live page no longer works)</ExternalLink>,
   will: <ExternalLink href="https://link.springer.com/article/10.12942/lrr-2014-4">Will, “The Confrontation between General Relativity and Experiment” (open access)</ExternalLink>,
   mit: <ExternalLink href="https://news.mit.edu/2005/einstein">MIT News: “Haystack marks physics milestone”</ExternalLink>,
   jpl1970: <ExternalLink href="https://www.jpl.nasa.gov/news/einsteins-general-relativity-theory-upheld/">JPL: “Einstein’s General Relativity Theory Upheld” (1970)</ExternalLink>,
@@ -117,7 +117,7 @@ export function SunDelayFieldGuide() {
             </thead>
             <tbody>
               {[
-                ['1964', 'Shapiro’s idea, called the “fourth test of general relativity”', `An estimate, made before any test: about ${SHAPIRO_1964_DELAY_US} µs for Venus, to ${SHAPIRO_1964_PRECISION_PERCENT_LOW} to ${SHAPIRO_1964_PRECISION_PERCENT_HIGH} percent.`, 'The figures are Wikipedia’s quotation of his paper, which was not read. The name “fourth test” is Einstein-Online’s.'],
+                ['1964', 'Shapiro’s idea, called the “fourth test of general relativity”', `An estimate, made before any test: “almost 2×10⁻⁴ sec”, about ${SHAPIRO_1964_DELAY_US} µs, for radar pulses passing near the Sun, to ${SHAPIRO_1964_PRECISION_PERCENT_LOW} to ${SHAPIRO_1964_PRECISION_PERCENT_HIGH} percent.`, 'The figures are from his paper (read in full on 13 December 2026); it names no planet or closest distance. The name “fourth test” is Einstein-Online’s.'],
                 ['Nov 1966 to Aug 1967', 'MIT’s Haystack radar, off Venus and Mercury', 'The radio waves “slowed down ever so slightly” as they passed through the Sun’s gravity.', 'MIT News (read).'],
                 ['1970', 'JPL’s Mariner VI and VII radio links', `“Right, to within ${MARINER_1970.agreementPercentLow} to ${MARINER_1970.agreementPercentHigh} per cent”. Mariner VI’s best measurement was about ${MARINER_1970.measuredUs} µs, against ${MARINER_1970.expectedUs} µs expected.`, 'JPL’s 1970 release (read).'],
                 ['1976 to 1979', 'The Viking landers and orbiters, at Mars', `A very preliminary agreement to about ${VIKING_1977_ABSTRACT.preliminaryAgreementPercent} percent, the delay being “up to approximately ${VIKING_1977_ABSTRACT.upToUs} µs”. The final result was ${VIKING_PRECISION * 100} percent.`, 'The 1977 NASA abstract (read). The 0.1 percent is Will’s.'],
@@ -137,7 +137,7 @@ export function SunDelayFieldGuide() {
         <p style={{ ...paragraph, marginTop: '0.5rem' }}>
           These tests used different spacecraft and different geometries, so their delays are not the same size. The {MARINER_1970.expectedUs} µs in two rows is not the same trip: Shapiro’s was for Venus, the 1970 figure is for Mariner VI. This page’s own calculation gives {n1(venus.delayUs)} µs for Venus with the path
           touching the Sun and {n1(mars.modelUs)} µs for Mars, and the 1977 Viking abstract says “up to approximately {mars.quotedUs} µs” for Viking at Mars. For Mars the page’s number is {n1(mars.differenceUs)} µs ({n1(mars.differencePercentOfQuoted)} percent) under that, close to it, though the model’s path touches the Sun and
-          the abstract says only “up to”. The page still cannot say why its Venus figure is {n1(t.shapiroDifferenceUs)} µs above Shapiro’s “about {t.shapiroUs} µs”. For the Cassini geometry that Will gives (and with the Earth taken at 1 AU), the page’s simple model gives about {Math.round(cassiniUs)} µs. That is a trial value, not what
+          the abstract says only “up to”. Shapiro’s own formula gives {n1(t.shapiroEq2.totalUs)} µs for the same trip, “almost 2×10⁻⁴ sec”; this page’s {n1(t.grazing.delayUs)} µs is the logarithm part alone, as in Will’s review and the Viking and Cassini papers. For the Cassini geometry that Will gives (and with the Earth taken at 1 AU), the page’s simple model gives about {Math.round(cassiniUs)} µs. That is a trial value, not what
           Cassini measured.
         </p>
         <Deeper items={[LINK.einstein, LINK.mit, LINK.jpl1970, LINK.ntrs, LINK.jplCassini, LINK.nature, LINK.will]} />
@@ -146,18 +146,17 @@ export function SunDelayFieldGuide() {
       <Section n={2} title="How the real tests worked, which this page leaves out">
         <p style={paragraph}>
           This page worked out the extra time as a sum, one trip with the Sun’s gravity and one without. Real tests cannot do that, because nobody can time a trip without the Sun’s gravity. Will’s review describes what was done instead. The target’s orbit was worked out from timings made when it was far from the Sun, where the
-          delay is too small to matter. That orbit was used to predict the trip time near the Sun. Then the measured times were fitted to the predicted pattern, with the size of the delay as the number to find. In 1970 the Mariner signals took up to 43 minutes for a round trip (that figure was read by a helper, not by the author).
+          delay is too small to matter. That orbit was used to predict the trip time near the Sun. Then the measured times were fitted to the predicted pattern, with the size of the delay as the number to find. In 1970 the Mariner signals took up to 43 minutes for a round trip (JPL’s 1970 release: “maximum elapsed roundtrip time of the radio signal was 43 minutes”; read as page text on 13 December 2026).
         </p>
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          <strong>Where this comes from:</strong> Will, section 4.1.2 (read); the 43 minutes is from the 1970 JPL release as a helper reported it.
+          <strong>Where this comes from:</strong> Will, section 4.1.2 (read in full); the 43 minutes is from the 1970 JPL release (read as page text on 13 December 2026).
         </p>
         <Deeper items={[LINK.will, LINK.jpl1970]} />
       </Section>
 
       <Section n={3} title="The Sun’s atmosphere gets in the way">
         <p style={paragraph}>
-          The Sun’s outer atmosphere, the corona, is hot, thin, electrically charged gas that reaches far into space. JPL says that when a planet is on the far side of the Sun, this gas can interfere with radio signals, which is why spacecraft at Mars are left to themselves for a week or two around each conjunction (for
-          28 August to 7 September 2019, as a helper read it). The Cassini team sent signals on two radio frequencies, an X-band uplink (7,175 MHz) and a Ka-band downlink (34,316 MHz), which Will says “significantly” reduced “the dispersive effects of the solar corona”. In plain words, as the author reads it: charged gas affects radio
+          The Sun’s outer atmosphere, the corona, is hot, thin, electrically charged gas that reaches far into space. JPL says that when a planet is on the far side of the Sun, this gas can interfere with radio signals, which is why spacecraft at Mars are left to themselves for a week or two around each conjunction (JPL’s page gives 28 August to 7 September 2019 as the time when commands were not sent; read as page text on 13 December 2026). The Cassini team sent signals on two radio frequencies, an X-band uplink (7,175 MHz) and a Ka-band link (34,316 MHz up, 32,028 MHz down, as the Cassini paper gives them), which Will says “significantly” reduced “the dispersive effects of the solar corona”. In plain words, as the author reads it: charged gas affects radio
           waves of different frequencies by different amounts, so two frequencies let you tell what the gas did from what gravity did. <strong>That reading of “dispersive” is the author’s, not a sentence from a source.</strong> NASA’s Cassini article adds that the same two-band link was later used to map the thin plasma near the Sun, and says
           the plasma was “thinner closer to the sun, and more variable than expected”.
         </p>
@@ -181,11 +180,10 @@ export function SunDelayFieldGuide() {
         <Deeper items={[LINK.nrao, LINK.will]} />
       </Section>
 
-      <Section n={6} title="Today, as of October 2026">
+      <Section n={6} title="Today, as of December 2026">
         <p style={paragraph}>
-          Cassini’s 2002 result is the one that Will’s review (2014) singles out as a “significant improvement”. The limited search for this page found no newer test with a spacecraft passing behind the Sun. Europe’s BepiColombo carries a radio experiment called MORE, whose ESA page says it will “test theories of gravity with unprecedented
-          accuracy”. That page does not mention the Sun or a test at conjunction, and the plan for one that the author found is in papers that were not read, so this page does not say that one is planned. For context, NASA’s Cassini facts (as a helper read them): launched 15 October 1997, in orbit around Saturn from 1 July 2004,
-          ended 15 September 2017.
+          Cassini’s 2002 result is the one that Will’s review (2014) singles out as a “significant improvement”. We searched again on 13 December 2026 and found <strong>no published measurement of this delay after Cassini’s from a spacecraft passing behind the Sun</strong>. We could not read the Particle Data Group’s 2026 review that would say whether Cassini’s is still the best, so we do not say that it is. Europe’s BepiColombo carries a radio experiment called MORE, whose ESA page says it will “test theories of gravity with unprecedented
+          accuracy”. That page does not mention the Sun or a test at conjunction. A 2022 paper by Di Stefano, Cappuccio and Iess (abstract read) forecasts that MORE’s conjunctions could fix the number γ to between 6 and 13 parts in a million, a simulation and not a result, and we found no paper that reports one. ESA says BepiColombo entered orbit around Mercury on 21 November. A 2024 paper from the Juno spacecraft (abstract read) measured γ near Jupiter to about 5 parts in a thousand, roughly 200 times less precisely than Cassini, and it is not a test at conjunction. For context, NASA’s Cassini quick-facts page (read as page text on 13 December 2026) gives the launch, 15 October 1997, and the arrival at Saturn, 1 July 2004; NASA’s Cassini mission page gives the end, 15 September 2017.
         </p>
         <Deeper items={[LINK.esaMore, LINK.cassiniFacts, LINK.will]} />
       </Section>
@@ -260,15 +258,14 @@ export function SunDelayFieldGuide() {
           </li>
         </ul>
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          <strong>Where this comes from.</strong> <em>Calculated here</em> from the page’s formula, which is Will’s leading term. <em>Quoted, not calculated:</em> the three precisions (Wikipedia’s quotation of Shapiro; Will and NASA for Viking; NASA for Cassini). <em>Imagined for the question:</em> the planet and distance you choose.
+          <strong>Where this comes from.</strong> <em>Calculated here</em> from the page’s formula, which is Will’s leading term. <em>Quoted, not calculated:</em> the three precisions (Shapiro’s own paper; Will and NASA for Viking; NASA for Cassini). <em>Imagined for the question:</em> the planet and distance you choose.
         </p>
       </Section>
 
       <Section n={8} title="What was read, and what was not">
         <p style={{ ...small, marginTop: 0 }}>
-          <strong>Read in a browser or a fetch tool on 5 December 2026:</strong> the Einstein-Online entry; Will’s review (the arXiv text, and the journal page for its licence and equation numbers); NASA’s “Insider’s Cassini”; JPL’s 1970 release and its Mars conjunction page; the 1977 NASA abstract; NRAO’s neutron-star page; MIT’s Haystack page; the Nature abstract.{' '}
-          <strong>Read only by a helper:</strong> the 43-minute round trip, the 2019 conjunction dates, NASA’s Cassini facts and the ESA MORE page.{' '}
-          <strong>Not read:</strong> Shapiro’s papers, the Viking and Mariner papers, MIT’s own papers, the papers on MORE, the Cassini paper beyond its abstract.{' '}
+          <strong>Read in a browser or a fetch tool on 5 December 2026, and again as page text on 13 December 2026:</strong> the Einstein-Online entry (the live page is now gone; an archive copy of 14 April 2026 matches the description); Will’s review (the arXiv text in full, and the journal page for its licence and equation numbers); NASA’s “Insider’s Cassini”; JPL’s 1970 release and its Mars conjunction page; the 1977 NASA abstract; NRAO’s neutron-star page; MIT’s Haystack page; the Nature abstract. <strong>Read in full on 13 December 2026:</strong> Shapiro’s 1964 paper, the Cassini paper and the Viking paper (copies hosted by others; the Cassini copy’s symbols are garbled in its text layer).{' '}
+          <strong>Read as abstracts only:</strong> the Di Stefano, Cappuccio and Iess paper on MORE and the Juno paper. <strong>Not read:</strong> Shapiro’s 1968 and 1971 papers, the Mariner papers, MIT’s own papers, the Particle Data Group’s 2026 review, and any paper that reports a result from MORE. <strong>Why the later papers drop the second term in Shapiro’s formula:</strong> no source read says.{' '}
           <strong>The author’s own wording, not from a source:</strong> the reading of “dispersive”, the plain explanation of pulsars, and the river comparison in the tutor.
         </p>
       </Section>

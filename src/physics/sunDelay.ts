@@ -5,7 +5,7 @@
 // the motion of the Earth and the target during the trip and the second-order terms are not modelled (the specification's Decision 3).
 // THE FORMULA (specification, "Physics Model"): one way, delay = (1 + gamma) (GM / c^3) ln[ (r_e + x_e)(r_t + x_t) / b^2 ], where x = sqrt(r^2 - b^2) is each end's distance along the path from the point of
 // closest approach, b is the closest distance to the Sun's centre, and the Earth and the target are on opposite sides of the Sun. This equals (1 + gamma) (GM / c^3) times the integral of ds / r along the straight
-// path (checked numerically in the tests). It is the leading logarithmic term only. A fuller treatment adds a term of about GM / c^3 per end of the path (about 20 us in a Venus round trip, recalled and NOT read
+// path (checked numerically in the tests). It is the leading logarithmic term only. Shapiro's own 1964 formula (Eq. 2, read in full on 2026-12-13) has a second term that SUBTRACTS about 37 us for Venus; see shapiro1964Eq2 below. The earlier note here, of a fuller term of about 20 us, was recalled from memory and was wrong in size and sign: the 20 is the prefactor 4 GM / c^3 = 19.7 us.
 // from a source), which this module does not include. Source: Wikipedia's "Shapiro time delay" (read 2026-11-01); Shapiro 1964 and the Cassini paper were not read (specification, "Sources" and Open items a and b).
 // gamma = 1 in general relativity; gamma = 0 is the Newtonian-style value of Gravity 8 (half the delay).
 
@@ -17,8 +17,7 @@ export const SUN_RADIUS_M = 6.957e8 // the IAU's nominal solar radius
 // GM / c^3 for the Sun, in us (about 4.9255).
 export const SUN_GM_OVER_C3_US = (SUN_GM_M3_PER_S2 / SPEED_OF_LIGHT_M_PER_S ** 3) * 1e6
 
-// A fuller treatment adds a term of about 4 GM / c^3 to a round trip. RECALLED from memory, NOT read from a source (the specification's Open item and formula decision); the tutor names it only as "thought to be about this" (Picture 2's caption and the tutor).
-export const FULLER_TERM_RECALLED_US = 4 * SUN_GM_OVER_C3_US
+// (The remembered 'fuller term of about 20 us' was removed on 2026-12-13: see shapiro1964Eq2 below.)
 
 // The parameter gamma: 1 in general relativity, 0 in the Newtonian-style picture.
 export const GAMMA_GENERAL_RELATIVITY = 1
@@ -70,6 +69,22 @@ export function roundTripDelayUs(rEarthM: number, rTargetM: number, closestM: nu
 export function oneWayDelayLeadingFormUs(rEarthM: number, rTargetM: number, closestM: number, gamma: number = GAMMA_GENERAL_RELATIVITY): number {
   checkGeometry(rEarthM, rTargetM, closestM)
   return (1 + gamma) * SUN_GM_OVER_C3_US * Math.log((4 * rEarthM * rTargetM) / (closestM * closestM))
+}
+
+// Shapiro 1964 (Phys. Rev. Lett. 13, 789; read in full on 2026-12-13 in a copy hosted at Harvard), Eq. (2), for superior conjunction with the closest distance d much less than the two ends'
+// distances x_e (Earth) and x_p (target): the round-trip delay is 4 (GM / c^3) { ln(4 x_e x_p / d^2) - (3 x_e + x_p) / (2 x_e) }. The paper says it is the difference between the general-relativistic
+// proper-time delay and the flat-space value, in Schwarzschild coordinates with the Earth's motion neglected. The later papers (Reasenberg and others 1979, Bertotti, Iess and Tortora 2003) and Will's review write the delay with the
+// logarithm alone (the page's formula); no source read says why. Returns the logarithm, the second term (which is subtracted) and the total, in us, for one target and one closest distance in solar radii.
+export function shapiro1964Eq2(targetId: string, closestRadii: number) {
+  const re = earthDistanceM()
+  const rt = targetDistanceM(targetId)
+  const b = closestRadii * SUN_RADIUS_M
+  checkGeometry(re, rt, b)
+  const xe = legLengthM(re, b)
+  const xp = legLengthM(rt, b)
+  const logTermUs = 4 * SUN_GM_OVER_C3_US * Math.log((4 * xe * xp) / (b * b))
+  const secondTermUs = 4 * SUN_GM_OVER_C3_US * ((3 * xe + xp) / (2 * xe))
+  return { logTermUs, secondTermUs, totalUs: logTermUs - secondTermUs }
 }
 
 // ---- The learner's choices ----
@@ -356,8 +371,8 @@ export function stepsTable() {
 export const TESTED: readonly { idea: string; what: string; status: string }[] = [
   {
     idea: 'A radar signal that passes close to the Sun takes longer than it would in empty space',
-    what: `Shapiro estimated in 1964 an extra ${SHAPIRO_1964_DELAY_US} µs for a trip to Venus (as quoted). Radar tests with the MIT Haystack antenna in 1966 and 1967 were described as successful and as matching the predicted amount (Wikipedia's account; the figures were not read).`,
-    status: 'Measured (old; figures not read)',
+    what: `Shapiro's 1964 paper says the delay is "increased by almost 2×10⁻⁴ sec" when radar pulses pass near the Sun (read in full; it names no planet or distance), about ${SHAPIRO_1964_DELAY_US} µs. Radar tests with the MIT Haystack antenna in 1966 and 1967 were described as successful and as matching the predicted amount (MIT's and Wikipedia's accounts; the 1968 and 1971 papers were not read).`,
+    status: 'Measured (old; the 1964 paper read, the radar papers not read)',
   },
   {
     idea: 'How closely the delay was checked by the Viking landers on Mars, in 1979',
@@ -424,8 +439,7 @@ export function tutorFigures() {
     tenfoldStepUs: 8 * SUN_GM_OVER_C3_US * Math.log(10),
     shapiroUs: SHAPIRO_1964_DELAY_US,
     shapiroDifferenceUs: grazing.delayUs - SHAPIRO_1964_DELAY_US,
-    fullerTermUs: FULLER_TERM_RECALLED_US,
-    fullerGrazingUs: grazing.delayUs + FULLER_TERM_RECALLED_US,
+    shapiroEq2: shapiro1964Eq2('venus', 1),
     tests: check.tests,
     gamma: {
       giveOrTake: CASSINI_GAMMA_MINUS_ONE_GIVE_OR_TAKE,
