@@ -538,3 +538,82 @@ export function fileWorkedNumbers(): FileWorkedNumbers {
     staticClockFactors: { factorA: 0.8, factorB: 0.9, coordinateSeconds: 10, aRecordsSeconds: 10 * 0.8, bRecordsSeconds: 10 * 0.9 },
   }
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravity-and-curved-spacetime/09-fieldguide-draft-wording.md).
+// Every source figure is typed as the page prints it (read, then re-checked against the live page, 13 December 2026); everything else is calculated from this module.
+
+// A timing error turns into a distance error because light goes 299,792,458 m every second.
+export function lightDistanceMetres(seconds: number): number {
+  return REAL_SPEED_OF_LIGHT * seconds
+}
+
+// GPS.gov, "GPS Accuracy": "GPS-enabled smartphones are typically accurate to within a 4.9 m (16 ft.) radius under open sky" (no confidence level printed).
+export const SMARTPHONE_TYPICAL_ERROR_METRES = 4.9
+
+export interface UncorrectedClockCheck {
+  smartphoneMetres: number
+  equivalentNanoseconds: number
+  netFraction: number
+  secondsToReach: number
+}
+
+// How long a satellite clock gaining this page's net at GPS height (orbitSummary(20,200 km): about 4.46 x 10^-10 of a second each second) would take to be wrong by the time that light
+// covers in 4.9 m. This shows how fast the one effect adds up; the 4.9 m also contains errors from other causes, so it is not a precise error budget.
+export function uncorrectedClockCheck(): UncorrectedClockCheck {
+  const netFraction = orbitSummary(ORBIT_PRESETS_KM.gps).netFraction
+  const equivalentSeconds = SMARTPHONE_TYPICAL_ERROR_METRES / REAL_SPEED_OF_LIGHT
+  return {
+    smartphoneMetres: SMARTPHONE_TYPICAL_ERROR_METRES,
+    equivalentNanoseconds: equivalentSeconds * 1e9,
+    netFraction,
+    secondsToReach: equivalentSeconds / netFraction,
+  }
+}
+
+// ESA, "What is Galileo?": satellites at 23 222 km altitude. This page's own formula for a circular orbit gives that height's net; a calculation made here, not a published figure.
+export const GALILEO_ALTITUDE_KM = 23_222
+
+export function galileoHeightNet(): { altitudeKm: number; netMicrosecondsPerDay: number; gpsNetMicrosecondsPerDay: number; balanceAltitudeKm: number } {
+  return {
+    altitudeKm: GALILEO_ALTITUDE_KM,
+    netMicrosecondsPerDay: orbitSummary(GALILEO_ALTITUDE_KM).netMicrosecondsPerDay,
+    gpsNetMicrosecondsPerDay: orbitSummary(ORBIT_PRESETS_KM.gps).netMicrosecondsPerDay,
+    balanceAltitudeKm: balanceAltitudeKm(),
+  }
+}
+
+// ESA, "Galileo satellites and constellation": the passive hydrogen maser measures time "to within 0.45 nanoseconds over 12 hours" and the rubidium clocks "to within 1.8 nanoseconds over 12 hours".
+// Over the same 12 hours this page's net at GPS height adds up to half a day's gain.
+export const GALILEO_MASER_NANOSECONDS_OVER_12H = 0.45
+export const GALILEO_RUBIDIUM_NANOSECONDS_OVER_12H = 1.8
+
+export function clockSteadinessRatios(): { shiftOver12HoursNanoseconds: number; overMaser: number; overRubidium: number } {
+  const shift = orbitSummary(ORBIT_PRESETS_KM.gps).netFraction * 12 * 3600 * 1e9
+  return { shiftOver12HoursNanoseconds: shift, overMaser: shift / GALILEO_MASER_NANOSECONDS_OVER_12H, overRubidium: shift / GALILEO_RUBIDIUM_NANOSECONDS_OVER_12H }
+}
+
+// The guide's bar diagram: how far light travels in four times, on a logarithmic axis (each decade the same length).
+export const CLOCK_COST_AXIS = { minMetres: 1, maxMetres: 100_000 } as const
+
+export function logFraction(value: number, axisMin: number, axisMax: number): number {
+  return (Math.log10(value) - Math.log10(axisMin)) / (Math.log10(axisMax) - Math.log10(axisMin))
+}
+
+export function clockCostBars() {
+  const phone = uncorrectedClockCheck()
+  const dayGainSeconds = orbitSummary(ORBIT_PRESETS_KM.gps).netMicrosecondsPerDay / 1e6
+  return [
+    { key: 'phone', seconds: phone.equivalentNanoseconds / 1e9, metres: lightDistanceMetres(phone.equivalentNanoseconds / 1e9) },
+    { key: 'hundredNs', seconds: 100e-9, metres: lightDistanceMetres(100e-9) },
+    { key: 'microsecond', seconds: 1e-6, metres: lightDistanceMetres(1e-6) },
+    { key: 'oneDay', seconds: dayGainSeconds, metres: lightDistanceMetres(dayGainSeconds) },
+  ] as const
+}
+
+// Other facts the field guide quotes, as the pages print them.
+export const GPS_GUIDE_FACTS = {
+  gpsGov: { satellitesOn3July2023: 31, altitudeKm: 20_200, timeWithinNanoseconds: 100, timeTransferNanoseconds: 30, signalInSpaceErrorMetres: 2.0 },
+  nasa: { firstNavstarLaunch: 1978, fullyOperational24Satellites: 1993, pageUpdated: '25 September 2023' },
+  galileo: { planes: 3, operational: 24, spares: 6, inclinationDegrees: 56 },
+  esa: { uncorrectedErrorKmPerDay: 10 },
+}

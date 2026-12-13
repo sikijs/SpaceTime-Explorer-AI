@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { MoreLessSameChoice, YesNoChoice } from '../physics/gpsTimeDilationExperiment'
 import { GoDeeperBox } from './GpsTimeDilationDeeper'
 import { GpsTimeDilationExperiment, OrbitRunNotice } from './GpsTimeDilationExperiment'
+import { GpsTimeDilationFieldGuide } from './GpsTimeDilationFieldGuide'
 import {
   EffectGraph,
   OrbitDrawing,
@@ -613,5 +614,71 @@ describe('Gravity 9 synthesis: the collapsed "Go deeper" box, version 2 (2026-11
     expect(before).not.toContain('Go deeper')
     expect(before).not.toContain('Proper acceleration')
     expect(before).not.toContain('Lorentz transformation')
+  })
+})
+
+describe('Gravity 9 field guide (Step 10)', () => {
+  const html = () => renderToStaticMarkup(createElement(GpsTimeDilationFieldGuide)).replace(/<!-- -->/g, '')
+
+  it('has its heading and all nine sections', () => {
+    const h = html()
+    expect(h).toContain('The GPS field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'How a phone finds its place and its own time',
+      'What a clock error costs in metres',
+      'How steady are the clocks?',
+      'Not only GPS: other systems and their heights',
+      'Beyond maps: GPS as a clock',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the clock-cost diagram with its labels, a log axis and a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['16 nanoseconds', '100 nanoseconds', '1 microsecond', 'One day of the page’s relativity gain', 'logarithmic axis']) expect(h).toContain(label)
+    for (const x of ['How to read this diagram.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    for (const n of ['4.9 m', '30 m', '300 m', '11.5 km']) expect(h).toContain(n)
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the checks: 16 nanoseconds, about 37 seconds, 40.7 microseconds for Galileo, 43,000 and 11,000 times', () => {
+    const h = html()
+    expect(h).toContain('about 16 nanoseconds')
+    expect(h).toContain('in about 37 seconds')
+    expect(h).toContain('40.7 microseconds a day')
+    expect(h).toContain('43,000')
+    expect(h).toContain('11,000')
+    expect(h).toContain('not a published figure')
+  })
+
+  it('states the sources’ numbers: 4.9 m, 100 billionths, 31 satellites, 23,222 km, 1978, 1993', () => {
+    const h = html()
+    for (const x of ['4.9 m', '100 billionths of a second', '31 operational', '23,222', '1978', '1993', '27-slot constellation', 'one second in three million years']) expect(h).toContain(x)
+  })
+
+  it('marks the four-satellite reason as the guide’s own, claims no 1995 or 2000 dates and shows no copied image', () => {
+    const h = html()
+    expect(h).toContain('Our own explanation, not a source’s.')
+    expect(h).not.toContain('1995')
+    expect(h).not.toContain('2000')
+    expect(h).not.toContain('<img')
+  })
+
+  it('has six links that open in a new tab, none repeated from the page’s own list', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(6)
+    expect(h).toContain('gps.gov/gps-accuracy')
+    expect(h).not.toContain('arxiv.org')
+    expect(h).not.toContain('Types_of_orbits')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(GpsTimeDilationExperiment, {}))
+    expect(page).not.toContain('The GPS field guide')
   })
 })

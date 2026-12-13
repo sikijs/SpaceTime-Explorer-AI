@@ -27,6 +27,7 @@ import { GoDeeperBox } from './GpsTimeDilationDeeper'
 import { SetupCaption, SetupDrawing } from './GpsTimeDilationIntroPictures'
 import { GpsTimeDilationResults } from './GpsTimeDilationResults'
 import { GpsTimeDilationTutor } from './GpsTimeDilationTutor'
+import { GpsTimeDilationFieldGuide } from './GpsTimeDilationFieldGuide'
 import { PartHeader } from './GravitationalWaveExperiment'
 import { Block, ExternalLink, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
 
@@ -797,6 +798,7 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
                 </ul>
               </div>
             )}
+            {explained && <GpsTimeDilationFieldGuide />}
           </>
         )}
       </div>

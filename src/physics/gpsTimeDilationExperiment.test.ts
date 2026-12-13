@@ -408,3 +408,64 @@ describe('added detail (2026-11-28): the figures in the owner\'s Introduction A 
     expect(fileWorkedNumbers()).toEqual(fileWorkedNumbers())
   })
 })
+
+import {
+  CLOCK_COST_AXIS,
+  GPS_GUIDE_FACTS,
+  clockCostBars,
+  clockSteadinessRatios,
+  galileoHeightNet,
+  lightDistanceMetres,
+  logFraction,
+  uncorrectedClockCheck,
+} from './gpsTimeDilationExperiment'
+
+describe('Gravity 9 field guide numbers (Step 10)', () => {
+  it('light goes about 0.3 m in a nanosecond and 300 m in a microsecond', () => {
+    expect(lightDistanceMetres(1e-9)).toBeCloseTo(0.2998, 4)
+    expect(lightDistanceMetres(1e-6)).toBeCloseTo(299.79, 2)
+  })
+
+  it("the smartphone's 4.9 m is about 16 nanoseconds of light travel, and the page's net at GPS height would add that in about 37 seconds", () => {
+    const c = uncorrectedClockCheck()
+    expect(c.equivalentNanoseconds).toBeCloseTo(16.34, 2)
+    expect(c.netFraction).toBeCloseTo(4.4576e-10, 13)
+    expect(c.secondsToReach).toBeGreaterThan(36)
+    expect(c.secondsToReach).toBeLessThan(38)
+  })
+
+  it('Galileo-height clocks gain about 40.7 microseconds a day, a little more than GPS height (38.5), both far above the balance altitude', () => {
+    const g = galileoHeightNet()
+    expect(g.netMicrosecondsPerDay).toBeCloseTo(40.72, 1)
+    expect(g.gpsNetMicrosecondsPerDay).toBeCloseTo(38.51, 1)
+    expect(g.netMicrosecondsPerDay).toBeGreaterThan(g.gpsNetMicrosecondsPerDay)
+    expect(g.balanceAltitudeKm).toBeCloseTo(3185.5, 1)
+    expect(g.altitudeKm).toBeGreaterThan(g.balanceAltitudeKm)
+  })
+
+  it("over 12 hours the relativity shift is about 19 microseconds: about 43,000 times the maser's 0.45 ns and about 11,000 times the rubidium's 1.8 ns", () => {
+    const r = clockSteadinessRatios()
+    expect(r.shiftOver12HoursNanoseconds / 1000).toBeCloseTo(19.26, 1)
+    expect(r.overMaser).toBeGreaterThan(42_000)
+    expect(r.overMaser).toBeLessThan(44_000)
+    expect(r.overRubidium).toBeGreaterThan(10_500)
+    expect(r.overRubidium).toBeLessThan(11_000)
+  })
+
+  it('the four bars fall inside the log axis in increasing order: 4.9 m, 30 m, 300 m and about 11.5 km', () => {
+    const bars = clockCostBars()
+    expect(bars.map((b) => Math.round(b.metres))).toEqual([5, 30, 300, 11_546])
+    for (let i = 0; i < bars.length; i++) {
+      const f = logFraction(bars[i].metres, CLOCK_COST_AXIS.minMetres, CLOCK_COST_AXIS.maxMetres)
+      expect(f).toBeGreaterThan(0)
+      expect(f).toBeLessThan(1)
+      if (i > 0) expect(bars[i].metres).toBeGreaterThan(bars[i - 1].metres)
+    }
+    expect(logFraction(10, 1, 100_000)).toBeCloseTo(0.2, 12)
+  })
+
+  it("the page's day-long gain in metres agrees with ESA's 'around 10 km daily' to within the rounding (11.5 km)", () => {
+    expect(clockCostBars()[3].metres / 1000).toBeGreaterThan(GPS_GUIDE_FACTS.esa.uncorrectedErrorKmPerDay)
+    expect(clockCostBars()[3].metres / 1000).toBeLessThan(13)
+  })
+})
