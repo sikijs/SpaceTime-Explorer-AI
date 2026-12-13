@@ -436,3 +436,92 @@ export function setupDrawingNumbers(): SetupDrawingNumbers {
     eventHorizonRadius: evaluateBlackHole(LIGHT_MASS, 1).eventHorizonRadius,
   }
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravity-and-curved-spacetime/08-fieldguide-draft-wording.md).
+// The bend of a light ray passing a body of gravitational parameter GM at a distance b from its centre, in the exact theory of general relativity, is 4 GM / (c^2 b) radians.
+// This is the standard result of the theory; no plain official page states it, so the guide calls it a calculation made here and checks it against two published Sun values
+// (Kennefick, Physics Today, 2009: 1.75 arcseconds; Will, Living Reviews in Relativity 17, 2014: 1.7505). Constants as NASA's fact sheets print them (read and re-checked on
+// 13 December 2026): Sun GM 132,712 x 10^6 km^3/s^2 and volumetric mean radius 695,700 km (Sun Fact Sheet, updated 9 May 2024); Earth GM 0.39860 x 10^6 km^3/s^2 and
+// volumetric mean radius 6371.000 km (Earth Fact Sheet, updated 15 November 2024). The speed of light is exact.
+export const LIGHT_SPEED_KM_PER_S = 299792.458
+export const SUN_GM_KM3_PER_S2 = 132712e6
+export const SUN_RADIUS_KM = 695700
+export const EARTH_GM_KM3_PER_S2 = 0.3986e6
+export const EARTH_RADIUS_KM = 6371
+const ARCSECONDS_PER_RADIAN = (180 / Math.PI) * 3600
+
+export function lightBendArcseconds(gmKm3PerS2: number, distanceKm: number): number {
+  return ((4 * gmKm3PerS2) / (LIGHT_SPEED_KM_PER_S ** 2 * distanceKm)) * ARCSECONDS_PER_RADIAN
+}
+
+export const PUBLISHED_SUN_BEND = { kennefickArcseconds: 1.75, willArcseconds: 1.7505 } as const
+
+export interface SunBendCheck {
+  edgeArcseconds: number
+  atTwoRadiiArcseconds: number
+  atTenRadiiArcseconds: number
+  kennefickDifferencePercent: number
+  willDifferencePercent: number
+}
+
+export function sunBendCheck(): SunBendCheck {
+  const edge = lightBendArcseconds(SUN_GM_KM3_PER_S2, SUN_RADIUS_KM)
+  return {
+    edgeArcseconds: edge,
+    atTwoRadiiArcseconds: lightBendArcseconds(SUN_GM_KM3_PER_S2, 2 * SUN_RADIUS_KM),
+    atTenRadiiArcseconds: lightBendArcseconds(SUN_GM_KM3_PER_S2, 10 * SUN_RADIUS_KM),
+    kennefickDifferencePercent: ((edge - PUBLISHED_SUN_BEND.kennefickArcseconds) / PUBLISHED_SUN_BEND.kennefickArcseconds) * 100,
+    willDifferencePercent: ((edge - PUBLISHED_SUN_BEND.willArcseconds) / PUBLISHED_SUN_BEND.willArcseconds) * 100,
+  }
+}
+
+export interface EarthBendCheck {
+  surfaceArcseconds: number
+  sunEdgeOverEarthSurface: number
+  gmRatio: number
+  radiusRatio: number
+}
+
+export function earthBendCheck(): EarthBendCheck {
+  const earth = lightBendArcseconds(EARTH_GM_KM3_PER_S2, EARTH_RADIUS_KM)
+  const sun = lightBendArcseconds(SUN_GM_KM3_PER_S2, SUN_RADIUS_KM)
+  return {
+    surfaceArcseconds: earth,
+    sunEdgeOverEarthSurface: sun / earth,
+    gmRatio: SUN_GM_KM3_PER_S2 / EARTH_GM_KM3_PER_S2,
+    radiusRatio: SUN_RADIUS_KM / EARTH_RADIUS_KM,
+  }
+}
+
+// How far away a coin of a given width must be to look as wide as an angle: width / distance = angle in radians. Calculated here, to give the Sun's bend a size.
+export function coinDistanceMetres(arcseconds: number, coinWidthMetres = 0.01): number {
+  return coinWidthMetres / (arcseconds / ARCSECONDS_PER_RADIAN)
+}
+
+// The guide's bar diagram uses a logarithmic axis: each step of one decade (a factor of ten) is the same length. Returns where a value falls from 0 (axisMin) to 1 (axisMax).
+export function logAxisFraction(value: number, axisMin: number, axisMax: number): number {
+  return (Math.log10(value) - Math.log10(axisMin)) / (Math.log10(axisMax) - Math.log10(axisMin))
+}
+
+export function bendDiagramBars() {
+  const sun = sunBendCheck()
+  return [
+    { key: 'earth', arcseconds: earthBendCheck().surfaceArcseconds },
+    { key: 'sunTen', arcseconds: sun.atTenRadiiArcseconds },
+    { key: 'sunTwo', arcseconds: sun.atTwoRadiiArcseconds },
+    { key: 'sunEdge', arcseconds: sun.edgeArcseconds },
+  ] as const
+}
+
+export const BEND_AXIS = { min: 1e-4, max: 10 } as const
+
+// Other facts the field guide quotes, as the pages print them (read, then re-checked against the live pages, 13 December 2026).
+export const LIGHT_GUIDE_FACTS = {
+  sunMassInEarths: 332900,
+  sunRadiusInEarthRadii: 109.2,
+  einstein: { generalRelativity: 1915 },
+  dyson: 1917,
+  refsdal: { proposedYear: 1964, foundMonth: 'November 2014', images: 4, reappeared: '11 December 2015', clusterModels: 7 },
+  webbDeepField: { released: '12 July 2022', cluster: 'SMACS 0723', clusterLightYearsAgoBillions: 4.6, galaxyLightYearsBillions: 13.1, exposureHours: 12.5 },
+  microlensing: { signalLasts: 'between a few hours and a couple of days', shareOfKnownExoplanetsPercent: 2, starsRomanWillMonitorMillions: 200 },
+}

@@ -343,3 +343,63 @@ describe('the introduction\'s numbers', () => {
     expect(setupDrawingNumbers()).toEqual(setupDrawingNumbers())
   })
 })
+
+import {
+  BEND_AXIS,
+  LIGHT_GUIDE_FACTS,
+  PUBLISHED_SUN_BEND,
+  bendDiagramBars,
+  coinDistanceMetres,
+  earthBendCheck,
+  lightBendArcseconds,
+  logAxisFraction,
+  sunBendCheck,
+  SUN_GM_KM3_PER_S2,
+  SUN_RADIUS_KM,
+} from './lightBendingExperiment'
+
+describe('Gravity 8 field guide numbers (Step 10)', () => {
+  it("light grazing the Sun's edge bends by 1.751 arcseconds, within 0.1 percent of Physics Today's 1.75 and within 0.05 percent of Will's 1.7505", () => {
+    const s = sunBendCheck()
+    expect(s.edgeArcseconds).toBeCloseTo(1.7512, 3)
+    expect(Math.abs(s.kennefickDifferencePercent)).toBeLessThan(0.1)
+    expect(Math.abs(s.willDifferencePercent)).toBeLessThan(0.05)
+    expect(PUBLISHED_SUN_BEND.willArcseconds).toBe(1.7505)
+  })
+
+  it('the bend is inversely proportional to the distance: twice as far leaves half, ten times as far a tenth', () => {
+    const s = sunBendCheck()
+    expect(s.atTwoRadiiArcseconds).toBeCloseTo(s.edgeArcseconds / 2, 12)
+    expect(s.atTenRadiiArcseconds).toBeCloseTo(s.edgeArcseconds / 10, 12)
+    expect(lightBendArcseconds(SUN_GM_KM3_PER_S2, 4 * SUN_RADIUS_KM)).toBeCloseTo(s.edgeArcseconds / 4, 12)
+  })
+
+  it("light grazing the Earth bends by about 0.00057 arcseconds, about 3,050 times less than at the Sun's edge (332,900 / 109.2)", () => {
+    const e = earthBendCheck()
+    expect(e.surfaceArcseconds).toBeCloseTo(0.000574, 6)
+    expect(e.sunEdgeOverEarthSurface).toBeCloseTo(3049, -1)
+    expect(e.sunEdgeOverEarthSurface).toBeCloseTo(e.gmRatio / e.radiusRatio, 8)
+    expect(e.gmRatio).toBeCloseTo(LIGHT_GUIDE_FACTS.sunMassInEarths, -2)
+    expect(e.radiusRatio).toBeCloseTo(LIGHT_GUIDE_FACTS.sunRadiusInEarthRadii, 0)
+  })
+
+  it('a 1-centimetre coin looks 1.75 arcseconds wide from about 1.2 kilometres', () => {
+    expect(coinDistanceMetres(sunBendCheck().edgeArcseconds)).toBeGreaterThan(1100)
+    expect(coinDistanceMetres(sunBendCheck().edgeArcseconds)).toBeLessThan(1250)
+    expect(coinDistanceMetres(1)).toBeCloseTo(2062.65, 1)
+  })
+
+  it('the log axis puts each factor of ten at the same distance, and every bar falls inside the axis, in increasing order', () => {
+    const { min, max } = BEND_AXIS
+    expect(logAxisFraction(min, min, max)).toBeCloseTo(0, 12)
+    expect(logAxisFraction(max, min, max)).toBeCloseTo(1, 12)
+    expect(logAxisFraction(1, min, max) - logAxisFraction(0.1, min, max)).toBeCloseTo(logAxisFraction(0.1, min, max) - logAxisFraction(0.01, min, max), 12)
+    const bars = bendDiagramBars()
+    for (let i = 0; i < bars.length; i++) {
+      const f = logAxisFraction(bars[i].arcseconds, min, max)
+      expect(f).toBeGreaterThan(0)
+      expect(f).toBeLessThan(1)
+      if (i > 0) expect(bars[i].arcseconds).toBeGreaterThan(bars[i - 1].arcseconds)
+    }
+  })
+})

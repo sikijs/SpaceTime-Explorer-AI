@@ -18,6 +18,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LightBendingResults } from './LightBendingResults'
 import { LightBendingTutor } from './LightBendingTutor'
+import { LightBendingFieldGuide } from './LightBendingFieldGuide'
 import { Block, CaptionBox, LookFor, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
 import { EmSpectrumFigure, FieldWaveFigure, HowFastText, SetupCaption, SetupDrawing, WaveDiagramFigure } from './LightBendingIntroPictures'
 
@@ -1404,6 +1405,7 @@ export function LightBendingExperiment({ onComplete, onTutorComplete }: LightBen
                 </ul>
               </div>
             )}
+            {explained && <LightBendingFieldGuide />}
           </>
         )}
       </div>

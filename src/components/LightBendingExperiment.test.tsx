@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { LightBendingFieldGuide } from './LightBendingFieldGuide'
 import { LIGHT_MASS, runLightBendingExperiment } from '../physics/lightBendingExperiment'
 import type { BendChoice, MoreLessSameChoice } from '../physics/lightBendingExperiment'
 import {
@@ -368,5 +369,66 @@ describe('Gravity 8 renders (Part 3)', () => {
     expect(parts[3]).toContain('images/light/nasa-anatomy-em-wave-frequency-wavelength.jpg')
     expect(parts[4]).toContain('images/light/nasa-anatomy-em-wave-electric-magnetic.jpg')
     expect(parts[3]).toContain('no individual credit line is given on the page')
+  })
+})
+
+describe('Gravity 8 field guide (Step 10)', () => {
+  const html = () => renderToStaticMarkup(createElement(LightBendingFieldGuide)).replace(/<!-- -->/g, '')
+
+  it('has its heading and all eight sections', () => {
+    const h = html()
+    expect(h).toContain('The light-bending field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'How big is the bend?',
+      'One exploding star, four pictures',
+      'A cluster as a telescope: Webb’s first deep field',
+      'Lensing by a single star or planet (microlensing)',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the bend diagram with its labels, a log axis and a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['Grazing the Earth’s surface', 'Passing the Sun at 10 Sun-radii', 'Passing the Sun at 2 Sun-radii', 'Grazing the Sun’s edge', 'logarithmic axis', 'published: 1.75 (Physics Today), 1.7505 (Will)']) expect(h).toContain(label)
+    for (const x of ['How to read this diagram.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    for (const n of ['1.751', '0.876', '0.175', '0.00057']) expect(h).toContain(n)
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the checks from NASA’s numbers and says the formula is a calculation made on this page', () => {
+    const h = html()
+    for (const x of ['132,712', '695,700', '332,900', '109.2', '0.39860', '6,371', 'We found no plain official page that states it']) expect(h).toContain(x)
+    expect(h).toContain('1.2 kilometres')
+  })
+
+  it('states the sources’ numbers: four images, 1964, 11 December 2015, seven models, 12 July 2022, 4.6 and 13.1 billion years, 200 million stars, 2 percent', () => {
+    const h = html()
+    for (const x of ['four separate images', '1964', '11 December 2015', 'seven models', '12 July 2022', '4.6 billion years ago', '13.1 billion years', '200 million stars', 'about 2 percent', 'a natural']) expect(h).toContain(x)
+  })
+
+  it('does not claim a second blip for a planet, a first-lens year or a dated microlensing count, and shows no copied image', () => {
+    const h = html()
+    expect(h).toContain('so we do not say')
+    expect(h).not.toContain('1979')
+    expect(h).not.toContain('second blip')
+    expect(h).not.toContain('<img')
+  })
+
+  it('has six links that open in a new tab, none repeated from the page’s own list', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(6)
+    expect(h).toContain('esahubble.org/news/heic1505')
+    expect(h).not.toContain('arxiv.org')
+    expect(h).not.toContain('physicstoday')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(LightBendingExperiment, {}))
+    expect(page).not.toContain('The light-bending field guide')
   })
 })
