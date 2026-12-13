@@ -224,6 +224,83 @@ export function moonTidalNumbers(): MoonTidalNumbers {
   }
 }
 
+// Field guide (added 13 December 2026, Step 10 pilot; draft wording: docs/audit/gravity-and-curved-spacetime/03-fieldguide-draft-wording.md, section 3).
+// How much the Moon's pull differs across the Earth. Constants as printed by NASA: the Moon's GM 0.00490 x 10^6 km^3/s^2 (NASA Moon Fact Sheet, updated
+// 11 January 2024; only three digits are printed), the Moon's mean distance 0.3844 x 10^6 km (its semi-major axis; the real distance varies from about
+// 357,000 to 407,000 km), the Earth's volumetric mean radius 6371.000 km (Earth Fact Sheet, updated 15 November 2024) and the standard gravity 9.80665 m/s^2
+// (exact, CODATA 2018, as the Earth Fact Sheet states). The pull at distance r is GM / r^2. "Near" is the point of the Earth's surface facing the Moon and
+// "far" the point facing away, both on the line through the centres. The learner is shown the pulls in millionths of a metre per second squared.
+export const MOON_GM_M3_PER_S2 = 0.0049e6 * 1e9
+export const MOON_MEAN_DISTANCE_M = 0.3844e6 * 1e3
+export const EARTH_MEAN_RADIUS_M = 6371.0 * 1e3
+export const STANDARD_GRAVITY_M_PER_S2 = 9.80665
+
+export interface MoonPullAcrossEarth {
+  centrePull: number
+  nearPull: number
+  farPull: number
+  nearMinusCentre: number
+  centreMinusFar: number
+  nearMinusCentrePercent: number
+  centreMinusFarPercent: number
+  nearMinusCentreOneInG: number
+  centreMinusFarOneInG: number
+}
+
+export function moonPullAcrossEarth(
+  moonDistanceMeters: number = MOON_MEAN_DISTANCE_M,
+  earthRadiusMeters: number = EARTH_MEAN_RADIUS_M
+): MoonPullAcrossEarth {
+  const pull = (r: number) => MOON_GM_M3_PER_S2 / (r * r)
+  const centrePull = pull(moonDistanceMeters)
+  const nearPull = pull(moonDistanceMeters - earthRadiusMeters)
+  const farPull = pull(moonDistanceMeters + earthRadiusMeters)
+  const nearMinusCentre = nearPull - centrePull
+  const centreMinusFar = centrePull - farPull
+  return {
+    centrePull,
+    nearPull,
+    farPull,
+    nearMinusCentre,
+    centreMinusFar,
+    nearMinusCentrePercent: (nearMinusCentre / centrePull) * 100,
+    centreMinusFarPercent: (centreMinusFar / centrePull) * 100,
+    nearMinusCentreOneInG: STANDARD_GRAVITY_M_PER_S2 / nearMinusCentre,
+    centreMinusFarOneInG: STANDARD_GRAVITY_M_PER_S2 / centreMinusFar,
+  }
+}
+
+// NOAA, "What Causes Tides?": the Sun is 390 times further from the Earth than the Moon, so its tide-generating force is smaller by 390^3
+// ("about 59 million times less than the moon"). Tidal force falls as the cube of the distance; the ordinary pull only as the square.
+export const SUN_TO_MOON_DISTANCE_RATIO = 390
+export function tidalForceReductionFromDistance(distanceRatio: number): number {
+  return distanceRatio ** 3
+}
+
+// Facts quoted in the field guide, each from a page that was read on 12 and 13 December 2026 (the source numbers S1 to S14 are those of the draft file).
+// Nothing here is calculated; the guide shows them as sources state them. The two consistency checks the tests make are 115 Mpc against 375 million
+// light-years (S10) and 0.808 kpc against 2,600 light-years (S12).
+export const LIGHT_YEARS_PER_PARSEC = 3.26156
+export const TIDAL_GUIDE_FACTS = {
+  // S6, S7 (ESA, GOCE)
+  goce: { armCm: 50, altitudeKm: 260, launched: '17 March 2009', ended: '11 November 2013', geoidCm: [1, 2] as [number, number], geoidResolutionKm: 100, sensitivityFactor: 100 },
+  // S8 (NASA, GRACE)
+  grace: { launched: '17 March 2002', separationKm: 220, separationPrecisionMicrons: 1 },
+  // S5 (NOAA)
+  anchorageRangeFeet: 30,
+  // S14 (NASA, Juno)
+  ioOrbitHours: 42.5,
+  // S10, S11, S12: three star-tearing events, as their releases print them
+  starTearingEvents: [
+    { key: 'ASASSN-19bt', year: 2019, distanceMillionLightYears: 375, blackHoleSolarMasses: 6e6, source: 'S10' },
+    { key: 'AT2019qiz', year: 2020, distanceMillionLightYears: 215, blackHoleSolarMasses: null, source: 'S11' },
+    { key: 'AT2024tvd', year: 2025, distanceMillionLightYears: 600, blackHoleSolarMasses: 1e6, source: 'S12' },
+  ],
+  opticalSurveyTidalDisruptionCount: 100,
+  offsetEventDistanceLightYears: 2600,
+  centralBlackHoleSolarMasses: 1e8,
+}
+
 // Comet Shoemaker-Levy 9 (the tutor's real example, added 26 November 2026). NASA's Hubble image of 17 May 1994 shows 21 fragments
 // spanning about 114,000 km (NASA, "Comet Shoemaker-Levy 9 Fragments (1994)"). Compared with the width of the Earth (twice the mean
 // radius) so the learner has a sense of scale. 114,000 / 12,742 = about 8.9.

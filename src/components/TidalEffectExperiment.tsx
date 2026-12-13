@@ -12,6 +12,7 @@ import {
   EARTH_GRAVITY,
 } from '../physics/tidalEffectExperiment'
 import type { TidalEffectExperimentResult, TidalEffectScene, PredictionChoice } from '../physics/tidalEffectExperiment'
+import { TidalEffectFieldGuide } from './TidalEffectFieldGuide'
 import { TidalEffectTutor } from './TidalEffectTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
@@ -1427,6 +1428,7 @@ export function TidalEffectExperiment({ onComplete, onTutorComplete }: TidalEffe
                 </ul>
               </div>
             )}
+            {explained && <TidalEffectFieldGuide />}
           </>
         )}
       </div>

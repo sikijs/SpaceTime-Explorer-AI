@@ -10,6 +10,11 @@ import {
   markGuess,
   workedNumbers,
   moonTidalNumbers,
+  moonPullAcrossEarth,
+  tidalForceReductionFromDistance,
+  TIDAL_GUIDE_FACTS,
+  LIGHT_YEARS_PER_PARSEC,
+  STANDARD_GRAVITY_M_PER_S2,
   shoemakerLevy9Numbers,
   fixedTimeScaleEndSeconds,
   SEPARATION_AXIS_TOP_METERS,
@@ -258,5 +263,73 @@ describe('Audit update: outcome, guess markers, marking, axis and worked numbers
     expect(c.spanKm).toBe(114000)
     expect(c.earthWidthKm).toBe(12742)
     expect(c.spanInEarthWidths.toFixed(1)).toBe('8.9')
+  })
+})
+
+describe('field guide numbers (Step 10 pilot)', () => {
+  it("the Moon's pull is stronger on the near side and weaker on the far side than at the centre", () => {
+    const m = moonPullAcrossEarth()
+    expect(m.nearPull).toBeGreaterThan(m.centrePull)
+    expect(m.farPull).toBeLessThan(m.centrePull)
+  })
+
+  it('matches the hand-worked values from the draft (GM 4.9e12, distance 384,400 km, radius 6371 km)', () => {
+    const m = moonPullAcrossEarth()
+    expect(m.centrePull).toBeCloseTo(3.3161e-5, 9)
+    expect(m.nearPull).toBeCloseTo(3.4288e-5, 9)
+    expect(m.farPull).toBeCloseTo(3.2089e-5, 9)
+    expect(m.nearMinusCentre).toBeCloseTo(1.127e-6, 9)
+    expect(m.centreMinusFar).toBeCloseTo(1.072e-6, 9)
+  })
+
+  it('the two differences are about 3 percent of the pull at the centre, and about one part in nine million of standard gravity', () => {
+    const m = moonPullAcrossEarth()
+    expect(m.nearMinusCentrePercent).toBeGreaterThan(3.3)
+    expect(m.nearMinusCentrePercent).toBeLessThan(3.5)
+    expect(m.centreMinusFarPercent).toBeGreaterThan(3.1)
+    expect(m.centreMinusFarPercent).toBeLessThan(3.3)
+    expect(m.nearMinusCentreOneInG).toBeGreaterThan(8.5e6)
+    expect(m.nearMinusCentreOneInG).toBeLessThan(9e6)
+    expect(m.centreMinusFarOneInG).toBeGreaterThan(9e6)
+    expect(m.centreMinusFarOneInG).toBeLessThan(9.3e6)
+    expect(STANDARD_GRAVITY_M_PER_S2).toBe(9.80665)
+  })
+
+  it('the difference in pull is larger on the near side than the far side (inverse square is not symmetric)', () => {
+    const m = moonPullAcrossEarth()
+    expect(m.nearMinusCentre).toBeGreaterThan(m.centreMinusFar)
+  })
+
+  it('tidal force falls roughly as the cube of the distance: doubling the Moon distance cuts the near-side difference by about 8', () => {
+    const near = moonPullAcrossEarth(384400e3).nearMinusCentre
+    const farAway = moonPullAcrossEarth(2 * 384400e3).nearMinusCentre
+    expect(near / farAway).toBeGreaterThan(7.7)
+    expect(near / farAway).toBeLessThan(8.5)
+  })
+
+  it('a closer Moon gives a larger difference, a more distant one a smaller one', () => {
+    const base = moonPullAcrossEarth().nearMinusCentre
+    expect(moonPullAcrossEarth(357000e3).nearMinusCentre).toBeGreaterThan(base)
+    expect(moonPullAcrossEarth(407000e3).nearMinusCentre).toBeLessThan(base)
+  })
+
+  it('390 times as far reduces the tidal force by 390 cubed, about 59 million (NOAA)', () => {
+    expect(tidalForceReductionFromDistance(390)).toBe(59319000)
+  })
+
+  it('the sources agree with each other: 115 Mpc is about 375 million light-years, 0.808 kpc is about 2,600 light-years', () => {
+    expect(115 * LIGHT_YEARS_PER_PARSEC).toBeGreaterThan(374)
+    expect(115 * LIGHT_YEARS_PER_PARSEC).toBeLessThan(376)
+    const kpcInLightYears = 0.808 * 1000 * LIGHT_YEARS_PER_PARSEC
+    expect(Math.abs(kpcInLightYears - TIDAL_GUIDE_FACTS.offsetEventDistanceLightYears) / kpcInLightYears).toBeLessThan(0.02)
+  })
+
+  it('the quoted facts are as the sources print them', () => {
+    const f = TIDAL_GUIDE_FACTS
+    expect(f.goce).toMatchObject({ armCm: 50, altitudeKm: 260, geoidCm: [1, 2], geoidResolutionKm: 100, sensitivityFactor: 100 })
+    expect(f.grace.separationPrecisionMicrons).toBe(1)
+    expect(f.ioOrbitHours).toBe(42.5)
+    expect(f.starTearingEvents.map((e) => e.key)).toEqual(['ASASSN-19bt', 'AT2019qiz', 'AT2024tvd'])
+    expect(f.starTearingEvents.map((e) => e.year)).toEqual([2019, 2020, 2025])
   })
 })

@@ -17,6 +17,7 @@ import {
   INITIAL_SEPARATION_METERS,
 } from './TidalEffectExperiment'
 import { TidalEffectExplanation, TidalEffectTutor } from './TidalEffectTutor'
+import { TidalEffectFieldGuide } from './TidalEffectFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // graph is complete. They do not check how the page looks.
@@ -243,5 +244,85 @@ describe('Gravity 3 renders', () => {
     expect(html).toContain('114,000')
     expect(html).toContain('8.9')
     expect(html).toContain('Where the real picture comes from.')
+  })
+})
+
+describe('Gravity 3 field guide (Step 10 pilot)', () => {
+  const html = () => renderToStaticMarkup(createElement(TidalEffectFieldGuide))
+
+  it('has its heading and all nine sections', () => {
+    const h = html()
+    expect(h).toContain('The tidal effects field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'Tides you already know',
+      'How big is the difference?',
+      'Measuring the difference from space',
+      'When tides tear things apart',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ',
+      'What this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the pull diagram with labels, the module numbers and a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['Moon', 'Earth', 'near side', 'centre', 'far side', 'Row A', 'Row B']) expect(h).toContain(label)
+    expect(h).toContain('How to read this diagram.')
+    expect(h).toContain('A worked moment.')
+    expect(h).toContain('Look at:')
+    expect(h).toContain('What it means:')
+    expect(h).toContain('Why it matters:')
+    expect(h).toContain('34.29')
+    expect(h).toContain('33.16')
+    expect(h).toContain('32.09')
+    expect(h).toContain('1.13')
+    expect(h).toContain('1.07')
+    expect(h).toContain('Where the real picture comes from.')
+  })
+
+  it("the worked example uses the cube rule's 390 cubed, 59,319,000", () => {
+    expect(html()).toContain('59,319,000')
+  })
+
+  it("quotes the sources' numbers: GOCE's 50 cm, 260 km, 17 March 2009, 11 November 2013 and 100 km resolution; GRACE's 1 micron; Io's 42.5 hours", () => {
+    const h = html()
+    for (const x of ['50 cm', '260 km', '17 March 2009', '11 November 2013', '100 km', '42.5 hours', '1 micron', '17 March 2002']) expect(h).toContain(x)
+  })
+
+  it('names three star-tearing events with the distances their releases print', () => {
+    const h = html()
+    for (const x of ['ASASSN-19bt (2019)', 'AT2019qiz (2020)', 'AT2024tvd (2025)', '375 million light-years', '215 million light-years', '600 million light-years', '2,600 light-years']) expect(h).toContain(x)
+  })
+
+  it('does not use the dropped blood-cell comparison, the unsupported licence or the unsupported journal reference, and shows no copied image', () => {
+    const h = html()
+    expect(h).not.toContain('blood cell')
+    expect(h).not.toContain('CC BY')
+    expect(h).not.toContain('L48')
+    expect(h).not.toContain('<img')
+  })
+
+  it('says where the sources differ and that Saturn\'s rings are still debated', () => {
+    const h = html()
+    expect(h).toContain('Where the sources differ')
+    expect(h).toContain('inertia')
+    expect(h).toContain('Still a mystery')
+    expect(h).toContain('Still debated')
+  })
+
+  it('has five links that open in a new tab, and no NaN', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(5)
+    expect(h).toContain('science.nasa.gov/moon/tides')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(TidalEffectExperiment, {}))
+    expect(page).not.toContain('The tidal effects field guide')
   })
 })
