@@ -128,7 +128,7 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
-            Status as of November 2026: this page covers one result that is Settled and one that is Contested. “Settled” means that it has been tested by real measurements, many times, and scientists no longer doubt it. “Contested” means that careful scientists
+            Status as of December 2026: this page covers one result that is Settled and one that is Contested. “Settled” means that it has been tested by real measurements, many times, and scientists no longer doubt it. “Contested” means that careful scientists
             disagree about what the measurements show. These are old tests and a new argument, not a new discovery. The page tells you which is which after you have made your predictions.
           </strong>
         </p>
@@ -153,7 +153,7 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           </p>
 
           <p style={paragraph}>
-            <strong>A light with a birth certificate.</strong> The glow has a story, and a date. About 380,000 years after the Big Bang, the whole universe had cooled to around <strong>3,000 K</strong>, about 2,700 °C, cool enough for electrons and protons to join into atoms. Until then the universe was like a fog, and light could not travel far. Now the light was free. 3,000 K is about the colour temperature of an old-fashioned light bulb, which NIST gives as about 3,000 K, so that first light looked roughly like the yellowish glow of one. Then the universe kept growing, and stretched the light’s waves until they are now about a millimetre long, which makes them microwaves, and its temperature fell to about <strong>{average} K</strong>, just above the coldest temperature there is. That is about <strong>{(Math.round(cooled / 100) * 100).toLocaleString('en-US')} times</strong> colder than when the light was set free. And the universe is still full of it: ESA says there are roughly 400 particles of this light in every cubic centimetre of space, about the size of a sugar cube. You are being lit by it right now, though too faintly to feel.
+            <strong>A light with a birth certificate.</strong> The glow has a story, and a date. About 380,000 years after the Big Bang, the whole universe had cooled to around <strong>3,000 K</strong>, about 2,700 °C, cool enough for electrons and protons to join into atoms. Until then the universe was like a fog, and light could not travel far. Now the light was free. 3,000 K is about the colour temperature of an old-fashioned light bulb, which NIST gives as about 3,000 K, so that first light looked roughly like the yellowish glow of one. Then the universe kept growing, and stretched the light’s waves until they are now about a millimetre long, which makes them microwaves, and its temperature fell to about <strong>{average} K</strong>, just above the coldest temperature there is. That is about <strong>{(Math.round(cooled / 100) * 100).toLocaleString('en-US')} times</strong> colder than when the light was set free. And the universe is still full of it: ESA says there are roughly 400 particles of this light in every cubic centimetre of space. (A sugar cube is about that size; that comparison is this page’s own.) You are being lit by it right now, though too faintly to feel.
           </p>
 
           <TemperatureLadder />
@@ -235,7 +235,7 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           </p>
 
           <p style={paragraph}>
-            <strong>What makes this page unusual</strong> is that its last part is not finished: one of the two tests is old and settled, and the other is still being argued over by working scientists as of November 2026. You will see which is which, and you can decide for yourself how much weight to give each.
+            <strong>What makes this page unusual</strong> is that its last part is not finished: one of the two tests is old and settled, and the other is still being argued over by working scientists as of December 2026. You will see which is which, and you can decide for yourself how much weight to give each.
           </p>
 
           <p style={paragraph}>
@@ -253,11 +253,11 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
           </p>
 
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
-            <strong>Want to know more?</strong> This page was written as of November 2026. Plain pages on the background ideas are listed here. The papers behind the measurements and the pages that explain the pattern itself are given after the run, because they give away what the measurements found. Links open in a new tab.
+            <strong>Want to know more?</strong> This page was checked as of December 2026. Plain pages on the background ideas are listed here. The papers behind the measurements and the pages that explain the pattern itself are given after the run, because they give away what the measurements found. Links open in a new tab.
           </p>
           <ul style={{ margin: '0.25rem 0 0.75rem', paddingLeft: '1.25rem' }}>
             <li>
-              <ExternalLink href="https://www.nist.gov/si-redefinition/kelvin">NIST, “Kelvin: Introduction” (updated 5 January 2026)</ExternalLink>: what the kelvin is and why its scale starts at the coldest possible temperature.
+              <ExternalLink href="https://www.nist.gov/si-redefinition/kelvin-introduction">NIST, “Kelvin: Introduction” (updated 5 January 2026)</ExternalLink>: what the kelvin is and why its scale starts at the coldest possible temperature.
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-beyond-temperature-and-composition/">NASA, “Spectroscopy 101 – Beyond Temperature and Composition” (updated 9 September 2025)</ExternalLink>: what a redshift and a blueshift are, and that motion toward or away from us shifts light. It describes the shift in wavelength and does not use the word “frequency”.
@@ -267,7 +267,7 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
             </li>
           </ul>
           <p style={{ marginTop: 0, marginBottom: 0, fontSize: '0.875rem' }}>
-            No plain page from NASA, ESA or another official source was found that explains the warm-and-cool pattern in the sky without also giving the answers to the questions in this experiment. This was checked again on 6 December 2026. NASA’s page on the COBE maps explains it, so it is listed after the run.
+            No plain page from NASA, ESA or another official source was found that explains the warm-and-cool pattern in the sky without also giving the answers to the questions in this experiment. This was checked again on 13 December 2026. NASA’s page on the COBE maps explains it, so it is listed after the run.
           </p>
         </div>
 

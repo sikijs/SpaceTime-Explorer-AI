@@ -109,7 +109,7 @@ describe('Evidence 7 Stage 2: links and source statements', () => {
     for (const a of anchors) expect(a).toContain('target="_blank" rel="noopener noreferrer"')
     for (const h of ['nist.gov/si-redefinition/kelvin', 'spectroscopy-101', 'pwg.gsfc.nasa.gov/stargaze/Q4.htm']) expect(beforeLinks).toContain(h)
     for (const h of ['lambda.gsfc.nasa.gov', 'arxiv.org', 'esa.int', 'cobe']) expect(beforeLinks).not.toContain(h)
-    expect(beforeLinks).toContain('checked again on 6 December 2026')
+    expect(beforeLinks).toContain('checked again on 13 December 2026')
   })
   it('the three moved pages are no longer repeated after the run', () => {
     for (const h of ['nist.gov/si-redefinition/kelvin', 'spectroscopy-101', 'pwg.gsfc.nasa.gov/stargaze/Q4.htm']) expect(results).not.toContain(h)
@@ -120,14 +120,16 @@ describe('Evidence 7 Stage 2: links and source statements', () => {
       expect(i).toBeGreaterThan(0)
       expect(results.slice(i, i + 160)).toContain('target="_blank" rel="noopener noreferrer"')
     }
-    expect(results).toContain('the whole text through arXiv’s web copy')
-    expect(results).toContain('Only the abstract was read.')
+    expect(results).toContain('the whole text, with the two tables checked against the PDF’s page images on 13 December 2026')
+    expect(results).toContain('Read in full on 13 December 2026.')
   })
-  it('no longer says the review was read "through a summary" or that no paper was read in full, and says the quasar papers were not', () => {
+  it('no longer says the review was read "through a summary", that no paper was read in full, or that the quasar papers were not', () => {
     expect(results).not.toContain('The rest was read through a summary')
     expect(results).not.toContain('no paper was read in full')
     expect(results).not.toContain('the Planck papers that give the')
-    expect(results).toContain('The quasar papers were not read in full.')
+    expect(results).not.toContain('The quasar papers were not read in full.')
+    expect(results).not.toContain('converted web copy')
+    expect(results).toContain('Not read: the SRoll2.2 paper')
     expect(results).toContain('now “exceeds 5σ”')
   })
   it('shows the Planck overview\'s wider give-or-take beside NASA\'s, changes no number, and its percent comes from the module', () => {
@@ -184,7 +186,7 @@ describe('Evidence 7 Stage 3: the field guide, the tutor and Part 3', () => {
   it('the tutor source has the corrected sentence and points 8 to 10, with the field guide after them, and not the old wording', () => {
     expect(tutorSource).not.toContain('it did not\n            read the Planck papers or any paper in full')
     expect(tutorSource).not.toContain('the start of the 2025 review')
-    for (const here of ['whole text of the Planck 2018 overview', '8. Not only the Sun.', '9. A test of the colours.', '10. More ways the second test is argued over.', 'deserves further scrutiny for possible systematics', 'five of the six authors of the 2021 quasar paper', 'does not choose between these']) expect(tutorSource).toContain(here)
+    for (const here of ['the Planck 2018 overview (its tables checked against the PDF)', '8. Not only the Sun.', '9. A test of the colours.', '10. More ways the second test is argued over.', 'deserves further scrutiny for possible systematics', 'five of the six authors of the 2021 quasar paper', 'does not choose between these']) expect(tutorSource).toContain(here)
     expect(tutorSource.indexOf('<MicrowaveDipoleFieldGuide />')).toBeGreaterThan(tutorSource.indexOf('10. More ways'))
     expect(tutorSource.indexOf('8. Not only the Sun.')).toBeGreaterThan(tutorSource.indexOf('7. What is settled'))
   })
@@ -237,7 +239,7 @@ describe('Evidence 7 introduction additions (the opening, two ladders, the birth
     const order = ['The pieces, in steps.', 'Listening for a whisper.', 'cobe-spacecraft.jpg', 'Words you will need.'].map(at)
     expect(order.every((i) => i >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
-    expect(html).toContain('Credit: NASA’s Scientific Visualization Studio, NASA/GSFC/David Leisawitz, University of Maryland College Park. Licence: public domain, as Wikimedia Commons records it.')
+    expect(html).toContain('Credit: NASA’s Goddard Space Flight Center (as NASA’s page credits it); Wikimedia Commons lists the artist as NASA’s Scientific Visualization Studio, NASA/GSFC/David Leisawitz, University of Maryland College Park, and Francis Reddy. Licence: public domain, as Wikimedia Commons records it;')
     expect(html).toMatch(/<img src="[^"]*cobe-spacecraft\.jpg" alt="An artist(?:'|&#x27;)s picture of a satellite in orbit/)
     expect(() => readFileSync('public/images/evidence-microwave-dipole/cobe-spacecraft.jpg')).not.toThrow()
     expect(html).toContain('18 November 1989')
@@ -257,5 +259,71 @@ describe('Evidence 7 introduction additions (the opening, two ladders, the birth
     expect(i).toBeGreaterThan(0)
     expect(results.slice(i, i + 120)).toContain('target="_blank" rel="noopener noreferrer"')
     expect(results).toContain('which is why it is listed after the run')
+  })
+})
+
+describe('Evidence 7 re-audit (Step 7g, 13 December 2026)', () => {
+  const html = clean(renderToStaticMarkup(createElement(MicrowaveDipoleExperiment, {})))
+  const results = clean(renderToStaticMarkup(createElement(MicrowaveDipoleResults, { differenceGuess: 'about-0-007', speedGuess: 'about-300' })))
+  const guide = clean(renderToStaticMarkup(createElement(MicrowaveDipoleFieldGuide)))
+  const tutorSource = readFileSync('src/components/MicrowaveDipoleTutor.tsx', 'utf8')
+
+  it('says "as of December 2026" in every place and no longer "as of November 2026"', () => {
+    expect(html).toContain('Status as of December 2026')
+    expect(html).toContain('This page was checked as of December 2026.')
+    expect(results).toContain('(as of December 2026): Settled for the microwave sky')
+    expect(html + results).not.toMatch(/as of November 2026/)
+  })
+
+  it('keeps the 12-06 hook before "The question"-style text, with neither answer', () => {
+    expect(html).toContain('Can you feel how fast you are moving?')
+    expect(html.indexOf('Can you feel how fast you are moving?')).toBeLessThan(html.indexOf('Part 1: Predict, then watch'))
+  })
+
+  it('gives the FIRAS temperature as 2.714 ± 0.022 K, not "(+0.022)"', () => {
+    expect(guide).toContain('2.714 ± 0.022 K')
+    expect(guide).toContain('prints the temperature with a plus sign, which is a typo')
+    expect(guide).not.toContain('(+0.022)')
+    expect(tutorSource).toContain('FIRAS_DIPOLE_TEMPERATURE_K.giveOrTake')
+    expect(tutorSource).not.toContain('FIRAS_DIPOLE_TEMPERATURE_K.plus')
+  })
+
+  it('explains 0.64 against 0.99 as the same three parts added two ways', () => {
+    expect(results).toContain('3362.08 ± 0.09 (statistical) ± 0.45 (systematic) ± 0.45 (calibration) µK')
+    expect(results).toContain('Adding the three gives ± 0.99')
+    expect(results).toContain('taking the root gives ± 0.64')
+    expect(results).not.toContain('because its uncertainties are dominated by systematic effects')
+  })
+
+  it('says the 2021 paper has its numbers in the abstract and Section 4, and that Bashir and others is published and read in full', () => {
+    expect(results).toContain('are in its abstract and Section 4')
+    expect(results).toContain('published in the Astrophysical Journal (2026)')
+    expect(results).toContain('about 2.3 to 2.4σ')
+    expect(results).toContain('remains a statistically significant outlier')
+  })
+
+  it('states the newer work at summary level and keeps "Contested"', () => {
+    expect(results).toContain('searched on 13 December 2026 with a tool that returns summaries of arXiv abstracts')
+    expect(results).toContain('about 3.7 times the expected size at 5.4σ')
+    expect(results).toContain('consistent at 1.56σ with 370 km/s')
+    expect(results).toContain('Contested for the quasars')
+    expect(guide).toContain('read only as summaries')
+  })
+
+  it('separates the sugar cube from ESA and gives the Earth’s speeds their sources', () => {
+    expect(html).toContain('(A sugar cube is about that size; that comparison is this page’s own.)')
+    expect(html).not.toContain('about the size of a sugar cube')
+    expect(html).toContain('2π × 6,378.137 km ÷ 23.9345 hours')
+    expect(html).toContain('29.78 km/s, is NASA’s')
+  })
+
+  it('adds NASA APOD after the run only, with the Local Group label, and corrects ESA’s and NIST’s addresses', () => {
+    expect(results).toContain('apod.nasa.gov/apod/ap220403.html')
+    expect(html).not.toContain('apod.nasa.gov')
+    expect(results).toContain('is the Local Group’s, not the Solar System’s')
+    expect(results).toContain('(21 March 2013)')
+    expect(results).toContain('esa.int/articles/about-us/directorates/science/planck/planck-and-the-cosmic-microwave-background')
+    expect(html).toContain('nist.gov/si-redefinition/kelvin-introduction')
+    expect(html).toContain('Francis Reddy')
   })
 })

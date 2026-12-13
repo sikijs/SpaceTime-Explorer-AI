@@ -217,9 +217,9 @@ export function MicrowaveDipoleFieldGuide() {
 
       <Section n={6} title="A test of the colours">
         <p style={paragraph}>
-          A Doppler shift raises every frequency by the same small fraction, so the pattern should have the colour signature of the glow itself. COBE’s other instrument, FIRAS, measured the pattern’s colours and found them consistent with that, with a temperature of {FIRAS_DIPOLE_TEMPERATURE_K.value} (+{FIRAS_DIPOLE_TEMPERATURE_K.plus}) K (at 95 percent confidence) and an amplitude of{' '}
+          A Doppler shift raises every frequency by the same small fraction, so the pattern should have the colour signature of the glow itself. COBE’s other instrument, FIRAS, measured the pattern’s colours and found them consistent with that, with a temperature of {FIRAS_DIPOLE_TEMPERATURE_K.value} ± {FIRAS_DIPOLE_TEMPERATURE_K.giveOrTake} K (at 95 percent confidence) and an amplitude of{' '}
           {FIRAS_DIPOLE_AMPLITUDE_MK.value} ± {FIRAS_DIPOLE_AMPLITUDE_MK.giveOrTake} mK. The review says this agrees with the glow’s average, {MONOPOLE_TEMPERATURE.value} ± {MONOPOLE_TEMPERATURE.giveOrTake} K, “lending credence to the kinematic interpretation of the dipole”. This checks the explanation of the microwave pattern. It says nothing about the quasars.{' '}
-          <em>From the Colloquium, quoting a 1994 paper that was not read.</em>
+          <em>From the 1994 paper&rsquo;s abstract (read on 13 December 2026); the Colloquium prints the temperature with a plus sign, which is a typo.</em>
         </p>
         <Deeper items={[LINK.colloquium, LINK.fixsen, LINK.nasa]} />
       </Section>
@@ -228,7 +228,7 @@ export function MicrowaveDipoleFieldGuide() {
         <p style={paragraph}>
           The review says that almost all of the samples used so far, except the CatWISE quasars, have too few sources to detect the expected motion dipole above about 1σ, which is the review authors’ view and not a settled point. It names four coming surveys that it expects to tell us more:
           <strong> SPHEREx, Euclid, Rubin/LSST and the Square Kilometre Array</strong>. Only the section headings and the first paragraph of that part of the review were read here, so nothing is said about what each survey will do. A settled result and a contested one can share a page: the microwave pattern has been measured by several satellites and
-          checked in its colours, while the quasar and radio counts are still being argued over, by the authors of the review on one side and the authors of the 2026 reanalysis (3.27σ to 3.63σ) on the other. <em>From the Colloquium (its Sections IV and V); the summary is this page’s own.</em>
+          checked in its colours, while the quasar and radio counts are still being argued over, by the authors of the review on one side and the authors of the 2026 reanalysis (3.27σ to 3.63σ) on the other. A reply by the review&rsquo;s authors (2026) says the quasars&rsquo; dipole is still anomalously high once clustering is allowed for, and newer radio and DESI papers point both ways (see Part 3&rsquo;s &ldquo;Newer work&rdquo;, read only as summaries). <em>From the Colloquium (its Sections IV and V); the summary is this page&rsquo;s own.</em>
         </p>
         <Deeper items={[LINK.colloquium, LINK.quasars2026]} />
       </Section>
@@ -295,8 +295,7 @@ export function MicrowaveDipoleFieldGuide() {
       </Section>
 
       <p style={{ ...small, marginTop: '1.5rem', color: 'var(--text-muted)' }}>
-        <strong>What was read and what was not.</strong> Read: the whole text of the Planck 2018 overview (through arXiv’s web copy, its tables twice); the text of the 2025 review (not its figures or tables); NASA’s page on the COBE maps; the abstract of Fixsen (2009) and the abstracts of the quasar papers. Read through a converted copy: the 2021 paper’s numbers.{' '}
-        <strong>Not read:</strong> the papers behind the 2022 and 2023 radio-galaxy results, Ellis and Baldwin’s 1984 paper, how the 2018 Planck release is calibrated, and what the four coming surveys will do. <strong>Our own wording, not from a source:</strong> the aberration pointer in section 5, the summary in section 7 and the two sliders.{' '}
+        <strong>What was read and what was not.</strong> Read in full on 13 December 2026: the Colloquium (text and figures; published in <em>Reviews of Modern Physics</em> 97, 041001 on 11 December 2025), the 2021 quasar paper, Bashir and others (2026, published in <em>The Astrophysical Journal</em>), the Planck 2018 overview (its tables checked against the PDF&rsquo;s page images), the dipole section of Planck 2018 III, Fixsen (2009), and Ellis and Baldwin (1984, an archive scan); NASA&rsquo;s pages on the dipole and the COBE maps (page text); the abstract of the 1994 COBE FIRAS paper. <strong>Read only as summaries (13 December 2026):</strong> the newer quasar and radio papers named in Part 3. <strong>Not read:</strong> the papers behind the 2022 and 2023 radio-galaxy results, the SRoll2.2 paper, how the 2018 Planck release is calibrated, and what the four coming surveys will do. <strong>Our own wording, not from a source:</strong> the aberration pointer in section 5, the summary in section 7 and the two sliders.{' '}
         <strong>The single x and α of the CatWISE quasars are not known to this page.</strong>
       </p>
     </div>

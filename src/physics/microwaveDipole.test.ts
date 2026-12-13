@@ -654,14 +654,16 @@ describe('Stage 3: the Planck overview\'s tables, the colour test and the field 
     expect(speed('lg-cmb')).toBeGreaterThan(speed('sun-cmb'))
     expect(speed('gc-cmb')).toBeGreaterThan(speed('sun-cmb'))
   })
-  it('stores the FIRAS colour test as quoted, and its upper range includes the monopole', () => {
+  it('stores the FIRAS colour test as the 1994 paper gives it (2.714 +/- 0.022 K), and its range, 2.692 to 2.736 K, includes the monopole', () => {
     expect(FIRAS_DIPOLE_AMPLITUDE_MK).toEqual({ value: 3.343, giveOrTake: 0.016 })
-    expect(FIRAS_DIPOLE_TEMPERATURE_K).toEqual({ value: 2.714, plus: 0.022 })
+    expect(FIRAS_DIPOLE_TEMPERATURE_K).toEqual({ value: 2.714, giveOrTake: 0.022 })
     expect(MONOPOLE_TEMPERATURE).toEqual({ value: 2.72548, giveOrTake: 0.00057 })
     expect(firasTemperatureReachesMonopole()).toBe(true)
     expect(firasTemperatureReachesMonopole(2.8)).toBe(false)
     expect(firasTemperatureReachesMonopole(2.737)).toBe(false)
-    expect(firasTemperatureReachesMonopole(2.7)).toBe(false)
+    expect(firasTemperatureReachesMonopole(2.7)).toBe(true)
+    expect(firasTemperatureReachesMonopole(2.693)).toBe(true)
+    expect(firasTemperatureReachesMonopole(2.69)).toBe(false)
     expect(FIRAS_DIPOLE_TEMPERATURE_K.value).toBeLessThan(MONOPOLE_TEMPERATURE.value)
   })
   it('"Try it" 1 at the measured speed equals the dipole() figures, and refuses a speed outside 1 to 30,000 km/s', () => {

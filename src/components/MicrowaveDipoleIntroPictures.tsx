@@ -115,7 +115,7 @@ export function speedLadderCaption() {
       ]}
       whereFrom={
         <>
-          <strong>Calculated here:</strong> the conversions from km/h to km/s, and the two Earth speeds from Frontier 11’s Earth figures (no source was read for them on this page). <strong>Measured:</strong> nothing. <strong>Imagined for the question:</strong> only the dashed box.
+          <strong>Calculated here:</strong> the conversions from km/h to km/s, and the Earth’s turning speed at the equator, 0.4651 km/s, from NASA’s equatorial radius and sidereal rotation period (2π × 6,378.137 km ÷ 23.9345 hours); the Earth’s orbital speed, 29.78 km/s, is NASA’s (its Earth fact sheet, “mean orbital velocity”, read on 13 December 2026). <strong>Measured:</strong> nothing. <strong>Imagined for the question:</strong> only the dashed box.
         </>
       }
     />
@@ -226,7 +226,7 @@ export function CobeSpacecraftFigure() {
       <figcaption style={captionStyle}>
         <strong>An artist’s picture of COBE in orbit.</strong>{' '}
         <em>
-          Credit: NASA’s Scientific Visualization Studio, NASA/GSFC/David Leisawitz, University of Maryland College Park. Licence: public domain, as Wikimedia Commons records it. Source: NASA SVS, “COBE Celebrates 35th Launch Anniversary” (14715); file “COBE Celebrates 35th Launch Anniversary (SVS14715 – COBE satellite diagram no labels)” on Wikimedia Commons. A smaller copy, with no other change.
+          Credit: NASA’s Goddard Space Flight Center (as NASA’s page credits it); Wikimedia Commons lists the artist as NASA’s Scientific Visualization Studio, NASA/GSFC/David Leisawitz, University of Maryland College Park, and Francis Reddy. Licence: public domain, as Wikimedia Commons records it; NASA’s media guidelines (read on 13 December 2026) say NASA material is generally not subject to copyright in the United States, with NASA acknowledged. Source: NASA SVS, “COBE Celebrates 35th Launch Anniversary” (14715); file “COBE Celebrates 35th Launch Anniversary (SVS14715 – COBE satellite diagram no labels)” on Wikimedia Commons. A smaller copy, with no other change.
         </em>
         <br />
         <strong>How to read this picture.</strong> This is an artist’s concept, not a photograph, of the COBE satellite in orbit, with the Earth below. <strong>The big silver cone</strong> at the top is the shield NASA describes; the instruments sit inside it. <strong>The flat panels</strong> on either side look like solar panels; this is this page’s reading, not NASA’s caption.{' '}

@@ -486,13 +486,13 @@ export const RELATIVE_VELOCITIES: readonly RelativeVelocity[] = [
   { id: 'sun-lg', label: 'Sun relative to the Local Group', speedKmS: { value: 299, giveOrTake: 15 }, longitudeDegrees: 98.4, latitudeDegrees: -5.9 },
   { id: 'lg-cmb', label: 'Local Group relative to the glow', speedKmS: { value: 620, giveOrTake: 15 }, longitudeDegrees: 271.9, latitudeDegrees: 29.6 },
 ]
-// COBE FIRAS, as quoted by the 2025 Colloquium (from a 1994 paper not read): the dipole's own colours match a Doppler-shifted glow.
+// COBE FIRAS: the dipole's own colours match a Doppler-shifted glow. Fixsen and others 1994 (ApJ 420, 445), abstract viewed as an image on 2026-12-13: "amplitude of 3.343 +/- 0.016 mK (95% confidence level), a temperature of 2.714 +/- 0.022 K (95% confidence level)". The 2025 Colloquium prints "2.714 + 0.022 K", a typo.
 export const FIRAS_DIPOLE_AMPLITUDE_MK: Measurement = { value: 3.343, giveOrTake: 0.016 } // 95% confidence
-export const FIRAS_DIPOLE_TEMPERATURE_K = { value: 2.714, plus: 0.022 } as const // "2.714 (+0.022) K (95% c.l.)", only the plus side was quoted
+export const FIRAS_DIPOLE_TEMPERATURE_K = { value: 2.714, giveOrTake: 0.022 } as const // 2.714 +/- 0.022 K (95% c.l.): range 2.692 to 2.736 K (corrected on 2026-12-13; the page had only the plus side)
 export const MONOPOLE_TEMPERATURE: Measurement = { value: 2.72548, giveOrTake: 0.00057 } // Fixsen 2009 abstract and the Colloquium
 export function firasTemperatureReachesMonopole(monopoleK: number = MONOPOLE_TEMPERATURE.value): boolean {
-  // The quoted upper range, 2.714 + 0.022 = 2.736 K, includes the monopole's 2.72548 K. A monopole above that range, or below the quoted value, would not be reached.
-  return monopoleK >= FIRAS_DIPOLE_TEMPERATURE_K.value && monopoleK <= FIRAS_DIPOLE_TEMPERATURE_K.value + FIRAS_DIPOLE_TEMPERATURE_K.plus
+  // The quoted range, 2.714 +/- 0.022 = 2.692 to 2.736 K, includes the monopole's 2.72548 K. A monopole outside that range would not be reached.
+  return Math.abs(monopoleK - FIRAS_DIPOLE_TEMPERATURE_K.value) <= FIRAS_DIPOLE_TEMPERATURE_K.giveOrTake
 }
 
 // Field guide, "Try it" 1: the temperatures for any trial speed from 1 to 30,000 km/s.
