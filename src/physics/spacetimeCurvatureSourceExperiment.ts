@@ -390,3 +390,81 @@ export function sunMoonNumbers(): SunMoonNumbers {
     dilationRatio: massRatio / distanceRatio,
   }
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravity-and-curved-spacetime/05-fieldguide-draft-wording.md).
+// How each effect falls away with distance. The plain pull falls with the square of the distance (NASA, D. P. Stern: at the Moon's distance, about 60 Earth radii, the pull
+// is 60 x 60 = 3600 times weaker); the tidal strength with the cube (NOAA, "What Causes Tides?"); and, by this chapter's own first-order rule, the time-dilation strength
+// with the distance. Each value is the share left when the distance is multiplied by `distanceRatio`, all starting at 1.
+export interface DistanceFalloff {
+  distanceRatio: number
+  pull: number
+  timeDilation: number
+  tidal: number
+}
+
+export function distanceFalloff(distanceRatio: number): DistanceFalloff {
+  return { distanceRatio, pull: 1 / distanceRatio ** 2, timeDilation: 1 / distanceRatio, tidal: 1 / distanceRatio ** 3 }
+}
+
+// Weighing a body from its orbit (NASA, "Orbits and Kepler's Laws": Newton's version of Kepler's third law gives the masses of two bodies from their distance and orbital
+// time). The two bodies' combined "GM" is 4 pi^2 a^3 / T^2. Inputs as the NASA Moon Fact Sheet (updated 11 January 2024) prints them: the semi-major axis 0.3844 x 10^6 km,
+// the revolution period 27.3217 days and the Moon/Earth mass ratio 0.0123; and the Earth Fact Sheet's GM, 0.39860 x 10^6 km^3/s^2 (updated 15 November 2024).
+export const MOON_SEMIMAJOR_AXIS_KM = 0.3844e6
+export const MOON_REVOLUTION_PERIOD_DAYS = 27.3217
+export const MOON_TO_EARTH_MASS_RATIO = 0.0123
+export const EARTH_GM_KM3_PER_S2 = 0.3986e6
+const SECONDS_PER_DAY = 86400
+
+export interface WeighEarthFromMoonOrbit {
+  combinedGmFromOrbit: number
+  earthGm: number
+  earthPlusMoonGm: number
+  differencePercent: number
+}
+
+export function weighEarthFromMoonOrbit(): WeighEarthFromMoonOrbit {
+  const a = MOON_SEMIMAJOR_AXIS_KM
+  const t = MOON_REVOLUTION_PERIOD_DAYS * SECONDS_PER_DAY
+  const combinedGmFromOrbit = (4 * Math.PI ** 2 * a ** 3) / t ** 2
+  const earthPlusMoonGm = EARTH_GM_KM3_PER_S2 * (1 + MOON_TO_EARTH_MASS_RATIO)
+  return {
+    combinedGmFromOrbit,
+    earthGm: EARTH_GM_KM3_PER_S2,
+    earthPlusMoonGm,
+    differencePercent: ((combinedGmFromOrbit - earthPlusMoonGm) / earthPlusMoonGm) * 100,
+  }
+}
+
+// A check of NIST's 2010 clock result with the simple weak-field rule: a clock raised by h runs faster by the fraction g x h / c^2. NIST (23 September 2010) put two
+// clocks 33 cm apart and says the difference adds up to "approximately 90 billionths of a second over a 79-year lifetime". The speed of light is exact (299,792,458 m/s);
+// standard gravity is 9.80665 m/s^2 (exact, CODATA 2018). This is this page's calculation, not NIST's.
+export const SPEED_OF_LIGHT_M_PER_S = 299792458
+export const STANDARD_GRAVITY_M_PER_S2 = 9.80665
+export const SECONDS_PER_JULIAN_YEAR = 365.25 * 86400
+
+export interface ClockHeightCheck {
+  heightMeters: number
+  fractionalRate: number
+  lifetimeYears: number
+  gainedSeconds: number
+  nistGainedSeconds: number
+}
+
+export function clockHeightCheck(heightMeters = 0.33, lifetimeYears = 79): ClockHeightCheck {
+  const fractionalRate = (STANDARD_GRAVITY_M_PER_S2 * heightMeters) / SPEED_OF_LIGHT_M_PER_S ** 2
+  return { heightMeters, fractionalRate, lifetimeYears, gainedSeconds: fractionalRate * lifetimeYears * SECONDS_PER_JULIAN_YEAR, nistGainedSeconds: 90e-9 }
+}
+
+// Other facts the field guide quotes, as the pages print them (read on 12 and 13 December 2026, then re-checked sentence by sentence).
+export const CURVATURE_SOURCE_GUIDE_FACTS = {
+  moonDistanceInEarthRadii: 60,
+  earthRadiusKm: 6371,
+  moonPullWeakerByFactor: 3600,
+  sunBlackHoleRadiusKm: 3,
+  sunRadiusKmNasa: 700000,
+  moonRecessionCmPerYear: 3.8,
+  laser: { apollo11Year: 1969, apollo14Year: 1971, roundTripSeconds: 2.5, yearsOfData: 57 },
+  nist2010: { heightCm: 33, billionthsOfASecondOver79Years: 90 },
+  jila2022: { heightMillimetres: 1, shiftAcrossCloud: 1e-19, measurementUncertainty: 7.6e-21, atoms: 100000 },
+}
+

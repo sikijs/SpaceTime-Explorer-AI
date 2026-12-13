@@ -23,6 +23,11 @@ import {
   workedNumbers,
   refresherNumbers,
   part2Examples,
+  distanceFalloff,
+  weighEarthFromMoonOrbit,
+  clockHeightCheck,
+  CURVATURE_SOURCE_GUIDE_FACTS,
+  MOON_SEMIMAJOR_AXIS_KM,
 } from './spacetimeCurvatureSourceExperiment'
 import type { PredictionChoice } from './spacetimeCurvatureSourceExperiment'
 
@@ -304,3 +309,73 @@ describe('What Curves Spacetime? Experiment Physics', () => {
     })
   })
 })
+
+describe('field guide numbers (Step 10)', () => {
+  it('falls away with distance: twice as far leaves 1/4 of the pull, 1/2 of the time-dilation strength and 1/8 of the tidal strength', () => {
+    const f = distanceFalloff(2)
+    expect(f.pull).toBe(0.25)
+    expect(f.timeDilation).toBe(0.5)
+    expect(f.tidal).toBe(0.125)
+  })
+
+  it('ten times as far leaves 1/100, 1/10 and 1/1000', () => {
+    const f = distanceFalloff(10)
+    expect(f.pull).toBeCloseTo(0.01, 12)
+    expect(f.timeDilation).toBeCloseTo(0.1, 12)
+    expect(f.tidal).toBeCloseTo(0.001, 12)
+  })
+
+  it('the tidal strength always falls faster than the pull, and the pull faster than the time-dilation strength, for any distance beyond the start', () => {
+    for (const r of [1.5, 2, 5, 10, 60]) {
+      const f = distanceFalloff(r)
+      expect(f.tidal).toBeLessThan(f.pull)
+      expect(f.pull).toBeLessThan(f.timeDilation)
+    }
+    const same = distanceFalloff(1)
+    expect([same.pull, same.timeDilation, same.tidal]).toEqual([1, 1, 1])
+  })
+
+  it('NASA\'s 60 Earth radii gives a pull 3,600 times weaker, and the Moon\'s real distance is about 60 Earth radii', () => {
+    expect(1 / distanceFalloff(CURVATURE_SOURCE_GUIDE_FACTS.moonDistanceInEarthRadii).pull).toBe(CURVATURE_SOURCE_GUIDE_FACTS.moonPullWeakerByFactor)
+    const radii = MOON_SEMIMAJOR_AXIS_KM / CURVATURE_SOURCE_GUIDE_FACTS.earthRadiusKm
+    expect(radii).toBeGreaterThan(59)
+    expect(radii).toBeLessThan(61)
+  })
+
+  it("the Moon's orbit alone gives a combined GM within 0.3 percent of NASA's Earth-plus-Moon figure", () => {
+    const w = weighEarthFromMoonOrbit()
+    expect(w.combinedGmFromOrbit).toBeGreaterThan(402000)
+    expect(w.combinedGmFromOrbit).toBeLessThan(402800)
+    expect(w.earthPlusMoonGm).toBeCloseTo(403503, 0)
+    expect(Math.abs(w.differencePercent)).toBeLessThan(0.3)
+    expect(w.combinedGmFromOrbit).toBeGreaterThan(w.earthGm)
+  })
+
+  it("Kepler's third law: the same period at twice the distance means eight times the combined GM", () => {
+    const base = (4 * Math.PI ** 2 * MOON_SEMIMAJOR_AXIS_KM ** 3) / (27.3217 * 86400) ** 2
+    const wide = (4 * Math.PI ** 2 * (2 * MOON_SEMIMAJOR_AXIS_KM) ** 3) / (27.3217 * 86400) ** 2
+    expect(wide / base).toBeCloseTo(8, 9)
+  })
+
+  it('a clock 33 cm higher gains about 3.6 parts in 10^17, which is NIST\'s 90 billionths of a second over 79 years to within 2 percent', () => {
+    const c = clockHeightCheck()
+    expect(c.fractionalRate).toBeGreaterThan(3.5e-17)
+    expect(c.fractionalRate).toBeLessThan(3.7e-17)
+    expect(Math.abs(c.gainedSeconds - c.nistGainedSeconds) / c.nistGainedSeconds).toBeLessThan(0.02)
+  })
+
+  it('the effect grows with height, and is zero at zero height', () => {
+    expect(clockHeightCheck(0.66).fractionalRate).toBeCloseTo(2 * clockHeightCheck(0.33).fractionalRate, 24)
+    expect(clockHeightCheck(0).fractionalRate).toBe(0)
+  })
+
+  it('the quoted facts are as the pages print them', () => {
+    const f = CURVATURE_SOURCE_GUIDE_FACTS
+    expect(f.moonRecessionCmPerYear).toBe(3.8)
+    expect(f.laser).toMatchObject({ apollo11Year: 1969, apollo14Year: 1971, yearsOfData: 57 })
+    expect(f.nist2010).toEqual({ heightCm: 33, billionthsOfASecondOver79Years: 90 })
+    expect(f.jila2022.measurementUncertainty).toBeLessThan(f.jila2022.shiftAcrossCloud)
+    expect(f.sunBlackHoleRadiusKm).toBe(3)
+  })
+})
+

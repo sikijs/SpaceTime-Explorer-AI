@@ -25,6 +25,7 @@ import { runTidalEffectExperiment, EARTH_GRAVITY, finalSeparationMeters } from '
 import { RocketCabinClocks, RUN_DURATION_FLOOR_SECONDS } from './GravitationalTimeDilationExperiment'
 import { INITIAL_HEIGHT_METERS, INITIAL_SEPARATION_METERS, LabelledCabin, Block, CaptionBox, ExternalLink, GuessArrow, GuessTag, LookFor, WhereFrom, listStyle, paragraph, smallNote } from './TidalEffectExperiment'
 import { SpacetimeCurvatureSourceTutor } from './SpacetimeCurvatureSourceTutor'
+import { SpacetimeCurvatureSourceFieldGuide } from './SpacetimeCurvatureSourceFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 
@@ -1283,6 +1284,7 @@ export function SpacetimeCurvatureSourceExperiment({ onComplete, onTutorComplete
                 </ul>
               </div>
             )}
+            {explained && <SpacetimeCurvatureSourceFieldGuide />}
           </>
         )}
       </div>

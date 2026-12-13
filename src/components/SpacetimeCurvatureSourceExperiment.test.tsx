@@ -5,6 +5,7 @@ import { PREDICTION_KEYS } from '../physics/spacetimeCurvatureSourceExperiment'
 import type { PredictionChoice, PredictionKey } from '../physics/spacetimeCurvatureSourceExperiment'
 import { Part1Caption, Part1Graphs, Part2Caption, Part2Graphs, SpacetimeCurvatureSourceExperiment } from './SpacetimeCurvatureSourceExperiment'
 import { SunMoonBarsCaption, SunMoonBarsDrawing, SolarLunarTidesFigure } from './SpacetimeCurvatureSourcePictures'
+import { SpacetimeCurvatureSourceFieldGuide } from './SpacetimeCurvatureSourceFieldGuide'
 import { SpacetimeCurvatureSourceExplanation, SpacetimeCurvatureSourceTutor } from './SpacetimeCurvatureSourceTutor'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
@@ -291,3 +292,83 @@ describe('Gravity 5 renders', () => {
     expect(html).not.toContain('tides02_cause')
   })
 })
+
+describe('Gravity 5 field guide (Step 10)', () => {
+  const html = () => renderToStaticMarkup(createElement(SpacetimeCurvatureSourceFieldGuide))
+
+  it('has its heading and all nine sections', () => {
+    const h = html()
+    expect(h).toContain('The what-curves-spacetime field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'How gravity weakens with distance',
+      'What makes gravity: mass, and what else',
+      'Weighing a body from its orbit',
+      'Measuring the Moon’s distance, and its drift',
+      'Clocks a foot and a millimetre apart',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the falloff diagram with its labels, its two axes, the module numbers and a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['Plain pull', 'Time dilation', 'Tidal strength', 'Twice as far', 'Ten times as far', 'a different axis']) expect(h).toContain(label)
+    expect(h).toContain('How to read this diagram.')
+    expect(h).toContain('A worked moment.')
+    expect(h).toContain('Look at:')
+    expect(h).toContain('What it means:')
+    expect(h).toContain('Why it matters:')
+    for (const n of ['0.25', '0.5', '0.125', '0.01', '0.1', '0.001']) expect(h).toContain(n)
+    expect(h).toContain('Where the real picture comes from.')
+  })
+
+  it('works the weigh-from-the-orbit example from NASA\'s numbers: 402,400 against 403,500, within 0.27 percent', () => {
+    const h = html()
+    for (const x of ['402,400', '403,500', '398,600', '0.27 percent', '27.3217', '384,400', '1.23 percent']) expect(h).toContain(x)
+    expect(h).not.toContain('1.2300000')
+  })
+
+  it('checks NIST\'s clock result: 3.6 parts in 10^17, 90 billionths of a second over 79 years', () => {
+    const h = html()
+    expect(h).toContain('3.6 × 10⁻¹⁷')
+    expect(h).toContain('90 billionths of a second')
+    expect(h).toContain('33 centimetres')
+    expect(h).toContain('7.6 parts in 10²¹')
+  })
+
+  it('states the sources\' numbers: 3,600, 3.8 cm, over 57 years, 1969 and 1971, a 3 km Schwarzschild radius', () => {
+    const h = html()
+    for (const x of ['3,600 times weaker', '3.8 centimetres', 'over 57 years', '1969', '1971', '3 km', 'caused by tidal dissipation in the Earth-Moon system']) expect(h).toContain(x)
+  })
+
+  it('does not say pressure matters for ordinary orbits, and does not claim the unconfirmed Moon-locking cause', () => {
+    const h = html()
+    expect(h).toContain('We do not suggest it matters for ordinary orbits.')
+    expect(h).toContain('undetectably small')
+    expect(h).not.toContain('slowed its spin')
+    expect(h).not.toContain('<img')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('names the gaps and the source differences', () => {
+    const h = html()
+    for (const x of ['378,000', 'about 4 cm', 'worked example', 'this chapter’s own simple rule', 'Einstein Online']) expect(h).toContain(x)
+  })
+
+  it('has six links that open in a new tab', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(6)
+    expect(h).toContain('einstein-online.info/en/spotlight/mass_and_more')
+    expect(h).toContain('science.nasa.gov/universe/black-holes')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(SpacetimeCurvatureSourceExperiment, {}))
+    expect(page).not.toContain('The what-curves-spacetime field guide')
+  })
+})
+
