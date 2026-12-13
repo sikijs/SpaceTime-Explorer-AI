@@ -16,6 +16,7 @@ import {
 } from '../physics/orbitExperiment'
 import type { OrbitExperimentResult, OrbitOutcome, YesNo } from '../physics/orbitExperiment'
 import { OrbitTutor } from './OrbitTutor'
+import { OrbitFieldGuide } from './OrbitFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import {
@@ -1449,6 +1450,7 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
                     </ul>
                   </div>
                 )}
+                {allThree && explained && <OrbitFieldGuide />}
               </>
             ) : (
               <p style={smallNote}>The tutor starts once you have made your guesses and pressed Run in Part 1.</p>

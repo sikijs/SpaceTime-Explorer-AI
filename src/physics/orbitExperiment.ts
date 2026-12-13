@@ -434,3 +434,130 @@ export function realOrbitNumbers(): RealOrbitNumbers {
     oumuamuaOutboundKmPerSecond: 38.3,
   }
 }
+
+// Field guide (added 13 December 2026, Step 10; draft wording: docs/audit/gravity-and-curved-spacetime/06-fieldguide-draft-wording.md).
+// Every source figure below is typed as the NASA page prints it (read, then re-checked against the live page, 13 December 2026); everything else is calculated.
+
+// Kepler's third law in years and astronomical units (NASA, "Orbits and Kepler's Laws": the period squared goes with the semi-major axis cubed). For a body going
+// round the Sun, period^2 = size^3 with the period in years and the size (half the long width of the oval) in AU.
+export function keplerPeriodYears(semiMajorAxisAu: number): number {
+  return semiMajorAxisAu ** 1.5
+}
+
+// Halley's comet, NASA Comet Fact Sheet (updated 4 January 2016): period 76.1 yrs, perihelion 0.587 AU, semi-major axis 17.94 AU, eccentricity 0.967,
+// last perihelion 1986-02-09. The sheet prints no aphelion, so the far point is calculated here: the long width is 2a, the near point is q, so the far point is 2a - q.
+export interface HalleyCheck {
+  semiMajorAxisAu: number
+  nasaPeriodYears: number
+  periodFromRuleYears: number
+  differencePercent: number
+  nearPointAu: number
+  farPointAu: number
+  farOverNear: number
+  neptuneAu: number
+}
+
+export function halleyCheck(): HalleyCheck {
+  const a = 17.94
+  const q = 0.587
+  const nasaPeriodYears = 76.1
+  const periodFromRuleYears = keplerPeriodYears(a)
+  const far = 2 * a - q
+  // NASA Planetary Fact Sheet (updated 13 November 2026): Neptune 4515.0 million km from the Sun; the Earth 149.6.
+  const neptuneAu = 4515.0 / 149.6
+  return {
+    semiMajorAxisAu: a,
+    nasaPeriodYears,
+    periodFromRuleYears,
+    differencePercent: ((periodFromRuleYears - nasaPeriodYears) / nasaPeriodYears) * 100,
+    nearPointAu: q,
+    farPointAu: far,
+    farOverNear: far / q,
+    neptuneAu,
+  }
+}
+
+// The shape of an ellipse from its eccentricity e, in units of the semi-major axis a = 1: the Sun sits at a focus, a distance e from the centre; the near point is
+// 1 - e and the far point 1 + e from the Sun; the half-width across is sqrt(1 - e^2). (Geometry; NASA, "Chapter 3: Gravity & Mechanics" defines eccentricity.)
+export interface EllipseShape {
+  eccentricity: number
+  focusOffset: number
+  nearPoint: number
+  farPoint: number
+  semiMinor: number
+  farOverNear: number
+}
+
+export function ellipseShape(eccentricity: number): EllipseShape {
+  return {
+    eccentricity,
+    focusOffset: eccentricity,
+    nearPoint: 1 - eccentricity,
+    farPoint: 1 + eccentricity,
+    semiMinor: Math.sqrt(1 - eccentricity * eccentricity),
+    farOverNear: (1 + eccentricity) / (1 - eccentricity),
+  }
+}
+
+// The three ovals drawn in the guide: Mercury (NASA Planetary Fact Sheet: 0.206), an imagined middle case (0.5, not a real body) and Halley's comet (0.967).
+export const DIAGRAM_ECCENTRICITIES = { mercury: 0.206, imagined: 0.5, halley: 0.967 } as const
+
+// Kepler's second law checked on the Moon (NASA Moon Fact Sheet, updated 11 January 2024): perigee 0.3633 and apogee 0.4055 million km; maximum speed 1.082 and minimum
+// 0.970 km/s. Equal areas in equal times means speed x distance is the same at the near and far points, so the speeds' ratio should equal the distances' ratio.
+// NASA's maximum and minimum speeds were themselves calculated from the mean perigee and apogee (the sheet's footnote), so this shows the table is consistent.
+export interface AreaRuleCheck {
+  perigeeMillionKm: number
+  apogeeMillionKm: number
+  maxSpeedKmPerS: number
+  minSpeedKmPerS: number
+  distanceRatio: number
+  speedRatio: number
+  differencePercent: number
+}
+
+export function moonAreaRuleCheck(): AreaRuleCheck {
+  const perigee = 0.3633
+  const apogee = 0.4055
+  const max = 1.082
+  const min = 0.97
+  const distanceRatio = apogee / perigee
+  const speedRatio = max / min
+  return {
+    perigeeMillionKm: perigee,
+    apogeeMillionKm: apogee,
+    maxSpeedKmPerS: max,
+    minSpeedKmPerS: min,
+    distanceRatio,
+    speedRatio,
+    differencePercent: ((speedRatio - distanceRatio) / distanceRatio) * 100,
+  }
+}
+
+// Earth's escape velocity (NASA Earth Fact Sheet, updated 15 November 2024: 11.186 km/s) beside the low-orbit speed ESA gives (about 7.8 km/s; see RealOrbitNumbers).
+// The two are for slightly different heights, so their ratio need not equal this page's square root of 2 exactly.
+export function earthEscapeCheck() {
+  const escape = 11.186
+  const lowOrbit = 7.8
+  return { escapeKmPerS: escape, lowOrbitKmPerS: lowOrbit, ratio: escape / lowOrbit, pageRatio: Math.SQRT2 }
+}
+
+// The gravity-assist cartoon on NASA's "A Gravity Assist Primer": a ball thrown at 30 mph at a train moving 50 mph. In the train's frame the ball arrives at 50 + 30 = 80
+// mph and rebounds at about the same 80; added to the train's 50 that is about 130 mph on the ground (the page: "approaches a total of 130 MPH").
+export function gravityAssistCartoon() {
+  const train = 50
+  const ball = 30
+  const closing = train + ball
+  return { trainMph: train, ballMph: ball, closingMph: closing, reboundMph: closing + train }
+}
+
+// Other facts the field guide quotes, as the pages print them.
+export const ORBIT_GUIDE_FACTS = {
+  eccentricity: { earth: 0.0167, earthRounded: 0.017, mars: 0.094, moon: 0.0549, mercury: 0.206, halley: 0.967 },
+  mercury: { perihelionMillionKm: 46.0, aphelionMillionKm: 69.8 },
+  earthSpeedKmPerS: { max: 30.29, min: 29.29 },
+  yearsInDays: { mercury: 88, earth: 365, saturn: 10759 },
+  kepler: { born: 1571, firstTwoLaws: 1609, thirdLaw: 1619, died: 1630 },
+  halley: { lastPerihelion: '9 February 1986' },
+  voyager1: { launch: '5 September 1977', jupiterFlyby: '5 March 1979', saturnFlyby: '12 November 1980', heliosphereExit: '25 August 2012', speedKmPerS: 17.0, speedDate: '21 August 2024' },
+  voyager2JupiterLimitAu: 5,
+}

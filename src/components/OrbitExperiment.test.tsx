@@ -6,6 +6,7 @@ import type { OrbitOutcome, YesNo } from '../physics/orbitExperiment'
 import { OrbitDrawing, OrbitExperiment, OutcomeGraph, Part1Caption, Part2Caption, PushStrengthExplanation } from './OrbitExperiment'
 import { OrbitExplanation, OrbitTutor } from './OrbitTutor'
 import { OumuamuaOrbitFigure } from './OrbitRealPictures'
+import { OrbitFieldGuide } from './OrbitFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // graph is complete. They do not check how the page looks.
@@ -285,5 +286,68 @@ describe('Gravity 6 renders', () => {
     expect(html).toContain('until all three have a ✓.')
     expect(html).toContain('Pushes watched: 0 of 3.')
     expect(html).not.toContain('All three pushes watched (3 of 3).')
+  })
+})
+
+describe('Gravity 6 field guide (Step 10)', () => {
+  const html = () => renderToStaticMarkup(createElement(OrbitFieldGuide)).replace(/<!-- -->/g, '')
+
+  it('has its heading and all nine sections', () => {
+    const h = html()
+    expect(h).toContain('The orbits field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'What real orbits look like: ovals',
+      'Faster when near, slower when far',
+      'How long a year is: size decides the time',
+      'Escaping for real',
+      'Borrowing a planet’s motion (gravity assist)',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the three ovals with labels, marks the imagined one, and has a caption with the three-part look-for items', () => {
+    const h = html()
+    for (const label of ['Mercury', 'Halley’s comet', 'An imagined oval', 'imagined, not a real body', 'Sun (at a focus)', 'empty focus', 'near point', 'far point']) expect(h).toContain(label)
+    for (const x of ['How to read this diagram.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('eccentricity 0.967')
+    expect(h).toContain('3.00 × near point')
+    expect(h).not.toContain('NaN')
+  })
+
+  it("works the Halley check (75.99 against 76.1, a far point of 35.3 AU) and the Moon's area-rule check", () => {
+    const h = html()
+    for (const x of ['75.99 years', '76.1 years', '35.3 AU', '5,774', '1.116', '1.115']) expect(h).toContain(x)
+    expect(h).toContain('calculated here')
+  })
+
+  it("states the sources' numbers: 1609 and 1619, 11.186 km/s, 17.0 km/second, 130 MPH, 1986", () => {
+    const h = html()
+    for (const x of ['1609', '1619', '11.186', '17.0 km/second', '130 MPH', '9 February 1986', '25 August 2012', '10,759']) expect(h).toContain(x)
+  })
+
+  it('does not claim Voyager left the Sun’s gravity, give a Newton year, or show a copied image', () => {
+    const h = html()
+    expect(h).toContain('it does not say that Voyager has left the Sun’s gravity')
+    expect(h).not.toContain('1687')
+    expect(h).not.toContain('Sputnik is')
+    expect(h).not.toContain('<img')
+  })
+
+  it('has six links that open in a new tab, none of them repeated from the five after the tutor', () => {
+    const h = html()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(6)
+    expect(h).toContain('science.nasa.gov/learn/basics-of-space-flight/primer/')
+    expect(h).not.toContain('chapter3-4')
+    expect(h).not.toContain('Types_of_orbits')
+  })
+
+  it('does not appear in the page before the tutor has explained', () => {
+    const page = renderToStaticMarkup(createElement(OrbitExperiment, {}))
+    expect(page).not.toContain('The orbits field guide')
   })
 })

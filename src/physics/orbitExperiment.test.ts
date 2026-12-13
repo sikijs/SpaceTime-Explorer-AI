@@ -355,3 +355,67 @@ describe('audit update: outcome graph numbers (Gravity 6)', () => {
     })
   })
 })
+
+import { DIAGRAM_ECCENTRICITIES, ORBIT_GUIDE_FACTS, earthEscapeCheck, ellipseShape, gravityAssistCartoon, halleyCheck, keplerPeriodYears, moonAreaRuleCheck } from './orbitExperiment'
+
+describe('Gravity 6 field guide numbers (Step 10)', () => {
+  it("Kepler's third law: 1 AU takes 1 year, 4 AU takes 8 years", () => {
+    expect(keplerPeriodYears(1)).toBeCloseTo(1, 10)
+    expect(keplerPeriodYears(4)).toBeCloseTo(8, 10)
+  })
+
+  it("Halley's comet: the rule gives 75.99 years against NASA's 76.1, within 0.2 percent; the far point is about 35.3 AU, about 60 times the near point, beyond Neptune", () => {
+    const h = halleyCheck()
+    expect(h.periodFromRuleYears).toBeCloseTo(75.99, 2)
+    expect(Math.abs(h.differencePercent)).toBeLessThan(0.2)
+    expect(h.farPointAu).toBeCloseTo(35.293, 3)
+    expect(h.farOverNear).toBeGreaterThan(59)
+    expect(h.farOverNear).toBeLessThan(61)
+    expect(h.neptuneAu).toBeCloseTo(30.18, 2)
+    expect(h.farPointAu).toBeGreaterThan(h.neptuneAu)
+  })
+
+  it('ellipse shape: a circle has e = 0, near = far = 1 and half-width 1; the near and far points add to the long width', () => {
+    const c = ellipseShape(0)
+    expect(c.nearPoint).toBe(1)
+    expect(c.farPoint).toBe(1)
+    expect(c.semiMinor).toBe(1)
+    for (const e of Object.values(DIAGRAM_ECCENTRICITIES)) {
+      const s = ellipseShape(e)
+      expect(s.nearPoint + s.farPoint).toBeCloseTo(2, 12)
+      expect(s.semiMinor).toBeLessThan(1)
+    }
+    expect(ellipseShape(0.5).farOverNear).toBeCloseTo(3, 12)
+  })
+
+  it("ellipse shape reproduces NASA's Mercury near and far distances from its eccentricity and 57.9 million km (46.0 and 69.8) within 0.2 percent", () => {
+    const s = ellipseShape(DIAGRAM_ECCENTRICITIES.mercury)
+    expect(Math.abs((57.9 * s.nearPoint) / ORBIT_GUIDE_FACTS.mercury.perihelionMillionKm - 1)).toBeLessThan(0.002)
+    expect(Math.abs((57.9 * s.farPoint) / ORBIT_GUIDE_FACTS.mercury.aphelionMillionKm - 1)).toBeLessThan(0.002)
+  })
+
+  it("the Moon's area-rule check: distances' ratio 1.116 and speeds' ratio 1.115, within 0.2 percent", () => {
+    const m = moonAreaRuleCheck()
+    expect(m.distanceRatio).toBeCloseTo(1.116, 3)
+    expect(m.speedRatio).toBeCloseTo(1.1155, 3)
+    expect(Math.abs(m.differencePercent)).toBeLessThan(0.2)
+  })
+
+  it("Earth's escape velocity is about 1.43 times the low-orbit speed, near this page's square root of 2", () => {
+    const e = earthEscapeCheck()
+    expect(e.ratio).toBeCloseTo(1.434, 3)
+    expect(Math.abs(e.ratio - e.pageRatio)).toBeLessThan(0.03)
+  })
+
+  it("NASA's train cartoon: 50 + 30 = 80 on the way in and 80 + 50 = 130 on the rebound", () => {
+    const g = gravityAssistCartoon()
+    expect(g.closingMph).toBe(80)
+    expect(g.reboundMph).toBe(130)
+  })
+
+  it('facts: Earth is nearly a circle (0.0167), Halley is far from one (0.967); the fastest Earth speed exceeds the slowest', () => {
+    expect(ORBIT_GUIDE_FACTS.eccentricity.earth).toBeLessThan(0.02)
+    expect(ORBIT_GUIDE_FACTS.eccentricity.halley).toBeGreaterThan(0.9)
+    expect(ORBIT_GUIDE_FACTS.earthSpeedKmPerS.max).toBeGreaterThan(ORBIT_GUIDE_FACTS.earthSpeedKmPerS.min)
+  })
+})
