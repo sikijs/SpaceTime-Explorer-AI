@@ -300,3 +300,39 @@ Built at the owner's request ("audit exp 3 the same way"), to `docs/audit/gravit
 
 **Open.** The two NASA pages were read through a helper's short quotes. NASA's reuse terms were not read. Not checked: narrow widths, dark mode, a real learner.
 
+---
+
+## Audit Update: field guide (2026-12-13)
+
+Built as the **pilot of Step 10 of the clean-up plan** (field guides for the 43 chapters that lack one; one experiment at a time), at the owner's "use all defaults and build the guide". Draft and source table: `docs/audit/gravity-and-curved-spacetime/03-fieldguide-draft-wording.md`. Committed `470a2ec` (code). The wording was built on the owner's defaults and is **not yet approved line by line** (§28.1). The introduction, Parts 1 to 3, the Words and formulas box, the tutor's eight points and every earlier number do not change.
+
+**What changed.** A "tidal effects field guide" (`TidalEffectFieldGuide.tsx`) appears after the tutor's explanation, below "More to read, now that you have the explanation". It is not shown earlier, so it gives nothing away before the guesses (§12). Nine sections:
+1. Myth, fact or still a mystery? (five claims with verdicts; Saturn's rings are "still a mystery").
+2. Tides you already know (spring and neap tides, the highest tides in the world), with **our own labelled diagram** (the Moon's pull at the near side, centre and far side in row A at true scale, and what is left after taking away the centre's pull in row B, drawn 20 times larger), a "How to read this diagram" caption, a worked moment, three look-at / what-it-means / why-it-matters items and a "Where the real picture comes from" line.
+3. How big is the difference? A worked example from NASA's fact-sheet constants, the cube rule and 390 cubed.
+4. Measuring the difference from space: ESA's GOCE gradiometer and NASA's GRACE.
+5. When tides tear things apart: the Roche limit, three star-tearing events (ASASSN-19bt, AT2019qiz, AT2024tvd) and Io.
+6. A timeline. 7. How sure are we? 8. Where the sources differ. 9. What this guide does not tell you.
+Then "Going further" (five links) and a source note.
+
+**Physics module (new, tested).** In `tidalEffectExperiment.ts`: `moonPullAcrossEarth()` (the Moon's pull GM ÷ r² at the near side, the centre and the far side, the two differences, as percents and as one part in so many of standard gravity), `tidalForceReductionFromDistance()` (390 cubed = 59,319,000) and `TIDAL_GUIDE_FACTS` (the numbers the guide quotes, as the sources print them). Constants as NASA prints them: the Moon's GM 0.00490 × 10⁶ km³/s² (three digits only), mean distance 0.3844 × 10⁶ km, the Earth's mean radius 6371.000 km, standard gravity 9.80665 m/s². Results: 34.29, 33.16 and 32.09 millionths of a metre per second squared; differences 1.13 and 1.07 millionths, about 3 percent, about one part in nine million of standard gravity. 9 new tests in `tidalEffectExperiment.test.ts` (hand-worked values; near larger than far; the cube law, doubling the distance cuts the difference about eightfold; a closer Moon gives a larger difference; 390 cubed; the sources agree with each other: 115 Mpc is about 375 million light-years and 0.808 kpc is about 2,600 light-years). 9 new render tests in `TidalEffectExperiment.test.tsx`. The full suite passes (232 files, 6,654 tests) and `npm run build` passes.
+
+| Idea | Source (all read on 12 and 13 December 2026 through a summarising fetch tool, quotes then re-checked as printed) | Status |
+|---|---|---|
+| Two bulges; the pull strongest on the near side and weakest on the far side; spring and neap tides | NASA Science, "Tides"; NOAA tutorial pages and "What are spring and neap tides?" | Linked and used. **The two agencies explain the far-side bulge differently** (NASA: weakest pull; NOAA: inertia exceeds the pull). The guide uses NASA's and says so in section 8 |
+| Tidal force falls as the cube of the distance; the Sun 390 times farther | NOAA, "What Causes Tides?"; NASA "Tides" | Used in section 3 |
+| The Moon's GM, distance, the Earth's radius, standard gravity | NASA Moon and Earth Fact Sheets | Used in the module; the GM is printed to three digits |
+| The GOCE gradiometer, 50 cm arm, about 260 km, 17 March 2009 to 11 November 2013, geoid 1 to 2 cm at 100 km resolution | ESA, "GOCE's Payload" and "Facts and figures" | Linked ("GOCE's Payload") and used. **ESA's own pages differ on the altitude (250 km on one, 260 km on two)** |
+| GRACE: twin satellites about 220 km apart, separation to within one micron | NASA JPL, "Gravity 101" | Linked and used. NASA's "blood cell" comparison is **not used** (a micron is smaller than a red blood cell) |
+| Three star-tearing events | NASA SVS (TESS, ASASSN-19bt); ESO eso2018 (AT2019qiz); NASA Hubble and Chandra, May 2025 (AT2024tvd) | The Hubble page linked; the others used and named. **The papers behind ESO's and Hubble's releases were not read in full** (only the Yao 2025 abstract and the Holoien 2019 abstract) |
+| The Roche limit; Saturn's rings; Io's tidal flexing | NASA, 26 September 2023 (rings); NASA, 12 December 2024 (Juno, Io) | Used; the rings' origin is marked debated |
+
+**Removed after a check (do not put back).** ESO's artist's impression as "CC BY 4.0" (the page does not print it). The "ApJL 985, L48" reference for the 2025 paper (it came from a search result; the arXiv page says only "ApJL accepted"). NASA's "blood cell" comparison for one micron. GOCE's "21 October 2013, out of fuel" date (seen only in a summary).
+
+**Corrected during the build.** The first draft gave the pulls as "3.43, 3.32 and 3.21 millionths"; they are 34.29, 33.16 and 32.09 millionths (the differences and the 3 percent were right). The diagram's title was hidden behind the Earth, a label was clipped and one label sat apart from its arrow; all fixed and re-checked in Chrome.
+
+**Checked in a browser (2026-12-13).** The guide is absent before the tutor has explained; after the tutor's three questions it shows nine sections, one diagram, five links, no images; the diagram labels and numbers; no application console error (only a Chrome-extension message-channel message from the page reload).
+
+**Decisions made on their defaults (owner, 2026-12-13, "use all defaults").** NASA's far-side wording; our own diagram and no copied image; the worked example with a module function; three star-tearing events; nine sections; the blood-cell comparison dropped; the star-tearing pages re-checked.
+
+**Open.** No source states reuse terms (NASA, NOAA, ESA, ESO, Chandra usage pages were not read), so no image is shown. The sideways squeeze still has no plain official page (§29 rule 3(c), unchanged). Not checked: narrow widths, dark mode, a real learner. The wording is the owner's to approve line by line.
