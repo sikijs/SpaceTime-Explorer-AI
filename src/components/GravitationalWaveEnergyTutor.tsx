@@ -7,6 +7,7 @@ import {
   radiatedEnergyFacts,
 } from '../physics/gravitationalWaveEnergyExperiment'
 import { ExternalLink } from './TidalEffectExperiment'
+import { GravitationalWaveEnergyFieldGuide } from './GravitationalWaveEnergyFieldGuide'
 import type { EnergyChoice } from '../physics/gravitationalWaveEnergyExperiment'
 
 // Gravitational Waves, Experiment 3's tutor (Part 4), audited to the newer rules
@@ -151,6 +152,7 @@ export function GravitationalWaveEnergyTutor({ energyPrediction, onExplained }: 
           <GravitationalWaveEnergyMassToEnergy />
           <GravitationalWaveEnergyPeakRate />
           <GravitationalWaveEnergyLinks />
+          <GravitationalWaveEnergyFieldGuide />
         </div>
       )}
     </div>

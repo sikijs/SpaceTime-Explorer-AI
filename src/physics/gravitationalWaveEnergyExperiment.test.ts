@@ -4,7 +4,11 @@ import { PART1_MASS } from './gravitationalWaveChirpExperiment'
 import {
   ENERGY_GRAPH_HEADROOM,
   ENERGY_PART1_MASS,
+  PULSAR_PAIR_FACTS,
   REAL_GW150914_ENERGY,
+  energyBars,
+  gw150914Bookkeeping,
+  pulsarShrinkNumbers,
   energyGuessEndFraction,
   energyGuessMatches,
   energyOutcome,
@@ -223,5 +227,56 @@ describe('radiatedEnergyFacts (the added-detail numbers)', () => {
     expect(f.hulseTaylorYear).toBe(1974)
     expect(f.detectionYear).toBe(2015)
     expect(f.yearsBetween).toBe(41)
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('turns NASA’s 3.1 mm per orbit and 7.75 hours into about 1,131 orbits and 3.5 metres a year', () => {
+    const p = pulsarShrinkNumbers()
+    expect(p.periodSeconds).toBe(27_900)
+    expect(p.orbitsPerYear).toBeCloseTo(1131.0, 0)
+    expect(p.metresShrunkPerYear).toBeCloseTo(3.5, 1)
+  })
+
+  it('gives the shrinking as about 6 parts in a trillion of the orbit, and 75 microseconds as about 3 parts in a billion of a period', () => {
+    const p = pulsarShrinkNumbers()
+    expect(p.fractionOfOrbitPerOrbit).toBeCloseTo(6.2e-12, 13)
+    expect(p.periodFractionPerYear).toBeCloseTo(2.69e-9, 11)
+  })
+
+  it('adds the pulsar pair’s two masses to 2.83 Suns', () => {
+    expect(pulsarShrinkNumbers().totalSolarMasses).toBeCloseTo(2.828, 3)
+  })
+
+  it('puts the 2016 ratio 0.17 percent from 1, against an uncertainty of 0.16 percent', () => {
+    const p = pulsarShrinkNumbers()
+    expect(p.ratioOffsetPercent).toBeCloseTo(0.17, 2)
+    expect(p.ratioUncertaintyPercent).toBeCloseTo(0.16, 2)
+  })
+
+  it('balances GW150914: 36 + 29 = 65, 65 − 62 = 3, the same 3 as the paper’s radiated energy, about 4.6 percent', () => {
+    const g = gw150914Bookkeeping()
+    expect(g.beforeSolarMasses).toBe(65)
+    expect(g.afterSolarMasses).toBe(62)
+    expect(g.missingSolarMasses).toBe(3)
+    expect(g.missingSolarMasses).toBe(g.radiatedSolarMasses)
+    expect(g.sharePercent).toBeCloseTo(4.6, 1)
+    expect(g.onePartIn).toBeCloseTo(21.7, 1)
+  })
+
+  it('lays out two bars on a 0 to 70 Sun axis whose last pieces both end at 65 Suns', () => {
+    const { before, after } = energyBars()
+    expect(before[0].start).toBe(0)
+    expect(before[0].end).toBeCloseTo(before[1].start, 10)
+    expect(before[1].end).toBeCloseTo(65 / 70, 10)
+    expect(after[0].end).toBeCloseTo(after[1].start, 10)
+    expect(after[1].end).toBeCloseTo(65 / 70, 10)
+    expect(after[1].end).toBeLessThanOrEqual(1)
+  })
+
+  it('keeps the published facts as the pages print them', () => {
+    const f = PULSAR_PAIR_FACTS
+    expect([f.discoveredYear, f.periodHours, f.shrinkMillimetresPerOrbit, f.periodShrinkMicrosecondsPerYear, f.millionYearsToMerge, f.nobelYear]).toEqual([1974, 7.75, 3.1, 75, 300, 1993])
+    expect([f.decayRatio, f.decayRatioUncertainty, f.measurements2016]).toEqual([0.9983, 0.0016, 9257])
   })
 })

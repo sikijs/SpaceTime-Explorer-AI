@@ -11,6 +11,7 @@ import {
   EnergyGraph,
   GravitationalWaveEnergyExperiment,
 } from './GravitationalWaveEnergyExperiment'
+import { GravitationalWaveEnergyFieldGuide } from './GravitationalWaveEnergyFieldGuide'
 import {
   GravitationalWaveEnergyBinaryPulsar,
   GravitationalWaveEnergyLinks,
@@ -149,5 +150,57 @@ describe('Gravitational Waves 3: no lock note before the first Run', () => {
   it('says nothing about a locked prediction on the first screen', () => {
     const page = renderToStaticMarkup(createElement(GravitationalWaveEnergyExperiment, {}))
     expect(page).not.toContain('Your prediction is locked')
+  })
+})
+
+describe('Gravitational Waves 3 field guide (Step 10)', () => {
+  const guide = () => renderToStaticMarkup(createElement(GravitationalWaveEnergyFieldGuide))
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The energy field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'The pair of stars that is slowly shrinking',
+      'The energy bookkeeping of GW150914, with a picture',
+      'Two pairs, one process',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the two-bar picture with labelled pieces, a caption with the three-part look-for items, and no NaN', () => {
+    const h = guide()
+    for (const label of ['Before the merger', 'After the merger', 'final black hole', 'left as gravitational waves']) expect(h).toContain(label)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('65 − 62 = 3')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the numbers: 1,131 orbits, 3.5 metres a year, 4.6 percent, 0.17 against 0.16 percent', () => {
+    const h = guide()
+    for (const x of ['1,131 orbits', '3.5 metres', '4.6 percent', '0.17 percent below 1', '0.16 percent', '0.9983 ± 0.0016', '75 microseconds', '300 million years']) expect(h).toContain(x)
+  })
+
+  it('shows the source differences and the Nobel page gap, and no copied image', () => {
+    const h = guide()
+    for (const x of ['500,000 km', 'about a million miles apart', 'every eight hours', 'could not be read']) expect(h).toContain(x)
+    expect(h).not.toContain('<img')
+  })
+
+  it('has three links that open in a new tab, none repeated from the page’s own lists', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(3)
+    expect(h).toContain('1606.02744')
+    expect(h).not.toContain('ligo.org')
+    expect(h).not.toContain('1602.03837')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(renderToStaticMarkup(createElement(GravitationalWaveEnergyTutor, { energyPrediction: 'decreases' }))).not.toContain('The energy field guide')
+    expect(renderToStaticMarkup(createElement(GravitationalWaveEnergyExperiment))).not.toContain('The energy field guide')
   })
 })

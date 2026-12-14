@@ -164,3 +164,108 @@ export function radiatedEnergyFacts(): RadiatedEnergyFacts {
     yearsBetween: detectionYear - hulseTaylorYear,
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 14 December 2026; docs/audit/gravitational-waves/03-fieldguide-draft-wording.md, owner's "all defaults").
+// Published numbers are as the pages print them (read 14 December 2026): NASA Goddard, Cosmic Times 1993 (online edition and educator
+// guide) and Weisberg and Huang 2016 (arXiv 1606.02744, abstract). Everything computed from them is this page's own arithmetic and
+// no energy-flux equation is used (the specification's "Not introduced" list).
+// ---------------------------------------------------------------------------------------------
+export const PULSAR_PAIR_FACTS = {
+  name: 'PSR B1913+16',
+  discoveredYear: 1974,
+  periodHours: 7.75, // NASA educator guide; the online edition rounds to "every eight hours"
+  semiMajorAxisKm: 500_000, // NASA educator guide; the online edition says "about a million miles apart"
+  shrinkMillimetresPerOrbit: 3.1, // NASA educator guide ("3.1 mm each orbit"); the online edition says "about three millimeters"
+  periodShrinkMicrosecondsPerYear: 75, // NASA online edition
+  agreementIn1993Percent: 0.3, // "within 0.3 percent", after 18 years
+  yearsOfTimingIn1993: 18,
+  millionYearsToMerge: 300, // NASA, 1993: an old figure
+  nobelYear: 1993,
+  // Weisberg and Huang 2016, abstract
+  pulsarSolarMasses: 1.438,
+  companionSolarMasses: 1.39,
+  measurements2016: 9257,
+  yearsOfTiming2016: 35,
+  decayRatio: 0.9983,
+  decayRatioUncertainty: 0.0016,
+} as const
+
+export interface PulsarShrinkNumbers {
+  periodSeconds: number
+  orbitsPerYear: number
+  metresShrunkPerYear: number
+  // 3.1 mm as a fraction of the orbit's 500,000 km.
+  fractionOfOrbitPerOrbit: number
+  // 75 microseconds as a fraction of one orbit's period.
+  periodFractionPerYear: number
+  totalSolarMasses: number
+  // How far the 2016 ratio is from 1, and its stated uncertainty, both in percent.
+  ratioOffsetPercent: number
+  ratioUncertaintyPercent: number
+}
+
+export function pulsarShrinkNumbers(): PulsarShrinkNumbers {
+  const f = PULSAR_PAIR_FACTS
+  const periodSeconds = f.periodHours * 3600
+  const orbitsPerYear = (365.25 * 24) / f.periodHours
+  return {
+    periodSeconds,
+    orbitsPerYear,
+    metresShrunkPerYear: (f.shrinkMillimetresPerOrbit / 1000) * orbitsPerYear,
+    fractionOfOrbitPerOrbit: f.shrinkMillimetresPerOrbit / 1000 / (f.semiMajorAxisKm * 1000),
+    periodFractionPerYear: (f.periodShrinkMicrosecondsPerYear * 1e-6) / periodSeconds,
+    totalSolarMasses: f.pulsarSolarMasses + f.companionSolarMasses,
+    ratioOffsetPercent: Math.abs(1 - f.decayRatio) * 100,
+    ratioUncertaintyPercent: f.decayRatioUncertainty * 100,
+  }
+}
+
+export interface Gw150914Bookkeeping {
+  beforeSolarMasses: number
+  afterSolarMasses: number
+  missingSolarMasses: number
+  radiatedSolarMasses: number
+  // The share of the "before" total that left as waves, in percent, and the same as "one part in N".
+  sharePercent: number
+  onePartIn: number
+}
+
+export function gw150914Bookkeeping(): Gw150914Bookkeeping {
+  const r = REAL_GW150914_ENERGY
+  const beforeSolarMasses = r.initialSolarMasses[0] + r.initialSolarMasses[1]
+  const missingSolarMasses = beforeSolarMasses - r.finalSolarMasses
+  return {
+    beforeSolarMasses,
+    afterSolarMasses: r.finalSolarMasses,
+    missingSolarMasses,
+    radiatedSolarMasses: r.radiatedSolarMasses,
+    sharePercent: (r.radiatedSolarMasses / beforeSolarMasses) * 100,
+    onePartIn: beforeSolarMasses / r.radiatedSolarMasses,
+  }
+}
+
+// The two bars of the guide's picture, as fractions of its axis (0 to ENERGY_BAR_AXIS_MAX Suns), left edge to right edge.
+export const ENERGY_BAR_AXIS_MAX = 70
+
+export interface EnergyBarSegment {
+  label: string
+  solarMasses: number
+  start: number
+  end: number
+}
+
+export function energyBars(): { before: EnergyBarSegment[]; after: EnergyBarSegment[] } {
+  const g = gw150914Bookkeeping()
+  const [m1, m2] = REAL_GW150914_ENERGY.initialSolarMasses
+  const seg = (label: string, solarMasses: number, from: number): EnergyBarSegment => ({
+    label,
+    solarMasses,
+    start: from / ENERGY_BAR_AXIS_MAX,
+    end: (from + solarMasses) / ENERGY_BAR_AXIS_MAX,
+  })
+  return {
+    before: [seg('first black hole', m1, 0), seg('second black hole', m2, m1)],
+    after: [seg('final black hole', g.afterSolarMasses, 0), seg('left as gravitational waves', g.radiatedSolarMasses, g.afterSolarMasses)],
+  }
+}
