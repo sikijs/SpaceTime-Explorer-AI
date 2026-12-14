@@ -11,6 +11,7 @@ import {
   GravitationalWaveRealEventsSinceThen,
   GravitationalWaveRealEventsTutor,
 } from './GravitationalWaveRealEventsTutor'
+import { GravitationalWaveRealEventsFieldGuide } from './GravitationalWaveRealEventsFieldGuide'
 import { DurationCaption, DurationDrawing, NeutronStarFigure } from './GravitationalWaveRealEventsPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when both events
@@ -239,5 +240,62 @@ describe('Gravitational Waves 4: the added introduction, pictures and tutor poin
     expect(l.match(/<a /g)?.length).toBe(3)
     expect(l.match(/target="_blank"/g)?.length).toBe(3)
     expect(l).toContain('does not say')
+  })
+})
+
+describe('Gravitational Waves 4 field guide (Step 10)', () => {
+  const guide = () => renderToStaticMarkup(createElement(GravitationalWaveRealEventsFieldGuide))
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The multi-messenger field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'How the hunt for the light unfolded, with a picture',
+      'What a gap of 1.7 seconds says about gravity',
+      'How big was the search?',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws the ruler with five labelled marks, a caption with the three-part look-for items, and no NaN', () => {
+    const h = guide()
+    for (const label of ['Gamma rays', 'Visible light', 'Ultraviolet', 'X-rays', 'Radio waves', 'Fermi GBM', 'Swope telescope', 'Swift', 'Chandra', 'the VLA', 'a logarithmic ruler']) expect(h).toContain(label)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('39,240 seconds')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the speed-of-gravity numbers beside the published limit', () => {
+    const h = guide()
+    for (const x of ['4.1 × 10¹⁵ seconds', '4 × 10⁻¹⁶', '3 × 10⁻¹⁵', '7 × 10⁻¹⁶', '+1.74 ± 0.05']) expect(h).toContain(x)
+    expect(h).toContain('we do not reproduce that part')
+  })
+
+  it('states the differing sources: 31 and 35 square degrees, “About two seconds”, “Within 12 hours”, nine days after the source was discovered', () => {
+    const h = guide()
+    for (const x of ['31 square degrees', 'about 35', 'About two seconds', 'Within 12 hours', 'nine days after the source was discovered', '26 August 2017']) expect(h).toContain(x)
+  })
+
+  it('has no copied image and no Moon or sky-share comparison', () => {
+    const h = guide()
+    expect(h).not.toContain('<img')
+    expect(h).toContain('no comparison with the Moon')
+  })
+
+  it('has one link that opens in a new tab, none repeated from the page’s own lists', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(1)
+    expect(h).toContain('1710.05834')
+    expect(h).not.toContain('1710.05833"')
+    expect(h).not.toContain('ligo.org')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(renderToStaticMarkup(createElement(GravitationalWaveRealEventsExperiment, {}))).not.toContain('The multi-messenger field guide')
   })
 })

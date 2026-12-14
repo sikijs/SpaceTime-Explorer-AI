@@ -13,6 +13,7 @@ import {
   louderOutcome,
 } from './gravitationalWaveRealEventsExperiment'
 import { catalogueFacts, realSignalFacts } from './gravitationalWaveRealEventsExperiment'
+import { LIGHT_ARRIVALS, MULTI_MESSENGER_FACTS, arrivalLogFraction, arrivalMultipleOfGamma, speedGapEstimate } from './gravitationalWaveRealEventsExperiment'
 import { realInspiralFacts } from './gravitationalWaveChirpExperiment'
 import type { LouderChoice } from './gravitationalWaveRealEventsExperiment'
 
@@ -266,5 +267,52 @@ describe('realSignalFacts (the real signals beside the toy ones)', () => {
 describe('catalogueFacts', () => {
   it('is GWTC-5.0 of 26 May 2026 with 390 events', () => {
     expect(catalogueFacts()).toEqual({ catalogue: 'GWTC-5.0', date: '2026-05-26', totalEvents: 390 })
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('lists the five arrivals in order, from 1.7 seconds to 16 days', () => {
+    const secs = LIGHT_ARRIVALS.map((a) => a.seconds)
+    expect(secs).toEqual([...secs].sort((a, b) => a - b))
+    expect(LIGHT_ARRIVALS.map((a) => a.id)).toEqual(['gamma', 'optical', 'ultraviolet', 'xray', 'radio'])
+    expect(LIGHT_ARRIVALS[1].seconds).toBeCloseTo(39_240, 6)
+    expect(LIGHT_ARRIVALS[4].seconds).toBe(1_382_400)
+  })
+
+  it('puts every arrival inside the ruler, in order, from left to right', () => {
+    const f = LIGHT_ARRIVALS.map((a) => arrivalLogFraction(a.seconds))
+    for (const v of f) {
+      expect(v).toBeGreaterThan(0)
+      expect(v).toBeLessThan(1)
+    }
+    expect(f).toEqual([...f].sort((a, b) => a - b))
+    expect(arrivalLogFraction(1)).toBe(0)
+    expect(arrivalLogFraction(2e6)).toBeCloseTo(1, 10)
+    expect(() => arrivalLogFraction(0)).toThrow(RangeError)
+  })
+
+  it('makes the visible light about 23,000 times as late as the gamma rays', () => {
+    expect(arrivalMultipleOfGamma('optical')).toBeCloseTo(23_082, -1)
+    expect(arrivalMultipleOfGamma('gamma')).toBe(1)
+  })
+
+  it('turns 130 million years into about 4 × 10¹⁵ seconds, and 1.74 seconds into about 4 × 10⁻¹⁶ of the trip', () => {
+    const e = speedGapEstimate()
+    expect(e.tripSeconds).toBeCloseTo(4.1e15, -14)
+    expect(e.fractionOfTrip).toBeCloseTo(4.24e-16, 18)
+  })
+
+  it('finds the published limits are within a factor of about 2 (upper) and 7 (lower) of that fraction', () => {
+    const e = speedGapEstimate()
+    expect(e.upperLimitOverFraction).toBeCloseTo(1.65, 1)
+    expect(e.lowerLimitOverFraction).toBeCloseTo(7.07, 1)
+  })
+
+  it('keeps the published facts as the pages print them', () => {
+    const f = MULTI_MESSENGER_FACTS
+    expect([f.gammaDelaySeconds, f.gammaDelayUncertaintySeconds, f.speedLimitLower, f.speedLimitUpper]).toEqual([1.74, 0.05, -3e-15, 7e-16])
+    expect([f.localisationSquareDegrees, f.localisationEsoSquareDegrees, f.distanceMegaparsecs, f.observatoriesEso]).toEqual([31, 35, 40, 70])
+    expect(f.mergerTimeUtc).toBe('12:41:04 UTC')
+    expect(REAL_EVENT_FACTS.gw170817.distanceMegaparsecs).toBe(f.distanceMegaparsecs)
   })
 })

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { REAL_EVENT_PRESETS, catalogueFacts, eventComparison, louderOutcome, realSignalFacts } from '../physics/gravitationalWaveRealEventsExperiment'
 import { DurationCaption, DurationDrawing } from './GravitationalWaveRealEventsPictures'
 import { ExternalLink } from './TidalEffectExperiment'
+import { GravitationalWaveRealEventsFieldGuide } from './GravitationalWaveRealEventsFieldGuide'
 import type { LouderChoice } from '../physics/gravitationalWaveRealEventsExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -180,6 +181,7 @@ export function GravitationalWaveRealEventsTutor({ louderPrediction, matched, bo
           <GravitationalWaveRealEventsKilonova />
           <GravitationalWaveRealEventsSinceThen />
           <GravitationalWaveRealEventsLinks />
+          <GravitationalWaveRealEventsFieldGuide />
         </div>
       )}
     </div>

@@ -227,3 +227,93 @@ export function realSignalFacts(): RealSignalFacts {
 export function catalogueFacts(): { catalogue: string; date: string; totalEvents: number } {
   return { catalogue: 'GWTC-5.0', date: '2026-05-26', totalEvents: 390 }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 14 December 2026; docs/audit/gravitational-waves/04-fieldguide-draft-wording.md, owner's "all defaults").
+// Published times are as the pages print them (read 14 December 2026): arXiv 1710.05833 (merger time, ~1.7 s, 31 deg², 40 Mpc, less than 11 hours,
+// ~9 and ~16 days), arXiv 1710.05834 (+1.74 ± 0.05 s and the speed limit), LIGO's multi-messenger science summary (Swope image at 10.9 hours, Chandra
+// at 9 days, the VLA at 16 days), NASA (Swift's ultraviolet look "about 15 hours" after) and ESO (about 130 million light-years, about 35 deg², about 70
+// observatories). Everything computed from them is this page's own arithmetic; the published limit's derivation is not reproduced.
+// ---------------------------------------------------------------------------------------------
+export const SECONDS_PER_HOUR = 3600
+export const SECONDS_PER_DAY = 86_400
+export const SECONDS_PER_YEAR = 365.25 * SECONDS_PER_DAY
+
+export const MULTI_MESSENGER_FACTS = {
+  mergerTimeUtc: '12:41:04 UTC',
+  gammaDelaySeconds: 1.74,
+  gammaDelayUncertaintySeconds: 0.05,
+  gammaDelayRoughSeconds: 1.7,
+  // Published limit on (speed of gravity − speed of light) ÷ c, arXiv 1710.05834 abstract.
+  speedLimitLower: -3e-15,
+  speedLimitUpper: 7e-16,
+  tripYears: 130e6, // ESO and NASA: "about 130 million light-years"
+  localisationSquareDegrees: 31, // arXiv 1710.05833 (initial); ESO says about 35
+  localisationEsoSquareDegrees: 35,
+  distanceMegaparsecs: 40,
+  distanceUncertaintyMegaparsecs: 8,
+  observatoriesEso: 70,
+  automatedAnalysisMinutes: 6, // LIGO science summary
+  hubbleStartDate: '22 August 2017', // NASA
+  chandraFirstDetectionDate: '26 August 2017', // NASA SVS
+} as const
+
+export interface LightArrival {
+  id: 'gamma' | 'optical' | 'ultraviolet' | 'xray' | 'radio'
+  kind: string
+  instrument: string
+  // Time after the merger, in seconds, as published (rounded).
+  seconds: number
+  // The time in the units the page prints.
+  text: string
+}
+
+export const LIGHT_ARRIVALS: LightArrival[] = [
+  { id: 'gamma', kind: 'Gamma rays', instrument: 'Fermi GBM', seconds: 1.7, text: '1.7 seconds' },
+  { id: 'optical', kind: 'Visible light', instrument: 'Swope telescope', seconds: 10.9 * SECONDS_PER_HOUR, text: '10.9 hours' },
+  { id: 'ultraviolet', kind: 'Ultraviolet', instrument: 'Swift', seconds: 15 * SECONDS_PER_HOUR, text: 'about 15 hours' },
+  { id: 'xray', kind: 'X-rays', instrument: 'Chandra', seconds: 9 * SECONDS_PER_DAY, text: '9 days' },
+  { id: 'radio', kind: 'Radio waves', instrument: 'the VLA', seconds: 16 * SECONDS_PER_DAY, text: '16 days' },
+]
+
+// The ruler's two ends, in seconds after the merger (logarithmic).
+export const ARRIVAL_AXIS = { minSeconds: 1, maxSeconds: 2e6 } as const
+
+// Where a time falls along the ruler, from 0 (left end) to 1 (right end).
+export function arrivalLogFraction(seconds: number): number {
+  if (!(seconds > 0)) throw new RangeError('Seconds must be greater than 0')
+  const { minSeconds, maxSeconds } = ARRIVAL_AXIS
+  return (Math.log10(seconds) - Math.log10(minSeconds)) / (Math.log10(maxSeconds) - Math.log10(minSeconds))
+}
+
+export interface SpeedGapEstimate {
+  tripSeconds: number
+  delaySeconds: number
+  // The delay as a fraction of the whole trip.
+  fractionOfTrip: number
+  // How many times the published upper and lower limits are of that fraction (in size).
+  upperLimitOverFraction: number
+  lowerLimitOverFraction: number
+}
+
+// Calculated here: a delay of 1.74 s over a trip of about 130 million years. Not the paper's derivation (which also allows for the two signals
+// leaving the merger at slightly different moments).
+export function speedGapEstimate(): SpeedGapEstimate {
+  const f = MULTI_MESSENGER_FACTS
+  const tripSeconds = f.tripYears * SECONDS_PER_YEAR
+  const fractionOfTrip = f.gammaDelaySeconds / tripSeconds
+  return {
+    tripSeconds,
+    delaySeconds: f.gammaDelaySeconds,
+    fractionOfTrip,
+    upperLimitOverFraction: f.speedLimitUpper / fractionOfTrip,
+    lowerLimitOverFraction: Math.abs(f.speedLimitLower) / fractionOfTrip,
+  }
+}
+
+// How many times longer than the gamma rays' delay a later arrival is (the guide's worked moment: the optical light).
+export function arrivalMultipleOfGamma(id: LightArrival['id']): number {
+  const arrival = LIGHT_ARRIVALS.find((a) => a.id === id)
+  if (!arrival) throw new RangeError('Unknown arrival')
+  return arrival.seconds / LIGHT_ARRIVALS[0].seconds
+}
