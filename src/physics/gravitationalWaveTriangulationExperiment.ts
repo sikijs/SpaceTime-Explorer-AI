@@ -290,3 +290,92 @@ export function mirrorExample(): MirrorExample {
     mirrorPairGapMs: hanfordLivingstonGap(mirror),
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 15 December 2026; docs/audit/gravitational-waves/06-fieldguide-draft-wording.md, owner's "all defaults").
+// GW150914 (arXiv 1602.03837, Fig. 1 caption and Section II): "arrived first at L1 and 6.9 (+0.5, -0.4) ms later at H1"; "With only two detectors the
+// source position is primarily determined by the relative arrival time and localized to an area of approximately 600 deg2 (90% credible region)".
+// GW170814 (arXiv 1709.09660, Section IV): "For the rapid localization from Hanford and Livingston, the 90% credible area on the sky is 1160 deg2 and
+// shrinks to 100 deg2 when including Virgo data. The full parameter estimation further constrains the position to a 90% credible area of 60 deg2."
+// GW170817's 28 and GW240615's 6 square degrees are the figures already on this page (the tutor's points 4 and 9). Everything computed from them is
+// this page's own arithmetic.
+// ---------------------------------------------------------------------------------------------
+export const GW150914_TIMING = { hanfordAfterLivingstonMs: 6.9, plus: 0.5, minus: 0.4 } as const
+
+// The whole sky in square degrees: 4 pi steradians, each steradian being (180 / pi)^2 square degrees.
+export const WHOLE_SKY_SQUARE_DEGREES = 4 * Math.PI * (180 / Math.PI) ** 2
+
+// One time gap between two sites fits every direction that makes the same angle with the line joining them (a "circle in the sky").
+// gap = (separation / c) x cos(angle), so angle = acos(gap / (separation / c)).
+export function ringAngleDegrees(gapMs: number, separationKm: number): number {
+  const limitMs = (separationKm / REAL_SPEED_OF_LIGHT_KM_PER_S) * 1000
+  if (!(gapMs >= 0) || gapMs > limitMs) throw new RangeError('A gap must be between 0 and its limit')
+  return (Math.acos(gapMs / limitMs) * 180) / Math.PI
+}
+
+export interface Gw150914Ring {
+  gapMs: number
+  limitMs: number
+  // the ring's angle from the line joining the sites, for the middle gap and for its two ends (a larger gap gives a smaller angle)
+  angleDegrees: number
+  angleAtLowGapDegrees: number
+  angleAtHighGapDegrees: number
+  // how wide the band of directions is, in degrees
+  bandWidthDegrees: number
+}
+
+export function gw150914Ring(): Gw150914Ring {
+  const { hanfordAfterLivingstonMs: gap, plus, minus } = GW150914_TIMING
+  const limitMs = (LIGO_SITE_SEPARATION_KM / REAL_SPEED_OF_LIGHT_KM_PER_S) * 1000
+  const angleAtLowGapDegrees = ringAngleDegrees(gap - minus, LIGO_SITE_SEPARATION_KM)
+  const angleAtHighGapDegrees = ringAngleDegrees(gap + plus, LIGO_SITE_SEPARATION_KM)
+  return {
+    gapMs: gap,
+    limitMs,
+    angleDegrees: ringAngleDegrees(gap, LIGO_SITE_SEPARATION_KM),
+    angleAtLowGapDegrees,
+    angleAtHighGapDegrees,
+    bandWidthDegrees: angleAtLowGapDegrees - angleAtHighGapDegrees,
+  }
+}
+
+export interface SkyArea {
+  id: 'gw150914' | 'gw170814RapidTwo' | 'gw170814RapidThree' | 'gw170814Full' | 'gw170817' | 'gw240615'
+  label: string
+  detectors: 2 | 3
+  squareDegrees: number
+  // how the area was found, as the sources word it
+  analysis: string
+}
+
+// GW170814's full analysis with only the two LIGO detectors (the LIGO Collaboration's science summary: "700 square degrees"), for a like-with-like shrink.
+export const GW170814_FULL_TWO_LIGO_SQUARE_DEGREES = 700
+
+// The ladder, in drawing order: each is a 90 percent credible area unless the source says otherwise.
+export const SKY_AREAS: SkyArea[] = [
+  { id: 'gw150914', label: 'GW150914', detectors: 2, squareDegrees: 600, analysis: 'two LIGO detectors' },
+  { id: 'gw170814RapidTwo', label: 'GW170814, rapid', detectors: 2, squareDegrees: 1160, analysis: 'rapid, two LIGO detectors' },
+  { id: 'gw170814RapidThree', label: 'GW170814, rapid', detectors: 3, squareDegrees: 100, analysis: 'rapid, with Virgo added' },
+  { id: 'gw170814Full', label: 'GW170814, full', detectors: 3, squareDegrees: 60, analysis: 'full analysis, three detectors' },
+  { id: 'gw170817', label: 'GW170817', detectors: 3, squareDegrees: 28, analysis: 'final analysis' },
+  { id: 'gw240615', label: 'GW240615', detectors: 3, squareDegrees: 6, analysis: 'two LIGO detectors and Virgo' },
+]
+
+// The ladder's ruler, in square degrees (logarithmic).
+export const SKY_AXIS = { min: 1, max: 2000 } as const
+
+export function skyLogFraction(squareDegrees: number): number {
+  if (!(squareDegrees > 0)) throw new RangeError('An area must be greater than 0')
+  return (Math.log10(squareDegrees) - Math.log10(SKY_AXIS.min)) / (Math.log10(SKY_AXIS.max) - Math.log10(SKY_AXIS.min))
+}
+
+// The share of the whole sky an area covers, as a percentage.
+export function skySharePercent(squareDegrees: number): number {
+  return (squareDegrees / WHOLE_SKY_SQUARE_DEGREES) * 100
+}
+
+// How many times smaller the second area is than the first.
+export function shrinkFactor(before: number, after: number): number {
+  if (!(before > 0) || !(after > 0)) throw new RangeError('Areas must be greater than 0')
+  return before / after
+}

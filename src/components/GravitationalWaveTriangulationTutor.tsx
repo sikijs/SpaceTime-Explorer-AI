@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DIRECTION_PRESETS, TRIANGULATION_PART1_DIRECTION_INDEX, arrivalSummary, mirrorExample, realTriangulationFacts } from '../physics/gravitationalWaveTriangulationExperiment'
+import { GravitationalWaveTriangulationFieldGuide } from './GravitationalWaveTriangulationFieldGuide'
 import type { FirstDetectorChoice, TimingChoice } from '../physics/gravitationalWaveTriangulationExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -147,6 +148,7 @@ export function GravitationalWaveTriangulationTutor({
             direction, or noise.
           </p>
           <GravitationalWaveTriangulationRealPoints />
+          <GravitationalWaveTriangulationFieldGuide />
         </div>
       )}
     </div>

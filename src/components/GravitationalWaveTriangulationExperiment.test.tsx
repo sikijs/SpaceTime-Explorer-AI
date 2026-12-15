@@ -6,6 +6,7 @@ import type { FirstDetectorChoice, TimingChoice } from '../physics/gravitational
 import { GravitationalWaveTriangulationExperiment, TriangulationPicture } from './GravitationalWaveTriangulationExperiment'
 import { GravitationalWaveTriangulationRealPoints, GravitationalWaveTriangulationTutor } from './GravitationalWaveTriangulationTutor'
 import { DetectorPhotoFigure } from './GravitationalWaveTriangulationPictures'
+import { GravitationalWaveTriangulationFieldGuide } from './GravitationalWaveTriangulationFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and each white guess mark appears at its stage. They do not
 // check how the page looks.
@@ -213,5 +214,57 @@ describe('added detail (2026-11-29)', () => {
     expect(page).not.toContain('two detectors place a source on a ring on the sky')
     expect(page).not.toContain('turning your head towards a sound')
     expect(page).toContain('each time difference gives a circle on the sky')
+  })
+})
+
+describe('Gravitational Waves 6 field guide (Step 10)', () => {
+  // React separates adjacent text nodes with comment markers in a static render; they are removed so that the visible words can be matched.
+  const guide = () => renderToStaticMarkup(createElement(GravitationalWaveTriangulationFieldGuide)).replace(/<!-- -->/g, '')
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The sky-localisation field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'How small a patch of sky? Six real results on one picture',
+      'What a real gap of 6.9 milliseconds means: a ring, with a width',
+      'More detectors: Virgo, KAGRA and the one still to come',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws six labelled bars with the published areas and shares of the sky, a three-part caption and no NaN', () => {
+    const h = guide()
+    for (const x of ['GW150914', 'GW170814, rapid', 'GW170814, full', 'GW170817', 'GW240615', '1,160 sq deg', '600 sq deg', '100 sq deg', '60 sq deg', '28 sq deg', '6 sq deg', '1.5% of the sky', 'a logarithmic', 'two detectors', 'three detectors']) expect(h).toContain(x)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('11.6 times')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the GW150914 ring: 6.9 ms of 10 ms is about 46.4 degrees, a band about 7 degrees wide', () => {
+    const h = guide()
+    for (const x of ['46.4 degrees', '0.69', '49.5 degrees', '42.4 degrees', '7.2 degrees wide', '+0.5', '−0.4']) expect(h).toContain(x)
+  })
+
+  it('states the differing sources: the abstract’s 1160 to 60, the 700, KAGRA 2019 or 2020, 8 + 6 = 14', () => {
+    const h = guide()
+    for (const x of ['19.3-fold', '11.7 times', 'October 2019', 'NASA’s alert-system page says 2020', '8 + 6 = 14']) expect(h).toContain(x)
+  })
+
+  it('has five links that open in a new tab, none repeated from the page’s own lists, and no copied image', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(5)
+    for (const x of ['1709.09660', '1602.03837', 'ligo-india', 'ligo20230417', 'ligo-sister-facilities']) expect(h).toContain(x)
+    expect(h).not.toContain('ligo20260526"')
+    expect(h).not.toContain('GW170814/"')
+    expect(h).not.toContain('<img')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(renderToStaticMarkup(createElement(GravitationalWaveTriangulationExperiment, {}))).not.toContain('The sky-localisation field guide')
   })
 })

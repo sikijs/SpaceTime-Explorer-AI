@@ -10,6 +10,15 @@ import {
   firstDetectorOutcome,
   gapVersusLimitWord,
   GW170814_DELAYS_MS,
+  gw150914Ring,
+  GW170814_FULL_TWO_LIGO_SQUARE_DEGREES,
+  LIGO_SITE_SEPARATION_KM,
+  ringAngleDegrees,
+  shrinkFactor,
+  SKY_AREAS,
+  skyLogFraction,
+  skySharePercent,
+  WHOLE_SKY_SQUARE_DEGREES,
   mirrorDirection,
   mirrorExample,
   pairLimitMs,
@@ -262,5 +271,55 @@ describe('the mirror example (one pair cannot tell two directions apart; the thi
   it('no gap in either direction exceeds its limit', () => {
     const m = mirrorExample()
     for (const s of [m.direction, m.mirror]) for (const p of s.pairGaps) expect(p.gapMs).toBeLessThanOrEqual(p.limitMs + 1e-9)
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('has the whole sky as about 41,253 square degrees', () => {
+    expect(WHOLE_SKY_SQUARE_DEGREES).toBeCloseTo(41252.96, 1)
+  })
+
+  it('turns GW150914’s 6.9 ms into a ring about 46.4 degrees from the line between the sites, about 7 degrees wide', () => {
+    const r = gw150914Ring()
+    expect(r.limitMs).toBeCloseTo(10.014, 2)
+    expect(r.angleDegrees).toBeCloseTo(46.4, 1)
+    expect(r.angleAtLowGapDegrees).toBeGreaterThan(r.angleDegrees)
+    expect(r.angleAtHighGapDegrees).toBeLessThan(r.angleDegrees)
+    expect(r.bandWidthDegrees).toBeCloseTo(7.17, 2)
+  })
+
+  it('gives angle 0 for a gap at the limit, 90 degrees for no gap, and refuses a gap beyond the limit', () => {
+    const limit = (LIGO_SITE_SEPARATION_KM / REAL_SPEED_OF_LIGHT_KM_PER_S) * 1000
+    expect(ringAngleDegrees(limit, LIGO_SITE_SEPARATION_KM)).toBeCloseTo(0, 6)
+    expect(ringAngleDegrees(0, LIGO_SITE_SEPARATION_KM)).toBeCloseTo(90, 6)
+    expect(() => ringAngleDegrees(limit + 1, LIGO_SITE_SEPARATION_KM)).toThrow(RangeError)
+  })
+
+  it('agrees with the map: a real gap of a given angle matches the toy geometry for Hanford and Livingston', () => {
+    // On the map Hanford-Livingston lie along x, so a wave from angle a gives a gap of (3000 / c) cos(a) in magnitude
+    const gap = arrivalSummary(250).pairGaps.find((p) => p.a === 'Hanford' && p.b === 'Livingston')!.gapMs
+    expect(ringAngleDegrees(gap, 3000)).toBeCloseTo(70, 3)
+  })
+
+  it('lists the six areas in the published figures, with every area inside the ruler and the share of the sky small', () => {
+    expect(SKY_AREAS.map((a) => a.squareDegrees)).toEqual([600, 1160, 100, 60, 28, 6])
+    for (const a of SKY_AREAS) {
+      const f = skyLogFraction(a.squareDegrees)
+      expect(f).toBeGreaterThan(0)
+      expect(f).toBeLessThan(1)
+    }
+    expect(skyLogFraction(1)).toBe(0)
+    expect(skyLogFraction(2000)).toBeCloseTo(1, 10)
+    expect(() => skyLogFraction(0)).toThrow(RangeError)
+    expect(skySharePercent(600)).toBeCloseTo(1.454, 2)
+    expect(skySharePercent(6)).toBeCloseTo(0.01454, 4)
+  })
+
+  it('finds Virgo shrank the rapid area about 11.6 times, and the ladder shrinks 100-fold from GW150914 to GW240615', () => {
+    expect(shrinkFactor(1160, 100)).toBeCloseTo(11.6, 10)
+    expect(shrinkFactor(600, 6)).toBeCloseTo(100, 10)
+    expect(() => shrinkFactor(0, 5)).toThrow(RangeError)
+    expect(shrinkFactor(GW170814_FULL_TWO_LIGO_SQUARE_DEGREES, 60)).toBeCloseTo(11.67, 2)
+    expect(shrinkFactor(1160, 60)).toBeCloseTo(19.33, 2)
   })
 })
