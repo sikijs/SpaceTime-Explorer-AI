@@ -61,6 +61,21 @@ function Intro() {
   const hubble = matterOnlyExample().hubbleTimeYears
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/06-fieldguide-draft-wording.md, section 1): a scene before any definition. It tells how Hubble read the age from
+          burned-out stars, with no age, no result and no word about which way either guess goes (CLAUDE.md §12). Facts: NASA's Hubble release of 24 April 2002. */}
+      <div data-testid="universe-age-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A campfire, a cooling cinder and the faintest stars Hubble ever hunted</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          NASA compares one way of reading the universe&rsquo;s age to &ldquo;estimating how long ago a campfire was burning by measuring the temperature of the smoldering coals&rdquo;. The coals are white dwarfs, the burned-out cores of old stars, which &ldquo;cool down at a predictable rate&rdquo;, so each one is &ldquo;a perfect
+          &lsquo;clock&rsquo;&rdquo;. To catch the dimmest, Hubble stared at a single cluster of stars for &ldquo;nearly eight days of exposure time over a 67-day period&rdquo;; the faintest were &ldquo;less than one-billionth the apparent brightness of the faintest stars that can be seen by the naked eye&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          There is a second way, and you can try it yourself in a few minutes: guess first, then run the history of the expansion backward.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s Hubble release &ldquo;Hubble Uncovers Oldest &lsquo;Clocks&rsquo; in Space to Read Age of Universe&rdquo; (24 April 2002). As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> How old is the universe, and was the estimate from the Big Bang experiment (Cosmology 2) really right?
       </p>

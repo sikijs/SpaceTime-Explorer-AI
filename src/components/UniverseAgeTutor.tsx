@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { UniverseAgeFieldGuide } from './UniverseAgeFieldGuide'
 import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from '../physics/hubblesLawExperiment'
 import {
   BEST_FIT_DARK_ENERGY_FRACTION,
@@ -254,6 +255,7 @@ export function UniverseAgeExplanation({ predictedMatterOnly, predictedDarkEnerg
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>11. Not covered here:</strong> radiation and inflation&rsquo;s effect on the age, curved universes, how star ages are measured, and how Planck fits many numbers at once to the whole microwave sky. Remember too that this experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
       </p>
+      <UniverseAgeFieldGuide />
     </div>
   )
 }

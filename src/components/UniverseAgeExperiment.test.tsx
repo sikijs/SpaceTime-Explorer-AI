@@ -6,6 +6,7 @@ import { UniverseAgeExperiment } from './UniverseAgeExperiment'
 import { AgeGraph, Part1GraphCaption, Part2Caption } from './UniverseAgePictures'
 import { UniverseAgeResults } from './UniverseAgeResults'
 import { UniverseAgeExplanation, UniverseAgeTutor, tutorPrompt } from './UniverseAgeTutor'
+import { UniverseAgeFieldGuide } from './UniverseAgeFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // the white marks appear exactly when a guess is given and the run has finished, and no page says "right", "wrong" or "matched" before
@@ -441,7 +442,8 @@ describe('added detail (2026-11-30): the two credited photographs, the new tutor
     expect(explained).toContain('over 10 billion years old')
     expect(explained).toContain('the most ancient collections of stars known')
     expect(explained).not.toContain('blue straggler')
-    expect(count(explained, '<strong>Look at:</strong>')).toBe(1)
+    // the tutor's own points have one caption (the cluster picture); the field guide that follows has its own (Step 10)
+    expect(count(explained.slice(0, explained.indexOf('The Age of the Universe field guide')), '<strong>Look at:</strong>')).toBe(1)
   })
 
   it('has tutor points 7 to 11 with the module\'s numbers, and no old "7. Not covered here"', () => {
@@ -521,5 +523,67 @@ describe('added detail (2026-11-30): the two credited photographs, the new tutor
     expect(rest).not.toContain('Verdict') // no verdict wording slipped into the box
     // the old "Star cluster" entry stated the verdict (the universe must be at least as old as they are) before the run
     expect(rest).not.toContain('the universe must be at least as old as they are')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(UniverseAgeExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="universe-age-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(UniverseAgeExplanation, { predictedMatterOnly: 'shorter', predictedDarkEnergy: 'older' }))
+  const guide = render(createElement(UniverseAgeFieldGuide))
+
+  it('opens with the hook above "The question", from NASA\'s 2002 Hubble release', () => {
+    expect(page.indexOf('universe-age-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('universe-age-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A campfire, a cooling cinder and the faintest stars Hubble ever hunted')
+    expect(hook).toContain('estimating how long ago a campfire was burning by measuring the temperature of the smoldering coals')
+    expect(hook).toContain('nearly eight days of exposure time over a 67-day period')
+    expect(hook).toContain('less than one-billionth the apparent brightness')
+  })
+
+  it('the hook gives no age and answers neither prediction (CLAUDE.md §12)', () => {
+    for (const word of ['older', 'younger', 'longer', 'shorter', 'the same', 'billion years', 'dark energy', 'matter only', 'slowing', 'speeding']) expect(hook).not.toMatch(new RegExp(`\\b${word}\\b`))
+    expect(hook).not.toMatch(/\b1[23]\b/)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Age of the Universe field guide')
+    expect(explanation).toContain('The Age of the Universe field guide')
+    expect(explanation.indexOf('11. Not covered here')).toBeLessThan(explanation.indexOf('The Age of the Universe field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the three NASA pictures with credits, captions and the three-part look-fors', () => {
+    expect(guide).toContain('images/cosmology-age/m4-white-dwarfs-hubble-stsci-01evvf9k6ee24890q6bjfe7aan.jpg')
+    expect(guide).toContain('images/cosmology-age/age-dating-the-universe-stsci-01evvf8wg588s2h0vyy8j5gabe.jpg')
+    expect(guide).toContain('images/cosmology-age/wmap-timeline-of-the-universe-060915.jpg')
+    expect(guide).toContain('Credit: Hubble images: NASA and H. Richer (University of British Columbia); Ground-based image: NOAO/AURA/NSF')
+    expect(guide).toContain('Credit: NASA and A. Feild (STScI)')
+    expect(guide).toContain('Credit: NASA/WMAP Science Team')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(4)
+    expect(guide).toContain('the shape and everything drawn on it are an artist’s representation')
+  })
+
+  it('the graph and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('11.5 − 2 = 9.5 billion years')
+    expect(guide).toContain('13.797 − 13.61 = about 0.19')
+    expect(guide).toContain('Try a year (what was known by then)')
+    expect(guide).toContain('<strong>9.50 billion years</strong>')
+    expect(guide).toContain('1929 Hubble, expansion')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its caption parts, source note and three links', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:', 'Source note.', 'hubble-pinpoints-white-dwarfs-in-globular-cluster', 'asset/hubble/age-dating-the-universe', 'imagine.gsfc.nasa.gov/science/questions/age.html']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('says what the pages give: the estimates differ, and the Methuselah release was not read', () => {
+    expect(guide).toContain('13.77')
+    expect(guide).toContain('13.82')
+    expect(guide).toContain('13.797 ± 0.023')
+    expect(guide).toContain('the Methuselah star HD 140283 (its release could not be read)')
+    expect(guide).toContain('NASA’s WMAP picture says 375,000 years; ESA’s page says 380,000')
   })
 })

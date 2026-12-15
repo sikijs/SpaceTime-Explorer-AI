@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { REAL_UNIVERSE_AGE_YEARS, hubbleTimeYears } from './bigBangExperiment'
 import { BEST_FIT_DARK_ENERGY_FRACTION, MAX_DARK_ENERGY_FRACTION, decelerationParameter, expansionRateRatio } from './darkEnergyExperiment'
 import {
+  ESTIMATE_HISTORY,
+  HISTORY_AXIS,
+  estimateMidpoint,
+  historyAgeFraction,
+  historyYearFraction,
+  latestEstimatesAtYear,
   EARLY_EXAMPLE_YEARS,
   GUESS_ARROW_LENGTH_YEARS,
   OLDEST_STARS_AGE_YEARS,
@@ -445,5 +451,56 @@ describe('added detail (2026-11-30): the Hubble constant and the age', () => {
     expect(PUBLISHED_VALCIN.y2026.universeYears).toBe(13.81e9)
     expect(PUBLISHED_PRE_HUBBLE_AGE_RANGE).toEqual({ lowYears: 9.7e9, highYears: 19.5e9 })
     expect(PUBLISHED_HST_WHITE_DWARFS_2002).toEqual({ lowYears: 12e9, highYears: 13e9 })
+  })
+})
+
+describe('the Age of the Universe field guide numbers (Step 10)', () => {
+  it('holds the published estimates in time order, each with low at most high', () => {
+    const years = ESTIMATE_HISTORY.map((e) => e.year)
+    expect([...years].sort((a, b) => a - b)).toEqual(years)
+    for (const e of ESTIMATE_HISTORY) expect(e.lowBillion).toBeLessThanOrEqual(e.highBillion)
+  })
+
+  it('holds the values from the sources: 2 (1929), 11.5 +/- 1.3 (1997), 12 to 13 and 13 to 14 (2002), 13.82 (2013), 13.797 (2018)', () => {
+    const by = (id: string) => ESTIMATE_HISTORY.find((e) => e.id === id)!
+    expect(estimateMidpoint(by('hubble1929'))).toBe(2)
+    expect(by('chaboyer1997').lowBillion).toBeCloseTo(10.2, 10)
+    expect(by('chaboyer1997').highBillion).toBeCloseTo(12.8, 10)
+    expect(by('hstWhiteDwarfs2002').lowBillion).toBe(12)
+    expect(by('hstWhiteDwarfs2002').highBillion).toBe(13)
+    expect(by('hstExpansion2002').lowBillion).toBe(13)
+    expect(by('hstExpansion2002').highBillion).toBe(14)
+    expect(estimateMidpoint(by('planckEsa2013'))).toBeCloseTo(13.82, 10)
+    expect(estimateMidpoint(by('planck2018'))).toBeCloseTo(13.797, 10)
+  })
+
+  it('the Valcin half-widths add the statistical and systematic errors in quadrature', () => {
+    const v = ESTIMATE_HISTORY.find((e) => e.id === 'valcin2026')!
+    expect(estimateMidpoint(v)).toBeCloseTo(13.61, 10)
+    expect(v.highBillion - estimateMidpoint(v)).toBeCloseTo(Math.sqrt(0.25 ** 2 + 0.23 ** 2), 10)
+  })
+
+  it('the two kinds of clock start far apart and end close: a gap of 9.5 in 1997, 1.0 in 2002, about 0.19 in 2026', () => {
+    expect(latestEstimatesAtYear(1997).gapBillion).toBeCloseTo(9.5, 10)
+    expect(latestEstimatesAtYear(2002).gapBillion).toBeCloseTo(1.0, 10)
+    expect(latestEstimatesAtYear(2026).gapBillion).toBeCloseTo(13.797 - 13.61, 10)
+    expect(latestEstimatesAtYear(2026).gapBillion!).toBeLessThan(latestEstimatesAtYear(1997).gapBillion!)
+  })
+
+  it('before any star estimate there is no gap, and the latest of a kind wins', () => {
+    expect(latestEstimatesAtYear(1950).stars).toBeNull()
+    expect(latestEstimatesAtYear(1950).gapBillion).toBeNull()
+    expect(latestEstimatesAtYear(1950).cosmic?.id).toBe('hubble1929')
+    expect(latestEstimatesAtYear(2002).cosmic?.id).toBe('hstExpansion2002')
+    expect(latestEstimatesAtYear(2020).cosmic?.id).toBe('planck2018')
+    expect(latestEstimatesAtYear(1900).cosmic).toBeNull()
+  })
+
+  it('the scales are linear and clipped', () => {
+    expect(historyYearFraction(HISTORY_AXIS.yearMin)).toBe(0)
+    expect(historyYearFraction(HISTORY_AXIS.yearMax)).toBe(1)
+    expect(historyYearFraction(1800)).toBe(0)
+    expect(historyAgeFraction(8)).toBeCloseTo(0.5, 10)
+    expect(historyAgeFraction(25)).toBe(1)
   })
 })

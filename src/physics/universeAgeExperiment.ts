@@ -477,3 +477,61 @@ export function inputSwapAges(): InputSwapAges {
     bothEffectYears: both - thisPage,
   }
 }
+
+// ---- The Age of the Universe field guide (Step 10, 15 December 2026; docs/audit/cosmology/06-fieldguide-draft-wording.md) ----
+// Published estimates, each from a page or paper already used on this page and read on 2026-11-30 or 2026-12-15: NASA/Hubble 2002 ("only 2 billion" for Hubble's first estimate; white
+// dwarfs "12 to 13"; "13 to 14" from the expansion), Chaboyer 1997 (11.5 +/- 1.3), ESA 2013 (13.82), Planck 2018 (13.797) and Valcin 2025 and 2026 (clusters). Two kinds of clock:
+// "stars" (the ages of the oldest stars and clusters) and "cosmic" (the expansion rate, or the fit to the early glow). The half-widths for Valcin combine the statistical and systematic
+// errors in quadrature: that sum is this page's own arithmetic. No new physics: a midpoint, a position on a scale and a subtraction.
+export type EstimateKind = 'stars' | 'cosmic'
+
+export interface AgeEstimate {
+  id: string
+  year: number
+  kind: EstimateKind
+  lowBillion: number
+  highBillion: number
+}
+
+const range = (centre: number, half: number) => ({ lowBillion: centre - half, highBillion: centre + half })
+
+export const ESTIMATE_HISTORY: AgeEstimate[] = [
+  { id: 'hubble1929', year: 1929, kind: 'cosmic', lowBillion: 2, highBillion: 2 },
+  { id: 'chaboyer1997', year: 1997, kind: 'stars', ...range(11.5, 1.3) },
+  { id: 'hstWhiteDwarfs2002', year: 2002, kind: 'stars', lowBillion: 12, highBillion: 13 },
+  { id: 'hstExpansion2002', year: 2002, kind: 'cosmic', lowBillion: 13, highBillion: 14 },
+  { id: 'planckEsa2013', year: 2013, kind: 'cosmic', lowBillion: 13.82, highBillion: 13.82 },
+  { id: 'planck2018', year: 2018, kind: 'cosmic', ...range(13.797, 0.023) },
+  { id: 'valcin2025', year: 2025, kind: 'stars', ...range(13.39, Math.hypot(0.1, 0.23)) },
+  { id: 'valcin2026', year: 2026, kind: 'stars', ...range(13.61, Math.hypot(0.25, 0.23)) },
+]
+
+export const HISTORY_AXIS = { yearMin: 1925, yearMax: 2030, billionMin: 0, billionMax: 16 }
+
+export function historyYearFraction(year: number): number {
+  const { yearMin, yearMax } = HISTORY_AXIS
+  return Math.max(0, Math.min(1, (year - yearMin) / (yearMax - yearMin)))
+}
+
+export function historyAgeFraction(billionYears: number): number {
+  const { billionMin, billionMax } = HISTORY_AXIS
+  return Math.max(0, Math.min(1, (billionYears - billionMin) / (billionMax - billionMin)))
+}
+
+export function estimateMidpoint(e: AgeEstimate): number {
+  return (e.lowBillion + e.highBillion) / 2
+}
+
+// The latest estimate of each kind published in or before a year (the later one wins when two share a year), and the gap between their midpoints.
+export function latestEstimatesAtYear(year: number): { stars: AgeEstimate | null; cosmic: AgeEstimate | null; gapBillion: number | null } {
+  const latest = (kind: EstimateKind) => {
+    let best: AgeEstimate | null = null
+    for (const e of ESTIMATE_HISTORY) {
+      if (e.kind === kind && e.year <= year && (best === null || e.year >= best.year)) best = e
+    }
+    return best
+  }
+  const stars = latest('stars')
+  const cosmic = latest('cosmic')
+  return { stars, cosmic, gapBillion: stars && cosmic ? Math.abs(estimateMidpoint(cosmic) - estimateMidpoint(stars)) : null }
+}
