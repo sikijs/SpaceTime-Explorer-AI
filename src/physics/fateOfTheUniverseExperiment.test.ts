@@ -40,6 +40,13 @@ import {
   speedUpSize,
   steadyDoublingEstimate,
   yearsToGrow,
+  GROWTH_SIZE_SLIDER,
+  GROWTH_TIME_SIZES,
+  MILKY_WAY_ANDROMEDA,
+  growthTimeForSize,
+  growthTimeRows,
+  milkyWayDiameterLightYears,
+  realYearsPerTenfold,
 } from './fateOfTheUniverseExperiment'
 import { BEST_FIT_DARK_ENERGY_FRACTION, decelerationParameter } from './darkEnergyExperiment'
 import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from './hubblesLawExperiment'
@@ -454,5 +461,72 @@ describe('the added detail (2026-11-30): how sure the numbers are', () => {
     expect(rule.gapPercent).not.toBeNull()
     expect(Math.abs(rule.gapPercent!)).toBeLessThan(1.5)
     expect(relativeError(rule.exactDoublingTimeYears, 11.57 * BILLION)).toBeLessThan(0.002)
+  })
+})
+
+describe('the Fate of the Universe field guide (Step 10, 15 December 2026)', () => {
+  const BILLION = 1e9
+  it('carries NASA\'s Milky Way and Andromeda figures as the page prints them', () => {
+    expect(MILKY_WAY_ANDROMEDA).toEqual({
+      collisionChanceWithinTenBillionYears: 0.5,
+      tenBillionYears: 10e9,
+      headOnChanceInFourToFiveBillionYears: 0.02,
+      variablesConsidered: 22,
+      simulations: 100000,
+      flybySeparationLightYears: 500000,
+      flybySeparationInMilkyWayDiameters: 5,
+    })
+    expect(milkyWayDiameterLightYears()).toBe(100000)
+  })
+
+  it('gives the years to grow 2, 10, 100 and 1,000 times for the real universe and with no dark energy', () => {
+    expect(GROWTH_TIME_SIZES).toEqual([2, 10, 100, 1000])
+    const rows = growthTimeRows()
+    expect(rows.map((r) => r.size)).toEqual([2, 10, 100, 1000])
+    expect(rows[0].realYears / BILLION).toBeCloseTo(10.7, 1)
+    expect(rows[1].realYears / BILLION).toBeCloseTo(37.4, 1)
+    expect(rows[2].realYears / BILLION).toBeCloseTo(75.8, 1)
+    expect(rows[3].realYears / BILLION).toBeCloseTo(114.3, 1)
+    expect(rows[0].matterOnlyYears / BILLION).toBeCloseTo(17.0, 1)
+    expect(rows[1].matterOnlyYears / BILLION).toBeCloseTo(285.2, 1)
+    expect(rows[2].matterOnlyYears / BILLION).toBeCloseTo(9303, -1)
+    expect(rows[3].matterOnlyYears / BILLION).toBeGreaterThan(290_000)
+    for (const r of rows) expect(r.matterOnlyOverReal).toBeCloseTo(r.matterOnlyYears / r.realYears, 12)
+  })
+
+  it('matches the first doubling (the real 2 times and the no-dark-energy 2 times) to the page\'s doubling times', () => {
+    expect(growthTimeForSize(2).realYears).toBeCloseTo(realUniverse().doublings[0].years, 3)
+    expect(growthTimeForSize(2).matterOnlyYears).toBeCloseTo(noDarkEnergyUniverse().doublings[0].years, 3)
+  })
+
+  it('has the real universe take about the same time for each further tenfold, and no dark energy take over thirty times longer', () => {
+    // between 100 and 1,000 times: 3.32 doublings of the settled 11.57 billion years
+    expect(realYearsPerTenfold() / BILLION).toBeCloseTo(38.5, 0)
+    expect(realYearsPerTenfold() / (Math.log2(10) * realUniverse().longTermDoublingTimeYears)).toBeCloseTo(1, 1)
+    const rows = growthTimeRows()
+    // each tenfold with no dark energy takes about 32 times as long as the one before
+    const a = rows[2].matterOnlyYears - rows[1].matterOnlyYears
+    const b = rows[3].matterOnlyYears - rows[2].matterOnlyYears
+    expect(b / a).toBeGreaterThan(30)
+  })
+
+  it('has more time in the matter-only universe for every size, by a growing factor', () => {
+    let last = 0
+    for (const r of growthTimeRows()) {
+      expect(r.matterOnlyYears).toBeGreaterThan(r.realYears)
+      expect(r.matterOnlyOverReal).toBeGreaterThan(last)
+      last = r.matterOnlyOverReal
+    }
+  })
+
+  it('rejects a size that is not larger than today\'s, and has a slider from about 2 to 1,000 times', () => {
+    expect(() => growthTimeForSize(1)).toThrow(RangeError)
+    expect(() => growthTimeForSize(0.5)).toThrow(RangeError)
+    const { minExponent, maxExponent, step, startExponent } = GROWTH_SIZE_SLIDER
+    expect(10 ** minExponent).toBeCloseTo(2, 0)
+    expect(10 ** maxExponent).toBe(1000)
+    expect(step).toBeGreaterThan(0)
+    expect(startExponent).toBeGreaterThanOrEqual(minExponent)
+    expect(startExponent).toBeLessThanOrEqual(maxExponent)
   })
 })

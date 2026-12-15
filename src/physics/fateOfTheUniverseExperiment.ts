@@ -362,3 +362,49 @@ export function hubbleRateWithinPublishedValues(kmPerSPerMpc: number): {
   const oldestLight = inside(HUBBLE_RANGE_OLDEST_LIGHT)
   return { spaceTelescopes, oldestLight, any: spaceTelescopes || oldestLight }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The Fate of the Universe field guide (Step 10, 15 December 2026; docs/audit/cosmology/10-fieldguide-draft-wording.md).
+// Published figures read as raw page text on 2026-12-15 (through a helper agent): NASA, "Apocalypse When? Hubble Casts Doubt on Certainty of Galactic Collision"
+// (2 June 2025; "Last Updated May 27, 2026"): "approximately a 50-50 chance of the two galaxies colliding within the next 10 billion years", "Astronomers considered
+// 22 different variables" and "ran 100,000 simulations", "a small chance of around 2% for a head-on collision between the galaxies in only 4 to 5 billion years",
+// "In about half of the simulations, the two main galaxies fly past each other ... separated by around half a million light-years or less (five times the Milky Way's
+// diameter)". Everything else below is calculated here, in this page's model, and is labelled so.
+export const MILKY_WAY_ANDROMEDA = {
+  collisionChanceWithinTenBillionYears: 0.5,
+  tenBillionYears: 10e9,
+  headOnChanceInFourToFiveBillionYears: 0.02,
+  variablesConsidered: 22,
+  simulations: 100_000,
+  flybySeparationLightYears: 500_000,
+  flybySeparationInMilkyWayDiameters: 5,
+}
+// The Milky Way's diameter that follows from NASA's own two numbers (500,000 light-years is five times it).
+export function milkyWayDiameterLightYears(): number {
+  return MILKY_WAY_ANDROMEDA.flybySeparationLightYears / MILKY_WAY_ANDROMEDA.flybySeparationInMilkyWayDiameters
+}
+
+// How long, from today, for the universe to grow to a given multiple of today's size, in the real universe and with no dark energy (both matched to today).
+export const GROWTH_TIME_SIZES = [2, 10, 100, 1000]
+export interface GrowthTimeRow {
+  size: number
+  realYears: number
+  matterOnlyYears: number
+  // How many times longer the matter-only universe takes.
+  matterOnlyOverReal: number
+}
+export function growthTimeForSize(size: number): GrowthTimeRow {
+  if (!(size > 1)) throw new RangeError('The size must be more than today\'s size')
+  const realYears = yearsToGrow(1, size, BEST_FIT_DARK_ENERGY_FRACTION)
+  const matterOnlyYears = yearsToGrow(1, size, 0)
+  return { size, realYears, matterOnlyYears, matterOnlyOverReal: matterOnlyYears / realYears }
+}
+export function growthTimeRows(): GrowthTimeRow[] {
+  return GROWTH_TIME_SIZES.map(growthTimeForSize)
+}
+// Years the real universe takes for each further tenfold of growth (between 100 and 1,000 times today's size): close to 3.32 doublings of the settled doubling time.
+export function realYearsPerTenfold(): number {
+  return yearsToGrow(100, 1000, BEST_FIT_DARK_ENERGY_FRACTION)
+}
+// The slider picks the size as a power of ten (0.3 gives about 2 times, 3 gives 1,000 times).
+export const GROWTH_SIZE_SLIDER = { minExponent: 0.3, maxExponent: 3, step: 0.1, startExponent: 2 }

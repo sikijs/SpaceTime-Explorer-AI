@@ -6,6 +6,7 @@ import { FateOfTheUniverseExperiment, LINKS_AFTER, LINKS_BEFORE } from './FateOf
 import { BarsCaption, DoublingBars, GalaxyStrip, GraphCaption, SizeGraph, StripCaption, YourBarsCaption, YourGraphCaption } from './FateOfTheUniversePictures'
 import { FateOfTheUniverseResults } from './FateOfTheUniverseResults'
 import { FateOfTheUniverseExplanation, FateOfTheUniverseTutor, tutorPrompt } from './FateOfTheUniverseTutor'
+import { FateOfTheUniverseFieldGuide } from './FateOfTheUniverseFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks
 // appear exactly when a guess is given and its feature is drawn, and no page says "right", "wrong" or "matched" before the tutor. They do not
@@ -351,5 +352,66 @@ describe('Cosmology 10, added detail (2026-11-30): the picture, points 7 to 9 an
     expect(html).not.toContain('supernova.eso.org')
     expect(html).not.toContain('nasas-wfirst-will-help')
     expect(html).toContain('(Read 30 November 2026; published 2001, reviewed 2018.)')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(FateOfTheUniverseExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="fate-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(FateOfTheUniverseExplanation, { predictedFarFuture: 'slower', predictedNextDoubling: 'same' }))
+  const guide = render(createElement(FateOfTheUniverseFieldGuide))
+
+  it('opens with the hook above "The question", from NASA\'s page of 2 June 2025', () => {
+    expect(page.indexOf('fate-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('fate-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A collision that was “almost certain”, and is now a coin flip')
+    expect(hook).toContain('Hubble Shows Milky Way is Destined for Head-on Collision with Andromeda Galaxy')
+    expect(hook).toContain('approximately a 50-50 chance of the two galaxies colliding within the next 10 billion years')
+    expect(hook).toContain('the future of the Local Group of several dozen galaxies is uncertain')
+  })
+
+  it('the hook says nothing about the shape of the universe\'s future, dark energy or doubling (CLAUDE.md §12)', () => {
+    for (const word of ['dark energy', 'doubl', 'speed', 'forever', 'for ever', 'slow', 'accelerat', 'stops', 'faster']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Fate of the Universe field guide')
+    expect(explanation).toContain('The Fate of the Universe field guide')
+    expect(explanation.indexOf('Not covered here:')).toBeLessThan(explanation.indexOf('The Fate of the Universe field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the NASA picture with its credit, caption and the three-part look-fors', () => {
+    expect(guide).toContain('images/cosmology-fate/milky-way-andromeda-three-scenarios-hubble-stsci-01jv7n7e5277azx3x4hy9x68ct.jpg')
+    expect(guide).toContain('Credit: Science: NASA, ESA, STScI, DSS, Till Sawala (University of Helsinki); Image Processing: Joseph DePasquale (STScI)')
+    expect(guide).toContain('The page prints no reuse statement of its own.')
+    expect(guide).toContain('These are other galaxies, standing in for ours.')
+    expect(count(guide, '<img ')).toBe(1)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(2)
+    expect(guide).toContain('500,000 ÷ 5 = 100,000')
+  })
+
+  it('the chart and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How long to grow N times bigger than today?')
+    expect(guide).toContain('114.3')
+    expect(guide).toContain('75.8')
+    expect(guide).toContain('114.3 − 75.8 ≈ 38.4 billion years')
+    expect(guide).toContain('Try a size (trial values)')
+    expect(guide).toContain('<strong>100 times today’s size</strong>')
+    expect(guide).toContain('<strong>75.8 billion years</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its source note, the new link and the gaps named', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Source note.', 'apocalypse-when-hubble-casts-doubt-on-certainty-of-galactic-collision']) expect(guide).toContain(part)
+    expect(guide).toContain('returned “forbidden”')
+    expect(guide).toContain('not simulation output')
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(noMatchedToday(guide)).not.toMatch(VERDICT)
   })
 })

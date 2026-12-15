@@ -80,6 +80,21 @@ function Intro() {
   const list = { marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/10-fieldguide-draft-wording.md, section 1): the changed forecast for our own galaxy, before any definition. It says
+          nothing about the shape of the universe's future, dark energy or doubling times (CLAUDE.md §12). Facts: NASA's page of 2 June 2025. */}
+      <div data-testid="fate-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A collision that was &ldquo;almost certain&rdquo;, and is now a coin flip</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          For years astronomers said our galaxy and its neighbour Andromeda were headed for a collision: NASA&rsquo;s page of 2012 was titled &ldquo;Hubble Shows Milky Way is Destined for Head-on Collision with Andromeda Galaxy&rdquo;. Then, on 2 June 2025, NASA reported a new study using data from Hubble and ESA&rsquo;s Gaia telescope, which &ldquo;says &lsquo;not so fast.&rsquo;&rdquo;
+          After 100,000 simulations it finds &ldquo;approximately a 50-50 chance of the two galaxies colliding within the next 10 billion years&rdquo;. The lead author, Till Sawala, said: &ldquo;Even using the latest and most precise observational data available, the future of the Local Group of several dozen galaxies is uncertain.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          If the future of our own neighbourhood is a coin flip, what can anyone say about the future of the whole universe? You can find out in a few minutes what one model says: guess first, then watch the universe grow into the future.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;Apocalypse When? Hubble Casts Doubt on Certainty of Galactic Collision&rdquo; (2 June 2025). As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> Since Cosmology 1 and 2 you have known that the universe is expanding: faraway galaxies are moving apart. In Cosmology 5 you met dark energy, which changes how that expansion behaves, and in Cosmology 6 you used it to work out the universe&rsquo;s age. All of that looked at the past and the present. So what happens next? Does the expansion ever stop? Does it slow down, or turn around, or does it go on forever?
       </p>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FateOfTheUniverseFieldGuide } from './FateOfTheUniverseFieldGuide'
 import {
   BEST_FIT_DARK_ENERGY_FRACTION,
   FUTURE_GRAPH_MAX_YEARS,
@@ -207,6 +208,7 @@ export function FateOfTheUniverseExplanation({ predictedFarFuture, predictedNext
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>Not covered here:</strong> what dark energy actually is (NASA&rsquo;s plain answer is &ldquo;The short answer is: We don&rsquo;t know&rdquo;, with four leading ideas: vacuum energy, quintessence, space wrinkles and a flaw in general relativity), and what happens to stars, black holes and matter in the far future (no official page was read for this experiment, so no figure is given).
       </p>
+      <FateOfTheUniverseFieldGuide />
     </div>
   )
 }
