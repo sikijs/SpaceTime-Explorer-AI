@@ -9,6 +9,7 @@ import { BigBangPicture, Part1Caption, Part2Caption } from './BigBangPictures'
 import type { PictureGalaxy } from './BigBangPictures'
 import { BigBangResults } from './BigBangResults'
 import { BigBangTutor } from './BigBangTutor'
+import { BigBangFieldGuide } from './BigBangFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // backward run has finished. They do not check how the page looks.
@@ -316,5 +317,59 @@ describe('Cosmology 2 renders (the results and the tutor)', () => {
     expect(page).not.toContain('Ask an Astrophysicist')
     expect(page).not.toContain('1.96')
     expect(page).not.toContain('Hubble’s own age')
+  })
+})
+
+describe('Cosmology 2 renders (the opening hook and the field guide, Step 10)', () => {
+  const page = clean(renderToStaticMarkup(createElement(BigBangExperiment, {})))
+  const hook = page.slice(page.indexOf('data-testid="big-bang-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const tutorHtml = (startAt: 'observe' | 'explained') => clean(renderToStaticMarkup(createElement(BigBangTutor, { timeGuess: 'same', ageGuess: 'close', rows, startAt })))
+  const guide = clean(renderToStaticMarkup(createElement(BigBangFieldGuide)))
+
+  it('opens with the hook above "The question", from the two NASA pages', () => {
+    expect(page.indexOf('big-bang-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('big-bang-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('The most famous name in science, and the wrong one')
+    expect(hook).toContain('In 1949')
+    expect(hook).toContain('was no fan')
+    expect(hook).toContain('a really misleading name for the expanding universe that we see.')
+  })
+
+  it('the hook answers neither prediction and prints no Hubble time (CLAUDE.md §12)', () => {
+    for (const word of ['longer', 'shorter', 'the same', '13.97', 'Hubble time', 'every galaxy', 'insult', 'joke']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page or in the tutor before the explanation', () => {
+    expect(page).not.toContain('The Big Bang field guide')
+    expect(tutorHtml('observe')).not.toContain('The Big Bang field guide')
+  })
+
+  it('the guide shows after the tutor\'s explanation, after its links, with seven sections', () => {
+    const html = tutorHtml('explained')
+    expect(html).toContain('The Big Bang field guide')
+    expect(html.indexOf('To read more.')).toBeLessThan(html.indexOf('The Big Bang field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('the ruler and slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('1.96')
+    expect(guide).toContain('13.97 billion years')
+    expect(guide).toContain('13.39 to 14.51')
+    expect(guide).toContain('Try a Hubble constant (trial values)')
+    expect(guide).toContain('1 ÷ 70.0 gives a time back to zero of <strong>13.97 billion years</strong>')
+    expect(guide).toContain('1.2 percent more')
+    expect(guide).toContain('40 gives 24.4')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('the guide has its labels, caption parts, source note and one new link', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.', 'Source note.', 'cosmictimes/educators/guide/1955/hoyle.html']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('the guide says nothing about the date or intent of Hoyle\'s broadcast beyond what was read', () => {
+    expect(guide).not.toContain('28 March')
+    expect(guide).toContain('does not say whether Hoyle meant the name as a joke or an insult')
   })
 })

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { HUBBLE_CONSTANT_KM_PER_S_PER_MPC } from './hubblesLawExperiment'
 import {
+  ageRuler,
+  H0_TRIAL,
+  hubbleTimeTrial,
+  rulerFraction,
   GLOW_FACTS,
   glowCooling,
   hubble1929AgeFacts,
@@ -275,5 +279,51 @@ describe('the worked example (audit update)', () => {
     expect(facts.billions).toBeCloseTo(1.956, 3)
     expect(Math.abs(facts.billions - 2) / 2).toBeLessThan(0.05)
     expect(facts.shareOfPageAnswer).toBeCloseTo(70 / 500, 10)
+  })
+})
+
+describe('the Big Bang field guide numbers (Step 10)', () => {
+  it('the trial slider gives 1 / H0: 24.4 at 40, 14.5 at 67.4, 13.97 at 70, 13.4 at 73.04, 9.8 at 100', () => {
+    expect(hubbleTimeTrial(40).billionYears).toBeCloseTo(24.445, 2)
+    expect(hubbleTimeTrial(67.4).billionYears).toBeCloseTo(14.507, 2)
+    expect(hubbleTimeTrial(70).billionYears).toBeCloseTo(13.968, 2)
+    expect(hubbleTimeTrial(73.04).billionYears).toBeCloseTo(13.387, 2)
+    expect(hubbleTimeTrial(100).billionYears).toBeCloseTo(9.778, 2)
+  })
+
+  it('at 70 the trial value is the page answer, 1.2 percent more than 13.8', () => {
+    expect(hubbleTimeTrial(H0_TRIAL.start).billionYears * 1e9).toBeCloseTo(hubbleTimeYears(), 3)
+    expect(hubbleTimeTrial(70).gapShare).toBeCloseTo(0.0122, 3)
+  })
+
+  it('a faster expansion gives a shorter time', () => {
+    expect(hubbleTimeTrial(100).billionYears).toBeLessThan(hubbleTimeTrial(50).billionYears)
+  })
+
+  it('the ruler holds the four answers in order: 1.96, 13.8, 13.97, and the band 13.39 to 14.51', () => {
+    const { marks, band } = ageRuler()
+    const by = (id: string) => marks.find((m) => m.id === id)!
+    expect(by('hubble1929').billionYears).toBeCloseTo(1.956, 3)
+    expect(by('measured').billionYears).toBeCloseTo(13.8, 6)
+    expect(by('page').billionYears).toBeCloseTo(13.968, 3)
+    expect(band.lowBillion).toBeCloseTo(13.387, 2)
+    expect(band.highBillion).toBeCloseTo(14.507, 2)
+    expect(by('hubble1929').fraction).toBeLessThan(by('measured').fraction)
+    expect(by('measured').fraction).toBeLessThan(by('page').fraction)
+    expect(band.lowFraction).toBeLessThan(by('measured').fraction)
+  })
+
+  it('the ruler is logarithmic: each factor of ten is the same width, and values off the axis are clipped', () => {
+    expect(rulerFraction(1)).toBe(0)
+    expect(rulerFraction(30)).toBe(1)
+    expect(rulerFraction(10) - rulerFraction(1)).toBeCloseTo(Math.log(10) / Math.log(30), 10)
+    expect(rulerFraction(0.1)).toBe(0)
+    expect(rulerFraction(100)).toBe(1)
+  })
+
+  it('the slider range holds the published constants', () => {
+    expect(H0_TRIAL.min).toBeLessThan(67.4)
+    expect(H0_TRIAL.max).toBeGreaterThan(73.04)
+    expect(H0_TRIAL.start).toBe(70)
   })
 })

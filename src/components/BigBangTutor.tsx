@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { GLOW_FACTS, ageGuessMatches, glowCooling, hubble1929AgeFacts, relativeGapToMeasuredAge, hubbleTimeYears, timeGuessMatches } from '../physics/bigBangExperiment'
 import type { AgeGuess, GalaxyTimeRow, TimeGuess } from '../physics/bigBangExperiment'
 import { fmtBillions } from './BigBangPictures'
+import { BigBangFieldGuide } from './BigBangFieldGuide'
 
 // Cosmology, Experiment 2, Part 4: the tutor (docs/audit/cosmology/02-draft-wording.md, section 7, approved by the owner on 2026-11-14).
 // The observe and compare steps state no outcome and no verdict (CLAUDE.md §12, §13); the explanation marks each guess, and nowhere
@@ -167,6 +168,7 @@ export function BigBangTutor({ timeGuess, ageGuess, rows, onExplained, startAt =
             patches of the early glow could not have been in contact; upper-undergraduate level, the only source found for the horizon problem); <ExternalLink href="https://www.esa.int/ESA_Multimedia/Images/2013/03/Planck_CMB">ESA: &ldquo;Planck CMB&rdquo;</ExternalLink> (the
             map, with its credit and terms). Checked on 30 November 2026.
           </p>
+          <BigBangFieldGuide />
         </div>
       )}
     </div>

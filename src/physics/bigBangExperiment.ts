@@ -275,3 +275,38 @@ export function hubble1929AgeFacts() {
   const years = hubbleTimeYearsForH0(HUBBLE_1929.kRecommended)
   return { years, billions: years / 1e9, shareOfPageAnswer: years / hubbleTimeYears() }
 }
+
+// --- The Big Bang field guide (Step 10, 15 December 2026; docs/audit/cosmology/02-fieldguide-draft-wording.md) -----------------
+// Numbers for the guide's ruler and trial slider. No new physics: a division (1 / H0) and a position on a log ruler.
+export const RULER_AXIS_BILLION_YEARS = { min: 1, max: 30 }
+export const H0_TRIAL = { min: 40, max: 110, start: 70 }
+
+export function rulerFraction(billionYears: number): number {
+  const { min, max } = RULER_AXIS_BILLION_YEARS
+  return Math.max(0, Math.min(1, Math.log(billionYears / min) / Math.log(max / min)))
+}
+
+export interface RulerMark {
+  id: 'hubble1929' | 'measured' | 'page'
+  billionYears: number
+  fraction: number
+}
+
+// The three marks (Hubble's 1929 constant on this page's rule, the measured age, this page's answer) and the band the two published constants give.
+export function ageRuler(): { marks: RulerMark[]; band: { lowBillion: number; highBillion: number; lowFraction: number; highFraction: number } } {
+  const make = (id: RulerMark['id'], years: number): RulerMark => ({ id, billionYears: years / 1e9, fraction: rulerFraction(years / 1e9) })
+  const atLocal = hubbleTimeYearsForH0(PUBLISHED_H0_LOCAL.value) / 1e9
+  const atEarly = hubbleTimeYearsForH0(PUBLISHED_H0_EARLY.value) / 1e9
+  const lowBillion = Math.min(atLocal, atEarly)
+  const highBillion = Math.max(atLocal, atEarly)
+  return {
+    marks: [make('hubble1929', hubble1929AgeFacts().years), make('measured', REAL_UNIVERSE_AGE_YEARS), make('page', hubbleTimeYears())],
+    band: { lowBillion, highBillion, lowFraction: rulerFraction(lowBillion), highFraction: rulerFraction(highBillion) },
+  }
+}
+
+// The trial slider: any Hubble constant in km/s per Mpc gives a time back to zero and a gap to the measured age.
+export function hubbleTimeTrial(h0: number): { h0: number; billionYears: number; gapShare: number } {
+  const years = hubbleTimeYearsForH0(h0)
+  return { h0, billionYears: years / 1e9, gapShare: relativeGapToMeasuredAge(years) }
+}

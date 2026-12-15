@@ -63,6 +63,21 @@ function presetGalaxies(highlight: PresetKey): PictureGalaxy[] {
 function Intro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/02-fieldguide-draft-wording.md, section 1): a scene before any definition. It answers neither prediction and
+          prints no Hubble time (CLAUDE.md §12). Facts: NASA Goddard's Cosmic Times Hoyle page (BBC radio, 1949, "no fan") and NASA's Mather Q&A ("a really misleading name"). */}
+      <div data-testid="big-bang-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The most famous name in science, and the wrong one</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In 1949 a voice on BBC radio used two plain words for the idea that the universe had a beginning: &ldquo;big bang&rdquo;. NASA&rsquo;s history page says the man who said it, the astronomer Fred Hoyle, &ldquo;was no fan&rdquo; of that kind of universe. The name stuck anyway.
+          Today NASA&rsquo;s John Mather, a Nobel laureate, calls it &ldquo;a really misleading name for the expanding universe that we see.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So what did the universe really do? You can test one famous way of finding out, in a few minutes: guess first, then watch three galaxies run backward in time.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA Goddard&rsquo;s Cosmic Times page on Fred Hoyle and NASA&rsquo;s question-and-answer page with John Mather. As of December 2026.
+        </p>
+      </div>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>The question.</strong> In Cosmology 1 you found a rule linking a galaxy&rsquo;s distance to how fast it is moving away from us (Hubble&rsquo;s Law). If every distant galaxy is moving away, what happens if we run that backward in time?
       </p>
