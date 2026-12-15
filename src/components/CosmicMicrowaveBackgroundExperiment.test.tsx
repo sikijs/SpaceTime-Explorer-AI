@@ -7,6 +7,7 @@ import { CosmicMicrowaveBackgroundExperiment } from './CosmicMicrowaveBackground
 import { CmbPicture, Part1Caption, Part2Caption } from './CosmicMicrowaveBackgroundPictures'
 import { CosmicMicrowaveBackgroundResults } from './CosmicMicrowaveBackgroundResults'
 import { CosmicMicrowaveBackgroundTutor } from './CosmicMicrowaveBackgroundTutor'
+import { CosmicMicrowaveBackgroundFieldGuide } from './CosmicMicrowaveBackgroundFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // and the white marks appear exactly when a guess is given and the run has finished. They do not check how the page looks.
@@ -342,5 +343,66 @@ describe('Cosmology 3 renders (the results and the tutor)', () => {
     expect(page).not.toContain('cobe-wmap-planck')
     expect(page).not.toContain('Three satellites')
     expect(page).not.toContain('1089.92')
+  })
+})
+
+describe('Cosmology 3 renders (the opening hook and the field guide, Step 10)', () => {
+  const page = clean(renderToStaticMarkup(createElement(CosmicMicrowaveBackgroundExperiment, {})))
+  const hook = page.slice(page.indexOf('data-testid="cmb-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const tutorHtml = (startAt: 'observe' | 'explained') =>
+    clean(renderToStaticMarkup(createElement(CosmicMicrowaveBackgroundTutor, { predictedTemperature: 'higher', predictedSky: 'uniform', startAt })))
+  const guide = clean(renderToStaticMarkup(createElement(CosmicMicrowaveBackgroundFieldGuide)))
+
+  it('opens with the hook above "The question", from the American Institute of Physics', () => {
+    expect(page.indexOf('cmb-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('cmb-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('The hiss that would not go away')
+    expect(hook).toContain('pigeon traps')
+    expect(hook).toContain('Boys, we’ve been scooped!')
+    expect(hook).toContain('American Institute of Physics')
+  })
+
+  it('the hook answers neither prediction: nothing on temperature or direction (CLAUDE.md §12)', () => {
+    for (const word of ['hotter', 'higher', 'lower', 'colder', 'cooler', 'warm', 'all directions', 'every direction', 'uniform', '100,000', '2.7', 'Kelvin', 'oldest light']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page or in the tutor before the explanation', () => {
+    expect(page).not.toContain('Cosmic Microwave Background field guide')
+    expect(tutorHtml('observe')).not.toContain('Cosmic Microwave Background field guide')
+  })
+
+  it('the guide shows after the tutor\'s explanation and its links, with seven sections', () => {
+    const html = tutorHtml('explained')
+    expect(html).toContain('The Cosmic Microwave Background field guide')
+    expect(html.indexOf('To read more.')).toBeLessThan(html.indexOf('The Cosmic Microwave Background field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('the picture and slider carry the module numbers, and nothing is NaN', () => {
+    for (const text of ['about 51 spots round the circle', 'about 1,800 spots round the circle', 'about 4,320 spots round the circle', 'COBE: 7 degrees', 'WMAP: 0.2 degrees', 'one-twelfth of a degree']) {
+      expect(guide).toContain(text)
+    }
+    expect(guide).toContain('Try a spot width (trial values)')
+    expect(guide).toContain('360 ÷ 1.0 = about <strong>360 spots</strong>')
+    expect(guide).toContain('about 84 times narrower')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('the guide has its labels, caption parts, source note and four new links', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.', 'Source note.', 'tools-new.htm', 'tools-penzias-wilson.htm', 'ideas/bigbang.htm', 'about_dmr.html']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('the guide gives only what the pages read give: no Holmdel, no 1965 paper, no precise date, and both discovery years', () => {
+    expect(guide).not.toContain('Holmdel, New Jersey')
+    expect(guide).toContain('None of them names the place (Holmdel)')
+    expect(guide).toContain('“in 1963”')
+    expect(guide).toContain('1965')
+    expect(guide).toContain('0.05 billion years')
+  })
+
+  it('the tutor no longer lists the pigeons and Princeton among pages not found', () => {
+    expect(tutorHtml('explained')).toContain('the pigeons and the Princeton connection are told in the field guide below')
   })
 })

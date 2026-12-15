@@ -378,3 +378,60 @@ export function journeyRedshiftAt(targetRedshift: number, progress: number): num
   const p = Math.min(1, Math.max(0, progress))
   return targetRedshift * p
 }
+
+// ---- The Cosmic Microwave Background field guide (Step 10, 15 December 2026; docs/audit/cosmology/03-fieldguide-draft-wording.md) ----
+// Figures read as raw text on 2026-12-15: COBE's DMR "7 degree (FWHM) beam" (NASA LAMBDA), WMAP's "0.2 degree" map (NASA), Planck's patterns "as small as one-twelfth of a degree"
+// (already in SATELLITE_FACTS), launch and end dates (NASA, LAMBDA, ESA's fact sheet) and the two age estimates (NASA's WMAP page 13.77; ESA's 2013 release 13.82).
+// No new physics: a ratio, a log position and a date difference.
+export const COBE_DMR_BEAM_DEGREES = 7
+export const SHARPNESS_AXIS_DEGREES = { min: 0.05, max: 10 }
+
+export interface SatelliteSharpness {
+  id: 'cobe' | 'wmap' | 'planck'
+  degrees: number
+}
+// The three figures are NOT like for like: COBE's is an antenna's beam width, WMAP's is the map's resolution and Planck's is the smallest patterns NASA says it showed.
+export const SATELLITE_SHARPNESS: SatelliteSharpness[] = [
+  { id: 'cobe', degrees: COBE_DMR_BEAM_DEGREES },
+  { id: 'wmap', degrees: SATELLITE_FACTS.wmap.resolutionDegrees },
+  { id: 'planck', degrees: SATELLITE_FACTS.planck.patternDegrees },
+]
+
+export function sharpnessFraction(degrees: number): number {
+  const { min, max } = SHARPNESS_AXIS_DEGREES
+  return Math.max(0, Math.min(1, Math.log(degrees / min) / Math.log(max / min)))
+}
+
+// How many spots of a given width fit side by side around a full 360 degree circle of sky.
+export function spotsAroundSky(degrees: number): number {
+  if (!(degrees > 0)) throw new RangeError('The spot width must be greater than zero')
+  return 360 / degrees
+}
+
+// A trial width: its spot count, and which satellite's width is nearest on the log ruler.
+export function sharpnessTrial(degrees: number): { degrees: number; spots: number; nearest: SatelliteSharpness['id']; timesWiderThanNearest: number } {
+  let nearest = SATELLITE_SHARPNESS[0]
+  for (const s of SATELLITE_SHARPNESS) {
+    if (Math.abs(Math.log(degrees / s.degrees)) < Math.abs(Math.log(degrees / nearest.degrees))) nearest = s
+  }
+  return { degrees, spots: spotsAroundSky(degrees), nearest: nearest.id, timesWiderThanNearest: degrees / nearest.degrees }
+}
+
+const DAYS_PER_YEAR = 365.25
+const yearsBetween = (fromUtc: number, toUtc: number) => (toUtc - fromUtc) / 86_400_000 / DAYS_PER_YEAR
+// WMAP: launched 30 June 2001, ended science data 19 August 2010. Planck: launched 14 May 2009, switched off 23 October 2013. COBE: launched 18 November 1989,
+// observations ended December 1993 (taken as 1 December 1993: the page gives no day, so this is an approximation).
+export function missionYears() {
+  return {
+    cobe: yearsBetween(Date.UTC(1989, 10, 18), Date.UTC(1993, 11, 1)),
+    wmap: yearsBetween(Date.UTC(2001, 5, 30), Date.UTC(2010, 7, 19)),
+    planck: yearsBetween(Date.UTC(2009, 4, 14), Date.UTC(2013, 9, 23)),
+  }
+}
+
+// Two published ages of the universe: NASA's WMAP page ("13.77 billion years old to within a half percent") and ESA's 2013 Planck release (13.82).
+export const AGE_ESTIMATES_BILLION_YEARS = { wmap: 13.77, planck2013: 13.82 }
+export function ageEstimateGap() {
+  const { wmap, planck2013 } = AGE_ESTIMATES_BILLION_YEARS
+  return { difference: planck2013 - wmap, share: (planck2013 - wmap) / wmap, withinHalfPercent: Math.abs(planck2013 - wmap) / wmap <= 0.005 }
+}

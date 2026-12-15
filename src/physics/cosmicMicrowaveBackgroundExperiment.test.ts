@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  SATELLITE_SHARPNESS,
+  ageEstimateGap,
+  missionYears,
+  sharpnessFraction,
+  sharpnessTrial,
+  spotsAroundSky,
   journeyRedshiftAt,
   PLANCK_2018_Z_STAR,
   SATELLITE_FACTS,
@@ -393,5 +399,54 @@ describe('the figures for the introduction and "More about the CMB"', () => {
       previous = z
     }
     expect(() => journeyRedshiftAt(-1, 0.5)).toThrow(RangeError)
+  })
+})
+
+describe('the Cosmic Microwave Background field guide numbers (Step 10)', () => {
+  it('holds three sharpness figures from the sources: 7, 0.2 and one-twelfth of a degree, sharper each time', () => {
+    const by = (id: string) => SATELLITE_SHARPNESS.find((s) => s.id === id)!.degrees
+    expect(by('cobe')).toBe(7)
+    expect(by('wmap')).toBe(0.2)
+    expect(by('planck')).toBeCloseTo(1 / 12, 10)
+    expect(by('cobe')).toBeGreaterThan(by('wmap'))
+    expect(by('wmap')).toBeGreaterThan(by('planck'))
+  })
+
+  it('counts spots around the full 360 degrees: about 51, 1,800 and 4,320', () => {
+    expect(spotsAroundSky(7)).toBeCloseTo(51.43, 2)
+    expect(spotsAroundSky(0.2)).toBeCloseTo(1800, 6)
+    expect(spotsAroundSky(1 / 12)).toBeCloseTo(4320, 6)
+    expect(() => spotsAroundSky(0)).toThrow(RangeError)
+  })
+
+  it('the ruler is logarithmic, clipped, and puts the sharper satellites to the left', () => {
+    expect(sharpnessFraction(0.05)).toBe(0)
+    expect(sharpnessFraction(10)).toBe(1)
+    expect(sharpnessFraction(0.01)).toBe(0)
+    expect(sharpnessFraction(100)).toBe(1)
+    expect(sharpnessFraction(1 / 12)).toBeLessThan(sharpnessFraction(0.2))
+    expect(sharpnessFraction(0.2)).toBeLessThan(sharpnessFraction(7))
+  })
+
+  it('a trial width finds its nearest satellite on the log ruler', () => {
+    expect(sharpnessTrial(7).nearest).toBe('cobe')
+    expect(sharpnessTrial(0.2).nearest).toBe('wmap')
+    expect(sharpnessTrial(0.08).nearest).toBe('planck')
+    expect(sharpnessTrial(1).nearest).toBe('wmap')
+    expect(sharpnessTrial(14).timesWiderThanNearest).toBeCloseTo(2, 10)
+  })
+
+  it('the missions worked about 4.0 (COBE), 9.1 (WMAP) and 4.4 (Planck) years', () => {
+    const y = missionYears()
+    expect(y.cobe).toBeCloseTo(4.04, 1)
+    expect(y.wmap).toBeCloseTo(9.14, 1)
+    expect(y.planck).toBeCloseTo(4.44, 1)
+  })
+
+  it('the two published ages differ by 0.05 billion years, inside the half percent NASA quotes', () => {
+    const g = ageEstimateGap()
+    expect(g.difference).toBeCloseTo(0.05, 10)
+    expect(g.share).toBeCloseTo(0.0036, 3)
+    expect(g.withinHalfPercent).toBe(true)
   })
 })

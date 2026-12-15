@@ -13,6 +13,7 @@ import {
 } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import type { SkyGuess, TemperatureGuess } from '../physics/cosmicMicrowaveBackgroundExperiment'
 import { SatelliteMapsFigure } from './CosmicMicrowaveBackgroundFigures'
+import { CosmicMicrowaveBackgroundFieldGuide } from './CosmicMicrowaveBackgroundFieldGuide'
 import { fmtKelvin } from './CosmicMicrowaveBackgroundPictures'
 
 // Cosmology, Experiment 3, Part 4: the tutor (docs/audit/cosmology/03-draft-wording.md, section 8).
@@ -194,9 +195,10 @@ export function CosmicMicrowaveBackgroundTutor({ predictedTemperature, predicted
             <ExternalLink href="https://science.nasa.gov/photojournal/the-universe-comes-into-sharper-focus">NASA/JPL: &ldquo;The Universe Comes into Sharper Focus&rdquo;</ExternalLink> (the picture above, with its credit and terms);{' '}
             <ExternalLink href="https://arxiv.org/abs/1807.06209">Planck 2018 results VI</ExternalLink> (the table behind the redshift of about 1,090, Table 2; technical);{' '}
             <ExternalLink href="https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey.jpeg">the Horn Antenna photograph</ExternalLink> (the introduction&rsquo;s picture, with its credit). Checked on 30 November 2026. No plain official page was
-            found that explains recombination and last scattering separately, why the release time is quoted as 370,000 to 380,000 years, the pigeons or the Princeton connection, or the 1965 paper (searched 30 November 2026). &ldquo;About 1% of TV static&rdquo; is not used: no
+            found that explains recombination and last scattering separately, why the release time is quoted as 370,000 to 380,000 years, or the 1965 paper (searched 30 November 2026; the pigeons and the Princeton connection are told in the field guide below, from pages of the American Institute of Physics). &ldquo;About 1% of TV static&rdquo; is not used: no
             official page gives a percentage.
           </p>
+          <CosmicMicrowaveBackgroundFieldGuide />
         </div>
       )}
     </div>

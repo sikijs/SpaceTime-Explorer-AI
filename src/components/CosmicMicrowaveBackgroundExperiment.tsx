@@ -51,6 +51,21 @@ function Intro() {
   const para = { marginTop: 0, marginBottom: '0.75rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/03-fieldguide-draft-wording.md, section 1): a scene before any definition. It answers neither prediction: it says
+          nothing about the light's temperature then or now, nor about its direction (CLAUDE.md §12). Facts: three pages of the American Institute of Physics' Center for History of Physics. */}
+      <div data-testid="cmb-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The hiss that would not go away</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In the early 1960s two engineers at Bell Telephone Laboratories, Arno Penzias and Robert Wilson, were using a big horn-shaped antenna to listen for faint radio signals from space. They kept finding &ldquo;noise&rdquo; that nothing they did would remove. At one point they
+          suspected pigeon droppings inside the antenna, and set pigeon traps to get rid of it. The noise stayed.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          When they visited a physicist at Princeton University, Robert Dicke, his reaction was, in the American Institute of Physics&rsquo; account: &ldquo;Boys, we&rsquo;ve been scooped!&rdquo; So what was the hiss? You can find part of the answer in a few minutes: guess first, then travel back to the moment the light was set free.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: the American Institute of Physics&rsquo; Center for History of Physics (&ldquo;New Tools for Cosmology&rdquo; and &ldquo;Who Were Penzias and Wilson?&rdquo;). As of December 2026.
+        </p>
+      </div>
       <p style={para}>
         <strong>The question.</strong> What is the oldest light we can still see, and what can it tell us about the early universe?
       </p>
