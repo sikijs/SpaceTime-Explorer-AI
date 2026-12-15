@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ZWICKY_1933,
+  ZWICKY_TRIAL_AXIS_KM_PER_S,
+  massFactorFromSpeed,
+  zwickyBarFraction,
+  zwickySpeedRatio,
   EILERS_RANGE_KPC,
   EILERS_SLOPE_KM_PER_S_PER_KPC,
   MILKY_WAY_ACROSS_KPC,
@@ -355,5 +360,35 @@ describe('added detail (2026-11-30): how sure the 220 km/s is, and the 30 kpc ri
     expect(MAX_RADIUS_KPC).toBeGreaterThan(REID_RANGE_KPC[1])
     expect(MAX_RADIUS_KPC).toBeGreaterThanOrEqual(MILKY_WAY_ACROSS_KPC)
     expect(MILKY_WAY_ACROSS_KPC / 2).toBe(15)
+  })
+})
+
+describe('the Dark Matter field guide numbers (Step 10)', () => {
+  it("holds Zwicky's 1933 figures: eight galaxies, 80 km/s expected, 1000 km/s observed", () => {
+    expect(ZWICKY_1933).toEqual({ galaxies: 8, expectedSpeedKmPerS: 80, observedSpeedKmPerS: 1000 })
+  })
+
+  it('the observed speed is 12.5 times the expected one', () => {
+    expect(zwickySpeedRatio()).toBeCloseTo(12.5, 10)
+  })
+
+  it('the mass a speed needs grows as the square of the speed: 1 at 80, 4 at 160, about 156 at 1000', () => {
+    expect(massFactorFromSpeed(80)).toBeCloseTo(1, 10)
+    expect(massFactorFromSpeed(160)).toBeCloseTo(4, 10)
+    expect(massFactorFromSpeed(1000)).toBeCloseTo(156.25, 6)
+    expect(massFactorFromSpeed(1000)).toBeCloseTo(zwickySpeedRatio() ** 2, 10)
+    expect(() => massFactorFromSpeed(0)).toThrow(RangeError)
+  })
+
+  it('agrees with the page\'s own rule: four times the mass gives twice the speed (the introduction\'s step 3)', () => {
+    expect(massFactorFromSpeed(160, 80)).toBeCloseTo(4, 10)
+  })
+
+  it('the bars are linear, clipped to the axis', () => {
+    expect(zwickyBarFraction(0)).toBe(0)
+    expect(zwickyBarFraction(ZWICKY_TRIAL_AXIS_KM_PER_S.max)).toBe(1)
+    expect(zwickyBarFraction(2000)).toBe(1)
+    expect(zwickyBarFraction(80)).toBeCloseTo(80 / 1200, 10)
+    expect(zwickyBarFraction(1000)).toBeGreaterThan(zwickyBarFraction(80))
   })
 })

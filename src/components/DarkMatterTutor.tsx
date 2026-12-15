@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DarkMatterFieldGuide } from './DarkMatterFieldGuide'
 import {
   EILERS_RANGE_KPC,
   EILERS_SLOPE_KM_PER_S_PER_KPC,
@@ -157,6 +158,7 @@ export function DarkMatterTutor({ predictedSpeed, predictedMeasured, onExplained
             <strong>9. Not covered here, and where to go next.</strong> What dark matter is made of, and why a search that finds nothing still teaches something: see &ldquo;Where is the dark matter?&rdquo;. Whether gravity itself might change instead: see &ldquo;Do we need dark matter, or does
             gravity change?&rdquo;. Gravitational lensing and galaxy clusters as further evidence: Cosmology 7. Dark energy, the other large part of the universe in NASA&rsquo;s pie (68 percent): Cosmology 5.
           </p>
+          <DarkMatterFieldGuide />
         </div>
       )}
     </div>

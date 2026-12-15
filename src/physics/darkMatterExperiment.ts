@@ -347,3 +347,26 @@ export function speedChangeFromSlope(slopeKmPerSPerKpc: number, fromKpc: number,
 export function visibleOnlyPercentOfReference(referenceKmPerS: number): number {
   return (visibleOnlySpeedAt(MARKER_STAR_RADII_KPC[0]) / referenceKmPerS) * 100
 }
+
+// ---- The Dark Matter field guide (Step 10, 15 December 2026; docs/audit/cosmology/04-fieldguide-draft-wording.md) ----
+// Zwicky's 1933 Coma Cluster numbers as Bertone and Hooper print them (Caltech/IPAC NED, "A History of Dark Matter", section III.A, read as raw text on 2026-12-15):
+// a "large scatter in the apparent velocities of eight galaxies", about 80 km/s expected from the visible matter and about 1000 km/s observed. The ratio is this page's own division
+// (the page does not print it). The mass scaling is the page's own rule, speed growing with the square root of the mass (introduction, step 3), turned round; it is a rough scaling at one size,
+// not Zwicky's result: his mass-to-light ratios came from his own method (NED says his 1937 value of about 500 was overestimated by a factor of about 8.3).
+export const ZWICKY_1933 = { galaxies: 8, expectedSpeedKmPerS: 80, observedSpeedKmPerS: 1000 }
+export const ZWICKY_TRIAL_AXIS_KM_PER_S = { min: 80, max: 1200 }
+
+export function zwickySpeedRatio(): number {
+  return ZWICKY_1933.observedSpeedKmPerS / ZWICKY_1933.expectedSpeedKmPerS
+}
+
+// How many times more mass a speed needs than the reference speed, if speed grows with the square root of the mass at the same size: (speed / reference) squared.
+export function massFactorFromSpeed(speedKmPerS: number, referenceSpeedKmPerS: number = ZWICKY_1933.expectedSpeedKmPerS): number {
+  if (!(speedKmPerS > 0) || !(referenceSpeedKmPerS > 0)) throw new RangeError('The speeds must be greater than zero')
+  return (speedKmPerS / referenceSpeedKmPerS) ** 2
+}
+
+// A bar's length, as a fraction of the picture's axis (linear, 0 to the axis maximum).
+export function zwickyBarFraction(speedKmPerS: number): number {
+  return Math.max(0, Math.min(1, speedKmPerS / ZWICKY_TRIAL_AXIS_KM_PER_S.max))
+}

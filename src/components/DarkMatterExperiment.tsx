@@ -65,6 +65,22 @@ function Intro() {
   const li = { marginBottom: '0.5rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/04-fieldguide-draft-wording.md, section 1): a scene before any definition. It says what Rubin and Ford were
+          measuring but nothing about what they found, and does not name dark matter (CLAUDE.md §12). Facts: the Vera C. Rubin Observatory's page "Who was Vera Rubin?". */}
+      <div data-testid="dark-matter-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A spectrometer, punch cards and flights across the country</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In 1965 the astronomer Vera Rubin was working at the Carnegie Institution in Washington, where she met Kent Ford, who had built &ldquo;the most sensitive spectrometer in existence&rdquo;. Together they began a long run of observing trips, flying back and forth across the country to a
+          telescope at Kitt Peak in Arizona and working through their data on punch cards. Rubin&rsquo;s career began at a time when, in the words of the observatory that now carries her name, she &ldquo;faced a lot of barriers simply because she was a woman&rdquo;. She insisted on observing at
+          facilities that had never allowed women to observe there before.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          What were they measuring? How fast the stars and gas of galaxies were moving. You can do a small version yourself in a few minutes: guess first, then watch stars circle a model galaxy.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: the Vera C. Rubin Observatory&rsquo;s page &ldquo;Who was Vera Rubin?&rdquo;. As of December 2026.
+        </p>
+      </div>
       <p style={para}>
         <strong>The question.</strong> Is the matter we can see in a galaxy all the matter there is?
       </p>

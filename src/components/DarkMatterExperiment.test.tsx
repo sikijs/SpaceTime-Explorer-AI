@@ -6,6 +6,7 @@ import { DarkMatterExperiment } from './DarkMatterExperiment'
 import { GalaxyPicture, GraphPicture, Part1GalaxyCaption, Part1GraphCaption, Part2GalaxyCaption, Part2GraphCaption } from './DarkMatterPictures'
 import { DarkMatterResults } from './DarkMatterResults'
 import { DarkMatterTutor, tutorPrompt } from './DarkMatterTutor'
+import { DarkMatterFieldGuide } from './DarkMatterFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // the white marks appear exactly when a guess is given and the run has finished, and no page says "right", "wrong" or "matched" before the
@@ -338,5 +339,67 @@ describe('added detail (2026-11-30): the credited photograph, the new tutor poin
     const source = (await import('node:fs')).readFileSync(new URL('./DarkMatterExperiment.tsx', import.meta.url), 'utf8')
     expect(source).toContain('Vera Rubin’s own account, written in 2006')
     expect(source).toContain('Flat rotation curve')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(DarkMatterExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="dark-matter-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const tutorHtml = (startAt: 'observe' | 'explained') => render(createElement(DarkMatterTutor, { predictedSpeed: 'slower', predictedMeasured: 'faster', startAt }))
+  const guide = render(createElement(DarkMatterFieldGuide))
+
+  it('opens with the hook above "The question", from the Rubin Observatory page', () => {
+    expect(page.indexOf('dark-matter-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('dark-matter-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A spectrometer, punch cards and flights across the country')
+    expect(hook).toContain('the most sensitive spectrometer in existence')
+    expect(hook).toContain('faced a lot of barriers simply because she was a woman')
+    expect(hook).toContain('Kitt Peak')
+  })
+
+  it('the hook says what they measured, not what they found: neither guess is answered (CLAUDE.md §12)', () => {
+    for (const word of ['dark matter', 'Dark Matter', 'invisible', 'flat', 'faster', 'slower', 'the same', 'unseen', 'missing', 'weigh a', 'mass']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page or in the tutor before the explanation', () => {
+    expect(page).not.toContain('The Dark Matter field guide')
+    expect(tutorHtml('observe')).not.toContain('The Dark Matter field guide')
+  })
+
+  it('the guide shows after the tutor explanation, with seven sections', () => {
+    const html = tutorHtml('explained')
+    expect(html).toContain('The Dark Matter field guide')
+    expect(html.indexOf('9. Not covered here')).toBeLessThan(html.indexOf('The Dark Matter field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the Andromeda photograph already on the site, with its credit and a caption, and no licence claimed', () => {
+    expect(guide).toContain('images/cosmic-horizons-17/andromeda-galaxy-galex-nasa-jpl-caltech.jpg')
+    expect(guide).toContain('Credit: NASA/JPL-Caltech')
+    expect(guide).toContain('states no licence for the picture, so we claim none')
+    expect(guide).toContain('Where the real picture comes from.')
+  })
+
+  it('the picture and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('about 80 km/s')
+    expect(guide).toContain('about 1,000 km/s')
+    expect(guide).toContain('12.5 times')
+    expect(guide).toContain('Try a speed (trial values)')
+    expect(guide).toContain('1,000 ÷ 80 = 12.5 times the expected speed')
+    expect(guide).toContain('about <strong>156 times</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its caption parts, source note and five new links', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:', 'Source note.', 'Bertone3.html', 'misbehaving.html', 'hubble-dark-matter', 'first-imagery-rubin', 'rubin-first-look']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('says only what the pages read give: eight galaxies, 1933 and 1937, overestimate, and no ESA/Hubble picture was added', () => {
+    expect(guide).toContain('eight galaxies')
+    expect(guide).toContain('1933')
+    expect(guide).toContain('about 8.3')
+    expect(guide).toContain('no new ESA/Hubble picture was added')
   })
 })
