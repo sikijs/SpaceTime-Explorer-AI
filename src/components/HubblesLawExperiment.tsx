@@ -48,6 +48,21 @@ const optionText = (options: Array<{ value: string; label: string }>, value: str
 function Intro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/01-fieldguide-draft-wording.md, section 1): a scene before any definition. It states no pattern and answers neither
+          prediction (CLAUDE.md §12). Facts: Hubble 1929 (PNAS 15(3), 168-173: 46 speeds, 24 distances, the sentence quoted) and the IAU's Resolution B4 of 2018 ("one of the founding pillars of modern Cosmology"). */}
+      <div data-testid="hubble-law-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Twenty-four galaxies and a very big idea</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In 1929 the astronomer Edwin Hubble had light from 46 galaxies, but he could work out how far away only 24 of them were. He knew it was thin evidence, and wrote anyway: &ldquo;For such scanty material, so poorly
+          distributed, the results are fairly definite.&rdquo; From that handful came a pattern that the International Astronomical Union now calls &ldquo;one of the founding pillars of modern Cosmology&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          The pattern is hidden in the colour of the light. A century later you can go looking for it yourself, in a few minutes: guess first, then watch light from two galaxies travel to Earth and see what it does.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: Hubble&rsquo;s 1929 paper (PNAS 15, 168 to 173) and Resolution B4 of the International Astronomical Union&rsquo;s 2018 General Assembly. As of December 2026.
+        </p>
+      </div>
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>The question.</strong> When astronomers look at galaxies far beyond our own, they find something odd about their light. Does it depend on how far away the galaxy is? And does a galaxy&rsquo;s distance tell us how fast it is moving away from us?
       </p>

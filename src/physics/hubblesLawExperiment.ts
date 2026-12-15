@@ -280,3 +280,80 @@ export function realClusterFacts() {
     virgoCalculatedAtEssayDistanceKmPerS: recessionSpeedKmPerS(virgo.essayDistanceMpc),
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 15 December 2026; docs/audit/cosmology/01-fieldguide-draft-wording.md, owner's "all defaults").
+// Lemaître 1927: the 625 and 575 km/s per Mpc are from Luminet's translation of the 1927 paper (arXiv 1305.6470, read as raw text), "625 Km/sec at 10^6 parsecs" and,
+// "by not giving a weight to the observations", "575 Km/sec at 10^6 parsecs". The IAU's 2018 vote: press release iau1812 (read from a web-archive copy, the live page returns 404).
+// Everything computed from them is this page's own arithmetic.
+// ---------------------------------------------------------------------------------------------
+export const LEMAITRE_1927 = { kmPerSPerMpc: 625, unweightedKmPerSPerMpc: 575 } as const
+export const IAU_VOTE_2018 = { invited: 11072, voted: 4060, forPercent: 78, againstPercent: 20, abstainPercent: 2 } as const
+export const LIGHT_YEARS_PER_PARSEC = 3.26 // NASA, "Cosmic Distances"
+
+// Share of invited members who voted (the press release prints 37%).
+export const iauTurnoutPercent = (): number => (IAU_VOTE_2018.voted / IAU_VOTE_2018.invited) * 100
+
+// The speed a law with constant k (km/s per Mpc) gives at a distance, for the picture's three lines.
+export function lawSpeedKmPerS(kmPerSPerMpc: number, distanceMpc: number): number {
+  if (!(distanceMpc > 0)) throw new RangeError('A distance must be greater than 0')
+  return kmPerSPerMpc * distanceMpc
+}
+
+export interface LawLine {
+  id: 'lemaitre1927' | 'hubble1929' | 'today'
+  label: string
+  kmPerSPerMpc: number
+}
+
+export const LAW_LINES: LawLine[] = [
+  { id: 'lemaitre1927', label: 'Lemaître, 1927', kmPerSPerMpc: LEMAITRE_1927.kmPerSPerMpc },
+  { id: 'hubble1929', label: 'Hubble, 1929', kmPerSPerMpc: HUBBLE_1929.kRecommended },
+  { id: 'today', label: 'This page (70)', kmPerSPerMpc: HUBBLE_CONSTANT_KM_PER_S_PER_MPC },
+]
+
+// The picture's two logarithmic axes: distance in Mpc and speed in km/s.
+export const LAW_AXES = { distanceMin: 0.03, distanceMax: 5000, speedMin: 10, speedMax: 3_000_000 } as const
+
+export function logFraction(value: number, min: number, max: number): number {
+  if (!(value > 0)) throw new RangeError('A value must be greater than 0')
+  return (Math.log10(value) - Math.log10(min)) / (Math.log10(max) - Math.log10(min))
+}
+
+// How many times bigger each early constant is than this page's.
+export function earlyConstantRatios(): { lemaitre: number; hubble: number; lemaitreOverHubble: number } {
+  return {
+    lemaitre: LEMAITRE_1927.kmPerSPerMpc / HUBBLE_CONSTANT_KM_PER_S_PER_MPC,
+    hubble: HUBBLE_1929.kRecommended / HUBBLE_CONSTANT_KM_PER_S_PER_MPC,
+    lemaitreOverHubble: LEMAITRE_1927.kmPerSPerMpc / HUBBLE_1929.kRecommended,
+  }
+}
+
+// The distance at which this page's simple rule would give a recession speed equal to the speed of light: c / H0. Beyond it the rule cannot hold.
+export function hubbleDistanceMpc(): number {
+  return REAL_SPEED_OF_LIGHT_KM_PER_S / HUBBLE_CONSTANT_KM_PER_S_PER_MPC
+}
+
+export const hubbleDistanceBillionLightYears = (): number => (hubbleDistanceMpc() * 1e6 * LIGHT_YEARS_PER_PARSEC) / 1e9
+
+export interface DistanceTrial {
+  distanceMpc: number
+  speedKmPerS: number
+  redshift: number
+  // the speed as a share of the speed of light
+  shareOfLightSpeed: number
+  // the simple rule would give a speed at or above light's
+  atOrBeyondLightSpeed: boolean
+}
+
+// The page's rule at any distance, including ones where it cannot be right.
+export function distanceTrial(distanceMpc: number): DistanceTrial {
+  const speedKmPerS = recessionSpeedKmPerS(distanceMpc)
+  return {
+    distanceMpc,
+    speedKmPerS,
+    redshift: cosmologicalRedshift(distanceMpc),
+    shareOfLightSpeed: speedKmPerS / REAL_SPEED_OF_LIGHT_KM_PER_S,
+    atOrBeyondLightSpeed: speedKmPerS >= REAL_SPEED_OF_LIGHT_KM_PER_S,
+  }
+}

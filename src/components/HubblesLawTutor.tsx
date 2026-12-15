@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HubblesLawFieldGuide } from './HubblesLawFieldGuide'
 import type { ReactNode } from 'react'
 import { HUBBLE_1929, REAL_CLUSTER_VELOCITIES, hubble1929Facts, realClusterFacts, redshiftGuessMatches, speedGuessMatches } from '../physics/hubblesLawExperiment'
 import type { HubblePair, RedshiftGuess, SpeedGuess } from '../physics/hubblesLawExperiment'
@@ -179,6 +180,7 @@ export function HubblesLawTutor({ speedGuess, redshiftGuess, pair, onExplained, 
             No plain page from NASA, ESA or ESO says that galaxies are not moving through space (NASA&rsquo;s says that space expanding stretches the light), so this page keeps its own comparisons. No plain official page gives the Virgo or Coma
             redshifts in words; the database values are tables.
           </p>
+          <HubblesLawFieldGuide />
         </div>
       )}
     </div>

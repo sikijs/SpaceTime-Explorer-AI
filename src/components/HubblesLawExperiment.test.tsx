@@ -7,6 +7,7 @@ import { HubblesLawExperiment } from './HubblesLawExperiment'
 import { PairPicture, Part1Caption, Part2Caption, colorForRedshift } from './HubblesLawPictures'
 import { HubblesLawResults } from './HubblesLawResults'
 import { HubblesLawTutor } from './HubblesLawTutor'
+import { HubblesLawFieldGuide } from './HubblesLawFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white marks appear exactly when a guess is given and the
 // light has arrived. They do not check how the page looks.
@@ -326,6 +327,72 @@ describe('Cosmology 1 renders (the results and the tutor)', () => {
     expect(page).not.toContain('hubble-cosmological-redshift/')
     expect(page).not.toContain('hubble-constant-and-tension/')
     expect(page).not.toContain('7,194')
-    expect(page).not.toContain('scanty material')
+    // Hubble's sentence "scanty material, so poorly distributed" is now also in the opening hook (it states no pattern); the rest of the point-6 detail stays in the tutor
+    expect(page).not.toContain('465')
+    expect(page).not.toContain('513')
+    expect(page).not.toContain('1,090')
+  })
+})
+
+describe('Cosmology 1: the new opening and the field guide (Step 10)', () => {
+  const guide = () => clean(renderToStaticMarkup(createElement(HubblesLawFieldGuide)))
+
+  it('opens the introduction with a hook, before “The question”, quoting Hubble and the IAU, and states no pattern', () => {
+    const html = clean(renderToStaticMarkup(createElement(HubblesLawExperiment, {})))
+    expect(html).toContain('Twenty-four galaxies and a very big idea')
+    expect(html.indexOf('Twenty-four galaxies and a very big idea')).toBeLessThan(html.indexOf('The question.'))
+    for (const x of ['For such scanty material, so poorly distributed, the results are fairly definite.', 'one of the founding pillars of modern Cosmology', '46 galaxies', 'only 24']) expect(html).toContain(x)
+    const hook = html.slice(html.indexOf('hubble-law-hook'), html.indexOf('The question.'))
+    for (const spoiler of ['farther', 'faster', 'redder', 'twice', 'proportional', 'Hubble’s Law', 'Hubble&rsquo;s Law']) expect(hook).not.toContain(spoiler)
+  })
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The Hubble’s Law field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'One law, three constants, on one picture',
+      'How far can the simple rule go?',
+      'Who found it first, and what the numbers were',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws three labelled lines, the speed of light and the clusters, with a three-part caption and no NaN', () => {
+    const h = guide()
+    for (const x of ['Lemaître, 1927: 625', 'Hubble, 1929: 500', 'This page (70): 70', 'the speed of light (299,792 km/s)', 'Virgo Cluster: 1,155 km/s', 'Coma Cluster: 7,000 km/s', 'reaches light’s speed', 'at about 4,283 Mpc', 'the distances Hubble had in 1929']) expect(h).toContain(x)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('500 ÷ 70 = about 7.1 times')
+    expect(h).toContain('625 ÷ 70 = about 8.9 times')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('has the trial-distance slider starting at Coma’s 100 Mpc (7,000 km/s, 2.3 percent of light speed) and says these are trial values', () => {
+    const h = guide()
+    expect(h).toContain('Try a distance (trial values)')
+    expect(h).toContain('type="range"')
+    expect(h).toContain('7,000 km/s')
+    expect(h).toContain('2.3 percent')
+    expect(h).toContain('they do not say what the real galaxies at those distances are doing')
+  })
+
+  it('gives the IAU’s account and vote, Lemaître’s 625 and 575, and the Andromeda update', () => {
+    const h = guide()
+    for (const x of ['derives that the expansion of the universe implies', '625', '575', '4,060 voted (37 percent)', '78 percent for', 'Hubble–Lemaître law', '250,000 miles per hour', 'approximately a 50-50 chance', 'about 7000 galaxies']) expect(h).toContain(x)
+  })
+
+  it('has five links that open in a new tab, none repeated from the page’s own lists, and no copied image', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(5)
+    for (const x of ['web.archive.org', '1305.6470', 'destined-for-head-on-collision', 'apocalypse-when-hubble-casts-doubt', 'ask_astro/cosmology']) expect(h).toContain(x)
+    expect(h).not.toContain('<img')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(clean(renderToStaticMarkup(createElement(HubblesLawExperiment, {})))).not.toContain('The Hubble’s Law field guide')
   })
 })

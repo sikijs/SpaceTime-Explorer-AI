@@ -28,6 +28,17 @@ import {
   recessionSpeedKmPerS,
   runHubblesLawExperiment,
   wavelengthStretchFactor,
+  IAU_VOTE_2018,
+  LAW_AXES,
+  LAW_LINES,
+  LEMAITRE_1927,
+  distanceTrial,
+  earlyConstantRatios,
+  hubbleDistanceBillionLightYears,
+  hubbleDistanceMpc,
+  iauTurnoutPercent,
+  lawSpeedKmPerS,
+  logFraction,
 } from './hubblesLawExperiment'
 
 describe('recessionSpeedKmPerS', () => {
@@ -292,5 +303,63 @@ describe('the worked example (audit update)', () => {
     expect(facts.virgoCalculatedKmPerS).toBeCloseTo(1155, 10)
     expect(facts.virgoCalculatedAtEssayDistanceKmPerS).toBe(1400)
     expect(REAL_CLUSTER_VELOCITIES.virgo.essayDistanceRangeMpc).toEqual([15, 22])
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('has the early constants as 625 and 575 (Lemaître 1927) and 500 (Hubble 1929), 8.9 and 7.1 times this page’s 70', () => {
+    expect([LEMAITRE_1927.kmPerSPerMpc, LEMAITRE_1927.unweightedKmPerSPerMpc, HUBBLE_1929.kRecommended]).toEqual([625, 575, 500])
+    const r = earlyConstantRatios()
+    expect(r.lemaitre).toBeCloseTo(8.93, 2)
+    expect(r.hubble).toBeCloseTo(7.14, 2)
+    expect(r.lemaitreOverHubble).toBeCloseTo(1.25, 10)
+    expect(LAW_LINES.map((l) => l.id)).toEqual(['lemaitre1927', 'hubble1929', 'today'])
+  })
+
+  it('gives each law’s speed as its constant times the distance, and refuses a distance of 0', () => {
+    expect(lawSpeedKmPerS(70, 16.5)).toBeCloseTo(1155, 10)
+    expect(lawSpeedKmPerS(500, 2)).toBe(1000)
+    expect(lawSpeedKmPerS(625, 1)).toBe(625)
+    expect(() => lawSpeedKmPerS(70, 0)).toThrow(RangeError)
+  })
+
+  it('puts the picture’s axes at their ends, and every plotted line and point inside them where the picture draws it', () => {
+    const { distanceMin, distanceMax, speedMin, speedMax } = LAW_AXES
+    expect(logFraction(distanceMin, distanceMin, distanceMax)).toBe(0)
+    expect(logFraction(distanceMax, distanceMin, distanceMax)).toBeCloseTo(1, 10)
+    // the lines are clipped by the picture; at these distances every line is inside the box
+    for (const line of LAW_LINES) {
+      for (const d of [1, 16.5, 100]) {
+        const f = logFraction(lawSpeedKmPerS(line.kmPerSPerMpc, d), speedMin, speedMax)
+        expect(f).toBeGreaterThanOrEqual(0)
+        expect(f).toBeLessThanOrEqual(1)
+      }
+    }
+    // the speed of light is inside the picture's speed axis
+    expect(logFraction(299_792.458, speedMin, speedMax)).toBeGreaterThan(0)
+    expect(logFraction(299_792.458, speedMin, speedMax)).toBeLessThan(1)
+    expect(() => logFraction(0, 1, 10)).toThrow(RangeError)
+  })
+
+  it('finds the distance where the simple rule reaches the speed of light: about 4,283 Mpc, 14 billion light-years', () => {
+    expect(hubbleDistanceMpc()).toBeCloseTo(4282.75, 2)
+    expect(hubbleDistanceBillionLightYears()).toBeCloseTo(13.96, 2)
+    expect(distanceTrial(hubbleDistanceMpc()).atOrBeyondLightSpeed).toBe(true)
+    expect(distanceTrial(hubbleDistanceMpc() * 0.99).atOrBeyondLightSpeed).toBe(false)
+  })
+
+  it('gives the rule’s speed, redshift and share of light speed at a trial distance', () => {
+    const t = distanceTrial(100)
+    expect(t.speedKmPerS).toBe(7000)
+    expect(t.redshift).toBeCloseTo(0.02335, 5)
+    expect(t.shareOfLightSpeed).toBeCloseTo(0.02335, 5)
+    expect(t.atOrBeyondLightSpeed).toBe(false)
+    expect(distanceTrial(1000).shareOfLightSpeed).toBeCloseTo(0.2335, 4)
+  })
+
+  it('keeps the IAU vote as the press release prints it: 4,060 of 11,072, 78 / 20 / 2 percent, turnout 37%', () => {
+    expect(IAU_VOTE_2018).toEqual({ invited: 11072, voted: 4060, forPercent: 78, againstPercent: 20, abstainPercent: 2 })
+    expect(Math.round(iauTurnoutPercent())).toBe(37)
+    expect(IAU_VOTE_2018.forPercent + IAU_VOTE_2018.againstPercent + IAU_VOTE_2018.abstainPercent).toBe(100)
   })
 })
