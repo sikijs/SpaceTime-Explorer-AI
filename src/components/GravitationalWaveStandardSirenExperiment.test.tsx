@@ -5,6 +5,7 @@ import { SIREN_PART1_DISTANCE_MPC, SIREN_PART1_EVENT, sirenRunSummary } from '..
 import type { DistanceKnowChoice, NearFarChoice } from '../physics/standardSirenExperiment'
 import { GravitationalWaveStandardSirenExperiment, SirenPicture } from './GravitationalWaveStandardSirenExperiment'
 import { GravitationalWaveStandardSirenTutor } from './GravitationalWaveStandardSirenTutor'
+import { GravitationalWaveStandardSirenFieldGuide } from './GravitationalWaveStandardSirenFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and each white guess mark appears at its stage. They do not
 // check how the page looks.
@@ -163,7 +164,7 @@ describe('the tutor', () => {
   it('the explanation adds points 8 to 10 with the published range, the since-then range and the new links', () => {
     const html = renderToStaticMarkup(
       createElement(GravitationalWaveStandardSirenTutor, { predictedNearFar: 'nearby-louder', predictedDistanceKnow: 'no', nearFarMatched: true, distanceKnowMatched: true, startAt: 'explained' }),
-    )
+    ).replace(/<!-- -->/g, '')
     expect(html).toContain('8. Why the real number is uncertain')
     expect(html).toContain('62 to')
     expect(html).toContain('about 11%')
@@ -171,11 +172,12 @@ describe('the tutor', () => {
     expect(html).toContain('about 29%')
     expect(html).toContain('9. The wave gave the distance; the light gave the speed.')
     expect(html).toContain('10. Why it matters, and since then.')
-    expect(html).toContain('76.6')
-    expect(html).toContain('67 to')
+    for (const x of ['GWTC-5.0', '71.0', '71.7', '236 events', 'about 64 to 81']) expect(html).toContain(x)
+    // the guide itself says the old figure was dropped, so the check covers the tutor's own points only (everything before the guide)
+    expect(html.slice(0, html.indexOf('The standard-siren field guide'))).not.toContain('76.6')
     expect(html).toContain('not one more GW170817')
     expect(html).toContain('this page’s own comparison')
-    for (const url of ['https://ligo.org/?p=4234', 'http://ligo.org/science-summaries/O2Catalog/', 'https://esahubble.org/images/heic1717c/']) expect(html).toContain(url)
+    for (const url of ['https://ligo.org/science-summaries/O4b_Cosmology/', 'http://ligo.org/science-summaries/O2Catalog/', 'https://esahubble.org/images/heic1717c/']) expect(html).toContain(url)
     expect(html).not.toContain('NaN')
   })
 
@@ -186,7 +188,73 @@ describe('the tutor', () => {
     expect(html).toContain('Credit: NASA and ESA')
     expect(html).toContain('Creative Commons Attribution 4.0')
     expect(html).not.toContain('76.6')
-    expect(html).not.toContain('GWTC-4.0')
-    expect(html).not.toContain('ligo.org/?p=4234')
+    expect(html).not.toContain('GWTC-5.0')
+    expect(html).not.toContain('O4b_Cosmology')
+  })
+})
+
+describe('Gravitational Waves 7: the new opening and the field guide (Step 10)', () => {
+  // React separates adjacent text nodes with comment markers in a static render; they are removed so that the visible words can be matched.
+  const guide = () => renderToStaticMarkup(createElement(GravitationalWaveStandardSirenFieldGuide)).replace(/<!-- -->/g, '')
+
+  it('opens the introduction with a hook, before “The question”, and gives neither prediction’s answer', () => {
+    const html = renderToStaticMarkup(createElement(GravitationalWaveStandardSirenExperiment, {})).replace(/<!-- -->/g, '')
+    expect(html).toContain('A ripple from 130 million years ago, and a flash of light')
+    expect(html.indexOf('A ripple from 130 million years ago')).toBeLessThan(html.indexOf('The question.'))
+    for (const x of ['17 August 2017', 'NGC 4993', 'is of fundamental importance to cosmology', 'distance ladder']) expect(html).toContain(x)
+    const hook = html.slice(html.indexOf('standard-siren-hook'), html.indexOf('The question.'))
+    for (const spoiler of ['inversely', 'fades', 'weaker', 'dimmer', 'farther away it is', 'standard siren', 'standard candle']) expect(hook).not.toContain(spoiler)
+  })
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The standard-siren field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'Four published answers on one picture',
+      'Move the distance, watch the answer',
+      'Why the range is wide, and how fast it could narrow',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws four labelled bars with their values and ranges, a three-part caption and no NaN', () => {
+    const h = guide()
+    for (const x of ['Planck (the early universe)', 'SHoES (the distance ladder)', 'GW170817 alone (2017)', 'GWTC-5.0 combined (2026)', '67.7', '73.2', '70.0', '71.7', '62.0 to 82.0', '64.2 to 81.1']) expect(h).toContain(x)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('about 22 times as wide as Planck')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('has the trial-distance slider starting at the paper’s own 43.8 Mpc, giving 68.9, and says these are trial values', () => {
+    const h = guide()
+    expect(h).toContain('Try a distance (trial values)')
+    expect(h).toContain('type="range"')
+    expect(h).toContain('68.9 km/s/Mpc')
+    expect(h).toContain('inside the published range')
+    expect(h).toContain('they do not say the real distance was any of them')
+    expect(h).toContain('73.4')
+  })
+
+  it('states the corrections: 76.6 is gone, 75.4 for GWTC-4.0, and the two GWTC-5.0 figures side by side', () => {
+    const h = guide()
+    for (const x of ['75.4', '142 of 218', '71.0', '71.7', '25.7% more precise', '22.0%', 'the posterior mean', 'This page’s tutor used to give 76.6']) expect(h.toLowerCase()).toContain(x.toLowerCase())
+  })
+
+  it('has three links that open in a new tab, none repeated from the page’s own lists, and no copied image', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(3)
+    for (const x of ['2605.27227', '2509.04348', '1712.06531']) expect(h).toContain(x)
+    const hrefs = [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
+    expect(hrefs.some((u) => u.includes('1710.05835'))).toBe(false)
+    expect(h).not.toContain('<img')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(renderToStaticMarkup(createElement(GravitationalWaveStandardSirenExperiment, {}))).not.toContain('The standard-siren field guide')
   })
 })

@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { chirpStateAt } from './gravitationalWaveChirpExperiment'
 import {
   GWTC4_COMBINED_HUBBLE,
+  GWTC5_COMBINED_HUBBLE,
+  HUBBLE_2017_CONTEXT,
+  HUBBLE_FORECAST,
+  distanceTrial,
+  hubbleAxisFraction,
+  hubbleBars,
+  precisionFacts,
+  tullyFisherHubble,
+  widthMultiples,
   publishedHubbleSpread,
   sinceThenFacts,
   compareWord,
@@ -205,11 +214,76 @@ describe('the audit additions (draft wording, section 10)', () => {
     expect(PUBLISHED_HUBBLE.high).toBe(82)
   })
 
-  it('sinceThenFacts gives the GWTC-4.0 range, 67.1 to 89.6, and a central value above the 2017 one', () => {
+  it('sinceThenFacts gives the GWTC-5.0 range from the paper, 64.2 to 81.1, and from the summary, 63.9 to 80.0', () => {
     const facts = sinceThenFacts()
-    expect(facts.low).toBeCloseTo(67.1, 10)
-    expect(facts.high).toBeCloseTo(89.6, 10)
+    expect(facts.low).toBeCloseTo(64.2, 10)
+    expect(facts.high).toBeCloseTo(81.1, 10)
+    expect(facts.summaryLow).toBeCloseTo(63.9, 10)
+    expect(facts.summaryHigh).toBeCloseTo(80.0, 10)
     expect(facts.higherThan2017Value).toBe(true)
-    expect(GWTC4_COMBINED_HUBBLE.value).toBe(76.6)
+    expect(facts.gw170817ValueInsideNewRange).toBe(true)
+    expect(facts.widthRatio).toBeCloseTo(20 / 16.9, 10)
+  })
+
+  it('keeps the combined estimates as the pages print them (GWTC-4.0: 75.4, 142 of 218; GWTC-5.0: 236 sources)', () => {
+    expect([GWTC4_COMBINED_HUBBLE.value, GWTC4_COMBINED_HUBBLE.plus, GWTC4_COMBINED_HUBBLE.minus, GWTC4_COMBINED_HUBBLE.eventsUsed, GWTC4_COMBINED_HUBBLE.eventsTotal]).toEqual([75.4, 12.8, 9.1, 142, 218])
+    expect(GWTC5_COMBINED_HUBBLE.events).toBe(236)
+    expect(GWTC5_COMBINED_HUBBLE.paper).toEqual({ value: 71.7, plus: 9.4, minus: 7.5 })
+    expect(GWTC5_COMBINED_HUBBLE.summary).toEqual({ value: 71.0, plus: 9.0, minus: 7.1 })
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('lists four bars in order, each with its value inside its published range', () => {
+    const bars = hubbleBars()
+    expect(bars.map((b) => b.id)).toEqual(['planck', 'shoes', 'gw170817', 'gwtc5'])
+    expect(bars[0].low).toBeCloseTo(67.28, 10)
+    expect(bars[1].high).toBeCloseTo(74.98, 10)
+    expect([bars[2].low, bars[2].value, bars[2].high]).toEqual([62, 70, 82])
+    expect(bars[3].low).toBeCloseTo(64.2, 10)
+    expect(bars[3].high).toBeCloseTo(81.1, 10)
+    for (const b of bars) {
+      expect(b.low).toBeLessThan(b.value)
+      expect(b.high).toBeGreaterThan(b.value)
+      expect(hubbleAxisFraction(b.low)).toBeGreaterThan(0)
+      expect(hubbleAxisFraction(b.high)).toBeLessThan(1)
+    }
+  })
+
+  it('puts the ruler’s ends at 55 and 90 km/s/Mpc', () => {
+    expect(hubbleAxisFraction(55)).toBe(0)
+    expect(hubbleAxisFraction(90)).toBe(1)
+    expect(hubbleAxisFraction(72.5)).toBeCloseTo(0.5, 10)
+  })
+
+  it('makes the 2017 siren range about 22 times as wide as Planck’s and 5.7 times SHoES’s', () => {
+    const w = widthMultiples()
+    expect(w.overPlanck).toBeCloseTo(21.74, 2)
+    expect(w.overShoes).toBeCloseTo(5.75, 2)
+  })
+
+  it('gives the paper’s own numbers for its own distance (68.9), the Tully-Fisher distance (73.4) and a 35 Mpc trial (86.2, outside the range)', () => {
+    expect(distanceTrial(43.8).hubbleConstant).toBeCloseTo(68.88, 2)
+    expect(distanceTrial(43.8).reading).toBe('inside the published range')
+    expect(distanceTrial(43.8).vsPlanck).toBe('more')
+    expect(distanceTrial(43.8).vsShoes).toBe('less')
+    expect(tullyFisherHubble()).toBeCloseTo(73.4, 1)
+    expect(distanceTrial(35).hubbleConstant).toBeCloseTo(86.2, 1)
+    expect(distanceTrial(35).reading).toBe('outside the published range')
+    expect(() => distanceTrial(0)).toThrow(RangeError)
+  })
+
+  it('finds the 2017 half-width about 14 percent, the 2026 one about 12 percent, and a 2 percent forecast 7 times tighter than 2017', () => {
+    const p = precisionFacts()
+    expect(p.halfWidth2017).toBeCloseTo(0.1429, 4)
+    expect(p.halfWidth2026).toBeCloseTo(0.1178, 3)
+    expect(p.fiveYearImprovement).toBeCloseTo(7.14, 2)
+  })
+
+  it('keeps the paper’s own context values as printed', () => {
+    expect(HUBBLE_2017_CONTEXT.planck).toEqual({ value: 67.74, uncertainty: 0.46 })
+    expect(HUBBLE_2017_CONTEXT.shoes).toEqual({ value: 73.24, uncertainty: 1.74 })
+    expect(HUBBLE_2017_CONTEXT.posterior).toEqual({ mean: 78, standardDeviation: 15 })
+    expect(HUBBLE_FORECAST).toEqual({ fiveYearShare: 0.02, tenYearShare: 0.01 })
   })
 })

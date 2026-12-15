@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GravitationalWaveStandardSirenFieldGuide } from './GravitationalWaveStandardSirenFieldGuide'
 import type { ReactNode } from 'react'
 import {
   FAR_DISTANCE_MPC,
@@ -9,7 +10,7 @@ import {
   publishedBestHubble,
   publishedHubbleSpread,
   sinceThenFacts,
-  GWTC4_COMBINED_HUBBLE,
+  GWTC5_COMBINED_HUBBLE,
   sameDetectedStories,
   sirenRunSummary,
 } from '../physics/standardSirenExperiment'
@@ -199,17 +200,20 @@ export function GravitationalWaveStandardSirenTutor({
           <p style={paragraphStyle}>
             <strong>10. Why it matters, and since then.</strong> The Collaboration calls a standard siren &ldquo;a nod to the &lsquo;standard candles&rsquo;&rdquo; that astronomers have long used, and says a siren gives distance
             &ldquo;without relying on the complex &lsquo;cosmic distance ladder&rsquo;&rdquo;. That makes it a method independent of the others. Other methods give different answers for the Hubble constant, which the
-            Collaboration calls the &ldquo;Hubble tension&rdquo;; the chapter &ldquo;Cosmic Horizons 1&rdquo; is about it, so this page says no more. In 2025 the Collaboration&rsquo;s GWTC-4.0 summary combined many events
-            that had no light counterpart with GW170817 and gave a best estimate of {f1(GWTC4_COMBINED_HUBBLE.value)} (+{f1(GWTC4_COMBINED_HUBBLE.plus)}, &minus;{f1(GWTC4_COMBINED_HUBBLE.minus)}) km/s/Mpc, a range of about{' '}
-            {Math.round(sinceThen.low)} to {Math.round(sinceThen.high)}. <strong>This is a combined estimate, not one more GW170817.</strong> It is not a verdict on the tension, and this page draws none.
+            Collaboration calls the &ldquo;Hubble tension&rdquo;; the chapter &ldquo;Cosmic Horizons 1&rdquo; is about it, so this page says no more. In 2026 the Collaboration&rsquo;s fifth catalogue, GWTC-5.0, combined {GWTC5_COMBINED_HUBBLE.events} events, GW170817 and many that had no light counterpart, into one estimate. Its science summary gives{' '}
+            {f1(GWTC5_COMBINED_HUBBLE.summary.value)} (+{f1(GWTC5_COMBINED_HUBBLE.summary.plus)}, &minus;{f1(GWTC5_COMBINED_HUBBLE.summary.minus)}) km/s/Mpc and the paper&rsquo;s abstract, in a later version,{' '}
+            {f1(GWTC5_COMBINED_HUBBLE.paper.value)} (+{f1(GWTC5_COMBINED_HUBBLE.paper.plus)}, &minus;{f1(GWTC5_COMBINED_HUBBLE.paper.minus)}): about {Math.round(sinceThen.low)} to {Math.round(sinceThen.high)} in either case.
+            <strong> This is a combined estimate, not one more GW170817.</strong> The summary calls it &ldquo;entirely consistent with long-established measurements from both our cosmic neighborhood and the early
+            Universe, but is not yet precise enough to resolve the tension between those measurements&rdquo;. This page draws no verdict of its own.
           </p>
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>To read more.</strong>{' '}
-            <ExternalLink href="https://ligo.org/?p=4234">LSC, &ldquo;New Constraints on Cosmic Expansion and General Relativity with Gravitational Waves&rdquo;</ExternalLink> (standard sirens beside standard candles, the
-            Hubble tension and the 2025 combined estimate; fairly plain); <ExternalLink href="http://ligo.org/science-summaries/O2Catalog/">LSC, &ldquo;O2Catalog&rdquo; summary</ExternalLink> (one plain sentence that
+            <ExternalLink href="https://ligo.org/science-summaries/O4b_Cosmology/">LSC, &ldquo;Latest constraints on cosmic expansion and general relativity with gravitational waves&rdquo;</ExternalLink> (bright and dark sirens, the Hubble tension and
+            the 2026 combined estimate; fairly plain); <ExternalLink href="http://ligo.org/science-summaries/O2Catalog/">LSC, &ldquo;O2Catalog&rdquo; summary</ExternalLink> (one plain sentence that
             amplitude is inversely proportional to distance, inside a catalogue summary); <ExternalLink href="https://esahubble.org/images/heic1717c/">ESA/Hubble, &ldquo;NGC 4993 seen with Hubble&rdquo;</ExternalLink> (the
-            photograph, with its credit and licence). Checked on 30 November 2026.
+            photograph, with its credit and licence). Checked on 30 November 2026; the first page was replaced by the newer one on 15 December 2026.
           </p>
+          <GravitationalWaveStandardSirenFieldGuide />
         </div>
       )}
     </div>

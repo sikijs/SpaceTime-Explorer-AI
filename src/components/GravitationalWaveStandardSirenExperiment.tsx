@@ -896,6 +896,26 @@ export function GravitationalWaveStandardSirenExperiment({ onComplete, onTutorCo
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          {/* The opening hook (Step 10, 15 December 2026; docs/audit/gravitational-waves/07-fieldguide-draft-wording.md, section 1): a scene and a real question, before any definition. It
+              gives neither prediction's answer (CLAUDE.md §12). Facts: the Hubble-constant paper's abstract (arXiv 1710.05835), ESO's "about 130 million light-years", the 1.7 seconds and the
+              "less than 11 hours" of Comparing Two Real Events. */}
+          <div data-testid="standard-siren-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+            <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A ripple from 130 million years ago, and a flash of light</p>
+            <p style={{ ...paragraph, fontSize: '1rem', lineHeight: 1.6 }}>
+              On 17 August 2017, a ripple in spacetime that had been travelling for about 130 million years swept through the detectors of LIGO in the United States and Virgo in Italy. Less than two seconds later, a burst of gamma rays
+              was seen in the same part of the sky. Then, in under eleven hours, telescopes found a new point of light in a galaxy called NGC 4993. Two neutron stars had collided, and for the first time a gravitational wave and light had
+              been caught from the same event.
+            </p>
+            <p style={{ ...paragraph, fontSize: '1rem', lineHeight: 1.6 }}>
+              That galaxy turned out to be the missing piece of a puzzle astronomers care about a great deal: how fast is the universe expanding? The scientists who analysed the event wrote that this number, the Hubble constant,
+              &ldquo;is of fundamental importance to cosmology&rdquo;, and that their way of finding it &ldquo;does not require any form of cosmic &lsquo;distance ladder&rsquo;&rdquo;. On this page you find out what a wave on
+              its own can and cannot tell you.
+            </p>
+            <p style={{ ...smallNote, margin: 0 }}>
+              Where these facts come from: the abstract of the Hubble-constant paper (arXiv 1710.05835), ESO&rsquo;s &ldquo;about 130 million light-years&rdquo;, and the pages listed under &ldquo;Want to know more?&rdquo; below. As of
+              December 2026.
+            </p>
+          </div>
           <p style={paragraph}>
             <strong>The question.</strong> Can a gravitational wave, on its own, tell you how far away its source was? This is the problem astronomers faced with GW170817 (the neutron-star collision in
             &ldquo;Comparing Two Real Events&rdquo;): solving it is what let them use a gravitational wave to measure how fast the universe itself is expanding.

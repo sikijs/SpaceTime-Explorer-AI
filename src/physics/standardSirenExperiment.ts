@@ -287,15 +287,132 @@ export function publishedHubbleSpread() {
   }
 }
 
-// The LSC's GWTC-4.0 best estimate (many "dark sirens", events with no light counterpart, combined with GW170817).
-// A combined estimate, not a second GW170817-style measurement.
-export const GWTC4_COMBINED_HUBBLE = { value: 76.6, plus: 13.0, minus: 9.5 }
+// Added detail, corrected 15 December 2026 (docs/audit/gravitational-waves/07-fieldguide-draft-wording.md, section 3). The earlier figure of 76.6 (+13.0, -9.5) for
+// GWTC-4.0 was not found on any page read on 15 December: the paper's abstract (arXiv 2509.04348, v3, revised 20 August 2026) gives 75.4 (+12.8, -9.1) from 142 of 218
+// sources, "includes combination with the H0 measurement from GW170817". The newest result is GWTC-5.0 (236 sources, arXiv 2605.27227): the paper's abstract (v2, revised
+// 4 August 2026) gives 71.7 (+9.4, -7.5), median with a 68% symmetric credible interval; the LSC's science summary gives 71.0 (+9.0, -7.1), "25.7% more precise than for
+// GWTC-4.0" (the abstract says "a reduction by 22.0% of the H0 uncertainty"). The two differ and the page says so. These are combined estimates (a few "bright" and many
+// "dark" sirens), not a second GW170817-style measurement.
+export const GWTC4_COMBINED_HUBBLE = { value: 75.4, plus: 12.8, minus: 9.1, eventsUsed: 142, eventsTotal: 218 }
+export const GWTC5_COMBINED_HUBBLE = {
+  events: 236,
+  paper: { value: 71.7, plus: 9.4, minus: 7.5 },
+  summary: { value: 71.0, plus: 9.0, minus: 7.1 },
+}
 
 export function sinceThenFacts() {
-  const { value, plus, minus } = GWTC4_COMBINED_HUBBLE
+  const { paper, summary } = GWTC5_COMBINED_HUBBLE
   return {
-    low: value - minus,
-    high: value + plus,
-    higherThan2017Value: value > PUBLISHED_HUBBLE.value,
+    // the paper's 68% range, and the science summary's
+    low: paper.value - paper.minus,
+    high: paper.value + paper.plus,
+    summaryLow: summary.value - summary.minus,
+    summaryHigh: summary.value + summary.plus,
+    higherThan2017Value: paper.value > PUBLISHED_HUBBLE.value,
+    // whether the 2017 best value lies inside the newer 68% range (it does)
+    gw170817ValueInsideNewRange: PUBLISHED_HUBBLE.value >= paper.value - paper.minus && PUBLISHED_HUBBLE.value <= paper.value + paper.plus,
+    // how much narrower the newer range is than the 2017 one (the 2017 range is 62 to 82)
+    widthRatio: (PUBLISHED_HUBBLE.high - PUBLISHED_HUBBLE.low) / (paper.plus + paper.minus),
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 15 December 2026; docs/audit/gravitational-waves/07-fieldguide-draft-wording.md, owner's "all defaults").
+// From the Hubble-constant paper (arXiv 1710.05835, v1, read in full from its PDF on 15 December 2026): the two values it compares itself with, "Planck ... 67.74 +/-0.46" and
+// "SHoES ... 73.24 +/-1.74"; the distance from the wave, 43.8 (+2.9, -6.9) Mpc; the Tully-Fisher distance to NGC 4993, 41.1 +/-5.8 Mpc ("consistent"); the posterior's
+// mean of 78 and standard deviation of 15 (against the most probable value of 70.0). From the forecast paper (arXiv 1712.06531, abstract): about 2% within 5 years and
+// about 1% within a decade. Everything computed from them is this page's own arithmetic.
+// ---------------------------------------------------------------------------------------------
+export const HUBBLE_2017_CONTEXT = {
+  planck: { value: 67.74, uncertainty: 0.46 },
+  shoes: { value: 73.24, uncertainty: 1.74 },
+  gwDistanceMpc: { value: 43.8, plus: 2.9, minus: 6.9 },
+  tullyFisherMpc: { value: 41.1, uncertainty: 5.8 },
+  posterior: { mean: 78, standardDeviation: 15 },
+} as const
+
+export const HUBBLE_FORECAST = { fiveYearShare: 0.02, tenYearShare: 0.01 } as const
+
+export interface HubbleBar {
+  id: 'planck' | 'shoes' | 'gw170817' | 'gwtc5'
+  label: string
+  detail: string
+  value: number
+  low: number
+  high: number
+  kind: 'early' | 'ladder' | 'siren'
+}
+
+// The picture's four bars, in drawing order. Planck and SHoES use the paper's own +/- as symmetric ranges; the sirens use their published asymmetric ones.
+export function hubbleBars(): HubbleBar[] {
+  const { planck, shoes } = HUBBLE_2017_CONTEXT
+  const g5 = GWTC5_COMBINED_HUBBLE.paper
+  return [
+    { id: 'planck', label: 'Planck (the early universe)', detail: 'as the 2017 paper quotes it', value: planck.value, low: planck.value - planck.uncertainty, high: planck.value + planck.uncertainty, kind: 'early' },
+    { id: 'shoes', label: 'SHoES (the distance ladder)', detail: 'as the 2017 paper quotes it', value: shoes.value, low: shoes.value - shoes.uncertainty, high: shoes.value + shoes.uncertainty, kind: 'ladder' },
+    { id: 'gw170817', label: 'GW170817 alone (2017)', detail: 'one standard siren', value: PUBLISHED_HUBBLE.value, low: PUBLISHED_HUBBLE.value - PUBLISHED_HUBBLE.minus, high: PUBLISHED_HUBBLE.value + PUBLISHED_HUBBLE.plus, kind: 'siren' },
+    { id: 'gwtc5', label: 'GWTC-5.0 combined (2026)', detail: `${GWTC5_COMBINED_HUBBLE.events} events, paper's abstract`, value: g5.value, low: g5.value - g5.minus, high: g5.value + g5.plus, kind: 'siren' },
+  ]
+}
+
+// The picture's ruler, in km/s/Mpc (linear).
+export const HUBBLE_AXIS = { min: 55, max: 90 } as const
+
+export function hubbleAxisFraction(hubbleConstant: number): number {
+  const { min, max } = HUBBLE_AXIS
+  return (hubbleConstant - min) / (max - min)
+}
+
+// How many times wider the 2017 GW170817 range (62 to 82) is than each published +/- range.
+export function widthMultiples(): { overPlanck: number; overShoes: number } {
+  const gwWidth = PUBLISHED_HUBBLE.high - PUBLISHED_HUBBLE.low
+  const { planck, shoes } = HUBBLE_2017_CONTEXT
+  return { overPlanck: gwWidth / (2 * planck.uncertainty), overShoes: gwWidth / (2 * shoes.uncertainty) }
+}
+
+export interface DistanceTrial {
+  distanceMpc: number
+  hubbleConstant: number
+  // against the 2017 published range (62 to 82), the module's own reading
+  reading: HubbleReading
+  // against each comparison value, with no cut-off invented: only "more", "less" or "the same"
+  vsPlanck: ComparisonWord
+  vsShoes: ComparisonWord
+}
+
+// What a trial distance gives with the paper's velocity: the page's round trip run with a different distance.
+export function distanceTrial(distanceMpc: number): DistanceTrial {
+  const hubbleConstant = estimatedHubbleConstant(PUBLISHED_HUBBLE.velocityKmPerS, distanceMpc) as number
+  return {
+    distanceMpc,
+    hubbleConstant,
+    reading: hubbleVersusPublished(hubbleConstant),
+    vsPlanck: compareWord(hubbleConstant, HUBBLE_2017_CONTEXT.planck.value),
+    vsShoes: compareWord(hubbleConstant, HUBBLE_2017_CONTEXT.shoes.value),
+  }
+}
+
+// The Hubble constant the Tully-Fisher distance to NGC 4993 would give with the same velocity (about 73.4).
+export function tullyFisherHubble(): number {
+  return PUBLISHED_HUBBLE.velocityKmPerS / HUBBLE_2017_CONTEXT.tullyFisherMpc.value
+}
+
+export interface PrecisionFacts {
+  // half of the 2017 range as a share of its best value, (12 + 8) / 2 / 70
+  halfWidth2017: number
+  // the same for the paper's GWTC-5.0 range
+  halfWidth2026: number
+  // how many times smaller a 2 percent precision would be than the 2017 half-width
+  fiveYearImprovement: number
+}
+
+export function precisionFacts(): PrecisionFacts {
+  const { value, plus, minus } = PUBLISHED_HUBBLE
+  const g5 = GWTC5_COMBINED_HUBBLE.paper
+  const halfWidth2017 = (plus + minus) / 2 / value
+  return {
+    halfWidth2017,
+    halfWidth2026: (g5.plus + g5.minus) / 2 / g5.value,
+    fiveYearImprovement: halfWidth2017 / HUBBLE_FORECAST.fiveYearShare,
   }
 }
