@@ -64,6 +64,22 @@ function Intro() {
   const cellStyle = { border: '1px solid var(--border-color, #ccc)', padding: '0.35rem 0.5rem', verticalAlign: 'top', fontSize: '0.8125rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/05-fieldguide-draft-wording.md, section 1): a scene before any definition. It says there was a race and that
+          the answer surprised the winners, but not which way the expansion goes, what was expected or how the supernovae looked (CLAUDE.md §12). Facts: the Royal Swedish Academy of
+          Sciences' 2011 press release and Berkeley Lab's 1998 release. */}
+      <div data-testid="dark-energy-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Two rival teams, one race</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In the 1990s two groups of astronomers, working separately, set out to find the most distant exploding stars in the universe. The Royal Swedish Academy of Sciences says: &ldquo;The research teams raced to map the Universe by locating the most distant supernovae.&rdquo; One team, led by Saul
+          Perlmutter, had set to work in 1988; the other, led by Brian Schmidt, was launched at the end of 1994. Perlmutter told Berkeley Lab in 1998: &ldquo;We worked ten years before we finally got the answers to our questions.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          When the answers came in, the Academy says, they were &ldquo;a complete surprise even to the Laureates themselves&rdquo;. You can ask a small version of their question in a few minutes: guess first, then watch what a distant supernova would show.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: the Royal Swedish Academy of Sciences&rsquo; 2011 press release and Berkeley Lab&rsquo;s 1998 release. As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> Is the expansion of the universe speeding up, slowing down, or staying steady, and how could anyone possibly tell?
       </p>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DarkEnergyFieldGuide } from './DarkEnergyFieldGuide'
 import {
   BEST_FIT_DARK_ENERGY_FRACTION,
   GUESS_REDSHIFT,
@@ -176,6 +177,7 @@ export function DarkEnergyExplanation({ predictedGravity, predictedLooks }: { pr
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>12. Not covered here:</strong> what dark energy is (an open question), radiation in the early universe, curved universes, and how real supernova data are corrected for dust and for small differences between supernovae. Remember that this experiment used a flat universe, a constant dark energy and perfectly equal supernovae, and that the best fit is a model, not raw data.
       </p>
+      <DarkEnergyFieldGuide />
     </div>
   )
 }

@@ -5,6 +5,14 @@ import {
   cosmologicalRedshift,
 } from './hubblesLawExperiment'
 import {
+  COUNT_AXIS,
+  RACE_EVENTS,
+  SUPERNOVA_COUNTS,
+  averageUncertaintyShare,
+  countFraction,
+  raceFraction,
+  raceYearsBetween,
+  romanToEarlyCountRatio,
   BEST_FIT_DARK_ENERGY_FRACTION,
   GUESS_ARROW_LENGTH_Q0,
   GUESS_REDSHIFT,
@@ -429,5 +437,52 @@ describe('module independence', () => {
     for (const name of ['darkMatterExperiment', 'cosmicMicrowaveBackgroundExperiment']) {
       expect(importLines.some((line: string) => line.includes(name))).toBe(false)
     }
+  })
+})
+
+describe('the Dark Energy field guide numbers (Step 10)', () => {
+  it('the race: ten years from 1988 to 1998 (Perlmutter\'s "ten years"), four from 1994, thirteen to the prize, 28 to Roman', () => {
+    expect(raceYearsBetween('scpStart', 'bothAnnounce')).toBe(10)
+    expect(raceYearsBetween('hzStart', 'bothAnnounce')).toBe(4)
+    expect(raceYearsBetween('bothAnnounce', 'nobel')).toBe(13)
+    expect(raceYearsBetween('bothAnnounce', 'romanFirstImages')).toBe(28)
+    expect(() => raceYearsBetween('scpStart', 'x' as never)).toThrow(RangeError)
+  })
+
+  it('the events run in time order, and the axis is linear and clipped', () => {
+    const years = RACE_EVENTS.map((e) => e.year)
+    expect([...years].sort((a, b) => a - b)).toEqual(years)
+    expect(raceFraction(1985)).toBe(0)
+    expect(raceFraction(2030)).toBe(1)
+    expect(raceFraction(1900)).toBe(0)
+    expect(raceFraction(2100)).toBe(1)
+    expect(raceFraction(2007.5)).toBeCloseTo(0.5, 10)
+  })
+
+  it('holds the counts as the sources give them', () => {
+    expect(SUPERNOVA_COUNTS.scpJanuary1998).toBe(40)
+    expect(SUPERNOVA_COUNTS.scpAnalysedDecember1998).toBe(42)
+    expect(SUPERNOVA_COUNTS.bothTeamsNobel).toBe(50)
+    expect(SUPERNOVA_COUNTS.romanAtLeast).toBe(10_000)
+  })
+
+  it('the Roman survey is at least 250 times the January 1998 count', () => {
+    expect(romanToEarlyCountRatio()).toBe(250)
+  })
+
+  it('the count ruler is logarithmic and clipped', () => {
+    expect(countFraction(COUNT_AXIS.min)).toBe(0)
+    expect(countFraction(COUNT_AXIS.max)).toBe(1)
+    expect(countFraction(100)).toBeCloseTo(0.25, 10)
+    expect(countFraction(1)).toBe(0)
+    expect(countFraction(40)).toBeLessThan(countFraction(10_000))
+  })
+
+  it('the average\'s uncertainty shrinks as one over the square root: 16 percent at 40, 10 percent at 100, 1 percent at 10,000', () => {
+    expect(averageUncertaintyShare(40)).toBeCloseTo(0.1581, 3)
+    expect(averageUncertaintyShare(100)).toBeCloseTo(0.1, 10)
+    expect(averageUncertaintyShare(10_000)).toBeCloseTo(0.01, 10)
+    expect(averageUncertaintyShare(400)).toBeCloseTo(averageUncertaintyShare(100) / 2, 10)
+    expect(() => averageUncertaintyShare(0)).toThrow(RangeError)
   })
 })

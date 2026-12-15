@@ -6,6 +6,7 @@ import { DarkEnergyExperiment } from './DarkEnergyExperiment'
 import { BrightnessGraph, ExpansionPanel, Part1GraphCaption, Part1PanelCaption, Part1SupernovaCaption, Part2Caption, SupernovaPicture } from './DarkEnergyPictures'
 import { DarkEnergyResults } from './DarkEnergyResults'
 import { DarkEnergyExplanation, DarkEnergyTutor, tutorPrompt } from './DarkEnergyTutor'
+import { DarkEnergyFieldGuide } from './DarkEnergyFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // the white marks appear exactly when a guess is given and the run has finished, and no page says "right", "wrong" or "matched" before the
@@ -458,5 +459,66 @@ describe('added detail (2026-11-30): the credited photograph, the new tutor poin
   it('has the new words entry at rest and the switch formula only after the run', () => {
     expect(rest).toContain('Supernova Cosmology Project and High-Z Supernova Search Team')
     expect(rest).not.toContain('Formula 4')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(DarkEnergyExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="dark-energy-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(DarkEnergyExplanation, { predictedGravity: 'slow', predictedLooks: 'dimmer' }))
+  const guide = render(createElement(DarkEnergyFieldGuide))
+
+  it('opens with the hook above "The question", from the Academy and Berkeley Lab', () => {
+    expect(page.indexOf('dark-energy-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('dark-energy-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('Two rival teams, one race')
+    expect(hook).toContain('The research teams raced to map the Universe by locating the most distant supernovae.')
+    expect(hook).toContain('We worked ten years before we finally got the answers to our questions.')
+    expect(hook).toContain('a complete surprise even to the Laureates themselves')
+  })
+
+  it('the hook answers neither prediction: no direction, no expectation, no brightness (CLAUDE.md §12)', () => {
+    for (const word of ['dimmer', 'fainter', 'brighter', 'weaker', 'speeding up', 'accelerat', 'slowing', 'slow', 'dark energy', 'expected', 'gravity', 'faster']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Dark Energy field guide')
+    expect(explanation).toContain('The Dark Energy field guide')
+    expect(explanation.indexOf('12. Not covered here')).toBeLessThan(explanation.indexOf('The Dark Energy field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the two NASA pictures with their credits, captions and no copyright claim', () => {
+    expect(guide).toContain('images/cosmology-darkenergy/roman-spacecraft-beauty-pass-2026.jpg')
+    expect(guide).toContain('images/cosmology-darkenergy/roman-abell-3128-stsci-01m8yem6dkgdvynzaxyc0f3dbx.jpg')
+    expect(guide).toContain('Credit: NASA’s Goddard Space Flight Center/Conceptual Image Lab')
+    expect(guide).toContain('Image: NASA, Caltech/IPAC, STScI; Image Processing: Robert Hurt (Caltech/IPAC)')
+    expect(guide).toContain('It is an <strong>illustration</strong>, not a photograph')
+    expect(guide).toContain('It shows no supernova.')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('the pictures and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('1998 − 1988 = 10 years')
+    expect(guide).toContain('2026 − 1998 = 28 years')
+    expect(guide).toContain('10,000 ÷ 40 = 250')
+    expect(guide).toContain('at least 250 times')
+    expect(guide).toContain('Try a number of supernovae (trial values)')
+    expect(guide).toContain('1 ÷ √40 = <strong>15.8 percent</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its caption parts, source note and three new links', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:', 'Source note.', 'roman-space-telescope/dark-energy', 'asset/roman/abell-3128', 'mission/roman-space-telescope/']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('says only what the pages read give: three counts that differ, and the Nobel pages and the Roman blog not read', () => {
+    expect(guide).toContain('“more than 80”')
+    expect(guide).toContain('“a total of 40”')
+    expect(guide).toContain('“over 50”')
+    expect(guide).toContain('the Nobel Prize’s own pages (403)')
+    expect(guide).toContain('we did not read that blog')
   })
 })

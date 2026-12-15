@@ -436,3 +436,60 @@ export function planckDarkEnergyShare(): number {
 export function percentDimmerAtDistanceRatio(distanceRatio: number): number {
   return (1 - inverseSquareBrightness(distanceRatio)) * 100
 }
+
+// ---- The Dark Energy field guide (Step 10, 15 December 2026; docs/audit/cosmology/05-fieldguide-draft-wording.md) ----
+// Dates and counts read as raw text on 2026-12-15: the Royal Swedish Academy of Sciences' 2011 press release (the teams' starts, "over 50" supernovae, the 2011 prize), Berkeley Lab's
+// 1998 release and 2007 article (8 January 1998, February 1998, 40 and 42 supernovae, "more than 80 discovered") and NASA's Roman pages (the planned survey, "tens of thousands" of
+// supernovae; the first images released on 7 December 2026). No new physics: a subtraction, a log position and a square root.
+export const RACE_AXIS_YEARS = { min: 1985, max: 2030 }
+
+export interface RaceEvent {
+  id: 'scpStart' | 'hzStart' | 'bothAnnounce' | 'nobel' | 'romanFirstImages'
+  year: number
+}
+// "set to work in 1988" (SCP); "launched at the end of 1994" (High-z, taken as 1994); January and February 1998 (the two teams' announcements, taken as 1998); the 4 October 2011
+// prize announcement; Roman's first images, 7 December 2026.
+export const RACE_EVENTS: RaceEvent[] = [
+  { id: 'scpStart', year: 1988 },
+  { id: 'hzStart', year: 1994 },
+  { id: 'bothAnnounce', year: 1998 },
+  { id: 'nobel', year: 2011 },
+  { id: 'romanFirstImages', year: 2026 },
+]
+
+export function raceYearsBetween(from: RaceEvent['id'], to: RaceEvent['id']): number {
+  const a = RACE_EVENTS.find((e) => e.id === from)
+  const b = RACE_EVENTS.find((e) => e.id === to)
+  if (!a || !b) throw new RangeError('Unknown event')
+  return b.year - a.year
+}
+
+export function raceFraction(year: number): number {
+  const { min, max } = RACE_AXIS_YEARS
+  return Math.max(0, Math.min(1, (year - min) / (max - min)))
+}
+
+// Supernova counts as the sources give them. NASA says "tens of thousands" for Roman's surveys; 10,000 is used as the lowest reading of that, and is labelled "at least".
+export const SUPERNOVA_COUNTS = {
+  scpJanuary1998: 40,
+  scpAnalysedDecember1998: 42,
+  bothTeamsNobel: 50, // "over 50"
+  romanAtLeast: 10_000,
+}
+export const COUNT_AXIS = { min: 10, max: 100_000 }
+
+export function countFraction(count: number): number {
+  const { min, max } = COUNT_AXIS
+  return Math.max(0, Math.min(1, Math.log(count / min) / Math.log(max / min)))
+}
+
+// The average of N similar measurements is uncertain by about 1 / sqrt(N) of the spread of one (standard statistics; this page's own rule, not from a page read, and it leaves
+// out systematic errors).
+export function averageUncertaintyShare(count: number): number {
+  if (!(count >= 1)) throw new RangeError('The count must be at least 1')
+  return 1 / Math.sqrt(count)
+}
+
+export function romanToEarlyCountRatio(): number {
+  return SUPERNOVA_COUNTS.romanAtLeast / SUPERNOVA_COUNTS.scpJanuary1998
+}
