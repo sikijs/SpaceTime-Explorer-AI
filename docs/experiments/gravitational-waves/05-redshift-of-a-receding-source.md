@@ -269,3 +269,23 @@ Built to `docs/audit/gravitational-waves/05-enrichment-draft-wording.md` at the 
 * **Unsourced or over-reaching wording left in place** (the owner's default): "1 + z" as the definition of the stretch; the Hubble link's description; the real-source sentence; the lamp derivation and film-reel comparison from the first audit.
 * **No "since then" point** and no field guide (Gravitational Waves 1's covers the field).
 * **Not checked by the agent:** the page in a browser (the owner viewed it and said it looks right); the cropped picture's display at narrow widths; dark mode; other browsers; keyboard use; a real learner.
+
+## Audit Update: field guide (2026-12-15)
+
+Built as the **fourth Gravitational Waves experiment of Step 10 of the clean-up plan** (field guides for the chapters that lack one; one experiment at a time), at the owner's "all defaults", completing the audit and content without waiting; the owner then asked to update the specifications and commit (2026-12-15). Draft and source table: `docs/audit/gravitational-waves/05-fieldguide-draft-wording.md`. The wording was built on the owner's defaults and is **not yet approved line by line** (§28.1). The introduction, Parts 1 to 3, the Words and formulas box, the tutor's points 0 to 9, the links, the toy model and every earlier number do not change.
+
+**What changed.** A "redshift field guide" (`GravitationalWaveRedshiftFieldGuide.tsx`) appears after the tutor's explanation (rendered inside the tutor, after points 8 and 9). It is not shown earlier, so it gives nothing away before the guesses (§12). Seven sections:
+1. Myth, fact or still a mystery? (five rows: redshift always means motion, "half right"; only light is stretched; the first-read mass is the true mass; real waves are always stretched only a little, a myth because GW190521's stretch is more than the toy's; z = 0.82 means 82 percent longer, a fact by NED's definition).
+2. Four stretches on one picture: **our own bar picture** of the toy run at 0.5c (everyday 1.50, real 1.73), GW150914 (1.09, range 1.05 to 1.12) and GW190521 (1.82, range 1.48 to 2.10), with a "How to read this picture" caption, a worked moment, three look-at / what-it-means / why-it-matters items and a "Where the real picture comes from" line.
+3. What a stretch does to a measured mass (GW190521's 85 and 66 Suns, source-frame, read as about 155 and 120; no total).
+4. What speed would make that stretch, marked **imagined**: the Doppler formula run backwards, (s² − 1) ÷ (s² + 1); about 0.086c for GW150914, 0.54c for GW190521, and the toy's 0.5c as a check; "not how it happened".
+5. A timeline. 6. How sure are we? 7. Where the sources differ (what "redshift" means in four sources; 9 percent against 5 to 12; GW190521's z across fits; 410 Mpc against 1.3 billion light-years), and what the guide does not tell you.
+Then "Going further" (four new links: NED, NASA Space Math 45, ESA, the GW190521 paper) and a source note.
+
+**Physics module (CLAUDE.md §9, §10).** `GW190521_FACTS`, `gw190521Facts`, `speedForStretch`, `stretchBars` and `equivalentSpeeds` in `src/physics/gravitationalWaveRedshiftExperiment.ts` (6 new tests, 35 in the file); 5 new render tests (19 in the file). Full suite 6,782 tests, `tsc` and `npm run build` pass.
+
+**Findings.** NED's definition of z from wavelengths gives stretch = 1 + z; this closes the gap flagged in the 2026-11-29 note ("no page read states that a redshift z means a stretch of 1 + z"). The tutor's point 8 still carries its old caveat and was not edited. The GW150914 paper says only that z "assumes standard cosmology": it does not say z is computed from the distance and gives no cosmological numbers.
+
+**Gaps recorded (§29 rule 3(c)), searched 2026-12-15:** a plain official "z = 1 means twice as long" page; a plain official page saying gravitational waves themselves are stretched by the expansion; how the papers get z from a signal; NGC 4993's recession velocity and other catalogue events' redshifts (summary-only or unread, not used).
+
+**Not checked:** narrow widths, dark mode, other browsers, keyboard use; sections other than the opening and the picture were not viewed by eye; ESA's page and the GW190521 body details came through summaries; quotes were not re-read a second time on the live pages. Checked in Chrome on the dev server (about 1,295 px): the flow to the tutor's explanation, the picture (two layout defects fixed and re-viewed), no horizontal overflow, all seven headings and four links present.
