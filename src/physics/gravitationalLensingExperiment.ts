@@ -5,7 +5,7 @@
 // abstract units; it reuses that experiment's idea (the real bending angle is 4GM / (c^2 b)) in real
 // units. See the specification's "Physics Model" and "Required Physics Tests".
 import { REAL_SPEED_OF_LIGHT_KM_PER_S } from './hubblesLawExperiment'
-import { MPC_TO_KM } from './bigBangExperiment'
+import { MPC_TO_KM, REAL_UNIVERSE_AGE_YEARS } from './bigBangExperiment'
 import { GRAVITATIONAL_CONSTANT_KPC_KMS2_PER_SOLAR_MASS, KM_PER_KPC } from './darkMatterExperiment'
 
 // Given, rounded distances (Mpc) for one real situation (about the cluster Abell 1689: lens at
@@ -467,4 +467,56 @@ export function limousinComparison(): { scaledMassSolarMasses: number; pageMassS
 // The mass inside the ring as a fraction of the whole cluster's virial mass in Coe and others' fit (0.1: the ring weighs only the middle).
 export function ringMassShareOfVirialMass(): number {
   return OBSERVED_TOTAL_MASS_SOLAR_MASSES / PUBLISHED_COE_2010.virialMassSolarMasses
+}
+
+// ---- The Gravitational Lensing field guide (Step 10, 15 December 2026; docs/audit/cosmology/07-fieldguide-draft-wording.md) ----
+// Figures read as raw text on 2026-12-15: NASA's Hubble release on Earendel (30 March 2022: "12.9 billion years", "magnified a thousandfold or more", "at least 50 times the mass of our Sun"),
+// NASA's Webb release (9 August 2023: "at least 4,000"), NASA's Refsdal pages (cluster "about five billion years", supernova 9.3 billion light-years, four images spotted 11 November 2014,
+// reappearance 11 December 2015), ESA's Euclid ring page (NGC 6505 about 590 million light-years, the background galaxy 4.42 billion light-years, "less than 1000 strong lenses were known",
+// "around 100 000" expected) and ESA/Webb's COSMOS-Web page (42,000 galaxies inspected, more than 400 candidates). The age of the universe is this project's 13.8 billion years. No new physics:
+// subtraction, division and a date difference.
+export interface LensedRecord {
+  id: 'euclidRing' | 'refsdal' | 'earendel'
+  sourceBillionLightYears: number
+  lensBillionLightYears: number | null
+}
+export const LENSED_RECORDS: LensedRecord[] = [
+  { id: 'euclidRing', sourceBillionLightYears: 4.42, lensBillionLightYears: 0.59 },
+  { id: 'refsdal', sourceBillionLightYears: 9.3, lensBillionLightYears: 5 },
+  { id: 'earendel', sourceBillionLightYears: 12.9, lensBillionLightYears: null },
+]
+export const RECORD_AXIS_BILLION_LIGHT_YEARS = { min: 0, max: 14 }
+
+export function recordFraction(billionLightYears: number): number {
+  const { min, max } = RECORD_AXIS_BILLION_LIGHT_YEARS
+  return Math.max(0, Math.min(1, (billionLightYears - min) / (max - min)))
+}
+
+const UNIVERSE_AGE_BILLION_YEARS = REAL_UNIVERSE_AGE_YEARS / 1e9
+
+// How old the universe was when light that has travelled for a given time set out: the age now minus the travel time (never below zero), and its share of the age now.
+export function ageWhenLightLeftBillionYears(travelBillionYears: number): number {
+  if (!(travelBillionYears >= 0)) throw new RangeError('The travel time must not be negative')
+  return Math.max(0, UNIVERSE_AGE_BILLION_YEARS - travelBillionYears)
+}
+
+export function ageShareWhenLightLeft(travelBillionYears: number): number {
+  return ageWhenLightLeftBillionYears(travelBillionYears) / UNIVERSE_AGE_BILLION_YEARS
+}
+
+export const EARENDEL = { travelBillionYears: 12.9, nasaSaysPercentOfCurrentAge: 7, hubbleMagnificationAtLeast: 1000, webbMagnificationAtLeast: 4000, massAtLeastSuns: 50 }
+
+// NASA gives the dates the four images were spotted (11 November 2014) and the predicted reappearance was detected (11 December 2015).
+export function refsdalDaysBetweenSightings(): number {
+  return Math.round((Date.UTC(2015, 11, 11) - Date.UTC(2014, 10, 11)) / 86_400_000)
+}
+
+export const STRONG_LENS_COUNTS = { knownBefore: 1000, expected: 100_000 }
+export function strongLensGrowthFactor(): number {
+  return STRONG_LENS_COUNTS.expected / STRONG_LENS_COUNTS.knownBefore
+}
+
+export const WEBB_COWLS = { galaxiesInspected: 42_000, candidates: 400 }
+export function cowlsOneIn(): number {
+  return WEBB_COWLS.galaxiesInspected / WEBB_COWLS.candidates
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GravitationalLensingFieldGuide } from './GravitationalLensingFieldGuide'
 import {
   OBSERVED_RING_ARCSECONDS,
   OBSERVED_TOTAL_MASS_SOLAR_MASSES,
@@ -181,6 +182,7 @@ export function GravitationalLensingExplanation({ predictedRingSize, predictedFo
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>13. Not covered here:</strong> what dark matter is made of, arcs and multiple images beyond the one ring, lensing by single stars, the time delays between images, and how the mass maps are built. Remember too that this experiment used a perfectly round cluster with a perfect line-up, fixed rounded distances, and given reference values for the observed ring and the visible share.
       </p>
+      <GravitationalLensingFieldGuide />
     </div>
   )
 }

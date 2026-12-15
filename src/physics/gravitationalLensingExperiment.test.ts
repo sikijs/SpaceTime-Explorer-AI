@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  EARENDEL,
+  LENSED_RECORDS,
+  RECORD_AXIS_BILLION_LIGHT_YEARS,
+  STRONG_LENS_COUNTS,
+  WEBB_COWLS,
+  ageShareWhenLightLeft,
+  ageWhenLightLeftBillionYears,
+  cowlsOneIn,
+  recordFraction,
+  refsdalDaysBetweenSightings,
+  strongLensGrowthFactor,
   LENS_DISTANCE_MPC,
   LENS_TO_SOURCE_DISTANCE_MPC,
   MAX_LENS_MASS_SOLAR_MASSES,
@@ -387,5 +398,55 @@ describe('added detail (2026-11-30): where the page\'s numbers come from, and ho
     // the page's 47 lies inside Broadhurst's 40 to 55 range
     expect(OBSERVED_RING_ARCSECONDS).toBeGreaterThan(PUBLISHED_BROADHURST_TEXT.lowArcseconds)
     expect(OBSERVED_RING_ARCSECONDS).toBeLessThan(PUBLISHED_BROADHURST_TEXT.highArcseconds)
+  })
+})
+
+describe('the Gravitational Lensing field guide numbers (Step 10)', () => {
+  it('holds the three lensed records in order of distance: 4.42, 9.3 and 12.9 billion light-years', () => {
+    const d = LENSED_RECORDS.map((r) => r.sourceBillionLightYears)
+    expect(d).toEqual([4.42, 9.3, 12.9])
+    expect([...d].sort((a, b) => a - b)).toEqual(d)
+  })
+
+  it('the lenses are nearer than the things they magnify, where the lens distance is known', () => {
+    for (const r of LENSED_RECORDS) if (r.lensBillionLightYears !== null) expect(r.lensBillionLightYears).toBeLessThan(r.sourceBillionLightYears)
+    expect(LENSED_RECORDS.find((r) => r.id === 'earendel')!.lensBillionLightYears).toBeNull()
+  })
+
+  it('the distance scale is linear and clipped', () => {
+    expect(recordFraction(RECORD_AXIS_BILLION_LIGHT_YEARS.min)).toBe(0)
+    expect(recordFraction(RECORD_AXIS_BILLION_LIGHT_YEARS.max)).toBe(1)
+    expect(recordFraction(7)).toBeCloseTo(0.5, 10)
+    expect(recordFraction(-3)).toBe(0)
+    expect(recordFraction(99)).toBe(1)
+  })
+
+  it('light that travelled 12.9 billion years left when the universe was 0.9 billion years old, 6.5 percent of its age now, near NASA\'s 7 percent', () => {
+    expect(ageWhenLightLeftBillionYears(12.9)).toBeCloseTo(0.9, 10)
+    expect(ageShareWhenLightLeft(12.9)).toBeCloseTo(0.9 / 13.8, 10)
+    expect(Math.abs(ageShareWhenLightLeft(EARENDEL.travelBillionYears) * 100 - EARENDEL.nasaSaysPercentOfCurrentAge)).toBeLessThan(0.6)
+  })
+
+  it('light that has travelled no time left now, and the age never goes below zero', () => {
+    expect(ageShareWhenLightLeft(0)).toBeCloseTo(1, 10)
+    expect(ageWhenLightLeftBillionYears(20)).toBe(0)
+    expect(() => ageWhenLightLeftBillionYears(-1)).toThrow(RangeError)
+  })
+
+  it('Earendel: at least a thousandfold from Hubble in 2022 and at least 4,000 from Webb in 2023', () => {
+    expect(EARENDEL.hubbleMagnificationAtLeast).toBe(1000)
+    expect(EARENDEL.webbMagnificationAtLeast).toBe(4000)
+    expect(EARENDEL.webbMagnificationAtLeast).toBeGreaterThan(EARENDEL.hubbleMagnificationAtLeast)
+  })
+
+  it('Refsdal reappeared 395 days after its four images were spotted', () => {
+    expect(refsdalDaysBetweenSightings()).toBe(395)
+  })
+
+  it('strong lenses: about 100 times as many expected as were known; Webb candidates are about 1 in 105 of the galaxies inspected', () => {
+    expect(STRONG_LENS_COUNTS.knownBefore).toBe(1000)
+    expect(strongLensGrowthFactor()).toBe(100)
+    expect(WEBB_COWLS.candidates).toBe(400)
+    expect(cowlsOneIn()).toBeCloseTo(105, 10)
   })
 })

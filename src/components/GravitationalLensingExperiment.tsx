@@ -96,6 +96,21 @@ function Intro() {
   const ranges = PUBLISHED_NASA_HUBBLE_RANGES
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/07-fieldguide-draft-wording.md, section 1): a scene before any definition. It tells how a galaxy cluster let Hubble see
+          the farthest single star, with no word about how the ring's size depends on the cluster's mass (CLAUDE.md §12). Facts: NASA's Hubble release of 30 March 2022 and Webb release of 9 August 2023. */}
+      <div data-testid="lensing-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The farthest single star ever seen, and the cluster in the way</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In March 2022 NASA announced the farthest individual star ever seen. Astronomers named it Earendel, &ldquo;morning star&rdquo; in Old English. Its light &ldquo;has taken 12.9 billion years to reach Earth&rdquo;, from a time when the universe was &ldquo;only 7 percent of its current age&rdquo;. A single star at that distance should be far too faint to detect, but a galaxy cluster
+          sat in the way, and NASA says &ldquo;Its brightness is magnified a thousandfold or more.&rdquo; The lead author, Brian Welch, said: &ldquo;We almost didn&rsquo;t believe it at first.&rdquo; A year later Webb found the magnification to be &ldquo;at least 4,000&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          What can a cluster do to light that passes it? You can find out in a few minutes: guess first, then watch the light of a distant galaxy go by a cluster.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s Hubble release &ldquo;Record Broken: Hubble Spots Farthest Star Ever Seen&rdquo; (30 March 2022) and NASA&rsquo;s Webb release on Earendel (9 August 2023). As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> How do you weigh something as huge as a galaxy cluster, and what can its effect on light tell us about what it is made of?
       </p>

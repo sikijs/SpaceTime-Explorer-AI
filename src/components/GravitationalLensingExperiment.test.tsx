@@ -6,6 +6,7 @@ import { GravitationalLensingExperiment } from './GravitationalLensingExperiment
 import { MassGraph, Part1GraphCaption, Part1SideCaption, Part1SkyCaption, Part2Caption, SideView, SkyView } from './GravitationalLensingPictures'
 import { GravitationalLensingResults } from './GravitationalLensingResults'
 import { GravitationalLensingExplanation, GravitationalLensingTutor, tutorPrompt } from './GravitationalLensingTutor'
+import { GravitationalLensingFieldGuide } from './GravitationalLensingFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // the white marks appear exactly when a guess is given and the run has finished, and no page says "right", "wrong" or "matched" before the
@@ -456,7 +457,8 @@ describe('added detail (2026-11-30): the Euclid ring, the Bullet Cluster, the ne
     expect(explained).toContain('no claim to copyright is asserted')
     expect(explained).toContain('chandra.harvard.edu/photo/2006/1e0657')
     expect(explained).toContain('about 3.8 billion light-years away')
-    expect(count(explained, 'Where the real picture comes from.')).toBe(1)
+    // the tutor's own points have one such caption (the Bullet Cluster); the field guide that follows has its own (Step 10)
+    expect(count(explained.slice(0, explained.indexOf('The Gravitational Lensing field guide')), 'Where the real picture comes from.')).toBe(1)
   })
 
   it('has tutor points 8 to 13 with the module\'s numbers, and no old "8. Not covered here"', () => {
@@ -519,5 +521,67 @@ describe('added detail (2026-11-30): the Euclid ring, the Bullet Cluster, the ne
   it('has the new words entries, and the visible-only ring formula only after the first run', () => {
     for (const term of ['Virial radius', 'Gas mass fraction']) expect(rest).toContain(term)
     expect(rest).not.toContain('Formula: the visible-only ring for another visible share')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(GravitationalLensingExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="lensing-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(GravitationalLensingExplanation, { predictedRingSize: 'larger', predictedFourTimes: 'two' }))
+  const guide = render(createElement(GravitationalLensingFieldGuide))
+
+  it('opens with the hook above "The question", from NASA\'s Hubble and Webb releases', () => {
+    expect(page.indexOf('lensing-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('lensing-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('The farthest single star ever seen, and the cluster in the way')
+    expect(hook).toContain('has taken 12.9 billion years to reach Earth')
+    expect(hook).toContain('Its brightness is magnified a thousandfold or more.')
+    expect(hook).toContain('We almost didn’t believe it at first.')
+    expect(hook).toContain('at least 4,000')
+  })
+
+  it('the hook says nothing about how the ring depends on the cluster\'s mass (CLAUDE.md §12)', () => {
+    for (const word of ['larger', 'smaller', 'the same', 'twice', 'four times', 'square root', 'mass', 'ring', 'wider', 'bigger']) expect(hook).not.toMatch(new RegExp(`\\b${word}\\b`))
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Gravitational Lensing field guide')
+    expect(explanation).toContain('The Gravitational Lensing field guide')
+    expect(explanation.indexOf('13. Not covered here')).toBeLessThan(explanation.indexOf('The Gravitational Lensing field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the two NASA pictures with credits, captions and the three-part look-fors', () => {
+    expect(guide).toContain('images/lensing/earendel-sunrise-arc-hubble-stsci-01fws4xz7qt98wrwsztg9e86zx.jpg')
+    expect(guide).toContain('images/lensing/supernova-refsdal-four-images-hubble-stsci-01evvcf8w50fvwvx0vgdwxv6ed.jpg')
+    expect(guide).toContain('Credit: NASA, ESA, Brian Welch (JHU), Dan Coe (STScI); Image Processing: NASA, ESA, Alyssa Pagan (STScI)')
+    expect(guide).toContain('Credit: NASA, ESA, S. Rodney (JHU) and the Frontier SN team')
+    expect(guide).toContain('The page prints no reuse statement of its own.')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(3)
+    expect(guide).toContain('Look at:')
+    expect(guide).toContain('Why it matters:')
+  })
+
+  it('the chart and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('13.8 − 12.9 = 0.9 billion years old, 6.5 percent of its age now')
+    expect(guide).toContain('395 days')
+    expect(guide).toContain('about 100 times as many')
+    expect(guide).toContain('about 1 in 105')
+    expect(guide).toContain('Try a light-travel time (trial values)')
+    expect(guide).toContain('<strong>0.9 billion years</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its caption parts, source note and five new links', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'What it means:', 'Source note.', 'record-broken-hubble-spots-farthest-star-ever-seen', 'webb-reveals-colors-of-earendel', 'caught-in-the-act-hubble-captures-first-ever-predicted-exploding-star', 'asset/hubble/lensed-star-earendel', 'hubble-macs-j1149-62223']) {
+      expect(guide).toContain(part)
+    }
+  })
+
+  it('says what the pages give and what was not read: no model count, and the declined release named', () => {
+    expect(guide).toContain('the fetch of that page was declined, so we use none of its details, such as the number of models')
+    expect(guide).not.toMatch(/\bseven\b/)
+    expect(guide).toContain('“MACS J1149.5+2223” and “MACS J1149.6+2223”')
+    expect(guide).toContain('nearly 13 billion light-years')
   })
 })
