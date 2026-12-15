@@ -6,6 +6,7 @@ import { ObservableUniverseExperiment } from './ObservableUniverseExperiment'
 import { DistanceGraph, DistancePicture, OwnSourcePicture, Part1DistanceCaption, Part1GraphCaption, Part2Caption } from './ObservableUniversePictures'
 import { ObservableUniverseResults } from './ObservableUniverseResults'
 import { ObservableUniverseExplanation, ObservableUniverseTutor, tutorPrompt } from './ObservableUniverseTutor'
+import { ObservableUniverseFieldGuide } from './ObservableUniverseFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run has finished,
 // the white marks appear exactly when a guess is given and the run has finished, and no page says "right", "wrong" or "matched" before the
@@ -333,7 +334,8 @@ describe('added detail (2026-11-30): the distant-galaxy picture, the new tutor p
   })
 
   it('has no map picture and no picture in the explanation', () => {
-    expect(count(explained, '<img ')).toBe(0)
+    // the tutor's own points have no picture; the field guide that follows has one NASA picture (Step 10)
+    expect(count(explained.slice(0, explained.indexOf('The Observable Universe field guide')), '<img ')).toBe(0)
     expect(count(rest, '<img ')).toBe(1)
   })
 
@@ -403,5 +405,68 @@ describe('added detail (2026-11-30): the distant-galaxy picture, the new tutor p
 
   it('has the new words entries', () => {
     for (const term of ['Comoving distance', 'Event horizon']) expect(rest).toContain(term)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(ObservableUniverseExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="observable-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(ObservableUniverseExplanation, { predictedToday: 'more', predictedLeft: 'closer' }))
+  const guide = render(createElement(ObservableUniverseFieldGuide))
+
+  it('opens with the hook above "The question", from NASA\'s 2016 and 2026 pages', () => {
+    expect(page.indexOf('observable-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('observable-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A record that was meant to last, and a warning from NASA')
+    expect(hook).toContain('the farthest galaxy ever seen in the universe')
+    expect(hook).toContain('as it was 13.4 billion years in the past, just 400 million years after the Big Bang')
+    expect(hook).toContain('This new record will likely stand until the launch of the James Webb Space Telescope.')
+    expect(hook).toContain('for about 13.5 of the universe’s estimated 13.8 billion years')
+    expect(hook).toContain('becomes tricky when looking this far')
+  })
+
+  it('the hook gives no distance in light-years and no answer to either guess (CLAUDE.md §12)', () => {
+    expect(hook).not.toMatch(/light-years/)
+    for (const word of ['stretch', 'stretched', 'stretching', 'rubber', 'faster than light', 'today', '46', '92', '33', '41 million', 'closer']) expect(hook).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Observable Universe field guide')
+    expect(explanation).toContain('The Observable Universe field guide')
+    expect(explanation.indexOf('12. Not covered here')).toBeLessThan(explanation.indexOf('The Observable Universe field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the NASA picture with its credit, caption and the three-part look-fors', () => {
+    expect(guide).toContain('images/cosmology-observable/hubble-gn-z11-universe-timeline-stsci-01evvh3bngj3mxcw7vh19sen86.jpg')
+    expect(guide).toContain('Credit: NASA, ESA, P. Oesch and B. Robertson (University of California, Santa Cruz), and A. Feild (STScI)')
+    expect(guide).toContain('The page prints no reuse statement of its own.')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(2)
+    expect(guide).toContain('Look at:')
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(guide).toContain('out of date')
+  })
+
+  it('the chart and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('Three record galaxies, three distances each')
+    expect(guide).toContain('13.5 − 13.2 = 0.3 billion years more')
+    expect(guide).toContain('33.2 ÷ 29.8 = 1.11')
+    expect(guide).toContain('Try a light-travel time (trial values)')
+    expect(guide).toContain('<strong>10.0 billion years</strong>')
+    expect(guide).toContain('<strong>16.2 billion light-years</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its source note, the new link and the gaps named', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Source note.', 'hubble-team-breaks-cosmic-distance-record']) expect(guide).toContain(part)
+    expect(guide).toContain('returned “not found”')
+    expect(guide).toContain('does not call it a record')
+  })
+
+  it('names the Ask an Astrophysicist sentences as NASA\'s and gives no verdict on a guess', () => {
+    expect(guide).toContain('“Its size certainly grows, but with the age of the Universe.”')
+    expect(guide).toContain('“‘Recombination’ is a sort of absolute limit for us to see”')
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
   })
 })

@@ -18,6 +18,14 @@ import {
   PUBLISHED_LIGHT_LEFT_YEARS_AFTER_BIG_BANG,
   PUBLISHED_MOMZ14,
   PUBLISHED_NASA_SIZE,
+  LIGHT_TRAVEL_SLIDER_BILLION_YEARS,
+  NASA_GN_Z11_PERCENT_OF_PRESENT_AGE,
+  RECORD_GALAXIES,
+  recordDistanceTodayGrowthFactor,
+  recordGalaxyRows,
+  recordTravelGainBillionYears,
+  redshiftForLightTravel,
+  threeDistancesForLightTravel,
   gottRadiusLightYears,
   planckDistanceToOldestLightLightYears,
   planckDistanceUncertaintyLightYears,
@@ -600,5 +608,85 @@ describe('added detail (2026-11-30): where the real figures come from, and a rea
     expect(PUBLISHED_JADES_GS_Z14_0).toEqual({ redshift: 14.32, yearsAfterBigBang: 290e6 })
     // NASA's diameter is twice a 46 billion radius
     expect(PUBLISHED_NASA_SIZE.diameter2025LightYears / 2).toBeCloseTo(46e9, -8)
+  })
+})
+
+describe('the Observable Universe field guide (Step 10, 15 December 2026)', () => {
+  it('carries the record galaxies as NASA prints them (2016 and 2026 pages)', () => {
+    expect(RECORD_GALAXIES).toEqual([
+      { id: 'previous', redshift: 8.68, nasaTravelBillionYears: 13.2, nasaYearsAfterBigBangMillions: null },
+      { id: 'gnz11', redshift: 11.1, nasaTravelBillionYears: 13.4, nasaYearsAfterBigBangMillions: 400 },
+      { id: 'momz14', redshift: 14.44, nasaTravelBillionYears: 13.5, nasaYearsAfterBigBangMillions: 280 },
+    ])
+    expect(NASA_GN_Z11_PERCENT_OF_PRESENT_AGE).toBe(3)
+    // the last record agrees with the constants the tutor already uses
+    expect(RECORD_GALAXIES[2].redshift).toBe(PUBLISHED_MOMZ14.redshift)
+    expect(RECORD_GALAXIES[2].nasaTravelBillionYears * BILLION).toBe(PUBLISHED_MOMZ14.lightTravelYears)
+  })
+
+  it('gives each record galaxy this page\'s three distances, with distance today above the light travelled', () => {
+    const rows = recordGalaxyRows()
+    expect(rows).toHaveLength(3)
+    for (const r of rows) {
+      expect(r.model.redshift).toBe(r.redshift)
+      expect(r.model.distanceTodayLightYears).toBeGreaterThan(r.model.lightTravelYears)
+      expect(r.model.distanceWhenLightLeftLightYears).toBeCloseTo(r.model.distanceTodayLightYears / (1 + r.redshift), 3)
+    }
+    expect(rows[1].model.distanceTodayLightYears / BILLION).toBeCloseTo(31.5, 1)
+    expect(rows[2].model.distanceTodayLightYears / BILLION).toBeCloseTo(33.2, 1)
+  })
+
+  it('has light-travel time rising by only 0.3 billion years from the first record to the last, while the redshift nearly doubles', () => {
+    expect(recordTravelGainBillionYears()).toBeCloseTo(0.3, 10)
+    expect(RECORD_GALAXIES[2].redshift / RECORD_GALAXIES[0].redshift).toBeGreaterThan(1.6)
+    expect(recordDistanceTodayGrowthFactor()).toBeCloseTo(1.11, 2)
+    // the model's travel time also rises by only a few tenths of a billion years
+    const rows = recordGalaxyRows()
+    expect((rows[2].model.lightTravelYears - rows[0].model.lightTravelYears) / BILLION).toBeLessThan(0.5)
+  })
+
+  it('gives years after the Big Bang as the model\'s age minus the travel time, near NASA\'s 400 and 280 million years', () => {
+    const rows = recordGalaxyRows()
+    expect(rows[1].modelYearsAfterBigBang / 1e6).toBeCloseTo(400, -1)
+    expect(rows[2].modelYearsAfterBigBang / 1e6).toBeCloseTo(280, -1)
+    for (const r of rows) expect(r.modelYearsAfterBigBang).toBeCloseTo(universeAgeYears(L) - r.model.lightTravelYears, 3)
+  })
+
+  it('finds the redshift for a light-travel time as the exact inverse of lightTravelYears', () => {
+    for (const z of [0.1, 0.5, 2, 10, 14.44, 100, 1000]) {
+      const travel = lightTravelYears(z, L)
+      expect(relativeError(redshiftForLightTravel(travel), z)).toBeLessThan(1e-6)
+    }
+    // 10.24 billion years is Galaxy A's travel time, at redshift 2
+    expect(redshiftForLightTravel(galaxyA().lightTravelYears)).toBeCloseTo(GALAXY_A_REDSHIFT, 4)
+  })
+
+  it('rejects light-travel times the model cannot give', () => {
+    expect(() => redshiftForLightTravel(0)).toThrow(RangeError)
+    expect(() => redshiftForLightTravel(-1e9)).toThrow(RangeError)
+    expect(() => redshiftForLightTravel(universeAgeYears(L))).toThrow(RangeError)
+  })
+
+  it('gives the three distances for a trial travel time, with today above the travel and the ratio growing', () => {
+    const { min, max, step, start } = LIGHT_TRAVEL_SLIDER_BILLION_YEARS
+    expect(start).toBeGreaterThanOrEqual(min)
+    expect(start).toBeLessThanOrEqual(max)
+    expect(step).toBeGreaterThan(0)
+    let last = 0
+    for (let t = min; t <= max + 1e-9; t += 1) {
+      const r = threeDistancesForLightTravel(t * BILLION)
+      expect(r.lightTravelYears / BILLION).toBeCloseTo(t, 6)
+      expect(r.distanceTodayLightYears).toBeGreaterThan(r.lightTravelYears)
+      expect(r.todayOverTravelled).toBeGreaterThan(last)
+      last = r.todayOverTravelled
+    }
+    const ten = threeDistancesForLightTravel(10 * BILLION)
+    expect(ten.distanceTodayLightYears / BILLION).toBeCloseTo(16.19, 1)
+    const top = threeDistancesForLightTravel(max * BILLION)
+    expect(top.distanceTodayLightYears / BILLION).toBeCloseTo(38.1, 1)
+  })
+
+  it('has a slider top end below the oldest light\'s travel time', () => {
+    expect(LIGHT_TRAVEL_SLIDER_BILLION_YEARS.max * BILLION).toBeLessThan(sourceB().lightTravelYears)
   })
 })

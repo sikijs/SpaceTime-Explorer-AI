@@ -67,6 +67,21 @@ function Intro() {
   const list = { marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/08-fieldguide-draft-wording.md, section 1): a record and a warning before any definition. It gives no distance in
+          light-years and nothing about stretching or the three distances' sizes (CLAUDE.md §12). Facts: NASA's GN-z11 page (3 March 2016) and MoM-z14 page (28 January 2026). */}
+      <div data-testid="observable-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A record that was meant to last, and a warning from NASA</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In March 2016 NASA announced that Hubble had measured &ldquo;the farthest galaxy ever seen in the universe&rdquo;: GN-z11, seen &ldquo;as it was 13.4 billion years in the past, just 400 million years after the Big Bang&rdquo;. One of the team, van Dokkum, said: &ldquo;This new record will likely stand until the launch of the James Webb Space Telescope.&rdquo;
+          It did not stand for ever. In January 2026 NASA announced MoM-z14, a Webb galaxy seen only 280 million years after the Big Bang, whose light has been travelling &ldquo;for about 13.5 of the universe&rsquo;s estimated 13.8 billion years&rdquo;. Then NASA added a warning: &ldquo;discussion of physical distances and &lsquo;years ago&rsquo; becomes tricky when looking this far&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Tricky how? You can find out in a few minutes: guess first, then watch the light of two very distant sources travel to us.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;Hubble Team Breaks Cosmic Distance Record&rdquo; (3 March 2016) and NASA&rsquo;s &ldquo;NASA Webb Pushes Boundaries of Observable Universe Closer to Big Bang&rdquo; (28 January 2026). As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> The universe is about 13.8 billion years old (Planck 2018: {(PLANCK_AGE_YEARS / 1e9).toFixed(3)} billion), so the oldest light we can see has been travelling for about that long. Light covers one light-year in a year. So you might expect that the farthest we could possibly see is about 13.8 billion light-years. How far away are the things we see, and how big is the part of the universe we can see?
       </p>

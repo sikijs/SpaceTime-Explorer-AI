@@ -536,3 +536,78 @@ export const PUBLISHED_JADES_GS_Z14_0 = { redshift: 14.32, yearsAfterBigBang: 29
 export function realGalaxyThreeDistances(redshift: number): ObservableUniverseResult {
   return runObservableUniverseExperiment(redshift)
 }
+
+// ---------------------------------------------------------------------------------------------
+// The Observable Universe field guide (Step 10, 15 December 2026; docs/audit/cosmology/08-fieldguide-draft-wording.md).
+// Published figures read as raw page text on 2026-12-15 (through helper agents): NASA, "Hubble Team Breaks Cosmic Distance Record" (3 March 2016):
+// GN-z11 at "a redshift of 11.1", "13.4 billion years in the past, just 400 million years after the Big Bang", "only three percent of its present
+// age"; the previous record "a redshift of 8.68 (13.2 billion years in the past)"; and NASA's MoM-z14 page (28 January 2026): redshift 14.44,
+// "280 million years after the big bang", light travelling "for about 13.5 of the universe's estimated 13.8 billion years". NASA prints no
+// distance today for any of them: those numbers are calculated here, in this page's model, and are labelled so.
+export interface RecordGalaxy {
+  id: 'previous' | 'gnz11' | 'momz14'
+  redshift: number
+  // NASA's own light-travel time, in billions of years.
+  nasaTravelBillionYears: number
+  // NASA's own "years after the Big Bang", in millions (null where the page gives none).
+  nasaYearsAfterBigBangMillions: number | null
+}
+export const RECORD_GALAXIES: RecordGalaxy[] = [
+  { id: 'previous', redshift: 8.68, nasaTravelBillionYears: 13.2, nasaYearsAfterBigBangMillions: null },
+  { id: 'gnz11', redshift: 11.1, nasaTravelBillionYears: 13.4, nasaYearsAfterBigBangMillions: 400 },
+  { id: 'momz14', redshift: 14.44, nasaTravelBillionYears: 13.5, nasaYearsAfterBigBangMillions: 280 },
+]
+export const NASA_GN_Z11_PERCENT_OF_PRESENT_AGE = 3
+
+export interface RecordGalaxyRow extends RecordGalaxy {
+  model: ObservableUniverseResult
+  // This page's model's years after the Big Bang when the light left: the model's age minus the light-travel time (calculated here).
+  modelYearsAfterBigBang: number
+}
+// Each record galaxy with this page's model's three distances (calculated here).
+// The inputs never change, so the rows are worked out once (each one integrates a distance curve, which is slow to repeat on every render).
+let recordRowsCache: RecordGalaxyRow[] | null = null
+export function recordGalaxyRows(): RecordGalaxyRow[] {
+  if (recordRowsCache === null) {
+    recordRowsCache = RECORD_GALAXIES.map((g) => {
+      const model = realGalaxyThreeDistances(g.redshift)
+      return { ...g, model, modelYearsAfterBigBang: universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION) - model.lightTravelYears }
+    })
+  }
+  return recordRowsCache
+}
+
+// How much more light-travel time NASA's last record has than its first (13.5 - 13.2), in billions of years.
+export function recordTravelGainBillionYears(): number {
+  return RECORD_GALAXIES[RECORD_GALAXIES.length - 1].nasaTravelBillionYears - RECORD_GALAXIES[0].nasaTravelBillionYears
+}
+// How many times as far (today, in this page's model) the last record is as the first.
+export function recordDistanceTodayGrowthFactor(): number {
+  const rows = recordGalaxyRows()
+  return rows[rows.length - 1].model.distanceTodayLightYears / rows[0].model.distanceTodayLightYears
+}
+
+// The redshift whose light, in this page's model, has been travelling for the given time (years): the inverse of lightTravelYears, found by
+// bisection on the logarithm of the redshift (the travel time only ever grows with redshift). Valid from a tiny travel time up to the
+// oldest light's (just under today's age).
+export function redshiftForLightTravel(travelYears: number): number {
+  const darkEnergyFraction = BEST_FIT_DARK_ENERGY_FRACTION
+  const smallest = 1e-6
+  if (!(travelYears > lightTravelYears(smallest, darkEnergyFraction)) || travelYears > lightTravelYears(MAX_REDSHIFT, darkEnergyFraction)) {
+    throw new RangeError('That light-travel time is outside what the model can give')
+  }
+  let low = Math.log(smallest)
+  let high = Math.log(MAX_REDSHIFT)
+  for (let i = 0; i < 80; i++) {
+    const mid = (low + high) / 2
+    if (lightTravelYears(Math.exp(mid), darkEnergyFraction) < travelYears) low = mid
+    else high = mid
+  }
+  return Math.exp((low + high) / 2)
+}
+
+// The three distances for a source whose light has been travelling for the given time (the question of guess 1, for any time).
+export function threeDistancesForLightTravel(travelYears: number): ObservableUniverseResult {
+  return runObservableUniverseExperiment(redshiftForLightTravel(travelYears))
+}
+export const LIGHT_TRAVEL_SLIDER_BILLION_YEARS = { min: 1, max: 13.4, step: 0.1, start: 10 }

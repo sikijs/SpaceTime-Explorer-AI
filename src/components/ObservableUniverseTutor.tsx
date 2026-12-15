@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ObservableUniverseFieldGuide } from './ObservableUniverseFieldGuide'
 import {
   PLANCK_AGE_YEARS,
   PUBLISHED_DAVIS_LINEWEAVER_2004,
@@ -180,6 +181,7 @@ export function ObservableUniverseExplanation({ predictedToday, predictedLeft }:
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>12. Not covered here:</strong> what lies beyond the edge, how fast the edge grows, how redshifts are measured, and why galaxies this early are so bright. Remember too that this experiment used a flat universe with only matter and a constant dark energy, and an illustrative Hubble constant.
       </p>
+      <ObservableUniverseFieldGuide />
     </div>
   )
 }
