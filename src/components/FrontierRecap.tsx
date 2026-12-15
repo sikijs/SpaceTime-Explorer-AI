@@ -48,7 +48,7 @@ export function FrontierRecap() {
       <p>
         You have now run twenty-four experiments about results from the last few years. Each one carried a label saying how settled it is.
         This section puts them side by side. It adds nothing new: every number below is one you have already seen, and everything is “as of
-        November 2026”.
+        December 2026”.
       </p>
 
       <h3>1. The four labels, in plain words</h3>

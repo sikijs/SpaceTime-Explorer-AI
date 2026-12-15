@@ -158,7 +158,7 @@ const groupOrder = [
 // end", which was added for Experiment 10 (Hawking radiation). It names only what is built.
 const groupOverviews: Record<string, string> = {
   'Evidence and Imagination: What Has Been Tested, What Has Not':
-    'This group asks what has been tested in relativity and cosmology and what has not: real measurements of effects the theories predict, and ideas that the mathematics allows but that nobody has seen. Each experiment says how settled its result is, as of October 2026.',
+    'This group asks what has been tested in relativity and cosmology and what has not: real measurements of effects the theories predict, and ideas that the mathematics allows but that nobody has seen. Each experiment says how settled its result is, as of December 2026.',
   'Black Holes and Strong Gravity':
     'This group follows black holes from several sides: how small something must be to become one, what happens to time, orbits, light and a falling traveler near one, what spin changes, where black holes come from, how one might end, and how one that is fed gas can outshine a whole galaxy.',
   'Cosmic Horizons':
