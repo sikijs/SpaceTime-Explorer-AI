@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { REDSHIFT_PART1_SPEED, realRedshiftFacts, redshiftRunSummary } from '../physics/gravitationalWaveRedshiftExperiment'
+import { GravitationalWaveRedshiftFieldGuide } from './GravitationalWaveRedshiftFieldGuide'
 import type { DirectionChoice, MagnitudeChoice } from '../physics/gravitationalWaveRedshiftExperiment'
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -158,6 +159,7 @@ export function GravitationalWaveRedshiftTutor({
             <strong>7. This toy model is a simplified stand-in</strong>, not a faithful reconstruction of a real signal, and the speeds up to 0.9c are a toy range.
           </p>
           <GravitationalWaveRedshiftRealPoints />
+          <GravitationalWaveRedshiftFieldGuide />
         </div>
       )}
     </div>

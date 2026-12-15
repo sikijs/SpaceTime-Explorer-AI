@@ -3,6 +3,7 @@ import { chirpRunFor, chirpStateAt } from './gravitationalWaveChirpExperiment'
 import { timeDilationFactorFor } from './movingClockExperiment'
 import {
   GW150914_REDSHIFT,
+  GW190521_FACTS,
   REDSHIFT_BASE_AMPLITUDE,
   REDSHIFT_BASE_FREQUENCY,
   REDSHIFT_MASS,
@@ -12,6 +13,10 @@ import {
   classicalDopplerFactorFor,
   classicalStretchFor,
   compareWord,
+  equivalentSpeeds,
+  gw190521Facts,
+  speedForStretch,
+  stretchBars,
   detectorFrameMass,
   directionGuessMarker,
   directionGuessMatches,
@@ -275,5 +280,56 @@ describe('GW150914 beside the toy run (added detail, 2026-11-29)', () => {
     expect(f.excessRatio).toBeCloseTo(f.toyExcess / 0.09, 10)
     expect(f.excessRatio).toBeGreaterThan(8)
     expect(f.excessRatio).toBeLessThan(8.2)
+  })
+})
+
+describe('field guide numbers (Step 10)', () => {
+  it('turns GW190521’s z = 0.82 into a stretch of 1.82, with a range of 1.48 to 2.10', () => {
+    const f = gw190521Facts()
+    expect(f.stretch).toBeCloseTo(1.82, 10)
+    expect(f.stretchLow).toBeCloseTo(1.48, 10)
+    expect(f.stretchHigh).toBeCloseTo(2.1, 10)
+  })
+
+  it('makes GW190521’s masses about 155 and 120 Suns in the detector frame, and keeps the source-frame ones as published', () => {
+    const f = gw190521Facts()
+    expect(f.sourceFrameMasses).toEqual({ primary: 85, secondary: 66 })
+    expect(f.detectorFrameMasses.primary).toBeCloseTo(154.7, 1)
+    expect(f.detectorFrameMasses.secondary).toBeCloseTo(120.12, 2)
+    expect(f.massMisreadFactor).toBeCloseTo(1.82, 10)
+  })
+
+  it('inverts the real Doppler formula: the speed for the toy run’s stretch is 0.5c, and speedForStretch(1) is 0', () => {
+    expect(speedForStretch(realStretchFor(0.5))).toBeCloseTo(0.5, 10)
+    expect(speedForStretch(realStretchFor(0.9))).toBeCloseTo(0.9, 10)
+    expect(speedForStretch(1)).toBe(0)
+    expect(() => speedForStretch(0.9)).toThrow(RangeError)
+  })
+
+  it('finds the imagined speeds: about 0.086c for GW150914 and 0.54c for GW190521', () => {
+    const s = equivalentSpeeds()
+    expect(s.gw150914).toBeCloseTo(0.0859, 3)
+    expect(s.gw190521).toBeCloseTo(0.5365, 3)
+    expect(s.toy).toBeCloseTo(0.5, 10)
+  })
+
+  it('lists four bars in order, with ranges only on the two real events, and every real range around its value', () => {
+    const bars = stretchBars()
+    expect(bars.map((b) => b.id)).toEqual(['toyEveryday', 'toyReal', 'gw150914', 'gw190521'])
+    expect(bars[0].stretch).toBeCloseTo(1.5, 10)
+    expect(bars[1].stretch).toBeCloseTo(1.732, 3)
+    expect(bars[2].stretch).toBeCloseTo(1.09, 10)
+    for (const b of bars.filter((x) => x.kind === 'real')) {
+      expect(b.low!).toBeLessThan(b.stretch)
+      expect(b.high!).toBeGreaterThan(b.stretch)
+    }
+    expect(bars.filter((x) => x.kind === 'toy').every((b) => b.low === null && b.high === null)).toBe(true)
+  })
+
+  it('keeps GW190521’s published figures as the abstract prints them', () => {
+    expect(GW190521_FACTS.sourceFrameMasses).toEqual({ primary: 85, secondary: 66 })
+    expect(GW190521_FACTS.remnantMass).toBe(142)
+    expect(GW190521_FACTS.distanceGigaparsecs).toBe(5.3)
+    expect([GW190521_FACTS.redshift.z, GW190521_FACTS.redshift.zLow, GW190521_FACTS.redshift.zHigh]).toEqual([0.82, 0.48, 1.1])
   })
 })

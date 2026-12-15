@@ -230,3 +230,90 @@ export function realRedshiftFacts(): RealRedshiftFacts {
     excessRatio: toyExcess / realExcess,
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The field guide (Step 10, 15 December 2026; docs/audit/gravitational-waves/05-fieldguide-draft-wording.md, owner's "all defaults").
+// GW190521's figures are the abstract of the discovery paper (arXiv 2009.01075, PRL 125, 101102; CC BY 4.0): masses 85 and 66 Suns, a
+// remnant of 142 Suns, a distance of 5.3 Gpc and z = 0.82 (+0.28, -0.34), all 90 percent credible intervals. GW150914's are the constants
+// above. Everything computed from them is this page's own arithmetic, not either paper's.
+// ---------------------------------------------------------------------------------------------
+export const GW190521_FACTS = {
+  date: '21 May 2019',
+  redshift: { z: 0.82, zLow: 0.48, zHigh: 1.1 },
+  sourceFrameMasses: { primary: 85, secondary: 66 },
+  remnantMass: 142,
+  distanceGigaparsecs: 5.3,
+} as const
+
+// The speed (as a fraction of c) at which a source receding along the line of sight would give a stretch by motion alone: the inverse of
+// the real Doppler formula used by this experiment, stretch = sqrt((1 + v/c) / (1 - v/c)).
+export function speedForStretch(stretch: number): number {
+  if (!(stretch >= 1)) throw new RangeError('A stretch for a receding source must be 1 or more')
+  const s2 = stretch * stretch
+  return (s2 - 1) / (s2 + 1)
+}
+
+export interface StretchBar {
+  id: 'toyEveryday' | 'toyReal' | 'gw150914' | 'gw190521'
+  label: string
+  stretch: number
+  low: number | null
+  high: number | null
+  kind: 'toy' | 'real'
+}
+
+// The four bars of the field guide's picture, in drawing order. The toy bars come from this experiment's own run; the real ones from z.
+export function stretchBars(): StretchBar[] {
+  const run = redshiftRunSummary(REDSHIFT_PART1_SPEED)
+  const g1 = GW150914_REDSHIFT
+  const g2 = GW190521_FACTS.redshift
+  return [
+    { id: 'toyEveryday', label: 'This page’s run, everyday stretch (0.5c)', stretch: run.classicalStretch, low: null, high: null, kind: 'toy' },
+    { id: 'toyReal', label: 'This page’s run, real stretch (0.5c)', stretch: run.realStretch, low: null, high: null, kind: 'toy' },
+    { id: 'gw150914', label: 'GW150914 (z = 0.09)', stretch: stretchForRedshift(g1.z), low: stretchForRedshift(g1.zLow), high: stretchForRedshift(g1.zHigh), kind: 'real' },
+    { id: 'gw190521', label: 'GW190521 (z = 0.82)', stretch: stretchForRedshift(g2.z), low: stretchForRedshift(g2.zLow), high: stretchForRedshift(g2.zHigh), kind: 'real' },
+  ]
+}
+
+export interface SecondEventFacts {
+  z: number
+  stretch: number
+  stretchLow: number
+  stretchHigh: number
+  sourceFrameMasses: { primary: number; secondary: number }
+  // Source-frame mass times (1 + z), from the medians (rough: a median of a product is not always the product of medians). No total is
+  // given: the two medians do not add to the paper's own total of 150.
+  detectorFrameMasses: { primary: number; secondary: number }
+  // If a mass were read straight off the stretched signal, how many times too large it would look
+  massMisreadFactor: number
+}
+
+export function gw190521Facts(): SecondEventFacts {
+  const { z, zLow, zHigh } = GW190521_FACTS.redshift
+  const { primary, secondary } = GW190521_FACTS.sourceFrameMasses
+  return {
+    z,
+    stretch: stretchForRedshift(z),
+    stretchLow: stretchForRedshift(zLow),
+    stretchHigh: stretchForRedshift(zHigh),
+    sourceFrameMasses: { primary, secondary },
+    detectorFrameMasses: { primary: detectorFrameMass(primary, z), secondary: detectorFrameMass(secondary, z) },
+    massMisreadFactor: stretchForRedshift(z),
+  }
+}
+
+export interface EquivalentSpeeds {
+  gw150914: number
+  gw190521: number
+  // the toy run's speed, for the same comparison (the inverse of its own real stretch gives back 0.5)
+  toy: number
+}
+
+// "Imagined, not how it happened": the speed that would give each event's stretch by motion alone.
+export function equivalentSpeeds(): EquivalentSpeeds {
+  return {
+    gw150914: speedForStretch(stretchForRedshift(GW150914_REDSHIFT.z)),
+    gw190521: speedForStretch(stretchForRedshift(GW190521_FACTS.redshift.z)),
+    toy: speedForStretch(realStretchFor(REDSHIFT_PART1_SPEED)),
+  }
+}

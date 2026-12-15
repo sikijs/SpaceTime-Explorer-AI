@@ -6,6 +6,7 @@ import type { DirectionChoice, MagnitudeChoice } from '../physics/gravitationalW
 import { GravitationalWaveRedshiftExperiment, RedshiftPicture } from './GravitationalWaveRedshiftExperiment'
 import { GravitationalWaveRedshiftRealPoints, GravitationalWaveRedshiftTutor } from './GravitationalWaveRedshiftTutor'
 import { ExpansionStretchFigure } from './GravitationalWaveRedshiftPictures'
+import { GravitationalWaveRedshiftFieldGuide } from './GravitationalWaveRedshiftFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and each white guess mark appears at its stage. They do not
 // check how the page looks.
@@ -192,5 +193,52 @@ describe('added detail (2026-11-29)', () => {
     const page = plain(createElement(GravitationalWaveRedshiftExperiment, {}))
     expect(page).not.toContain('needs a velocity correction')
     expect(page).toContain("calculated on this page from the paper’s source-frame masses")
+  })
+})
+
+describe('Gravitational Waves 5 field guide (Step 10)', () => {
+  const guide = () => renderToStaticMarkup(createElement(GravitationalWaveRedshiftFieldGuide))
+
+  it('has its heading and all seven sections', () => {
+    const h = guide()
+    expect(h).toContain('The redshift field guide')
+    for (const title of [
+      'Myth, fact or still a mystery?',
+      'Four stretches on one picture',
+      'What a stretch does to a measured mass',
+      'What speed would make that stretch? (imagined)',
+      'A timeline',
+      'How sure are we?',
+      'Where the sources differ, and what this guide does not tell you',
+    ]) {
+      expect(h).toContain(title)
+    }
+  })
+
+  it('draws four labelled bars with the real numbers, a caption with the three-part look-for items, and no NaN', () => {
+    const h = guide()
+    for (const x of ['GW150914 (z = 0.09)', 'GW190521 (z = 0.82)', 'everyday stretch (0.5c)', 'real stretch (0.5c)', '1 = no stretch', '1.82', '1.09', '1.50', '1.73', 'range 1.48 to 2.10', 'range 1.05 to 1.12']) expect(h).toContain(x)
+    for (const x of ['How to read this picture.', 'A worked moment.', 'Look at:', 'What it means:', 'Why it matters:', 'Where the real picture comes from.']) expect(h).toContain(x)
+    expect(h).toContain('4.36')
+    expect(h).not.toContain('NaN')
+  })
+
+  it('works the GW190521 masses and the imagined speeds, and marks them as not what happened', () => {
+    const h = guide()
+    for (const x of ['155', '120', '0.086c', '0.54c', 'not how it happened', 'Imagined for the question']) expect(h).toContain(x)
+    expect(h).not.toContain('273')
+  })
+
+  it('has four links that open in a new tab, none repeated from the page’s own lists', () => {
+    const h = guide()
+    expect((h.match(/target="_blank"/g) ?? []).length).toBe(4)
+    for (const x of ['ned.ipac.caltech.edu', '7page45.pdf', 'esa.int', '2009.01075']) expect(h).toContain(x)
+    expect(h).not.toContain('1602.03837"')
+    expect(h).not.toContain('O3Cosmology')
+    expect(h).not.toContain('<img')
+  })
+
+  it('appears only in the tutor’s explained state', () => {
+    expect(renderToStaticMarkup(createElement(GravitationalWaveRedshiftExperiment, {}))).not.toContain('The redshift field guide')
   })
 })
