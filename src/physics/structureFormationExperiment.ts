@@ -3,6 +3,7 @@
 // given size (Experiment 8). See the specification's "Physics Model" and "Required Physics Tests".
 import { BEST_FIT_DARK_ENERGY_FRACTION, expansionRateRatio } from './darkEnergyExperiment'
 import { compareWithRange, timeAfterBigBangYears } from './observableUniverseExperiment'
+import { relativeSizeAtTime, universeAgeYears } from './universeAgeExperiment'
 import type { RangeComparison } from './observableUniverseExperiment'
 
 // The redshift of the oldest light (Experiment 3). Restated here, with a test that it equals Experiment
@@ -607,3 +608,59 @@ export function approximationAgreementPercent(): number {
 export function redshiftPrecisionPercent(): number {
   return (PLANCK_Z_STAR_UNCERTAINTY / RECOMBINATION_REDSHIFT) * 100
 }
+
+// ---------------------------------------------------------------------------------------------
+// The Structure Formation field guide (Step 10, 15 December 2026; docs/audit/cosmology/09-fieldguide-draft-wording.md).
+// Published figures read as raw page text on 2026-12-15 (through helper agents): NASA, "NASA's Webb Identifies the Earliest Strands of the Cosmic Web"
+// (29 June 2023): "a thread-like arrangement of 10 galaxies that existed just 830 million years after the big bang", "The 3 million light-year-long
+// structure is anchored by a luminous quasar" (the page gives no redshift); ESO, "Revealing a filament from the cosmic web" (29 January 2025): "the filament
+// stretches out for 3 million light-years, connecting two distant galaxies in the early Universe", "after about 150 hours of observations", "The light from
+// this filament took 11 billion years to reach us". Everything else below is calculated here, in this page's model (ordinary matter gathering from the oldest
+// light; Hubble constant 70, 70 percent dark energy), and is labelled so.
+export const WEBB_FILAMENT = { galaxies: 10, yearsAfterBigBang: 830e6, lengthLightYears: 3e6 }
+export const ESO_FILAMENT = { lengthLightYears: 3e6, lightTravelYears: 11e9, hoursObserved: 150 }
+
+export interface GrowthMoment {
+  yearsAfterBigBang: number
+  // The model's redshift at that time (the page's model leaves radiation out, so this is rough for the earliest times).
+  redshift: number
+  // How many times a ripple of ordinary matter has grown between the oldest light and then.
+  growthSinceOldestLight: number
+  // That growth as a share (0 to 1) of the growth from the oldest light to today (about 850).
+  shareOfGrowthToToday: number
+}
+
+// How much of a ripple's growth since the oldest light has happened by a given time after the Big Bang (ordinary matter).
+export function growthAtTimeAfterBigBang(yearsAfterBigBang: number): GrowthMoment {
+  const start = startFacts(ORDINARY).startYearsAfterBigBang
+  if (!(yearsAfterBigBang > start)) throw new RangeError('That time is before the oldest light was released')
+  const age = universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION)
+  const years = Math.min(yearsAfterBigBang, age)
+  const redshift = Math.max(0, 1 / relativeSizeAtTime(years, BEST_FIT_DARK_ENERGY_FRACTION) - 1)
+  const growth = growthBetween(RECOMBINATION_REDSHIFT, redshift)
+  return { yearsAfterBigBang: years, redshift, growthSinceOldestLight: growth, shareOfGrowthToToday: growth / startFacts(ORDINARY).growthSinceStart }
+}
+
+export type GrowthMomentId = 'webbThread' | 'esoFilament' | 'halfAge' | 'today'
+export interface NamedGrowthMoment extends GrowthMoment {
+  id: GrowthMomentId
+}
+// The four moments of the field guide's chart: when Webb's thread of galaxies is seen, when the light of ESO's filament left (the model's age minus its 11
+// billion years of travel), half of today's age, and today.
+export function growthMoments(): NamedGrowthMoment[] {
+  const age = universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION)
+  const times: Array<[GrowthMomentId, number]> = [
+    ['webbThread', WEBB_FILAMENT.yearsAfterBigBang],
+    ['esoFilament', age - ESO_FILAMENT.lightTravelYears],
+    ['halfAge', age / 2],
+    ['today', age],
+  ]
+  return times.map(([id, years]) => ({ id, ...growthAtTimeAfterBigBang(years) }))
+}
+
+// The share of the growth since the oldest light that happens in the second half of the universe's history (so that the first half's share plus this is 1).
+export function lateShareOfGrowth(): number {
+  return 1 - growthAtTimeAfterBigBang(universeAgeYears(BEST_FIT_DARK_ENERGY_FRACTION) / 2).shareOfGrowthToToday
+}
+
+export const GROWTH_TIME_SLIDER_BILLION_YEARS = { min: 0.1, max: 13.4, step: 0.1, start: 0.8 }

@@ -6,6 +6,7 @@ import { LINKS_AFTER, LINKS_BEFORE, StructureFormationExperiment } from './Struc
 import { ExcessCaption, ExcessGraph, GrowthGraph, NeededSizeCaption, NeededSizePicture, Part1GrowthCaption, StripCaption, StripPicture } from './StructureFormationPictures'
 import { StructureFormationResults } from './StructureFormationResults'
 import { StructureFormationExplanation, StructureFormationTutor, tutorPrompt } from './StructureFormationTutor'
+import { StructureFormationFieldGuide } from './StructureFormationFieldGuide'
 
 // Several tests here render the Results for all nine pairs of guesses and take 1 to 2.5 seconds on their own, so under load (the whole suite at once) they
 // passed the 5-second default now and then. The limit for this file is raised to 30 seconds (found 2026-11-19, when the full suite failed twice on it).
@@ -314,9 +315,11 @@ describe('Cosmology 9, added detail (2026-11-30): tutor points 8 to 11, the map 
   const html = render(createElement(StructureFormationExperiment, {}))
 
   it('shows the Hubble matter maps once, after guess 2 is marked, with credit, licence, alt text and a three-part caption', () => {
-    expect(count(explained, '<img ')).toBe(1)
+    // the tutor's own points have one picture (the Hubble maps); the field guide that follows has its own ESO picture (Step 10)
+    const points = explained.slice(0, explained.indexOf('The Cosmic Web field guide'))
+    expect(count(points, '<img ')).toBe(1)
     expect(count(tutor, '<img ')).toBe(0)
-    expect(explained.indexOf('<img ')).toBeGreaterThan(explained.indexOf('That is partly what you guessed'))
+    expect(points.indexOf('<img ')).toBeGreaterThan(points.indexOf('That is partly what you guessed'))
     expect(explained).toContain('Credit: NASA, ESA and R. Massey (California Institute of Technology)')
     expect(explained).toContain('Creative Commons Attribution 4.0')
     expect(explained).toContain('esahubble.org/images/heic0701c')
@@ -388,3 +391,66 @@ describe('Cosmology 9, added detail (2026-11-30): tutor points 8 to 11, the map 
   })
 })
 
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(StructureFormationExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="structure-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(StructureFormationExplanation, { predictedGrowth: 'thousand', predictedHeadStart: 'small' }))
+  const guide = render(createElement(StructureFormationFieldGuide))
+
+  it('opens with the hook above "The question", from NASA\'s Webb release of 29 June 2023', () => {
+    expect(page.indexOf('structure-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('structure-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A thread of galaxies, only 830 million years after the Big Bang')
+    expect(hook).toContain('a thread-like arrangement of 10 galaxies that existed just 830 million years after the big bang')
+    expect(hook).toContain('anchored by a luminous quasar')
+    expect(hook).toContain('I didn’t expect such a long, distinctly thin structure.')
+    expect(hook).toContain('started out tenuous and became more distinct over time as gravity drew matter together')
+  })
+
+  it('the hook says nothing about how much a ripple grows or about dark matter (CLAUDE.md §12)', () => {
+    for (const word of ['dark matter', 'head start', 'times', '850', '2,650', 'dark energy', 'grow']) expect(hook).not.toContain(word)
+    expect(hook).not.toMatch(/\b(grew|grows|growth)\b/)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Cosmic Web field guide')
+    expect(explanation).toContain('The Cosmic Web field guide')
+    expect(explanation.indexOf('11. Where to go next')).toBeLessThan(explanation.indexOf('The Cosmic Web field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the ESO picture with its credit, licence, caption and the three-part look-fors', () => {
+    expect(guide).toContain('images/cosmology-structure/eso-potw2504a-cosmic-web-filament.jpg')
+    expect(guide).toContain('Credit: ESO/D. Tornotti et al./Hubble: M. Revalski, P. Francis et al.')
+    expect(guide).toContain('Creative Commons Attribution 4.0')
+    expect(guide).toContain('unaltered')
+    expect(count(guide, '<img ')).toBe(1)
+    expect(guide).toContain('Look at</strong>')
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How much of the growing was done by then?')
+    expect(guide).toContain('×146 (17%)')
+    expect(guide).toContain('×574 (68%)')
+    expect(guide).toContain('×850 (100%)')
+    expect(guide).toContain('146 ÷ 850 = 17.1 percent')
+    expect(guide).toContain('Try a moment in cosmic history (trial values)')
+    expect(guide).toContain('<strong>0.8 billion</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its source note, the two new links and the gaps named', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Source note.', 'www.eso.org/public/images/potw2504a/', 'nasas-webb-identifies-the-earliest-strands-of-the-cosmic-web']) expect(guide).toContain(part)
+    expect(guide).toContain('do not mark the filament')
+    expect(guide).toContain('prints no credit line and no reuse statement')
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(guide).not.toMatch(VERDICT)
+  })
+})

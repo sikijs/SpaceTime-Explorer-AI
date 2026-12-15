@@ -71,6 +71,21 @@ function Intro() {
   const list = { marginTop: 0, marginBottom: '0.75rem', paddingLeft: '1.25rem' } as const
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/cosmology/09-fieldguide-draft-wording.md, section 1): a real thread of galaxies before any definition. It says nothing about how
+          much a ripple grows or about dark matter's head start (CLAUDE.md §12). Facts: NASA's Webb release of 29 June 2023. */}
+      <div data-testid="structure-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A thread of galaxies, only 830 million years after the Big Bang</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In June 2023 NASA announced that Webb had found &ldquo;a thread-like arrangement of 10 galaxies that existed just 830 million years after the big bang&rdquo;. It is 3 million light-years long and &ldquo;anchored by a luminous quasar&rdquo;, a galaxy with a hungry black hole at its core. Team member Xiaohui Fan said: &ldquo;I didn&rsquo;t expect such a long, distinctly thin structure.&rdquo;
+          NASA says the universe&rsquo;s &ldquo;cosmic web&rdquo; &ldquo;started out tenuous and became more distinct over time as gravity drew matter together&rdquo;, and that the team believes this thread &ldquo;will eventually evolve into a massive cluster of galaxies&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          How does a universe that starts almost perfectly smooth end up with threads like this? You can start to find out in a few minutes: guess first, then follow one small region through time.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;NASA&rsquo;s Webb Identifies the Earliest Strands of the Cosmic Web&rdquo; (29 June 2023). As of December 2026.
+        </p>
+      </div>
       <p style={p}>
         <strong>The question.</strong> The oldest light we can see (the cosmic microwave background, from Cosmology 3) shows an early universe that was almost perfectly smooth: its temperature differs by only about 1 part in 100,000 from place to place. Yet today the universe is full of galaxies, with huge empty spaces between them. How did a nearly smooth universe turn into a lumpy one?
       </p>

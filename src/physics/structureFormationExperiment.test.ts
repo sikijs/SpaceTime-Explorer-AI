@@ -33,6 +33,12 @@ import {
   startFacts,
   workedExamples,
   yourRegion,
+  ESO_FILAMENT,
+  GROWTH_TIME_SLIDER_BILLION_YEARS,
+  WEBB_FILAMENT,
+  growthAtTimeAfterBigBang,
+  growthMoments,
+  lateShareOfGrowth,
   MATTER_RADIATION_EQUALITY_REDSHIFT,
   MAX_START_DELTA,
   MIN_START_DELTA,
@@ -460,5 +466,65 @@ describe('how sure the numbers are (tutor point 10)', () => {
     expect(PLANCK_Z_STAR_UNCERTAINTY).toBe(0.21)
     expect(redshiftPrecisionPercent()).toBeCloseTo((0.21 / 1089.8) * 100, 10)
     expect(redshiftPrecisionPercent()).toBeCloseTo(0.0193, 3)
+  })
+})
+
+describe('the Structure Formation field guide (Step 10, 15 December 2026)', () => {
+  it('carries the two filaments as NASA and ESO print them', () => {
+    expect(WEBB_FILAMENT).toEqual({ galaxies: 10, yearsAfterBigBang: 830e6, lengthLightYears: 3e6 })
+    expect(ESO_FILAMENT).toEqual({ lengthLightYears: 3e6, lightTravelYears: 11e9, hoursObserved: 150 })
+  })
+
+  it('gives growth since the oldest light that rises with time and reaches the page\'s 849.7 today', () => {
+    const total = startFacts('ordinary').growthSinceStart
+    let last = 0
+    for (const years of [0.1e9, 0.5e9, 0.83e9, 1e9, 2.47e9, 3e9, 6.7e9, 10e9, 13.4e9]) {
+      const m = growthAtTimeAfterBigBang(years)
+      expect(m.growthSinceOldestLight).toBeGreaterThan(last)
+      expect(m.growthSinceOldestLight).toBeLessThan(total)
+      expect(m.shareOfGrowthToToday).toBeCloseTo(m.growthSinceOldestLight / total, 12)
+      last = m.growthSinceOldestLight
+    }
+    const today = growthAtTimeAfterBigBang(universeAgeYears(L))
+    expect(today.redshift).toBeCloseTo(0, 6)
+    expect(relativeError(today.growthSinceOldestLight, total)).toBeLessThan(1e-9)
+    expect(today.shareOfGrowthToToday).toBeCloseTo(1, 9)
+  })
+
+  it('puts the Webb thread (830 million years) at about 146 times grown, 17 percent of the way', () => {
+    const m = growthAtTimeAfterBigBang(WEBB_FILAMENT.yearsAfterBigBang)
+    expect(m.growthSinceOldestLight).toBeCloseTo(145.6, 0)
+    expect(m.shareOfGrowthToToday).toBeCloseTo(0.171, 2)
+    expect(m.redshift).toBeCloseTo(6.5, 1)
+  })
+
+  it('gives the four chart moments in time order, with ESO\'s filament from the model\'s age minus 11 billion years', () => {
+    const moments = growthMoments()
+    expect(moments.map((m) => m.id)).toEqual(['webbThread', 'esoFilament', 'halfAge', 'today'])
+    const age = universeAgeYears(L)
+    expect(moments[1].yearsAfterBigBang).toBeCloseTo(age - ESO_FILAMENT.lightTravelYears, 3)
+    expect(moments[2].yearsAfterBigBang).toBeCloseTo(age / 2, 3)
+    for (let i = 1; i < moments.length; i++) {
+      expect(moments[i].yearsAfterBigBang).toBeGreaterThan(moments[i - 1].yearsAfterBigBang)
+      expect(moments[i].shareOfGrowthToToday).toBeGreaterThan(moments[i - 1].shareOfGrowthToToday)
+    }
+    expect(moments[1].shareOfGrowthToToday).toBeCloseTo(0.354, 2)
+    expect(moments[2].shareOfGrowthToToday).toBeCloseTo(0.673, 2)
+  })
+
+  it('has about a third of the growth in the second half of history', () => {
+    expect(lateShareOfGrowth()).toBeCloseTo(0.327, 2)
+    expect(lateShareOfGrowth()).toBeLessThan(0.5)
+  })
+
+  it('rejects a time before the oldest light, and has a slider range inside the model\'s history', () => {
+    expect(() => growthAtTimeAfterBigBang(0)).toThrow(RangeError)
+    expect(() => growthAtTimeAfterBigBang(startFacts('ordinary').startYearsAfterBigBang)).toThrow(RangeError)
+    const { min, max, step, start } = GROWTH_TIME_SLIDER_BILLION_YEARS
+    expect(min * 1e9).toBeGreaterThan(startFacts('ordinary').startYearsAfterBigBang)
+    expect(max * 1e9).toBeLessThan(universeAgeYears(L))
+    expect(step).toBeGreaterThan(0)
+    expect(start).toBeGreaterThanOrEqual(min)
+    expect(start).toBeLessThanOrEqual(max)
   })
 })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { StructureFormationFieldGuide } from './StructureFormationFieldGuide'
 import {
   MATTER_RADIATION_EQUALITY_REDSHIFT,
   PLANCK_Z_EQ_ALL_COLUMNS_RANGE,
@@ -174,6 +175,7 @@ export function StructureFormationExplanation({ predictedGrowth, predictedHeadSt
       <p style={{ ...paragraph, marginBottom: 0 }}>
         <strong>11. Where to go next.</strong> Dark matter&rsquo;s evidence is the subject of Cosmology 4. Dark energy slowing the growth of structure comes back in Cosmology 10. How lumpy the universe is today, and whether two ways of measuring it agree, is Cosmic Horizons 3. How early the first galaxies could have formed is Cosmic Horizons 5, and where the dark matter is, Cosmic Horizons 6. What this experiment did not cover: how a clump collapses into a galaxy, how galaxies merge into larger groups, and how gas cools and forms stars.
       </p>
+      <StructureFormationFieldGuide />
     </div>
   )
 }
