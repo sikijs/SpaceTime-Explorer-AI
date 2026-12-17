@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BlackHoleSizeFieldGuide } from './BlackHoleSizeFieldGuide'
 import {
   compareHorizonsOfSunAndThousandSuns,
   horizonRadiusKm,
@@ -307,6 +308,7 @@ export function BlackHoleSizeExplanation({
         experiments: what time does near the horizon (Black Holes 2), what orbits are possible (Black Holes 3), what
         happens to light (Black Holes 4), and what falling in feels like (Black Holes 5).
       </p>
+      <BlackHoleSizeFieldGuide />
     </div>
   )
 }

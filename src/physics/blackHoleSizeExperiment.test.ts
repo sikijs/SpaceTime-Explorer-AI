@@ -25,6 +25,12 @@ import {
   ordinaryGravityEscapeSpeedFractionOfLight,
   radiusInHorizonRadii,
   runBlackHoleSizeExperiment,
+  GW230529,
+  MASS_GAP_SLIDER,
+  ballAtMass,
+  ballInsideHorizonMassRange,
+  horizonRangeKm,
+  massWhereBallIsInsideHorizon,
 } from './blackHoleSizeExperiment'
 
 // Independent check in SI units (a different set of constants from the module's galactic units).
@@ -383,5 +389,52 @@ describe('added detail: how sure the horizon radius is', () => {
     const cards = objectCards()
     expect(m87.horizonRadiusKm).toBe(cards.find((c) => c.id === 'm87-star')!.horizonRadiusKm)
     expect(sgr.horizonRadiusKm).toBe(cards.find((c) => c.id === 'sgr-a-star')!.horizonRadiusKm)
+  })
+})
+
+describe('the Smallest Black Holes field guide (Step 10, 15 December 2026)', () => {
+  it('carries LIGO\'s GW230529 figures as the release and paper print them', () => {
+    expect(GW230529).toEqual({
+      heavierMassMinSolarMasses: 2.5,
+      heavierMassMaxSolarMasses: 4.5,
+      lighterMassMinSolarMasses: 1.2,
+      lighterMassMaxSolarMasses: 2.0,
+      distanceLightYears: 650e6,
+      dateOfSignal: '2023-05-29',
+    })
+  })
+
+  it('gives the horizon radii of the heavier object (about 7.4 to 13.3 km) and of the lighter one (about 3.5 to 5.9 km), if both were black holes', () => {
+    const heavier = horizonRangeKm(GW230529.heavierMassMinSolarMasses, GW230529.heavierMassMaxSolarMasses)
+    within(heavier.lowKm, 7.38, 0.02)
+    within(heavier.highKm, 13.29, 0.02)
+    const lighter = horizonRangeKm(GW230529.lighterMassMinSolarMasses, GW230529.lighterMassMaxSolarMasses)
+    within(lighter.lowKm, 3.54, 0.02)
+    within(lighter.highKm, 5.91, 0.02)
+    // proportional to mass
+    expect(heavier.highKm / heavier.lowKm).toBeCloseTo(4.5 / 2.5, 10)
+  })
+
+  it('has a ball lie inside its own horizon only above radius / one Sun\'s horizon radius', () => {
+    const m = massWhereBallIsInsideHorizon(12)
+    within(m, 4.07, 0.01)
+    expect(ballAtMass(m * 1.001).insideHorizon).toBe(true)
+    expect(ballAtMass(m * 0.999).insideHorizon).toBe(false)
+    expect(ballAtMass(m).ballRadiusInHorizonRadii).toBeCloseTo(1, 9)
+  })
+
+  it('gives the mass range for the published neutron-star radii (about 3.9 to 4.6 Suns), whose top end meets the heavier object\'s upper limit', () => {
+    const r = ballInsideHorizonMassRange()
+    within(r.lowSolarMasses, 3.85, 0.01)
+    within(r.highSolarMasses, 4.64, 0.01)
+    expect(r.lowSolarMasses).toBeLessThan(GW230529.heavierMassMaxSolarMasses)
+    expect(r.highSolarMasses).toBeGreaterThan(GW230529.heavierMassMaxSolarMasses)
+  })
+
+  it('has a slider from 1 to 6 Suns with the page\'s round 12 km ball, and a 12 km ball far outside its horizon at 1 Sun', () => {
+    expect(MASS_GAP_SLIDER).toEqual({ minSolarMasses: 1, maxSolarMasses: 6, step: 0.1, startSolarMasses: 3.5, ballRadiusKm: 12 })
+    expect(ballAtMass(1).ballRadiusInHorizonRadii).toBeGreaterThan(4)
+    expect(ballAtMass(1).insideHorizon).toBe(false)
+    expect(ballAtMass(6).insideHorizon).toBe(true)
   })
 })

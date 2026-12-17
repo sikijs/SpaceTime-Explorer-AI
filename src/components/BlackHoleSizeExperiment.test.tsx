@@ -15,6 +15,7 @@ import { BlackHoleSizeResults } from './BlackHoleSizeResults'
 import { BlackHoleSizeExplanation, BlackHoleSizeTutor } from './BlackHoleSizeTutor'
 import { BlackHoleGoingFurther, BlackHoleRecentNews } from './BlackHoleSizeIntro'
 import { BlackHoleGuide } from './BlackHoleGuide'
+import { BlackHoleSizeFieldGuide } from './BlackHoleSizeFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks
 // appear exactly when a guess is given, the real tables never change with a guess, and no page says "right" or "wrong" before the tutor.
@@ -383,5 +384,70 @@ describe('added detail (2026-12-01): tutor points 8 to 10, the links after the t
     expect(page).toContain('appear here after your first run')
     expect(page).not.toContain('Schwarzschild radius:')
     expect(count(page, 'Words and formulas: click')).toBe(1)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-15)', () => {
+  const page = render(createElement(BlackHoleSizeExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="black-hole-size-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const explanation = render(createElement(BlackHoleSizeExplanation, { predictedSunRadius: 'about-3-km', predictedMassScaling: 'thousand' }))
+  const guide = render(createElement(BlackHoleSizeFieldGuide))
+
+  it('opens with the hook above "The question", from LIGO\'s release of 5 April 2024', () => {
+    expect(page.indexOf('black-hole-size-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('black-hole-size-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('The lightest black hole ever caught, or the heaviest neutron star?')
+    expect(hook).toContain('a compact object that is 2.5 to 4.5 times the mass of our Sun')
+    expect(hook).toContain('falls within a possible mass-gap between the heaviest known neutron stars and the lightest black holes')
+    expect(hook).toContain('The gravitational-wave signal alone cannot reveal the nature of this object.')
+    expect(hook).toContain('about 650 million light-years')
+  })
+
+  it('the hook gives no horizon size and nothing about how it depends on mass (CLAUDE.md §12)', () => {
+    const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+    for (const word of ['kilometre', ' km', 'horizon', 'radius', 'proportional', 'squeezed to', '2.95', '3 km', 'times smaller']) expect(hookText).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation', () => {
+    expect(page).not.toContain('The Smallest Black Holes field guide')
+    expect(explanation).toContain('The Smallest Black Holes field guide')
+    expect(explanation.indexOf('10. Where this goes next')).toBeLessThan(explanation.indexOf('The Smallest Black Holes field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the LIGO picture with its credit, policy, caption and the three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/gw230529-filling-the-mass-gap-ligo-galaudage.png')
+    expect(guide).toContain('(Credit: S. Galaudage, Observatoire de la Côte d’Azur.)')
+    expect(guide).toContain('may be used for any purpose without prior permission')
+    expect(guide).toContain('unaltered')
+    expect(count(guide, '<img ')).toBe(1)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart and the slider carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('The masses LIGO measured for GW230529, and what they would mean')
+    expect(guide).toContain('7.4 to 13.3 km')
+    expect(guide).toContain('2.5 to 4.5 Suns')
+    expect(guide).toContain('1.2 to 2.0 Suns')
+    expect(guide).toContain('11.36 ÷ 2.95 ≈ 3.85 Suns')
+    expect(guide).toContain('13.7 ÷ 2.95 ≈ 4.64 Suns')
+    expect(guide).toContain('Try a mass (trial values)')
+    expect(guide).toContain('<strong>3.5 Suns</strong>')
+    expect(guide).toContain('<strong>10.3 km</strong>')
+    expect(guide).not.toContain('NaN')
+  })
+
+  it('has its source note, the two new links and the disagreements and gaps named', () => {
+    for (const part of ['How to read this picture.', 'A worked moment.', 'What to look for.', 'Source note.', 'www.ligo.caltech.edu/news/ligo20240405', 'arxiv.org/abs/2404.04248']) expect(guide).toContain(part)
+    expect(guide).toContain('“about 2 to 5”')
+    expect(guide).toContain('“3-5”')
+    expect(guide).toContain('does not tell you')
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

@@ -377,3 +377,55 @@ export function horizonWithUncertainty(id: 'm87-star' | 'sgr-a-star'): HorizonWi
     fractionalUncertainty: massUncertainty / mass,
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The Smallest Black Holes field guide (Step 10, 15 December 2026; docs/audit/black-holes-and-strong-gravity/01-fieldguide-draft-wording.md).
+// Published figures read as raw page text on 2026-12-15 (through a helper agent): the LIGO-Virgo-KAGRA release of 5 April 2024 on GW230529 ("a neutron star with a compact
+// object that is 2.5 to 4.5 times the mass of our Sun", the lighter one "between 1.2 to 2.0 times that of our Sun", "about 650 million light-years", seen by the LIGO Livingston
+// detector on 29 May 2023) and its paper's abstract (arXiv 2404.04248; Astrophys. J. Lett. 970, L34; 90 percent credible ranges, the heavier one "less than 5 M_sun at 99% credibility").
+// Everything below that is a horizon radius or a comparison is calculated here from the page's own horizonRadiusKm, and is labelled so.
+export const GW230529 = {
+  heavierMassMinSolarMasses: 2.5,
+  heavierMassMaxSolarMasses: 4.5,
+  lighterMassMinSolarMasses: 1.2,
+  lighterMassMaxSolarMasses: 2.0,
+  distanceLightYears: 650e6,
+  dateOfSignal: '2023-05-29',
+}
+
+// The horizon radii (km) of a range of masses: calculated here.
+export function horizonRangeKm(minSolarMasses: number, maxSolarMasses: number): { lowKm: number; highKm: number } {
+  return { lowKm: horizonRadiusKm(minSolarMasses), highKm: horizonRadiusKm(maxSolarMasses) }
+}
+
+// The mass (in Suns) above which a ball of the given radius lies inside its own horizon: radius / the horizon radius of one Sun.
+export function massWhereBallIsInsideHorizon(radiusKm: number): number {
+  return radiusKm / horizonRadiusKm(1)
+}
+
+// The same for the published range of neutron-star radii (11.36 to 13.7 km, NASA NICER), as a thought experiment about a ball of that size.
+export function ballInsideHorizonMassRange(): { lowSolarMasses: number; highSolarMasses: number } {
+  return {
+    lowSolarMasses: massWhereBallIsInsideHorizon(PUBLISHED.neutronStarRadiusKmLow),
+    highSolarMasses: massWhereBallIsInsideHorizon(PUBLISHED.neutronStarRadiusKmHigh),
+  }
+}
+
+// For the slider: a ball of the page's round neutron-star radius (12 km) and a trial mass.
+export const MASS_GAP_SLIDER = { minSolarMasses: 1, maxSolarMasses: 6, step: 0.1, startSolarMasses: 3.5, ballRadiusKm: 12 }
+export interface BallAtMass {
+  massSolarMasses: number
+  horizonKm: number
+  ballRadiusKm: number
+  ballRadiusInHorizonRadii: number
+  insideHorizon: boolean
+}
+export function ballAtMass(massSolarMasses: number, ballRadiusKm: number = MASS_GAP_SLIDER.ballRadiusKm): BallAtMass {
+  return {
+    massSolarMasses,
+    horizonKm: horizonRadiusKm(massSolarMasses),
+    ballRadiusKm,
+    ballRadiusInHorizonRadii: radiusInHorizonRadii(ballRadiusKm, massSolarMasses),
+    insideHorizon: isBlackHole(ballRadiusKm, massSolarMasses),
+  }
+}

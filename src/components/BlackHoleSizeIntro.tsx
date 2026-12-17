@@ -179,6 +179,22 @@ function HorizonDrawing() {
 export function BlackHoleSizeIntro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 15 December 2026; docs/audit/black-holes-and-strong-gravity/01-fieldguide-draft-wording.md, section 1): a real signal before any definition. It gives no horizon size
+          and nothing about how the size depends on mass (CLAUDE.md §12). Facts: the LIGO-Virgo-KAGRA release of 5 April 2024. */}
+      <div data-testid="black-hole-size-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The lightest black hole ever caught, or the heaviest neutron star?</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          On 29 May 2023 the LIGO detector in Livingston, Louisiana, felt the ripple from two compact objects colliding about 650 million light-years away. &ldquo;Neutron stars and black holes are both compact objects, the dense remnants of massive stellar explosions.&rdquo;
+          One of these was &ldquo;a compact object that is 2.5 to 4.5 times the mass of our Sun&rdquo;, which, LIGO says, &ldquo;falls within a possible mass-gap between the heaviest known neutron stars and the lightest black holes&rdquo;.
+          And there is a catch: &ldquo;The gravitational-wave signal alone cannot reveal the nature of this object.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So what makes one dense object a black hole and another not? You can start to find out in a few minutes: guess first, then squeeze the Sun.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: LIGO&rsquo;s &ldquo;LIGO-Virgo-KAGRA (LVK) Collaboration Detected a Remarkable Gravitational-Wave Signal&rdquo; (5 April 2024). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Gravity and Curved Spacetime, Experiment 7, you saw that when a mass is
         packed tightly enough, even light cannot escape it, and that is a black hole. That experiment used
