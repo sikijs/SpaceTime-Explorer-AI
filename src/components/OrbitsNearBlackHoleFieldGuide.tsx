@@ -216,37 +216,33 @@ function SpeedSection() {
         </p>
       </div>
 
-      <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%', marginTop: '1rem' }}>
-        <caption style={{ textAlign: 'left', fontWeight: 'bold', padding: '0.25rem 0.6rem' }}>Two measurements of gas circling Sagittarius A*, in this page’s units</caption>
-        <thead>
-          <tr>
-            <th style={cell}>Measurement</th>
-            <th style={cell}>Published radius</th>
-            <th style={cell}>In horizon radii</th>
-            <th style={cell}>Speed this page’s exact rule gives there</th>
-            <th style={cell}>Published speed</th>
-            <th style={cell}>Published lap time</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={cell}>{g.label}</td>
-            <td style={cell}>“approximately six to ten times the gravitational radius”</td>
-            <td style={cell}>{fmt(g.lowInHorizonRadii)} to {fmt(g.highInHorizonRadii)}</td>
-            <td style={cell}>{pct(g.exactSpeedAtLowFractionOfLight)} to {pct(g.exactSpeedAtHighFractionOfLight)}</td>
-            <td style={cell}>“about 30%”</td>
-            <td style={cell}>{GRAVITY_FLARES_2018.periodMinutes} ± {GRAVITY_FLARES_2018.periodMinutesPlusMinus} minutes</td>
-          </tr>
-          <tr>
-            <td style={cell}>{a.label}</td>
-            <td style={cell}>“~5 Schwarzschild radii”</td>
-            <td style={cell}>about {fmt(a.lowInHorizonRadii)}</td>
-            <td style={cell}>{pct(a.exactSpeedAtLowFractionOfLight)}</td>
-            <td style={cell}>“about 30%”</td>
-            <td style={cell}>around {ALMA_HOT_SPOT_2022.periodMinutes} minutes</td>
-          </tr>
-        </tbody>
-      </table>
+      <div style={{ overflowX: 'auto', maxWidth: '100%', marginTop: '1rem' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%' }}>
+          <caption style={{ textAlign: 'left', fontWeight: 'bold', padding: '0.25rem 0.6rem' }}>Two measurements of gas circling Sagittarius A*, in this page’s units</caption>
+          <thead>
+            <tr>
+              <th style={cell}>Measurement</th>
+              <th style={cell}>Published radius, and in horizon radii</th>
+              <th style={cell}>Speed: this page’s exact rule there, and published</th>
+              <th style={cell}>Published lap time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={cell}>{g.label}</td>
+              <td style={cell}>“approximately six to ten times the gravitational radius”: <strong>{fmt(g.lowInHorizonRadii)} to {fmt(g.highInHorizonRadii)}</strong> horizon radii</td>
+              <td style={cell}>{pct(g.exactSpeedAtLowFractionOfLight)} to {pct(g.exactSpeedAtHighFractionOfLight)}; published “about 30%”</td>
+              <td style={cell}>{GRAVITY_FLARES_2018.periodMinutes} ± {GRAVITY_FLARES_2018.periodMinutesPlusMinus} minutes</td>
+            </tr>
+            <tr>
+              <td style={cell}>{a.label}</td>
+              <td style={cell}>“~5 Schwarzschild radii”: about <strong>{fmt(a.lowInHorizonRadii)}</strong> horizon radii</td>
+              <td style={cell}>{pct(a.exactSpeedAtLowFractionOfLight)}; published “about 30%”</td>
+              <td style={cell}>around {ALMA_HOT_SPOT_2022.periodMinutes} minutes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p style={note}>
         What this table tells us: <strong>what it is</strong>, two groups’ fitted distances for gas circling the black hole, rewritten in one unit. <strong>What it means</strong>: both put the gas just beyond the edge (3), and in both the page’s rule gives a speed above the published 30%. <strong>Why it matters</strong>: the numbers agree in kind (a few horizon radii, a fraction of light speed) without agreeing to the digit, and this guide says so. ESO adds that ALMA’s orbit is “similar in size to that of the planet Mercury”: 5 Schwarzschild radii of a {fmt(ALMA_HOT_SPOT_2022.massSolarMasses / 1e6)}-million-Sun black hole is about {fmt(mercury.almaOrbitKm / 1e6)} million km, against Mercury’s {fmt(mercury.mercuryKm / 1e6, 1)} million km from the Sun (Mercury’s figure is general knowledge, not from a page we read): within {fmt(Math.abs(mercury.ratio - 1) * 100)}%.
       </p>

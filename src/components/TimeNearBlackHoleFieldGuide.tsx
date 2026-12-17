@@ -233,31 +233,33 @@ function DepthSection() {
         </p>
       </div>
 
-      <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%', marginTop: '1rem' }}>
-        <caption style={{ textAlign: 'left', fontWeight: 'bold', padding: '0.25rem 0.6rem' }}>The marked places, nearest the horizon first</caption>
-        <thead>
-          <tr>
-            <th style={cell}>Place</th>
-            <th style={cell}>Distance (horizon radii)</th>
-            <th style={cell}>Slowing factor</th>
-            <th style={cell}>Slower by</th>
-            <th style={cell}>Behind a far-away clock, per day</th>
-            <th style={cell}>Where the figure comes from</th>
-          </tr>
-        </thead>
-        <tbody>
-          {places.map((p) => (
-            <tr key={p.id}>
-              <td style={cell}>{p.label}</td>
-              <td style={cell}>{p.distanceInHorizonRadii < 10 ? fmt(p.distanceInHorizonRadii, 2) : fmt(p.distanceInHorizonRadii)}</td>
-              <td style={cell}>{p.exactFactor === 0 ? '0' : p.exactFactor.toFixed(p.fractionSlower < 1e-6 ? 10 : 4)}</td>
-              <td style={cell}>{shareText(p.fractionSlower)}</td>
-              <td style={cell}>{secondsText(p.secondsLostPerDay)}</td>
-              <td style={cell}>{basisName[p.basis]}</td>
+      <div style={{ overflowX: 'auto', maxWidth: '100%', marginTop: '1rem' }}>
+        <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%' }}>
+          <caption style={{ textAlign: 'left', fontWeight: 'bold', padding: '0.25rem 0.6rem' }}>The marked places, nearest the horizon first</caption>
+          <thead>
+            <tr>
+              <th style={cell}>Place, and where its figure comes from</th>
+              <th style={cell}>Distance (horizon radii)</th>
+              <th style={cell}>Slowing factor, and how much slower</th>
+              <th style={cell}>Behind a far-away clock, per day</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {places.map((p) => (
+              <tr key={p.id}>
+                <td style={cell}>
+                  {p.label}
+                  <br />
+                  <span style={{ color: 'var(--text-muted)' }}>{basisName[p.basis]}</span>
+                </td>
+                <td style={cell}>{p.distanceInHorizonRadii < 10 ? fmt(p.distanceInHorizonRadii, 2) : fmt(p.distanceInHorizonRadii)}</td>
+                <td style={cell}>{p.exactFactor === 0 ? '0' : p.exactFactor.toFixed(p.fractionSlower < 1e-6 ? 10 : 4)}, slower by {shareText(p.fractionSlower)}</td>
+                <td style={cell}>{secondsText(p.secondsLostPerDay)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p style={note}>
         What this table tells us: <strong>what it is</strong>, the exact formula applied to each place at rest. <strong>What it means</strong>: even at S301’s closest, the share is {shareText(s301.fractionSlower)}, about {fmt(s301.fractionSlower * 1000, 1)} seconds in every thousand, while Part 1’s clock was slowed to {shareText(place('part-one').fractionSlower)}. <strong>Why it matters</strong>: the interesting part of the formula is the left of the chart, and the places we can observe are far to the right of it. Earth’s and S2’s distances are published; the S2 figure is ESO’s “about 1500”, and the GRAVITY paper’s “~1400” would give {shareText(fractionSlowerAt(S2_CLOSEST_APPROACH_HORIZON_RADII.gravity2018))}.
       </p>
