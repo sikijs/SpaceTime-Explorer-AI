@@ -17,6 +17,7 @@ import {
 } from '../physics/lightNearBlackHoleExperiment'
 import type { BendChoice, CaptureChoice, JustOutsideChoice } from '../physics/lightNearBlackHoleExperiment'
 import { CRITICAL_AIM_TEXT, formatLength, formatNumber } from './LightNearBlackHolePictures'
+import { LightNearBlackHoleFieldGuide } from './LightNearBlackHoleFieldGuide'
 
 // Black Holes, Experiment 4 (audit update): the tutor (docs/audit/black-holes-and-strong-gravity/04-draft-wording.md, section 8, approved by the owner
 // on 2026-11-17). Its three questions point to the white marks by name, and its explanation marks each guess (the only place that does, CLAUDE.md §12,
@@ -172,6 +173,7 @@ export function LightNearBlackHoleExplanation({ predictedBend, predictedCapture,
         that does not spin. The EHT team’s Sagittarius A* paper says its comparisons “disfavor ... non-spinning black holes”. The shadow of a spinning black hole is, in Einstein’s theory, slightly flattened (a
         research institute’s news item on the EHT, as relayed); Black Holes 8 takes up spin.
       </p>
+      <LightNearBlackHoleFieldGuide />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { horizonRadiusKm } from './blackHoleSizeExperiment'
+import { OBJECT_PRESETS, horizonRadiusKm } from './blackHoleSizeExperiment'
 import source from './lightNearBlackHoleExperiment.ts?raw'
 import { lightBendingTestNumbers } from './lightBendingExperiment'
 import { runBlackHoleSizeExperiment } from './blackHoleSizeExperiment'
@@ -48,6 +48,13 @@ import {
   weakFieldBendDegrees,
   weakFieldBendRadians,
   weakFieldWorked,
+  SHADOW_OBJECTS,
+  SHADOW_SLIDERS,
+  KM_PER_LIGHT_YEAR,
+  shadowDiameterMicroarcseconds,
+  shadowRows,
+  trialShadow,
+  weakFieldBendArcsecondsAtKm,
 } from './lightNearBlackHoleExperiment'
 import type { BendChoice, CaptureChoice, JustOutsideChoice } from './lightNearBlackHoleExperiment'
 
@@ -622,5 +629,76 @@ describe('added detail: how far in, and how precisely, the bending of light has 
   it('orders the precision: the 2025 M87* figure is the most precise ring, the 2019 one the least', () => {
     expect(ringDiameterUncertaintyPercent('m87-2017-2021')).toBeLessThan(ringDiameterUncertaintyPercent('sgr-a-star'))
     expect(ringDiameterUncertaintyPercent('sgr-a-star')).toBeLessThan(ringDiameterUncertaintyPercent('m87-2019'))
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-17)', () => {
+  const row = (id: string) => shadowRows().find((r) => r.object.id === id)!
+
+  it('a light-year is about 9.46 trillion km', () => {
+    expect(KM_PER_LIGHT_YEAR).toBeCloseTo(9.4607e12, -8)
+  })
+
+  it('the capture circle seen from far away: M87* about 39.5 and Sagittarius A* about 49.6 millionths of an arcsecond across', () => {
+    expect(row('m87').shadowMicroarcseconds).toBeGreaterThan(39)
+    expect(row('m87').shadowMicroarcseconds).toBeLessThan(40.5)
+    expect(row('sgr-a-star').shadowMicroarcseconds).toBeGreaterThan(49)
+    expect(row('sgr-a-star').shadowMicroarcseconds).toBeLessThan(50.5)
+  })
+
+  it('the size is the diameter 2 x critical aim x horizon radius, divided by the distance, and scales with mass and inversely with distance', () => {
+    const base = shadowDiameterMicroarcseconds(10, 1000)
+    expect(shadowDiameterMicroarcseconds(20, 1000) / base).toBeCloseTo(2, 12)
+    expect(shadowDiameterMicroarcseconds(10, 2000) / base).toBeCloseTo(0.5, 12)
+    const km = 2 * CRITICAL_AIM_IN_HORIZON_RADII * horizonRadiusKm(10)
+    expect(base).toBeCloseTo((km / (1000 * KM_PER_LIGHT_YEAR)) * (180 / Math.PI) * 3600 * 1e6, 9)
+    expect(() => shadowDiameterMicroarcseconds(0, 10)).toThrow(RangeError)
+    expect(() => shadowDiameterMicroarcseconds(10, 0)).toThrow(RangeError)
+  })
+
+  it('the published rings are a few percent to about 11 percent larger than the capture circle, never smaller', () => {
+    const m = row('m87')
+    expect(m.ringMicroarcseconds.map((r) => r.diameter)).toEqual([42, 43.9])
+    for (const p of m.ringAboveShadowPercent) {
+      expect(p).toBeGreaterThan(4)
+      expect(p).toBeLessThan(12)
+    }
+    const s = row('sgr-a-star')
+    expect(s.ringMicroarcseconds[0].diameter).toBe(51.8)
+    expect(s.ringAboveShadowPercent[0]).toBeGreaterThan(3)
+    expect(s.ringAboveShadowPercent[0]).toBeLessThan(6)
+  })
+
+  it('the stellar-mass black holes are thousands of times smaller on the sky than Sagittarius A*, and have no EHT ring', () => {
+    for (const id of ['gaia-bh3', 'isolated', 'ten-suns']) {
+      expect(row(id).timesSmallerThanSagittariusA).toBeGreaterThan(5000)
+      expect(row(id).ringMicroarcseconds).toEqual([])
+    }
+    expect(row('gaia-bh3').shadowMicroarcseconds).toBeCloseTo(0.0055, 3)
+    expect(row('sgr-a-star').timesSmallerThanSagittariusA).toBeCloseTo(1, 12)
+    expect(SHADOW_OBJECTS.filter((o) => o.imagedByEht).map((o) => o.id)).toEqual(['m87', 'sgr-a-star'])
+    expect(SHADOW_OBJECTS.find((o) => o.id === 'ten-suns')!.real).toBe(false)
+  })
+
+  it('a black hole bends distant light exactly as much as a star of the same mass; the Sun at its edge gives 1.75 arcseconds', () => {
+    const sun = OBJECT_PRESETS.find((p) => p.id === 'sun')!
+    const atEdge = weakFieldBendArcsecondsAtKm(1, sun.realRadiusKm as number)
+    expect(atEdge).toBeCloseTo(weakFieldBendAtSunEdgeArcseconds(), 9)
+    expect(atEdge).toBeGreaterThan(1.7)
+    expect(atEdge).toBeLessThan(1.8)
+    // the same mass and aim give the same bend whether the object is a star or a black hole: the formula has no other input
+    expect(weakFieldBendArcsecondsAtKm(1, sun.realRadiusKm as number)).toBe(atEdge)
+    expect(weakFieldBendArcsecondsAtKm(2, 1e6) / weakFieldBendArcsecondsAtKm(1, 1e6)).toBeCloseTo(2, 12)
+    expect(() => weakFieldBendArcsecondsAtKm(1, 0)).toThrow(RangeError)
+  })
+
+  it('the trial sliders start near Sagittarius A* and refuse positions outside their range', () => {
+    const t = trialShadow(SHADOW_SLIDERS.mass.startExponent, SHADOW_SLIDERS.distance.startExponent)
+    expect(t.microarcseconds).toBeGreaterThan(40)
+    expect(t.microarcseconds).toBeLessThan(65)
+    expect(t.comparedWithSagittariusA).toBeCloseTo(t.microarcseconds / row('sgr-a-star').shadowMicroarcseconds, 12)
+    expect(trialShadow(10, 2).massSolarMasses).toBeCloseTo(1e10, 0)
+    expect(() => trialShadow(11, 4)).toThrow(RangeError)
+    expect(() => trialShadow(6, 1)).toThrow(RangeError)
   })
 })

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { lightPath, runLightNearBlackHoleExperiment, runPartOne } from '../physics/lightNearBlackHoleExperiment'
+import { lightPath, runLightNearBlackHoleExperiment, runPartOne, shadowRows } from '../physics/lightNearBlackHoleExperiment'
 import type { BendChoice, CaptureChoice, JustOutsideChoice } from '../physics/lightNearBlackHoleExperiment'
 import { LightNearBlackHoleExperiment } from './LightNearBlackHoleExperiment'
 import {
@@ -18,6 +18,7 @@ import {
 import { BendGraph, GraphCaption, LightPanel, PanelsCaption } from './LightNearBlackHolePictures'
 import { LightNearBlackHoleResults } from './LightNearBlackHoleResults'
 import { LightNearBlackHoleExplanation, LightNearBlackHoleTutor } from './LightNearBlackHoleTutor'
+import { LightNearBlackHoleFieldGuide, compactCount, microarcsecondsText, timesText, widthComparisonText } from './LightNearBlackHoleFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
@@ -434,5 +435,99 @@ describe('added detail (2026-12-01): tutor points 10 and 11, the links after the
     expect(page).not.toContain('Going further')
     expect(page).not.toContain('How well has the bending of light been tested')
     expect(page).not.toContain('CSIRO')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-17)', () => {
+  const page = render(createElement(LightNearBlackHoleExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="light-near-black-hole-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(LightNearBlackHoleExplanation, { predictedBend: 'bent', predictedCapture: 'critical', predictedJustOutside: 'swings' }))
+  const guide = render(createElement(LightNearBlackHoleFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it("opens with the hook above \"The question\", from NASA's Hubble image page of 10 June 2022", () => {
+    expect(page.indexOf('light-near-black-hole-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('light-near-black-hole-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A black hole nobody could see was found by the way it bent a star’s light.')
+    expect(hook).toContain('Because a black hole doesn’t emit or reflect light, it cannot be directly observed. But its unique thumbprint on the fabric of space can be measured through these so-called microlensing events.')
+    expect(hook).toContain('an estimated 100 million isolated black holes roam our galaxy')
+    expect(hook).toContain('10 June 2022')
+  })
+
+  it('the hook says nothing about how much light bends, the capture circle or where it is (CLAUDE.md §12)', () => {
+    for (const word of ['captured', 'capture', 'critical', 'horizon radii', 'degrees', 'swing', 'photon', '2.6', 'trapped', 'shadow']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 11', () => {
+    expect(page).not.toContain('The Light Near a Black Hole field guide')
+    expect(explanation).toContain('The Light Near a Black Hole field guide')
+    expect(explanation.indexOf('11. Where this goes next')).toBeLessThan(explanation.indexOf('The Light Near a Black Hole field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows both NASA pictures with credits, usage line, captions and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/isolated-black-hole-lensing-illustration-nasa-olmsted.jpg')
+    expect(guide).toContain('images/black-holes/microlensing-black-hole-hubble-nasa-sahu.jpg')
+    expect(guide).toContain('Credit: NASA, ESA, STScI, Joseph Olmsted.')
+    expect(guide).toContain('Credit: NASA, ESA, Kailash Sahu (STScI); Image Processing: Joseph DePasquale (STScI).')
+    expect(occurrences(guide, 'educational purposes with NASA acknowledged')).toBe(2)
+    expect(occurrences(guide, '<img ')).toBe(2)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('the chart, sliders and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How big does a black hole’s dark patch look from Earth?')
+    expect(guide).toContain('Try a black hole (trial values)')
+    expect(guide).toContain('Five black holes, and how big their dark patches look from Earth')
+    expect(guide).toContain('39.5')
+    expect(guide).toContain('49.6')
+    expect(guide).toContain('42 ± 3 (6% larger) and 43.9 ± 0.6 (11% larger)')
+    const sgrRing = shadowRows().find((r) => r.object.id === 'sgr-a-star')!.ringAboveShadowPercent[0]
+    expect(guide).toContain(`51.8 ± 2.3 (${Math.round(sgrRing)}% larger)`)
+    expect(guide).toContain('6.5 billion Suns, 55 million light-years')
+    expect(guide).toContain('(imagined)')
+    expect(guide).toContain('about the same size in the sky as a doughnut on the Moon')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(microarcsecondsText(49.6)).toBe('49.6')
+    expect(microarcsecondsText(5.5)).toBe('5.50')
+    expect(microarcsecondsText(0.0055)).toBe('0.0055')
+    expect(microarcsecondsText(0.00048)).toBe('4.8 × 10⁻⁴')
+    expect(timesText(9120)).toBe('9,100')
+    expect(timesText(12.34)).toBe('12.3')
+    expect(timesText(468_485_600)).toBe('470,000,000')
+    expect(compactCount(6.5e9)).toBe('6.5 billion')
+    expect(compactCount(4e6)).toBe('4 million')
+    expect(compactCount(55e6)).toBe('55 million')
+    expect(compactCount(27_000)).toBe('27,000')
+    expect(compactCount(33)).toBe('33')
+    expect(compactCount(7.1)).toBe('7.1')
+    expect(microarcsecondsText(33_456_602.4)).toBe('33,456,602')
+    expect(widthComparisonText(675_000)).toBe('680,000 times as wide as')
+    expect(widthComparisonText(1.1)).toBe('1.1 times as wide as')
+    expect(widthComparisonText(1.0)).toBe('about the same width as')
+    expect(widthComparisonText(0.7)).toBe('70% as wide as')
+    expect(widthComparisonText(1 / 14_800)).toBe('about 1/15,000 as wide as')
+  })
+
+  it('names the disagreements and the gaps: the two teams, the ring against the circle, the mass of Sagittarius A*', () => {
+    for (const part of ['7.1 ± 1.3', '1.6 to 4.4', 'significant tension', 'do not give the EHT’s own relation', 'does not tell you', 'No ESA/Hubble release page could be opened', 'a check, not a test']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and four new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(4)
+    for (const u of ['science.nasa.gov/asset/hubble/microlensing-black-hole/', 'science.nasa.gov/asset/hubble/gravitational-lensing-by-a-black-hole/', 'arxiv.org/abs/2201.13296', 'arxiv.org/abs/2202.01903']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

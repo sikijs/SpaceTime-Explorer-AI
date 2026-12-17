@@ -481,3 +481,95 @@ export function ringDiameterUncertaintyPercent(id: keyof typeof EHT_RING_MICROAR
   return (ring.uncertainty / ring.diameter) * 100
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-17): the "Light Near a Black Hole field guide". No new physics: this page's own capture distance
+// (3 root 3 / 2 horizon radii) turned into an angle on the sky, so that it can be set beside the sizes of the rings in the EHT's
+// pictures. A distant observer sees a black hole's "shadow" as a dark patch whose radius is the critical aim distance (standard
+// general relativity for a non-rotating black hole; given, not derived). The EHT ring is the glowing gas around the shadow, so it
+// is not expected to be exactly the same size: the pages read do not say by how much, and the guide says so.
+// ---------------------------------------------------------------------------------------------------------------
+export const SPEED_OF_LIGHT_KM_PER_SECOND = 299_792.458
+export const KM_PER_LIGHT_YEAR = SPEED_OF_LIGHT_KM_PER_SECOND * 365.25 * 86_400
+const MICROARCSECONDS_PER_RADIAN = ARCSECONDS_PER_RADIAN * 1e6
+
+// The angle across the shadow, in millionths of an arcsecond, of a non-rotating black hole of this mass this far away.
+// Diameter = 2 x (critical aim distance) x (horizon radius), divided by the distance (the angle is tiny, so angle = size / distance).
+export function shadowDiameterMicroarcseconds(massSolarMasses: number, distanceLightYears: number): number {
+  if (!(massSolarMasses > 0)) throw new RangeError('The mass must be greater than zero.')
+  if (!(distanceLightYears > 0)) throw new RangeError('The distance must be greater than zero.')
+  const diameterKm = 2 * CRITICAL_AIM_IN_HORIZON_RADII * horizonRadiusKm(massSolarMasses)
+  return (diameterKm / (distanceLightYears * KM_PER_LIGHT_YEAR)) * MICROARCSECONDS_PER_RADIAN
+}
+
+// The weak-field bend of light that passes a mass at a given distance in km, in arcseconds: 2 r_s / b. It depends on the mass only
+// through r_s, so a black hole bends distant light exactly as much as a star of the same mass does.
+export function weakFieldBendArcsecondsAtKm(massSolarMasses: number, aimKm: number): number {
+  if (!(aimKm > 0)) throw new RangeError('The aim distance must be greater than zero.')
+  return ((2 * horizonRadiusKm(massSolarMasses)) / aimKm) * ARCSECONDS_PER_RADIAN
+}
+
+// Published masses and distances (ESO eso1907: M87* "55 million light-years", "6.5 billion times that of the Sun"; ESO eso2208: Sagittarius A*
+// "about 27 000 light-years", "four million times more massive"; ESO eso2408: Gaia BH3 33 Suns, "a mere 2000 light-years"; NASA's page on the
+// isolated black hole: "5,000 light-years", and arXiv 2201.13296: 7.1 +/- 1.3 Suns. The last row is a made-up example, labelled so.)
+export interface ShadowObject {
+  id: 'm87' | 'sgr-a-star' | 'gaia-bh3' | 'isolated' | 'ten-suns'
+  label: string
+  massSolarMasses: number
+  distanceLightYears: number
+  imagedByEht: boolean
+  real: boolean
+}
+export const SHADOW_OBJECTS: ShadowObject[] = [
+  { id: 'm87', label: 'M87*', massSolarMasses: 6.5e9, distanceLightYears: 55e6, imagedByEht: true, real: true },
+  { id: 'sgr-a-star', label: 'Sagittarius A*', massSolarMasses: 4e6, distanceLightYears: 27_000, imagedByEht: true, real: true },
+  { id: 'gaia-bh3', label: 'Gaia BH3', massSolarMasses: 33, distanceLightYears: 2000, imagedByEht: false, real: true },
+  { id: 'isolated', label: 'The lensing black hole', massSolarMasses: 7.1, distanceLightYears: 5000, imagedByEht: false, real: true },
+  { id: 'ten-suns', label: 'A 10-Sun black hole', massSolarMasses: 10, distanceLightYears: 1000, imagedByEht: false, real: false },
+]
+
+export interface ShadowRow {
+  object: ShadowObject
+  shadowMicroarcseconds: number
+  timesSmallerThanSagittariusA: number
+  ringMicroarcseconds: { diameter: number; uncertainty: number }[]
+  ringAboveShadowPercent: number[]
+}
+
+export function shadowRows(): ShadowRow[] {
+  const sgr = SHADOW_OBJECTS.find((o) => o.id === 'sgr-a-star')!
+  const sgrShadow = shadowDiameterMicroarcseconds(sgr.massSolarMasses, sgr.distanceLightYears)
+  return SHADOW_OBJECTS.map((object) => {
+    const shadow = shadowDiameterMicroarcseconds(object.massSolarMasses, object.distanceLightYears)
+    const rings =
+      object.id === 'm87'
+        ? [EHT_RING_MICROARCSECONDS['m87-2019'], EHT_RING_MICROARCSECONDS['m87-2017-2021']]
+        : object.id === 'sgr-a-star'
+          ? [EHT_RING_MICROARCSECONDS['sgr-a-star']]
+          : []
+    return {
+      object,
+      shadowMicroarcseconds: shadow,
+      timesSmallerThanSagittariusA: sgrShadow / shadow,
+      ringMicroarcseconds: rings.map((r) => ({ diameter: r.diameter, uncertainty: r.uncertainty })),
+      ringAboveShadowPercent: rings.map((r) => percentAbove(r.diameter, shadow)),
+    }
+  })
+}
+
+// The trial sliders: mass and distance as powers of ten, so equal steps multiply the number by the same amount.
+export const SHADOW_SLIDERS = {
+  mass: { minExponent: 0, maxExponent: 10, step: 0.1, startExponent: 6.6 },
+  distance: { minExponent: 2, maxExponent: 8, step: 0.1, startExponent: 4.4 },
+}
+export function trialShadow(massExponent: number, distanceExponent: number) {
+  const m = SHADOW_SLIDERS.mass
+  const d = SHADOW_SLIDERS.distance
+  if (!(massExponent >= m.minExponent - 1e-9 && massExponent <= m.maxExponent + 1e-9)) throw new RangeError('The mass slider is outside its range.')
+  if (!(distanceExponent >= d.minExponent - 1e-9 && distanceExponent <= d.maxExponent + 1e-9)) throw new RangeError('The distance slider is outside its range.')
+  const massSolarMasses = 10 ** massExponent
+  const distanceLightYears = 10 ** distanceExponent
+  const microarcseconds = shadowDiameterMicroarcseconds(massSolarMasses, distanceLightYears)
+  const sgr = shadowRows().find((r) => r.object.id === 'sgr-a-star')!
+  return { massSolarMasses, distanceLightYears, microarcseconds, comparedWithSagittariusA: microarcseconds / sgr.shadowMicroarcseconds }
+}

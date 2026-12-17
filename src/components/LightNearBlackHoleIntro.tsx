@@ -104,6 +104,21 @@ export function LightNearBlackHoleIntro() {
   const run = runPartOne()
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 17 December 2026; docs/audit/black-holes-and-strong-gravity/04-fieldguide-draft-wording.md, section 1): a real find before any definition. It says nothing about
+          how much light is bent near a black hole, a circle inside which light is captured, or where it is (CLAUDE.md §12). Facts: NASA's Hubble image page for the microlensing black hole (10 June 2022). */}
+      <div data-testid="light-near-black-hole-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A black hole nobody could see was found by the way it bent a star&rsquo;s light.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Toward the centre of our galaxy, Hubble watched one star in a crowded field brighten and then fade back, as something invisible drifted in front of it. NASA says: &ldquo;Because a black hole doesn&rsquo;t emit or reflect light, it cannot be directly observed. But its unique thumbprint on the fabric of space can be measured through these so-called microlensing events.&rdquo;
+          NASA adds that &ldquo;an estimated 100 million isolated black holes roam our galaxy&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So how much does a black hole bend the light that passes it? Guess first, then aim two beams.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;Microlensing Black Hole&rdquo; image page for Hubble (release date 10 June 2022). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Gravity and Curved Spacetime, Experiment 8, you saw that gravity bends the path of light that passes near a mass, and you met a simple formula for how much. Close to a black hole, gravity is as strong as it ever gets
         (you saw that in Black Holes 2). So how much does a black hole bend light that passes by? And what happens to light that passes very close?
