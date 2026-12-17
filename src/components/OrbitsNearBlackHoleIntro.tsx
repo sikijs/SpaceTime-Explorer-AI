@@ -115,6 +115,21 @@ export function OrbitsNearBlackHoleIntro() {
   const two = runPartOne()
   return (
     <div style={{ marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 17 December 2026; docs/audit/black-holes-and-strong-gravity/03-fieldguide-draft-wording.md, section 1): a real measurement before any definition. It does not
+          say that an innermost stable orbit exists, where it is, or what a nudge does (CLAUDE.md §12). Facts: ESO's releases eso1835 (31 October 2018) and eso2212 (22 September 2022). */}
+      <div data-testid="orbits-near-black-hole-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Gas has been timed going round our galaxy&rsquo;s black hole, a lap in about an hour. How close can anything circle?</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In October 2018 ESO announced that its GRAVITY instrument had seen &ldquo;clumps of gas swirling around at about 30% of the speed of light on a circular orbit just outside its event horizon&rdquo;, &ldquo;the first time material has been observed orbiting close to the point of no return&rdquo;.
+          In September 2022 ESO added a &ldquo;hot bubble of gas zipping around Sagittarius A* on an orbit similar in size to that of the planet Mercury, but making a full loop in just around 70 minutes&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So how close to a black hole can anything keep circling? Guess first, then launch two probes.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: ESO&rsquo;s &ldquo;Most Detailed Observations of Material Orbiting close to a Black Hole&rdquo; (31 October 2018) and &ldquo;Astronomers detect hot gas bubble swirling around the Milky Way&rsquo;s supermassive black hole&rdquo; (22 September 2022). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Gravity and Curved Spacetime, Experiment 6, you saw that a planet stays in orbit because it moves sideways as it falls, so it
         keeps missing the thing it falls toward, and that this works at any distance. Close to a black hole, gravity is as strong as it ever gets (you saw that in Black

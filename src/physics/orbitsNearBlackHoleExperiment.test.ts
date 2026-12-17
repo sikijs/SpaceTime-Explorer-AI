@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { horizonRadiusKm } from './blackHoleSizeExperiment'
 import {
+  ALMA_HOT_SPOT_2022,
+  GRAVITY_FLARES_2018,
+  MERCURY_ORBIT_KM,
+  SPEED_SLIDER,
+  almaOrbitComparedWithMercury,
+  gravitationalRadiiToHorizonRadii,
+  hotSpotRows,
+  isAtOrInsideLastSafeOrbit,
+  lastSafeOrbitSpeedFractionOfLight,
+  placeForSpeed,
+  radiusForCircularSpeed,
+  speedFromSlider,
   BLACK_HOLE_PRESETS,
   FAR_PANEL_VIEW_IN_HORIZON_RADII,
   FAR_START_IN_HORIZON_RADII,
@@ -487,5 +499,91 @@ describe('added detail: how sure the edge is', () => {
   it("keeps S2's published distances inside the page's own upper bound, so the ratio cannot exceed it", () => {
     const bound = S2_CLOSEST_APPROACH_KM_UPPER_BOUND / horizonRadiusKm(BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses)
     expect(s2DistanceComparedWithEdge().high * 3).toBeLessThan(bound)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-17)', () => {
+  it('radiusForCircularSpeed is the launch-speed formulas run backwards, under both rules', () => {
+    for (const d of [1.6, 2, 3, 6.5, 20]) expect(radiusForCircularSpeed('exact', exactCircularSpeedFractionOfLight(d))).toBeCloseTo(d, 9)
+    for (const d of [0.7, 2, 20, 100]) expect(radiusForCircularSpeed('ordinary', ordinaryCircularSpeedFractionOfLight(d))).toBeCloseTo(d, 9)
+  })
+
+  it('a circular orbit at 30% of light speed is at about 6.56 horizon radii (exact) and 5.56 (ordinary), the exact one 1 farther out', () => {
+    expect(radiusForCircularSpeed('exact', 0.3)).toBeCloseTo(6.5556, 3)
+    expect(radiusForCircularSpeed('ordinary', 0.3)).toBeCloseTo(5.5556, 3)
+    expect(radiusForCircularSpeed('exact', 0.3) - radiusForCircularSpeed('ordinary', 0.3)).toBeCloseTo(1, 12)
+  })
+
+  it('the last safe orbit is where the circular speed is exactly half the speed of light', () => {
+    expect(lastSafeOrbitSpeedFractionOfLight()).toBeCloseTo(0.5, 12)
+    expect(radiusForCircularSpeed('exact', 0.5)).toBeCloseTo(LAST_SAFE_ORBIT_IN_HORIZON_RADII, 12)
+  })
+
+  it('a faster circular orbit is a closer one: faster than half the speed of light means at or inside the last safe orbit', () => {
+    expect(radiusForCircularSpeed('exact', 0.6)).toBeLessThan(radiusForCircularSpeed('exact', 0.4))
+    expect(isAtOrInsideLastSafeOrbit(radiusForCircularSpeed('exact', 0.6))).toBe(true)
+    expect(isAtOrInsideLastSafeOrbit(radiusForCircularSpeed('exact', 0.5))).toBe(true)
+    expect(isAtOrInsideLastSafeOrbit(radiusForCircularSpeed('exact', 0.49))).toBe(false)
+    expect(isAtOrInsideLastSafeOrbit(3.01)).toBe(false)
+    expect(isAtOrInsideLastSafeOrbit(2.99)).toBe(true)
+  })
+
+  it('refuses speeds that are not between 0 and the speed of light', () => {
+    for (const v of [0, -0.1, 1, 1.5]) expect(() => radiusForCircularSpeed('exact', v)).toThrow(RangeError)
+  })
+
+  it('the speed slider rounds to hundredths and every step is a valid speed; 0.50 is judged at the edge, not safe', () => {
+    expect(speedFromSlider(0.30000000000000004)).toBe(0.3)
+    expect(speedFromSlider(0.05 + 45 * 0.01)).toBe(0.5)
+    const sgr = BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses
+    for (let i = 0; i <= Math.round((SPEED_SLIDER.max - SPEED_SLIDER.min) / SPEED_SLIDER.step); i++) {
+      const v = speedFromSlider(SPEED_SLIDER.min + i * SPEED_SLIDER.step)
+      expect(Number.isFinite(placeForSpeed(v, sgr).exactKm)).toBe(true)
+    }
+    expect(placeForSpeed(0.5, sgr).safeToCircle).toBe(false)
+    expect(placeForSpeed(0.49, sgr).safeToCircle).toBe(true)
+  })
+
+  it('placeForSpeed says when ordinary gravity would put the orbit inside the horizon (faster than about 71% of light speed)', () => {
+    const sgr = BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses
+    expect(placeForSpeed(0.7, sgr).ordinaryOutsideHorizon).toBe(true)
+    expect(placeForSpeed(0.72, sgr).ordinaryOutsideHorizon).toBe(false)
+    expect(placeForSpeed(0.3, sgr).ordinaryOutsideHorizon).toBe(true)
+  })
+
+  it('placeForSpeed gives km from the horizon radius of the chosen black hole', () => {
+    const sgr = BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!
+    const p = placeForSpeed(0.3, sgr.massSolarMasses)
+    expect(p.exactKm).toBeCloseTo(radiusForCircularSpeed('exact', 0.3) * horizonRadiusKm(sgr.massSolarMasses), 3)
+    expect(p.exactKm / 1e6).toBeGreaterThan(80)
+    expect(p.exactKm / 1e6).toBeLessThan(86)
+  })
+
+  it('converts gravitational radii (GM/c^2) to horizon radii by halving: the GRAVITY fit of 6 to 10 is 3 to 5', () => {
+    expect(gravitationalRadiiToHorizonRadii(6)).toBe(3)
+    expect(gravitationalRadiiToHorizonRadii(10)).toBe(5)
+    expect(gravitationalRadiiToHorizonRadii(GRAVITY_FLARES_2018.gravitationalRadiiLow)).toBe(LAST_SAFE_ORBIT_IN_HORIZON_RADII)
+    expect(() => gravitationalRadiiToHorizonRadii(-1)).toThrow(RangeError)
+  })
+
+  it('hotSpotRows: the published fits are at or beyond the edge, and the exact speed there is 0.50 down to 0.35, above the published 30%', () => {
+    const [g, a] = hotSpotRows()
+    expect(g.lowInHorizonRadii).toBe(3)
+    expect(g.highInHorizonRadii).toBe(5)
+    expect(a.lowInHorizonRadii).toBe(ALMA_HOT_SPOT_2022.schwarzschildRadii)
+    expect(g.exactSpeedAtLowFractionOfLight).toBeCloseTo(0.5, 12)
+    expect(g.exactSpeedAtHighFractionOfLight).toBeCloseTo(Math.sqrt(1 / 8), 12)
+    expect(a.exactSpeedAtLowFractionOfLight).toBeCloseTo(0.3536, 4)
+    expect(g.exactSpeedAtHighFractionOfLight).toBeGreaterThan(GRAVITY_FLARES_2018.speedFractionOfLight)
+    // the speed the page's rule gives at the published radii is higher than the published speed, and the radius the rule gives for 30% is farther out than either paper's fit
+    expect(radiusForCircularSpeed('exact', 0.3)).toBeGreaterThan(g.highInHorizonRadii)
+  })
+
+  it("ALMA's 5 Schwarzschild radii of a 4-million-Sun black hole is within 5% of Mercury's distance from the Sun, as ESO says", () => {
+    const c = almaOrbitComparedWithMercury()
+    expect(c.mercuryKm).toBe(MERCURY_ORBIT_KM)
+    expect(c.almaOrbitKm / 1e6).toBeGreaterThan(58)
+    expect(c.almaOrbitKm / 1e6).toBeLessThan(60)
+    expect(Math.abs(c.ratio - 1)).toBeLessThan(0.05)
   })
 })

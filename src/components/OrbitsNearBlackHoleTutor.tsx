@@ -20,6 +20,7 @@ import {
 } from '../physics/orbitsNearBlackHoleExperiment'
 import type { FarGuess, LastSafeGuess, NudgeGuess } from '../physics/orbitsNearBlackHoleExperiment'
 import { formatLength } from './OrbitsNearBlackHolePictures'
+import { OrbitsNearBlackHoleFieldGuide } from './OrbitsNearBlackHoleFieldGuide'
 
 // Black Holes, Experiment 3 (audit update): the tutor (docs/audit/black-holes-and-strong-gravity/03-draft-wording.md, section 8, approved by the
 // owner on 2026-11-17). Its three questions point to the white marks by name, and its explanation marks each guess (the only place that does,
@@ -183,6 +184,7 @@ export function OrbitsNearBlackHoleExplanation({
             <strong>10. Where this goes next.</strong> Three questions are waiting: what happens to light near a black hole (Black Holes 4), what falling in feels like (Black Holes 5), and what changes when
             the black hole spins, including the edge you just found (Black Holes 8).
           </p>
+          <OrbitsNearBlackHoleFieldGuide />
         </div>
   )
 }

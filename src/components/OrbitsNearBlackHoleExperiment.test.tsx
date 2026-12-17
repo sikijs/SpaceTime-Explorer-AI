@@ -20,6 +20,7 @@ import {
 import { DistanceGraph, FarGuessStrip, FarPairCaption, GraphCaption, PanelPair, PanelsCaption } from './OrbitsNearBlackHolePictures'
 import { OrbitsNearBlackHoleResults } from './OrbitsNearBlackHoleResults'
 import { OrbitsNearBlackHoleExplanation, OrbitsNearBlackHoleTutor } from './OrbitsNearBlackHoleTutor'
+import { OrbitsNearBlackHoleFieldGuide } from './OrbitsNearBlackHoleFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks
 // appear exactly when a guess is given and follow it, the real tables never change with a guess, and no page says "right" or "wrong" before
@@ -589,5 +590,74 @@ describe('added detail (2026-12-01): tutor points 9 and 10, the links after the 
     const page = render(createElement(OrbitsNearBlackHoleExperiment, {}))
     expect(page).not.toContain('Going further')
     expect(page).not.toContain('How sure is the edge?')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-17)', () => {
+  const page = render(createElement(OrbitsNearBlackHoleExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="orbits-near-black-hole-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(OrbitsNearBlackHoleExplanation, { predictedNudge: 'spirals-in', predictedLastSafe: 'three', predictedFar: 'nearly-same' }))
+  const guide = render(createElement(OrbitsNearBlackHoleFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it("opens with the hook above \"The question\", from ESO's releases of 31 October 2018 and 22 September 2022", () => {
+    expect(page.indexOf('orbits-near-black-hole-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('orbits-near-black-hole-hook')).toBeLessThan(page.indexOf('The question.'))
+    for (const q of ['clumps of gas swirling around at about 30% of the speed of light on a circular orbit just outside its event horizon', 'the first time material has been observed orbiting close to the point of no return', 'a full loop in just around 70 minutes', 'similar in size to that of the planet Mercury']) expect(hook).toContain(q)
+    expect(hook).toContain('Most Detailed Observations of Material Orbiting close to a Black Hole')
+  })
+
+  it('the hook does not say that a last safe orbit exists, where it is, or what a nudge does (CLAUDE.md §12)', () => {
+    for (const word of ['innermost', 'stable', 'last safe', 'safe orbit', 'nudge', 'plunge', 'spiral', '3 horizon', 'three horizon', 'horizon radii', 'ISCO']) expect(hookText.toLowerCase()).not.toContain(word.toLowerCase())
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 10', () => {
+    expect(page).not.toContain('The Orbits Near a Black Hole field guide')
+    expect(explanation).toContain('The Orbits Near a Black Hole field guide')
+    expect(explanation.indexOf('10. Where this goes next')).toBeLessThan(explanation.indexOf('The Orbits Near a Black Hole field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows both ESO pictures with credits, licence, captions and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/gravity-flares-orbit-simulation-eso1835a.jpg')
+    expect(guide).toContain('images/black-holes/sgra-hot-spot-orbit-eso2212a.jpg')
+    expect(guide).toContain('Credit: ESO/Gravity Consortium/L. Calçada')
+    expect(guide).toContain('Credit: EHT Collaboration, ESO/M. Kornmesser (Acknowledgment: M. Wielgus)')
+    expect(occurrences(guide, 'CC BY 4.0')).toBeGreaterThanOrEqual(2)
+    expect(occurrences(guide, '<img ')).toBe(2)
+    expect(guide).toContain('It is not a photograph.')
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('the chart, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How fast is a circular orbit, and how far out? Where the gas was seen.')
+    expect(guide).toContain('Try a speed (trial values)')
+    expect(guide).toContain('<strong>40%</strong>')
+    expect(guide).toContain('<strong>4.13 horizon radii</strong>')
+    expect(guide).toContain('r ≈ 6.56 horizon radii')
+    expect(guide).toContain('5.56')
+    expect(guide).toContain('6 to 10 becomes 3 to 5')
+    expect(guide).toContain('Two measurements of gas circling Sagittarius A*, in this page')
+    expect(guide).toContain('50% to 35%')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('states the units trap and that the fits and the page\'s rule do not match exactly', () => {
+    for (const part of ['gravitational radii', 'Schwarzschild radii', 'Watch the units', 'do not match exactly', 'does not tell you', 'general knowledge', 'we did not read'.replace('we did not read', 'Not read')]) expect(guide).toContain(part)
+  })
+
+  it('has its source note and four new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(4)
+    for (const u of ['eso.org/public/news/eso1835', 'eso.org/public/news/eso2212', 'arxiv.org/abs/1810.12641', 'arxiv.org/abs/2209.09926']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

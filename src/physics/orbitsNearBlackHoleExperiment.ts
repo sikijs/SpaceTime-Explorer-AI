@@ -426,3 +426,99 @@ export function s2DistanceComparedWithEdge(): { low: number; high: number } {
     high: S2_CLOSEST_APPROACH_HORIZON_RADII.eso / LAST_SAFE_ORBIT_IN_HORIZON_RADII,
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-17): the "Orbits Near a Black Hole field guide". No new physics: the page's own launch-speed formulas, run
+// backwards ("at what distance is a circular orbit this fast?") and set beside two published measurements of gas circling
+// Sagittarius A*. UNITS: the GRAVITY paper (arXiv 1810.12641) gives its radius in "gravitational radii" (GM/c^2, half a horizon
+// radius); the ALMA paper (arXiv 2209.09926) gives "Schwarzschild radii" (this page's horizon radius). Both are converted here.
+// ---------------------------------------------------------------------------------------------------------------
+
+// GRAVITY, ESO eso1835 (31 Oct 2018) and arXiv 1810.12641 (abstract read 2026-12-17): flares moving "about 30% the speed of light",
+// with a "45(+/-15)-minute period", on a circular orbit at "approximately six to ten times the gravitational radius" of a black hole of
+// 4 million Suns, "just outside the innermost, stable, prograde circular orbit".
+export const GRAVITY_FLARES_2018 = { speedFractionOfLight: 0.3, periodMinutes: 45, periodMinutesPlusMinus: 15, gravitationalRadiiLow: 6, gravitationalRadiiHigh: 10, massSolarMasses: 4e6 }
+// ALMA, ESO eso2212 (22 Sep 2022) and arXiv 2209.09926 (abstract read 2026-12-17): "about 30% of the speed of light", "around 70 minutes",
+// a Keplerian orbit "of ~5 Schwarzschild radii", "an orbit similar in size to that of the planet Mercury" (ESO).
+export const ALMA_HOT_SPOT_2022 = { speedFractionOfLight: 0.3, periodMinutes: 70, schwarzschildRadii: 5, massSolarMasses: 4e6 }
+// Mercury's mean distance from the Sun, general knowledge (not on a page read for this guide): about 57.9 million km (0.387 AU).
+export const MERCURY_ORBIT_KM = 57.9e6
+
+// One gravitational radius, GM/c^2, is half a horizon radius.
+export function gravitationalRadiiToHorizonRadii(gravitationalRadii: number): number {
+  if (!(gravitationalRadii >= 0)) throw new RangeError('The distance must be zero or more.')
+  return gravitationalRadii / 2
+}
+
+// The distance, in horizon radii, at which a circular orbit has this speed (as a fraction of the speed of light, as measured by someone
+// hovering there), under each rule. Exact: 1 + 1 / (2 v^2). Ordinary: 1 / (2 v^2). It is the launch-speed formula solved for the distance.
+export function radiusForCircularSpeed(rule: Rule, speedFractionOfLight: number): number {
+  if (!(speedFractionOfLight > 0 && speedFractionOfLight < 1)) throw new RangeError('The speed must be more than 0 and less than the speed of light.')
+  const base = 1 / (2 * speedFractionOfLight ** 2)
+  return rule === 'exact' ? 1 + base : base
+}
+
+// True at or inside the last safe orbit (3 horizon radii), where a small nudge ends a circular orbit. A small tolerance keeps a slider
+// step that lands exactly on the edge from being decided by rounding.
+export function isAtOrInsideLastSafeOrbit(distanceInHorizonRadii: number): boolean {
+  return distanceInHorizonRadii <= LAST_SAFE_ORBIT_IN_HORIZON_RADII + 1e-9
+}
+
+// The speed of a circular orbit at the last safe orbit: exactly half the speed of light under the exact rule.
+export function lastSafeOrbitSpeedFractionOfLight(): number {
+  return exactCircularSpeedFractionOfLight(LAST_SAFE_ORBIT_IN_HORIZON_RADII)
+}
+
+export const SPEED_SLIDER = { min: 0.05, max: 0.9, step: 0.01, start: 0.4 }
+export function speedFromSlider(raw: number): number {
+  return Math.round(raw * 100) / 100
+}
+
+export interface SpeedPlace {
+  speedFractionOfLight: number
+  exactInHorizonRadii: number
+  ordinaryInHorizonRadii: number
+  // False when ordinary gravity would put the orbit at or inside the horizon (1 horizon radius), where that rule has no meaning.
+  ordinaryOutsideHorizon: boolean
+  exactKm: number
+  safeToCircle: boolean
+}
+// Where a circular orbit of a given speed sits, for a black hole of a given mass.
+export function placeForSpeed(speedFractionOfLight: number, massSolarMasses: number): SpeedPlace {
+  const exactInHorizonRadii = radiusForCircularSpeed('exact', speedFractionOfLight)
+  return {
+    speedFractionOfLight,
+    exactInHorizonRadii,
+    ordinaryInHorizonRadii: radiusForCircularSpeed('ordinary', speedFractionOfLight),
+    ordinaryOutsideHorizon: radiusForCircularSpeed('ordinary', speedFractionOfLight) > 1,
+    exactKm: exactInHorizonRadii * horizonRadiusKm(massSolarMasses),
+    safeToCircle: !isAtOrInsideLastSafeOrbit(exactInHorizonRadii),
+  }
+}
+
+export interface HotSpotRow {
+  id: 'gravity-2018' | 'alma-2022'
+  label: string
+  lowInHorizonRadii: number
+  highInHorizonRadii: number
+  exactSpeedAtLowFractionOfLight: number
+  exactSpeedAtHighFractionOfLight: number
+}
+// The two published hot-spot radii in this page's units, and the speed this page's exact rule gives for a circular orbit there.
+export function hotSpotRows(): HotSpotRow[] {
+  const g = GRAVITY_FLARES_2018
+  const gLow = gravitationalRadiiToHorizonRadii(g.gravitationalRadiiLow)
+  const gHigh = gravitationalRadiiToHorizonRadii(g.gravitationalRadiiHigh)
+  const a = ALMA_HOT_SPOT_2022.schwarzschildRadii
+  return [
+    { id: 'gravity-2018', label: 'GRAVITY, 2018 (flares)', lowInHorizonRadii: gLow, highInHorizonRadii: gHigh, exactSpeedAtLowFractionOfLight: exactCircularSpeedFractionOfLight(gLow), exactSpeedAtHighFractionOfLight: exactCircularSpeedFractionOfLight(gHigh) },
+    { id: 'alma-2022', label: 'ALMA, 2022 (hot spot)', lowInHorizonRadii: a, highInHorizonRadii: a, exactSpeedAtLowFractionOfLight: exactCircularSpeedFractionOfLight(a), exactSpeedAtHighFractionOfLight: exactCircularSpeedFractionOfLight(a) },
+  ]
+}
+
+// ESO says the ALMA hot spot's orbit is "similar in size to that of the planet Mercury". 5 Schwarzschild radii of a 4-million-Sun black hole,
+// in km, against Mercury's distance from the Sun.
+export function almaOrbitComparedWithMercury(): { almaOrbitKm: number; mercuryKm: number; ratio: number } {
+  const almaOrbitKm = ALMA_HOT_SPOT_2022.schwarzschildRadii * horizonRadiusKm(ALMA_HOT_SPOT_2022.massSolarMasses)
+  return { almaOrbitKm, mercuryKm: MERCURY_ORBIT_KM, ratio: almaOrbitKm / MERCURY_ORBIT_KM }
+}
