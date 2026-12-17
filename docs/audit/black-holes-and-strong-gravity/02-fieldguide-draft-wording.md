@@ -38,3 +38,6 @@ Date: 2026-12-17 | Status: **BUILT on 2026-12-17 on the owner's standing "approv
 - ESO's image-use page, eso2006, eso2519 and NASA's article were read through helpers whose tools cap quotations, so quoted wording from them should be re-checked in a browser. ESO's pages and image pages were read as raw HTML.
 - Not checked: narrow widths, dark mode, other browsers, keyboard use of the slider, sections 1 and 4 to 7 by eye (the chart, both pictures and the slider were viewed in Chrome; every section rendered with no console errors); no deliberate-break pass was run on the new render tests.
 - A decision for the owner: ESO also has an S301 "Lense-Thirring" illustration (eso2612d) and a wide-field view (eso2612f) that were not used; licences not fetched.
+
+## 8. Layout fix (2026-12-17)
+Section 2's six-column table ran 721 pixels wide in a 624-pixel box (reported by the owner for the Black Holes 4 guide, then found here); now four columns in a scroll wrapper, committed `cf9b7f0`. Wording and numbers unchanged.

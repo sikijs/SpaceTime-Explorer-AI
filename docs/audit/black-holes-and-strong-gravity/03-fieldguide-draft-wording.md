@@ -43,3 +43,6 @@ The page's exact rule puts a circular orbit of **30% of light speed at 6.56 hori
 - Quotations from the two ESO releases and abstracts were checked against raw text; ESO's image-use page was relayed by a helper.
 - A decision for the owner: whether to add a lap-time formula (the exact period of a circular orbit is standard general relativity but is not on any page read, and the page has none), which would let the guide check the 45 and 70 minute laps. Not added, to keep the physics to what the approved page already uses.
 - Not checked: narrow widths, dark mode, other browsers, keyboard use of the slider, sections 4 to 7 by eye (the chart, both pictures, the slider's range and sections 1 and 2's table were viewed in Chrome; no application console errors); no deliberate-break pass on the new render tests.
+
+## 8. Layout fix (2026-12-17)
+Section 2's six-column table ran 705 pixels wide in a 624-pixel box (reported by the owner for the Black Holes 4 guide, then found here); now four columns in a scroll wrapper, committed `cf9b7f0`. Wording and numbers unchanged.
