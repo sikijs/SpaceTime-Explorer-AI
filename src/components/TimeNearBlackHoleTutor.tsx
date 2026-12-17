@@ -19,6 +19,7 @@ import {
 } from '../physics/timeNearBlackHoleExperiment'
 import type { ApproximationGuess, JustOutsideGuess, MassGuess } from '../physics/timeNearBlackHoleExperiment'
 import { formatDuration, formatNumber } from './TimeNearBlackHolePictures'
+import { TimeNearBlackHoleFieldGuide } from './TimeNearBlackHoleFieldGuide'
 
 // Black Holes, Experiment 2 (audit update): the tutor. It follows the specification's order: an observation question, a comparison with the
 // learner's three guesses, a conceptual question, then the explanation, which marks each guess (CLAUDE.md §12, §13). The tutor invents no
@@ -549,6 +550,8 @@ export function TimeNearBlackHoleExplanation({
               <li>At each distance, compare the blue dot with the orange ring. Where are they nearly the same, and where are they far apart?</li>
             </ul>
           </Section>
+
+          <TimeNearBlackHoleFieldGuide />
     </div>
   )
 }

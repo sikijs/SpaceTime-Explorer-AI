@@ -345,3 +345,96 @@ export function howFarTested(): TestedDistanceRow[] {
     row('part-one', "This page's Part 1 clock", PART_ONE_DISTANCE_IN_HORIZON_RADII),
   ]
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-17): the "Time Near a Black Hole field guide". No new physics: the page's own factor sqrt(1 - r_s / r),
+// asked new questions. A clock "at rest" is the page's thought experiment; a real star is moving, which slows its clock by a
+// separate effect (Relativity of Time and Motion 3 and 4) that these functions do not include.
+// ---------------------------------------------------------------------------------------------------------------
+
+// 1 - sqrt(1 - 1/d), computed so that it stays accurate when d is huge (Earth's surface is about 720 million radii out).
+export function fractionSlowerAt(distanceInHorizonRadii: number): number {
+  if (!(distanceInHorizonRadii >= 1)) throw new RangeError('A clock cannot hover inside the horizon: the distance must be 1 horizon radius or more.')
+  return -Math.expm1(0.5 * Math.log1p(-1 / distanceInHorizonRadii))
+}
+
+// The simple formula's version of the same number: 1 - (1 - 1/(2d)) = 1/(2d).
+export function fractionSlowerSimple(distanceInHorizonRadii: number): number {
+  if (!(distanceInHorizonRadii >= 1)) throw new RangeError('The distance must be 1 horizon radius or more.')
+  return 1 / (2 * distanceInHorizonRadii)
+}
+
+// How many seconds per day a clock slowed by this fraction falls behind a far-away clock.
+export function secondsLostPerDay(fractionSlower: number): number {
+  if (!(fractionSlower >= 0 && fractionSlower <= 1)) throw new RangeError('The fraction must be between 0 and 1.')
+  return fractionSlower * SECONDS_PER_DAY
+}
+
+export interface SlowingAtDistance {
+  distanceKm: number
+  horizonRadiusKm: number
+  distanceInHorizonRadii: number
+  exactFactor: number
+  fractionSlower: number
+  secondsLostPerDay: number
+}
+
+// A clock at rest at a given distance in km from a black hole of a given mass.
+export function slowingAtKm(distanceKm: number, massSolarMasses: number): SlowingAtDistance {
+  const rs = horizonRadiusKm(massSolarMasses)
+  const d = distanceKm / rs
+  const fractionSlower = fractionSlowerAt(d)
+  return { distanceKm, horizonRadiusKm: rs, distanceInHorizonRadii: d, exactFactor: 1 - fractionSlower, fractionSlower, secondsLostPerDay: secondsLostPerDay(fractionSlower) }
+}
+
+export type LadderBasis = 'measured' | 'calculated' | 'page' | 'horizon'
+
+export interface LadderPlace {
+  id: 'horizon' | 'part-one' | 'neutron-star' | 's301' | 's2' | 'sun' | 'earth'
+  label: string
+  basis: LadderBasis
+  distanceInHorizonRadii: number
+  fractionSlower: number
+  exactFactor: number
+  secondsLostPerDay: number
+}
+
+// The places the field guide's chart marks, nearest the horizon first. `s301ClosestApproachKm` is passed in (the Black Holes 3 module
+// holds ESO's 1.78 billion km), so that the figure is typed once. S2 uses ESO's "about 1500"; Earth and the Sun and the neutron star
+// use Black Holes 1's real radii. "measured" means a published measurement of the effect (NIST and GPS for Earth, ESO's redshift for S2);
+// the rest are this page's own calculation.
+export function slowingLadder(s301ClosestApproachKm: number): LadderPlace[] {
+  const sgr = OBJECT_PRESETS.find((p) => p.id === 'sgr-a-star')
+  if (!sgr) throw new Error('Sgr A* preset missing')
+  const radiiOf = (id: 'earth' | 'sun') => {
+    const p = OBJECT_PRESETS.find((o) => o.id === id)!
+    return (p.realRadiusKm as number) / horizonRadiusKm(p.massSolarMasses)
+  }
+  const place = (id: LadderPlace['id'], label: string, basis: LadderBasis, d: number): LadderPlace => {
+    const fractionSlower = fractionSlowerAt(d)
+    return { id, label, basis, distanceInHorizonRadii: d, fractionSlower, exactFactor: 1 - fractionSlower, secondsLostPerDay: secondsLostPerDay(fractionSlower) }
+  }
+  return [
+    place('horizon', 'The horizon itself', 'horizon', 1),
+    place('part-one', "This page's Part 1 clock", 'page', PART_ONE_DISTANCE_IN_HORIZON_RADII),
+    place('neutron-star', "A neutron star's surface", 'calculated', 1 / surfaceSlowing('neutron-star').rsOverR),
+    place('s301', 'S301 at its closest to Sagittarius A*', 'calculated', s301ClosestApproachKm / horizonRadiusKm(sgr.massSolarMasses)),
+    place('s2', 'S2 at its closest to Sagittarius A*', 'measured', S2_CLOSEST_APPROACH_HORIZON_RADII.eso),
+    place('sun', "The Sun's surface", 'calculated', radiiOf('sun')),
+    place('earth', "Earth's surface", 'measured', radiiOf('earth')),
+  ]
+}
+
+// The trial-distance slider: the distance is 10 to the power of the slider's number, so equal steps multiply the distance by the same amount.
+export const LADDER_SLIDER = { minExponent: Math.log10(MIN_DISTANCE_IN_HORIZON_RADII), maxExponent: 9, step: 0.01, startExponent: 3 }
+
+export function ladderSliderDistance(exponent: number): number {
+  if (!(exponent >= LADDER_SLIDER.minExponent - 1e-12 && exponent <= LADDER_SLIDER.maxExponent + 1e-12)) throw new RangeError('The slider position is outside its range.')
+  return Math.max(MIN_DISTANCE_IN_HORIZON_RADII, 10 ** exponent)
+}
+
+// The marked place whose distance is nearest the trial distance on the chart's logarithmic scale.
+export function nearestLadderPlace(distanceInHorizonRadii: number, places: LadderPlace[]): LadderPlace {
+  const logD = Math.log10(distanceInHorizonRadii)
+  return places.reduce((best, p) => (Math.abs(Math.log10(p.distanceInHorizonRadii) - logD) < Math.abs(Math.log10(best.distanceInHorizonRadii) - logD) ? p : best))
+}

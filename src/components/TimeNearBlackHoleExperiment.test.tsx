@@ -22,6 +22,7 @@ import {
 } from './TimeNearBlackHolePictures'
 import { TimeNearBlackHoleResults } from './TimeNearBlackHoleResults'
 import { TimeNearBlackHoleExplanation, TimeNearBlackHoleTutor } from './TimeNearBlackHoleTutor'
+import { TimeNearBlackHoleFieldGuide, secondsText, shareText } from './TimeNearBlackHoleFieldGuide'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks
 // appear exactly when a guess is given and follow it, the real tables never change with a guess, and no page says "right" or "wrong" before
@@ -950,5 +951,84 @@ describe('added detail (2026-12-01): tutor sections 8 to 10 and the links after 
     const page = render(createElement(TimeNearBlackHoleExperiment, {}))
     expect(page).not.toContain('Going further')
     expect(page).not.toContain('How far has this formula been tested?')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-17)', () => {
+  const page = render(createElement(TimeNearBlackHoleExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="time-near-black-hole-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(TimeNearBlackHoleExplanation, { predictedJustOutside: 'tenth', predictedMass: 'same', predictedApproximation: 'worse-closer' }))
+  const guide = render(createElement(TimeNearBlackHoleFieldGuide))
+
+  it('opens with the hook above "The question", from ESO\'s release of 19 August 2026', () => {
+    expect(page.indexOf('time-near-black-hole-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('time-near-black-hole-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('A star has just flown closer to our galaxy’s black hole than any star seen before')
+    for (const q of ['reaches speeds of 25 000 km/s', 'just 1.78 billion km', 'around 12 times the Sun-Earth distance', 'comes closer to it than any other observed before', 'every 8.7 years']) expect(hook).toContain(q)
+    expect(hook).toContain('19 August 2026')
+  })
+
+  it('the hook gives no slowing figure and nothing about the horizon, the mass or the simple formula (CLAUDE.md §12)', () => {
+    for (const word of ['horizon', 'zero', 'stop', 'frozen', 'same rate', 'approximation', 'first-order', 'radii', 'percent', '%', '0.']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside the explanation after the last section', () => {
+    expect(page).not.toContain('The Time Near a Black Hole field guide')
+    expect(explanation).toContain('The Time Near a Black Hole field guide')
+    expect(explanation.indexOf('To check this for yourself')).toBeLessThan(explanation.indexOf('The Time Near a Black Hole field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows both ESO pictures with their credits, licence, captions and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/s2-redshift-artwork-eso1825a.jpg')
+    expect(guide).toContain('images/black-holes/s301-orbit-eso2612a.jpg')
+    expect(guide).toContain('Credit: ESO/M. Kornmesser')
+    expect(guide).toContain('Credit: ESO/GRAVITY collaboration')
+    expect(count(guide, 'CC BY 4.0')).toBeGreaterThanOrEqual(2)
+    expect(guide).toContain('unaltered')
+    expect(count(guide, '<img ')).toBe(2)
+    expect(guide).toContain('exaggerated for clarity')
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(guide.match(/Where the real picture comes from\./g)?.length).toBeGreaterThanOrEqual(3)
+    expect(guide).toContain('Neptune’s orbit')
+  })
+
+  it('the chart, the slider and the table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How much slower does a clock tick, and where have we looked?')
+    expect(guide).toContain('Try a distance (trial values)')
+    expect(guide).toContain('1,000 horizon radii')
+    expect(guide).toContain('The marked places, nearest the horizon first')
+    expect(guide).toContain('S301 at its closest to Sagittarius A*')
+    expect(guide).toContain('is 140 horizon radii')
+    expect(guide).toContain('1.78 billion')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(shareText(1)).toBe('100%')
+    expect(shareText(0.19)).toBe('19%')
+    expect(shareText(0.0036)).toBe('0.36%')
+    expect(shareText(6.95e-10)).toBe('6.9 × 10⁻¹⁰')
+    expect(secondsText(309)).toBe('309 seconds')
+    expect(secondsText(6e-5)).toBe('60.0 millionths of a second')
+    expect(secondsText(0.18)).toBe('0.18 of a second')
+  })
+
+  it('names the disagreements and the gaps, and says S301 and clocks are this page\'s own calculation', () => {
+    for (const part of ['does not tell you', '“about 1500 times the Schwarzschild radius”', '“~1400”', '“four-million-Solar-mass”', 'ESO’s release on S301 says nothing about clocks', 'we did not read', 'does not add the two together']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and the two new links, which open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(count(guide, 'target="_blank"')).toBe(2)
+    for (const u of ['eso.org/public/news/eso2612', 'eso.org/public/news/eso2519']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That is (not )?what you guessed/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

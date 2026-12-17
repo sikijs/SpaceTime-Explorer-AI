@@ -10,6 +10,14 @@ import {
   exactSlowingFactor,
   firstOrderSlowingFactor,
   howFarTested,
+  LADDER_SLIDER,
+  fractionSlowerAt,
+  fractionSlowerSimple,
+  ladderSliderDistance,
+  nearestLadderPlace,
+  secondsLostPerDay,
+  slowingAtKm,
+  slowingLadder,
   S2_CLOSEST_APPROACH_HORIZON_RADII,
   runTimeNearBlackHoleExperiment,
   surfaceSlowing,
@@ -451,5 +459,96 @@ describe('added detail: how far from a horizon the formula has been tested', () 
     }
     expect(byId('earth-surface').fractionSlower).toBeLessThan(byId('s2-eso').fractionSlower)
     expect(byId('s2-gravity-2018').fractionSlower).toBeLessThan(byId('part-one').fractionSlower)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-17)', () => {
+  const S301_KM = 1.78e9 // ESO eso2612, as held by the Black Holes 3 module
+  const ladder = slowingLadder(S301_KM)
+  const place = (id: string) => ladder.find((p) => p.id === id)!
+
+  it('fractionSlowerAt is 1 minus the exact factor, exactly 1 at the horizon, and accurate for huge distances', () => {
+    for (const d of [1.01, 2, 10, 1500]) expect(fractionSlowerAt(d)).toBeCloseTo(1 - exactSlowingFactor(d), 12)
+    expect(fractionSlowerAt(1)).toBe(1)
+    expect(fractionSlowerAt(7.2e8)).toBeCloseTo(1 / (2 * 7.2e8), 18)
+    expect(() => fractionSlowerAt(0.5)).toThrow(RangeError)
+  })
+
+  it('the simple formula is 1/(2d), below the exact fraction everywhere, and the two meet far away', () => {
+    expect(fractionSlowerSimple(2)).toBeCloseTo(0.25, 12)
+    expect(fractionSlowerSimple(1)).toBe(0.5)
+    for (const d of [1, 1.01, 2, 10, 1000]) expect(fractionSlowerSimple(d)).toBeLessThan(fractionSlowerAt(d))
+    expect(fractionSlowerSimple(1e6) / fractionSlowerAt(1e6)).toBeCloseTo(1, 5)
+  })
+
+  it('secondsLostPerDay scales by 86,400 and refuses numbers outside 0 to 1', () => {
+    expect(secondsLostPerDay(1)).toBe(86_400)
+    expect(secondsLostPerDay(0)).toBe(0)
+    expect(secondsLostPerDay(0.5)).toBe(43_200)
+    expect(() => secondsLostPerDay(1.5)).toThrow(RangeError)
+  })
+
+  it('S301 at 1.78 billion km from Sgr A* is about 140 radii out, about 0.36 percent slow, about 309 seconds a day (for a clock at rest)', () => {
+    const s = slowingAtKm(S301_KM, 4.3e6)
+    expect(s.distanceInHorizonRadii).toBeCloseTo(S301_KM / horizonRadiusKm(4.3e6), 9)
+    expect(s.distanceInHorizonRadii).toBeGreaterThan(139)
+    expect(s.distanceInHorizonRadii).toBeLessThan(142)
+    expect(s.fractionSlower).toBeCloseTo(0.00357, 4)
+    expect(s.secondsLostPerDay).toBeGreaterThan(308)
+    expect(s.secondsLostPerDay).toBeLessThan(310)
+    expect(place('s301').distanceInHorizonRadii).toBeCloseTo(s.distanceInHorizonRadii, 9)
+  })
+
+  it("with ESO's rounder mass of 4 million Suns S301 is about 151 radii out, a smaller mass gives a smaller radius so a larger distance in radii", () => {
+    const eso = slowingAtKm(S301_KM, 4e6)
+    expect(eso.distanceInHorizonRadii).toBeGreaterThan(150)
+    expect(eso.distanceInHorizonRadii).toBeLessThan(152)
+    expect(eso.distanceInHorizonRadii).toBeGreaterThan(slowingAtKm(S301_KM, 4.3e6).distanceInHorizonRadii)
+  })
+
+  it('the ladder runs from the horizon outwards in a fixed order, each place agreeing with the module\'s own formula', () => {
+    expect(ladder.map((p) => p.id)).toEqual(['horizon', 'part-one', 'neutron-star', 's301', 's2', 'sun', 'earth'])
+    for (let i = 1; i < ladder.length; i++) expect(ladder[i].distanceInHorizonRadii).toBeGreaterThan(ladder[i - 1].distanceInHorizonRadii)
+    for (const p of ladder) expect(p.exactFactor).toBeCloseTo(exactSlowingFactor(p.distanceInHorizonRadii), 12)
+    expect(place('horizon').exactFactor).toBe(0)
+    expect(place('part-one').exactFactor).toBeCloseTo(0.0995, 4)
+  })
+
+  it('the ladder agrees with the older tables: Earth, the Sun, the neutron star and S2', () => {
+    expect(place('earth').fractionSlower).toBeCloseTo(surfaceSlowing('earth').fractionSlower, 15)
+    expect(place('sun').fractionSlower / surfaceSlowing('sun').fractionSlower).toBeCloseTo(1, 6)
+    expect(place('neutron-star').fractionSlower).toBeCloseTo(surfaceSlowing('neutron-star').fractionSlower, 9)
+    expect(place('s2').distanceInHorizonRadii).toBe(S2_CLOSEST_APPROACH_HORIZON_RADII.eso)
+    expect(place('s2').fractionSlower).toBeCloseTo(howFarTested().find((r) => r.id === 's2-eso')!.fractionSlower, 12)
+  })
+
+  it('only Earth and S2 are marked as measured; the horizon and the page clock are not', () => {
+    expect(ladder.filter((p) => p.basis === 'measured').map((p) => p.id).sort()).toEqual(['earth', 's2'])
+    expect(place('horizon').basis).toBe('horizon')
+    expect(place('part-one').basis).toBe('page')
+  })
+
+  it('Earth loses about 60 millionths of a second a day, the Sun about 0.18 s, as the specification says', () => {
+    expect(place('earth').secondsLostPerDay * 1e6).toBeGreaterThan(55)
+    expect(place('earth').secondsLostPerDay * 1e6).toBeLessThan(65)
+    expect(place('sun').secondsLostPerDay).toBeGreaterThan(0.17)
+    expect(place('sun').secondsLostPerDay).toBeLessThan(0.19)
+  })
+
+  it('the slider maps equal steps to equal multiplications and never gives a distance inside the minimum', () => {
+    expect(ladderSliderDistance(LADDER_SLIDER.minExponent)).toBe(MIN_DISTANCE_IN_HORIZON_RADII)
+    expect(ladderSliderDistance(3)).toBeCloseTo(1000, 6)
+    expect(ladderSliderDistance(9)).toBeCloseTo(1e9, 0)
+    expect(ladderSliderDistance(4) / ladderSliderDistance(3)).toBeCloseTo(ladderSliderDistance(7) / ladderSliderDistance(6), 9)
+    expect(() => ladderSliderDistance(9.5)).toThrow(RangeError)
+    expect(() => ladderSliderDistance(-1)).toThrow(RangeError)
+  })
+
+  it('nearestLadderPlace picks the place nearest on the log scale', () => {
+    expect(nearestLadderPlace(1.2, ladder).id).toBe('part-one')
+    expect(nearestLadderPlace(1.0, ladder).id).toBe('horizon')
+    expect(nearestLadderPlace(1400, ladder).id).toBe('s2')
+    expect(nearestLadderPlace(1e9, ladder).id).toBe('earth')
+    expect(nearestLadderPlace(place('sun').distanceInHorizonRadii, ladder).id).toBe('sun')
   })
 })

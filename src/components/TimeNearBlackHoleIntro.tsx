@@ -112,6 +112,20 @@ export function TimeNearBlackHoleIntro() {
   const run = runPartOne()
   return (
     <div style={{ marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 17 December 2026; docs/audit/black-holes-and-strong-gravity/02-fieldguide-draft-wording.md, section 1): a real, new event before any definition. It gives
+          no slowing figure and nothing about the horizon or the mass (CLAUDE.md §12). Facts: ESO's release eso2612 of 19 August 2026. */}
+      <div data-testid="time-near-black-hole-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A star has just flown closer to our galaxy&rsquo;s black hole than any star seen before. What would a clock on it say?</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In August 2026 ESO announced a star called S301. It circles the black hole at the centre of the Milky Way every 8.7 years and &ldquo;reaches speeds of 25 000 km/s&rdquo;. At its closest it passes &ldquo;just 1.78 billion km&rdquo; from the black hole, &ldquo;around 12 times the Sun-Earth distance&rdquo;, and ESO says it &ldquo;comes closer to it than any other observed before&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          You already know that gravity slows clocks. So how much would a clock slow out there, and how much more would it slow if it could go closer still? Guess first, then run two clocks side by side.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: ESO&rsquo;s &ldquo;Milky Way&rsquo;s fastest star orbits our supermassive black hole so closely it feels its spin&rdquo; (19 August 2026). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Gravity and Curved Spacetime you saw that gravity slows clocks: a clock lower down in a gravity field
         ticks a little more slowly than one higher up. There the effect was tiny, or exaggerated on purpose. Near a black hole, gravity is as
