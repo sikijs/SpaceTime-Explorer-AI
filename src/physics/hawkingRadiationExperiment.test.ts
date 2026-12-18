@@ -33,6 +33,22 @@ import {
   massDirection,
   massForLifetimeKg,
   runHawkingRadiationExperiment,
+  GLOW_SLIDER,
+  GREEN_LIGHT_METERS,
+  glowBandOf,
+  glowRows,
+  greenGlowMassKg,
+  horizonRadiusMeters,
+  massForThermalWavelengthKg,
+  thermalWavelengthInHorizonRadii,
+  thermalWavelengthMeters,
+  trialGlow,
+  EARTH_MASS_KG,
+  hawkingPowerByStefanBoltzmannWatts,
+  hawkingPowerWatts,
+  horizonDiameterMillimetersOfEarthMass,
+  CMB_WAVELENGTH_ESA_METERS,
+  METERS_PER_LIGHT_YEAR,
 } from './hawkingRadiationExperiment'
 import { horizonRadiusKm } from './blackHoleSizeExperiment'
 import { CMB_TEMPERATURE_TODAY_KELVIN } from './cosmicMicrowaveBackgroundExperiment'
@@ -370,5 +386,111 @@ describe('the comparison with Page\'s 1976 calculation (added detail)', () => {
     const m = massForLifetimeKg(UNIVERSE_AGE_YEARS)
     expect(m).toBeGreaterThan(3.2e10)
     expect(m).toBeLessThan(5e11)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('the glow\'s wavelength scale is 8 pi squared, about 79, horizon radii whatever the mass', () => {
+    for (const m of [1e12, 1e22, SUN_MASS_KG, 10 * SUN_MASS_KG, 6.5e9 * SUN_MASS_KG]) {
+      expect(thermalWavelengthInHorizonRadii(m)).toBeCloseTo(8 * Math.PI ** 2, 9)
+    }
+    expect(8 * Math.PI ** 2).toBeCloseTo(78.96, 2)
+  })
+
+  it('it equals h c / (k T) from the page\'s own temperature, and the horizon radius agrees with Black Holes 1', () => {
+    const m = SUN_MASS_KG
+    const h = 2 * Math.PI * 1.054571817e-34
+    expect(thermalWavelengthMeters(m)).toBeCloseTo((h * 299_792_458) / (1.380649e-23 * hawkingTemperatureKelvin(m)), -2)
+    // Black Holes 1 works from G in kiloparsec units, so the two agree to about three parts in a hundred thousand, not to the last digit.
+    expect(Math.abs(horizonRadiusMeters(m) / 1000 / horizonRadiusKm(m / SUN_MASS_KG) - 1)).toBeLessThan(1e-4)
+  })
+
+  it('a 10-Sun black hole\'s glow has a wavelength of about 2,300 km (radio) and a mountain-sized one\'s is far shorter than any X-ray (gamma rays)', () => {
+    const ten = thermalWavelengthMeters(10 * SUN_MASS_KG)
+    expect(ten).toBeGreaterThan(2.2e6)
+    expect(ten).toBeLessThan(2.5e6)
+    expect(glowBandOf(ten)).toBe('radio')
+    expect(glowBandOf(thermalWavelengthMeters(1e12))).toBe('gamma-ray')
+    expect(thermalWavelengthMeters(1e12)).toBeLessThan(3e-11)
+  })
+
+  it('the mass that would glow green is about 5 x 10^18 kg, and the inverse round-trips', () => {
+    const m = greenGlowMassKg()
+    expect(m).toBeGreaterThan(4e18)
+    expect(m).toBeLessThan(6e18)
+    expect(thermalWavelengthMeters(m)).toBeCloseTo(GREEN_LIGHT_METERS, 15)
+    expect(massForThermalWavelengthKg(thermalWavelengthMeters(1e30))).toBeCloseTo(1e30, -20)
+    expect(() => massForThermalWavelengthKg(0)).toThrow(RangeError)
+    expect(m).toBeLessThan(balanceMassKg())
+  })
+
+  it('the kinds of light follow NASA\'s visible (380 to 700 nm) and X-ray (0.03 to 3 nm) ranges and the page\'s other edges', () => {
+    expect(glowBandOf(550e-9)).toBe('visible')
+    expect(glowBandOf(380e-9)).toBe('visible')
+    expect(glowBandOf(700e-9)).toBe('visible')
+    expect(glowBandOf(1e-3)).toBe('microwave')
+    expect(glowBandOf(2)).toBe('radio')
+    expect(glowBandOf(1e-6)).toBe('infrared')
+    expect(glowBandOf(1e-9)).toBe('x-ray')
+    expect(glowBandOf(5e-9)).toBe('between-x-ray-and-ultraviolet')
+    expect(glowBandOf(100e-9)).toBe('ultraviolet')
+    expect(() => glowBandOf(0)).toThrow(RangeError)
+  })
+
+  it('the rows follow the page\'s presets, and the trial slider matches them and refuses positions outside its range', () => {
+    const rows = glowRows()
+    expect(rows.map((r) => r.preset.id)).toEqual(['mountain', 'balance', 'sun', 'ten-suns', 'sgr-a-star', 'm87-star'])
+    const t = trialGlow(Math.log10(1e12))
+    expect(t.wavelengthMeters).toBeCloseTo(rows[0].wavelengthMeters, 20)
+    expect(t.direction).toBe('loses')
+    expect(trialGlow(Math.log10(10 * SUN_MASS_KG)).direction).toBe('gains')
+    expect(GLOW_SLIDER.minExponent).toBeCloseTo(11, 9)
+    expect(() => trialGlow(10)).toThrow(RangeError)
+    expect(() => trialGlow(42)).toThrow(RangeError)
+  })
+})
+
+describe('the power and the Earth-mass black hole (Step 10, 2026-12-18)', () => {
+  it('the power from the lifetime\'s own formula equals a glowing body\'s power over the horizon\'s area (two independent routes)', () => {
+    for (const m of [1e11, 1e12, 1e20, SUN_MASS_KG, 10 * SUN_MASS_KG]) {
+      expect(hawkingPowerByStefanBoltzmannWatts(m) / hawkingPowerWatts(m)).toBeCloseTo(1, 9)
+    }
+  })
+
+  it('the power falls as one over the mass squared, and a 1,000-billion-kilogram black hole radiates about 360 million watts', () => {
+    expect(hawkingPowerWatts(2e12) / hawkingPowerWatts(1e12)).toBeCloseTo(0.25, 12)
+    expect(hawkingPowerWatts(1e12)).toBeGreaterThan(3.4e8)
+    expect(hawkingPowerWatts(1e12)).toBeLessThan(3.8e8)
+    expect(() => hawkingPowerWatts(0)).toThrow(RangeError)
+  })
+
+  it('the power is the mass lost per second times c squared, consistent with the lifetime: P x t = M c^2', () => {
+    const m = 1e12
+    const seconds = lifetimeYears(m) * 365.25 * 86_400
+    expect((hawkingPowerWatts(m) * seconds) / (m * 299_792_458 ** 2)).toBeCloseTo(1 / 3, 9)
+  })
+
+  it('a black hole with the mass of the Earth has a horizon about as wide as a dime, about 18 millimeters across', () => {
+    expect(EARTH_MASS_KG).toBe(5.9722e24)
+    expect(horizonDiameterMillimetersOfEarthMass()).toBeGreaterThan(17.5)
+    expect(horizonDiameterMillimetersOfEarthMass()).toBeLessThan(18)
+  })
+})
+
+describe('two reference lengths (Step 10, 2026-12-18)', () => {
+  it('a light-year is about 9.46 x 10^15 m, and M87*\'s glow wavelength is a fraction of one', () => {
+    expect(METERS_PER_LIGHT_YEAR).toBeCloseTo(9.4607e15, -11)
+    const m87 = glowRows().find((r) => r.preset.id === 'm87-star')!
+    expect(m87.wavelengthMeters / METERS_PER_LIGHT_YEAR).toBeGreaterThan(0.1)
+    expect(m87.wavelengthMeters / METERS_PER_LIGHT_YEAR).toBeLessThan(0.2)
+  })
+
+  it('a black hole colder than the background has a glow wavelength longer than the background\'s roughly 1 mm: the balance mass is where they meet, within a factor of a few', () => {
+    expect(CMB_WAVELENGTH_ESA_METERS).toBe(1e-3)
+    const balance = glowRows().find((r) => r.preset.id === 'balance')!
+    expect(balance.wavelengthMeters / CMB_WAVELENGTH_ESA_METERS).toBeGreaterThan(1)
+    expect(balance.wavelengthMeters / CMB_WAVELENGTH_ESA_METERS).toBeLessThan(10)
+    expect(glowRows().find((r) => r.preset.id === 'sun')!.wavelengthMeters).toBeGreaterThan(CMB_WAVELENGTH_ESA_METERS)
+    expect(glowRows().find((r) => r.preset.id === 'mountain')!.wavelengthMeters).toBeLessThan(CMB_WAVELENGTH_ESA_METERS)
   })
 })

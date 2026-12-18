@@ -352,3 +352,93 @@ export function evaporatingNowInsideYinRange(): boolean {
   const m = massForLifetimeKg(UNIVERSE_AGE_YEARS)
   return m >= YIN_2026_LIMITS_MASS_RANGE_KG.low && m <= YIN_2026_LIMITS_MASS_RANGE_KG.high
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Hawking Radiation field guide". No new physics: this page's own temperature turned into a wavelength scale, the
+// wavelength of a photon that carries the energy k_B T, which is h c / (k_B T) = 2 pi hbar c / (k_B T). With T = hbar c^3 / (8 pi G M k_B) this is
+// 16 pi^2 G M / c^2 = 8 pi^2 horizon radii, whatever the mass. It is a rough scale for where the glow is, not the peak of a spectrum (a real
+// black hole's spectrum is also changed by the greybody factors that this page leaves out).
+// ---------------------------------------------------------------------------------------------------------------
+export function thermalWavelengthMeters(massKg: number): number {
+  const temperature = hawkingTemperatureKelvin(massKg)
+  return (2 * Math.PI * HBAR * SPEED_OF_LIGHT) / (BOLTZMANN * temperature)
+}
+// The horizon radius, 2GM/c^2, in meters (the same value as Black Holes 1's, written in kilograms).
+export function horizonRadiusMeters(massKg: number): number {
+  checkMass(massKg)
+  return (2 * GRAVITATIONAL_CONSTANT * massKg) / SPEED_OF_LIGHT ** 2
+}
+export function thermalWavelengthInHorizonRadii(massKg: number): number {
+  return thermalWavelengthMeters(massKg) / horizonRadiusMeters(massKg)
+}
+// The mass whose thermal wavelength is the given number of meters (the inverse of thermalWavelengthMeters).
+export function massForThermalWavelengthKg(wavelengthMeters: number): number {
+  if (!Number.isFinite(wavelengthMeters) || !(wavelengthMeters > 0)) throw new RangeError('The wavelength must be a positive, finite number of meters.')
+  return (wavelengthMeters * SPEED_OF_LIGHT ** 2) / (16 * Math.PI ** 2 * GRAVITATIONAL_CONSTANT)
+}
+
+// Kinds of light by wavelength, in meters. Visible light is NASA's 380 to 700 nm and X-rays NASA's 0.03 to 3 nm (NASA's spectrum pages, read 18 Dec 2026);
+// the other edges are conventions used on Black Holes 7 (ultraviolet from 10 nm, microwaves from 1 mm to 1 m, radio beyond 1 m).
+export type GlowBand = 'gamma-ray' | 'x-ray' | 'between-x-ray-and-ultraviolet' | 'ultraviolet' | 'visible' | 'infrared' | 'microwave' | 'radio'
+export function glowBandOf(wavelengthMeters: number): GlowBand {
+  if (!Number.isFinite(wavelengthMeters) || !(wavelengthMeters > 0)) throw new RangeError('The wavelength must be a positive, finite number of meters.')
+  const nm = wavelengthMeters * 1e9
+  if (nm < 0.03) return 'gamma-ray'
+  if (nm <= 3) return 'x-ray'
+  if (nm < 10) return 'between-x-ray-and-ultraviolet'
+  if (nm < 380) return 'ultraviolet'
+  if (nm <= 700) return 'visible'
+  if (nm < 1e6) return 'infrared'
+  if (nm < 1e9) return 'microwave'
+  return 'radio'
+}
+
+// The slider: the mass as a power of ten of a kilogram, over the range the page's graph covers.
+export const GLOW_SLIDER = { minExponent: Math.log10(MIN_MASS_KG), maxExponent: Math.log10(MAX_MASS_KG), step: 0.1, startExponent: Math.log10(1e12) }
+export function trialGlow(massExponent: number) {
+  if (!(massExponent >= GLOW_SLIDER.minExponent - 1e-9 && massExponent <= GLOW_SLIDER.maxExponent + 1e-9)) throw new RangeError('The mass slider is outside its range.')
+  const massKg = 10 ** massExponent
+  const wavelengthMeters = thermalWavelengthMeters(massKg)
+  return {
+    massKg,
+    temperatureKelvin: hawkingTemperatureKelvin(massKg),
+    wavelengthMeters,
+    horizonRadiusMeters: horizonRadiusMeters(massKg),
+    band: glowBandOf(wavelengthMeters),
+    direction: massDirection(massKg),
+    lifetimeYears: lifetimeYears(massKg),
+  }
+}
+export function glowRows() {
+  return HAWKING_PRESETS.map((preset) => {
+    const wavelengthMeters = thermalWavelengthMeters(preset.massKg)
+    return { preset, temperatureKelvin: hawkingTemperatureKelvin(preset.massKg), horizonRadiusMeters: horizonRadiusMeters(preset.massKg), wavelengthMeters, band: glowBandOf(wavelengthMeters) }
+  })
+}
+// The mass whose glow would be green light (550 nm, the lamp of Black Holes 7).
+export const GREEN_LIGHT_METERS = 550e-9
+export function greenGlowMassKg(): number {
+  return massForThermalWavelengthKg(GREEN_LIGHT_METERS)
+}
+
+// The power the glow carries away, in watts, in the simplest form (no greybody factors): P = hbar c^6 / (15360 pi G^2 M^2). This is the rate that the page's
+// lifetime formula is built from (the mass lost per second is P / c^2). It also equals a glowing body's power at this temperature over the horizon's area,
+// sigma T^4 x 4 pi r_s^2, with sigma = pi^2 k_B^4 / (60 hbar^3 c^2); the tests check the two routes agree.
+export function hawkingPowerWatts(massKg: number): number {
+  checkMass(massKg)
+  return (HBAR * SPEED_OF_LIGHT ** 6) / (15360 * Math.PI * GRAVITATIONAL_CONSTANT ** 2 * massKg ** 2)
+}
+export function hawkingPowerByStefanBoltzmannWatts(massKg: number): number {
+  const sigma = (Math.PI ** 2 * BOLTZMANN ** 4) / (60 * HBAR ** 3 * SPEED_OF_LIGHT ** 2)
+  return sigma * hawkingTemperatureKelvin(massKg) ** 4 * 4 * Math.PI * horizonRadiusMeters(massKg) ** 2
+}
+// NASA's Earth fact sheet (read 18 Dec 2026): mass 5.9722 x 10^24 kg. NASA's SVS page on primordial black holes: one "weighing the mass of Earth would have an event horizon
+// ... about as wide as a U.S. dime coin".
+export const EARTH_MASS_KG = 5.9722e24
+export function horizonDiameterMillimetersOfEarthMass(): number {
+  return 2 * horizonRadiusMeters(EARTH_MASS_KG) * 1000
+}
+
+export const METERS_PER_LIGHT_YEAR = SPEED_OF_LIGHT * SECONDS_PER_YEAR
+// The wavelength of the cosmic microwave background's photons as ESA's Planck page gives it (read 18 Dec 2026): "roughly 1 millimetre".
+export const CMB_WAVELENGTH_ESA_METERS = 1e-3

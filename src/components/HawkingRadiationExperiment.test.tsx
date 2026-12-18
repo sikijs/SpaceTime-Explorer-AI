@@ -10,6 +10,8 @@ import { GuessNotes, HawkingRadiationGoingFurther, HawkingRadiationHeldBackLinks
 import { Flow, FlowCaption, GraphCaption, LifetimeGraph, Thermometer, ThermometerCaption } from './HawkingRadiationPictures'
 import { HawkingRadiationResults } from './HawkingRadiationResults'
 import { HawkingRadiationMoreSure, HawkingRadiationTutor } from './HawkingRadiationTutor'
+import { HawkingRadiationFieldGuide, bandText, lengthText, massKgText, sciText } from './HawkingRadiationFieldGuide'
+import { glowRows, greenGlowMassKg, hawkingPowerWatts } from '../physics/hawkingRadiationExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear exactly
 // when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says "right" or
@@ -289,5 +291,86 @@ describe('added detail, December 2026: tutor points 9 and 10 and "Going further"
     const entries = hawkingRadiationWordsEntries(true).filter((e) => /greybody/i.test(e.term))
     expect(entries).toHaveLength(1)
     expect(render(createElement(HawkingRadiationIntro))).toContain('As of November 2026')
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(HawkingRadiationExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="hawking-radiation-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const guide = render(createElement(HawkingRadiationFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook above "The question", from NASA\'s FAQ, NASA\'s Roman page and Hawking\'s lecture', () => {
+    expect(page.indexOf('hawking-radiation-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('hawking-radiation-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('Black holes are predicted to fade away in a burst of radiation. No one has ever seen it happen.')
+    expect(hook).toContain('should very, very slowly lose mass through radiation')
+    expect(hook).toContain('has so far eluded detection')
+    expect(hook).toContain('People have searched for mini black holes of this mass, but have so far, not found any.')
+    expect(hook).toContain('7 May 2024')
+  })
+
+  it('the hook says nothing about which black holes are hotter, which way a 10-Sun black hole\'s mass goes, or how the lifetime depends on mass (CLAUDE.md §12)', () => {
+    for (const word of ['hotter', 'colder', 'gains', 'cube', 'microwave', 'temperature', '2.725']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation', () => {
+    expect(page).not.toContain('The Hawking Radiation field guide')
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the NASA picture with credit, usage line, caption and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/primordial-black-holes-artist-concept-nasa-goddard.jpg')
+    expect(guide).toContain('Credit: NASA’s Goddard Space Flight Center')
+    expect(guide).toContain('educational purposes, with NASA acknowledged')
+    expect(occurrences(guide, '<img ')).toBe(1)
+    expect(guide).toContain('about as wide as a U.S. dime coin')
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('What would a black hole’s glow look like?')
+    expect(guide).toContain('Try a black hole (trial values)')
+    expect(guide).toContain('Six black holes and what their glow would be')
+    for (const r of glowRows()) {
+      expect(guide).toContain(lengthText(r.wavelengthMeters))
+      expect(guide).toContain(bandText(r.band))
+    }
+    expect(guide).toContain(sciText(hawkingPowerWatts(1e12)))
+    expect(guide).toContain(sciText(greenGlowMassKg()))
+    expect(guide).toContain('79 horizon radii')
+    expect(guide).toContain('17.7 millimeters')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(sciText(3.6e8)).toBe('3.6 × 10⁸')
+    expect(sciText(0.44)).toBe('0.44')
+    expect(lengthText(550e-9)).toBe('550 nm')
+    expect(lengthText(2.5e-3)).toBe('2.5 mm')
+    expect(lengthText(2.3e6)).toBe('2,300 km')
+    expect(lengthText(1.5e15)).toBe('0.16 light-years')
+    expect(lengthText(1.2e-14)).toBe('1.2 × 10⁻¹⁴ m')
+    expect(massKgText(1e12)).toBe('1 × 10¹² kg')
+    expect(bandText('radio')).toBe('radio waves')
+  })
+
+  it('names the disagreements and the gaps: the 1-Sun temperature, a "mountain", the rough wavelength, remnants, and that nothing has been observed', () => {
+    for (const part of ['The temperature of a 1-Sun black hole.', 'A “mountain”.', 'A rough wavelength.', 'Evaporating completely, or leaving a remnant.', 'Not covered', 'never been observed from a real black hole']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and four new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(4)
+    for (const u of ['hawking.org.uk/in-words/lectures/into-a-black-hole', 'how-nasas-roman-mission-will-hunt-for-primordial-black-holes', 'science.nasa.gov/svs/primordial-black-holes/', 'shedding-light-on-black-holes']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

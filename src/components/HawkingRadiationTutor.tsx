@@ -1,3 +1,4 @@
+import { HawkingRadiationFieldGuide } from './HawkingRadiationFieldGuide'
 import { useState } from 'react'
 import {
   BACKGROUND_KELVIN,
@@ -261,6 +262,7 @@ export function HawkingRadiationTutor({ predictedHot, predictedDirection, predic
             were not modeled, and the time-lapse you watched was only a way of showing the direction.
           </p>
           <HawkingRadiationMoreSure />
+          <HawkingRadiationFieldGuide />
         </div>
       )}
     </div>

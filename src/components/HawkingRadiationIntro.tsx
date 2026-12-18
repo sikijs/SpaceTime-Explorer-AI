@@ -255,6 +255,22 @@ function LaboratoryCopies() {
 export function HawkingRadiationIntro() {
   return (
     <div style={textBox}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/10-fieldguide-draft-wording.md, section 1): a prediction nobody has seen come true. It says nothing about which
+          black holes are hotter, which way a 10-Sun black hole's mass goes, or how the lifetime depends on mass (CLAUDE.md §12). Facts: NASA's black-hole FAQ, NASA's Roman Space Telescope page of 7 May 2024 and
+          Hawking's lecture "Into a Black Hole" (Stephen Hawking Estate). */}
+      <div data-testid="hawking-radiation-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Black holes are predicted to fade away in a burst of radiation. No one has ever seen it happen.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          NASA&rsquo;s black-hole FAQ says that black holes &ldquo;should very, very slowly lose mass through radiation&rdquo; and that one &ldquo;eventually evaporates completely in a burst of radiation&rdquo;. But the small black holes that would end that way are still only a guess:
+          NASA&rsquo;s Roman Space Telescope page says this class &ldquo;has so far eluded detection&rdquo;, and Stephen Hawking himself said of the search for mini black holes of this kind: &ldquo;People have searched for mini black holes of this mass, but have so far, not found any.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So what does the idea actually say, and how far can we trust it? Guess first, then pick a black hole.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;Frequently Asked Questions (FAQs) on Black Holes&rdquo;, NASA&rsquo;s &ldquo;How NASA&rsquo;s Roman Mission Will Hunt for Primordial Black Holes&rdquo; (7 May 2024), and Hawking&rsquo;s 2008 lecture &ldquo;Into a Black Hole&rdquo; (Stephen Hawking Estate). As of December 2026.
+        </p>
+      </div>
       {/* "The question" is kept word for word at the owner's request (2026-11-19). */}
       <p style={p}>
         <strong>The question.</strong> So far, a black hole has been a one-way door: things fall in, and nothing comes out, not even light. Black Holes 9 showed how a black hole is born. This experiment asks about its end. Quantum physics, the science of very small things such as atoms and particles, changes the picture a little. It says that a black hole is not perfectly black: it gives off a very faint heat of its own, so it has a temperature. The energy that leaves would come out of the black hole’s own mass. But a black hole does not sit in empty space. Space has some heat of its own too (you will meet it below). So which way does a black hole’s mass go, and can a black hole slowly disappear?
