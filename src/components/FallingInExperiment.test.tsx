@@ -19,6 +19,8 @@ import {
 import { FallCaption, FallPanel, StretchCaption, StretchGraph, TimeCaption, TimeGraph, fallScale, stateAt } from './FallingInPictures'
 import { FallingInResults } from './FallingInResults'
 import { FallingInExplanation, FallingInTutor } from './FallingInTutor'
+import { FallingInFieldGuide, massText, radiiText } from './FallingInFieldGuide'
+import { horizonStretchRows, SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES } from '../physics/fallingInExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -364,7 +366,7 @@ describe('Part 4, the tutor', () => {
     expect(html).toContain('276')
     expect(html).toContain('which can rip apart approaching objects before they get to the horizon')
     expect(html).not.toContain('far more than any body could survive')
-    expect(html).not.toContain('spaghettification')
+    expect(html.split('data-testid="falling-in-field-guide"')[0]).not.toContain('spaghettification')
     expect(html).toContain('This page does not model a spinning black hole')
   })
 })
@@ -376,14 +378,14 @@ describe('Black Holes 5, added detail (2026-12-01)', () => {
     expect(explained.indexOf('8. How this ties back')).toBeLessThan(explained.indexOf('9. How much of this has actually been seen?'))
     expect(explained.indexOf('9. How much')).toBeLessThan(explained.indexOf('10. Where this goes next.'))
     for (const text of ['215 million light-years', 'about 30 such events a year', 'has not been settled', 'would normally be unable to disrupt stars outside of its event horizon', 'nobody has watched an object cross an event horizon', 'not the clocks', 'Black Holes 6', 'Black Holes 7', 'Black Holes 8']) expect(explained).toContain(text)
-    expect(explained).not.toContain('spaghettification')
+    expect(explained.split('data-testid="falling-in-field-guide"')[0]).not.toContain('spaghettification')
     expect(explained).not.toContain('NaN')
   })
 
   it('keeps points 9 and 10 out of the tutor until the explanation, and does not teach Black Holes 6 to 8', () => {
     const start = render(createElement(FallingInTutor, { predictedEnd: 'finite', predictedFarClock: 'no-limit', predictedStretch: 'small' }))
     expect(start).not.toContain('How much of this has actually been seen')
-    expect(explained).not.toMatch(/redshift|spin rate|frame dragging/i)
+    expect(explained.split('data-testid="falling-in-field-guide"')[0]).not.toMatch(/redshift|spin rate|frame dragging/i)
   })
 
   it('"Going further" has three links that open in a new tab, and shows the ESA page and the two papers', () => {
@@ -404,5 +406,83 @@ describe('Black Holes 5, added detail (2026-12-01)', () => {
   it('nothing new appears before the learner has run: the page at rest has no "Going further", no S301 and no point 9', () => {
     const page = render(createElement(FallingInExperiment, {}))
     for (const text of ['Going further', 'S301', 'How much of this has actually been seen']) expect(page).not.toContain(text)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(FallingInExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="falling-in-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(FallingInExplanation, { predictedEnd: 'finite', predictedFarClock: 'no-limit', predictedStretch: 'small' }))
+  const guide = render(createElement(FallingInFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook above "The question", from ESA and NASA, with the travel time from the module', () => {
+    expect(page.indexOf('falling-in-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('falling-in-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('No one will ever send a person to a black hole. So how can we say what the fall would be like?')
+    expect(hook).toContain('just 1560 light-years away')
+    expect(hook).toContain('17.0 kilometers every second')
+    expect(hook).toContain('about 28 million years')
+    expect(hook).toContain('30 March 2023')
+  })
+
+  it('the hook says nothing about how long a fall takes, the far-away clock or the stretching (CLAUDE.md §12)', () => {
+    for (const word of ['finite', 'clock', 'stretch', 'spaghetti', 'tidal', 'torn', 'horizon', 'never', 'noodle']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 10', () => {
+    expect(page).not.toContain('The Falling In field guide')
+    expect(explanation).toContain('The Falling In field guide')
+    expect(explanation.indexOf('10. Where this goes next')).toBeLessThan(explanation.indexOf('The Falling In field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the ESO picture with credit, licence, caption and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/tidal-disruption-artwork-eso2018a.jpg')
+    expect(guide).toContain('Credit: ESO/M. Kornmesser.')
+    expect(guide).toContain('Creative Commons Attribution 4.0 International')
+    expect(occurrences(guide, '<img ')).toBe(1)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How hard is the stretch at a black hole’s edge, for black holes of different mass?')
+    expect(guide).toContain('Try a black hole (trial values)')
+    expect(guide).toContain('Five black holes: the stretch at their edge')
+    expect(guide).toContain('about 46,000 Suns')
+    expect(guide).toContain(`about ${massText(SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES)} Suns`)
+    for (const r of horizonStretchRows()) expect(guide).toContain(`${radiiText(r.starTornApartAtHorizonRadii)} horizon radii`)
+    expect(guide).toContain('inside the edge: goes in whole')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(massText(10)).toBe('10')
+    expect(massText(46_000)).toBe('46,000')
+    expect(massText(2.3e8)).toBe('230 million')
+    expect(massText(4.3e6)).toBe('4.3 million')
+    expect(massText(6.5e9)).toBe('6.5 billion')
+    expect(radiiText(80_000)).toBe('80,000')
+    expect(radiiText(38.4)).toBe('38')
+    expect(radiiText(0.5)).toBe('0.5')
+  })
+
+  it('names the disagreements and the gaps: 1,000 against 46,000 Suns, 100 million against our estimate, G2', () => {
+    for (const part of ['1,000 Suns or', '100 million or', 'A prediction that did not hold', 'is not going to survive the experience', 'We have not tried to reconcile them', 'Our rough estimate', 'Not covered']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and four new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(4)
+    for (const u of ['Gaia_discovers_a_new_family_of_black_holes', 'science.nasa.gov/mission/voyager/voyager-1/', 'what-happens-when-something-gets-too-close-to-a-black-hole', 'eso.org/public/news/eso2408/']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

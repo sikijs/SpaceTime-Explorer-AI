@@ -45,6 +45,16 @@ import {
   stretchInMetersPerSecondSquared,
   travelerClock,
   travelerClockSteps,
+  HORIZON_STRETCH_OBJECTS,
+  HORIZON_STRETCH_SLIDER,
+  SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES,
+  horizonMassForStretchInG,
+  horizonStretchRows,
+  sunLikeStarTornApartAtHorizonRadii,
+  trialHorizonStretch,
+  NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS,
+  VOYAGER_1_SPEED_KM_PER_SECOND,
+  yearsAtVoyagerSpeed,
 } from './fallingInExperiment'
 
 // ---- independent descriptions of the exact theory, in horizon radii (r_s = 1, c = 1) ----
@@ -545,5 +555,86 @@ describe('the existing exports are unchanged', () => {
     expect(MAX_START_IN_HORIZON_RADII).toBe(100)
     const importLines = source.split('\n').filter((line: string) => line.trim().startsWith('import'))
     expect(importLines).toHaveLength(3)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  const row = (id: string) => horizonStretchRows().find((r) => r.object.id === id)!
+
+  it('the stretch at the horizon is the page\'s own formula, and falls as 1 / mass squared', () => {
+    for (const o of HORIZON_STRETCH_OBJECTS) expect(row(o.id).stretchAtHorizonInG).toBeCloseTo(stretchInG(o.massSolarMasses, 1), 9)
+    expect(row('ten-suns').stretchAtHorizonInG / row('sgr-a-star').stretchAtHorizonInG).toBeCloseTo((4.3e6 / 10) ** 2, -2)
+    expect(stretchInG(20, 1) / stretchInG(10, 1)).toBeCloseTo(0.25, 12)
+  })
+
+  it('the page\'s three black holes keep their numbers: about 2.1e7 g, 1.14e-4 g and 5e-11 g', () => {
+    expect(row('ten-suns').stretchAtHorizonInG).toBeGreaterThan(2.0e7)
+    expect(row('ten-suns').stretchAtHorizonInG).toBeLessThan(2.2e7)
+    expect(row('sgr-a-star').stretchAtHorizonInG).toBeGreaterThan(1.1e-4)
+    expect(row('sgr-a-star').stretchAtHorizonInG).toBeLessThan(1.2e-4)
+    expect(row('m87').stretchAtHorizonInG).toBeGreaterThan(4.9e-11)
+    expect(row('m87').stretchAtHorizonInG).toBeLessThan(5.1e-11)
+  })
+
+  it('Gaia BH3 (33 Suns) stretches a 2-meter body about a million g at the horizon', () => {
+    expect(row('gaia-bh3').stretchAtHorizonInG).toBeGreaterThan(1.8e6)
+    expect(row('gaia-bh3').stretchAtHorizonInG).toBeLessThan(2.0e6)
+    expect(row('gaia-bh3').horizonRadiusKm).toBeCloseTo(horizonRadiusKm(33), 9)
+  })
+
+  it('the mass at which the horizon stretches a 2-meter body by 1 g is about 46,000 Suns, and round-trips', () => {
+    const m = horizonMassForStretchInG(1)
+    expect(m).toBeGreaterThan(44_000)
+    expect(m).toBeLessThan(48_000)
+    expect(stretchInG(m, 1)).toBeCloseTo(1, 9)
+    expect(horizonMassForStretchInG(4) / m).toBeCloseTo(0.5, 12)
+    expect(() => horizonMassForStretchInG(0)).toThrow(RangeError)
+  })
+
+  it('the star rule: tearing distance falls as a share of the horizon with mass, and crosses 1 near 2 x 10^8 Suns', () => {
+    expect(sunLikeStarTornApartAtHorizonRadii(10)).toBeGreaterThan(50_000)
+    expect(sunLikeStarTornApartAtHorizonRadii(1e6)).toBeGreaterThan(10)
+    expect(sunLikeStarTornApartAtHorizonRadii(4.3e6)).toBeGreaterThan(1)
+    expect(sunLikeStarTornApartAtHorizonRadii(6.5e9)).toBeLessThan(1)
+    expect(SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES).toBeGreaterThan(1e8)
+    expect(SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES).toBeLessThan(5e8)
+    expect(sunLikeStarTornApartAtHorizonRadii(SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES)).toBeCloseTo(1, 9)
+    expect(sunLikeStarTornApartAtHorizonRadii(1e3)).toBeGreaterThan(sunLikeStarTornApartAtHorizonRadii(1e4))
+    expect(() => sunLikeStarTornApartAtHorizonRadii(0)).toThrow(RangeError)
+  })
+
+  it('the star rule is the page\'s stretch formula set equal to the star\'s own pull (independent check)', () => {
+    // stretch across the star's width 2R at distance r from mass M is 2 G M (2R) / r^3; its own surface pull is G m / R^2.
+    // With the Sun as the star, in units where G = 1, m = 1 and R = 1: r^3 = 4 M, so r = (4 M)^(1/3) radii of the star.
+    const mass = 1e6
+    const rInStarRadii = (4 * mass) ** (1 / 3)
+    const rKm = rInStarRadii * 695_700
+    expect(sunLikeStarTornApartAtHorizonRadii(mass)).toBeCloseTo(rKm / horizonRadiusKm(mass), 9)
+  })
+
+  it('rows say which black holes tear a Sun-like star outside the horizon, in the same order as the mass', () => {
+    expect(horizonStretchRows().map((r) => r.object.id)).toEqual(['ten-suns', 'gaia-bh3', 'million', 'sgr-a-star', 'm87'])
+    expect(horizonStretchRows().map((r) => r.starTornApartOutsideHorizon)).toEqual([true, true, true, true, false])
+  })
+
+  it('the trial slider starts at 1,000 Suns, matches the formula, and refuses positions outside its range', () => {
+    const t = trialHorizonStretch(HORIZON_STRETCH_SLIDER.startExponent)
+    expect(t.massSolarMasses).toBeCloseTo(1000, 6)
+    expect(t.stretchAtHorizonInG).toBeCloseTo(stretchInG(1000, 1), 9)
+    expect(trialHorizonStretch(10).starTornApartOutsideHorizon).toBe(false)
+    expect(() => trialHorizonStretch(11)).toThrow(RangeError)
+    expect(() => trialHorizonStretch(-1)).toThrow(RangeError)
+  })
+})
+
+describe('the opening hook\'s sum (Step 10, 2026-12-18)', () => {
+  it('Voyager 1 at 17 km/s would take about 27 million years to cover 1,560 light-years', () => {
+    const years = yearsAtVoyagerSpeed(NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS)
+    expect(years).toBeGreaterThan(2.6e7)
+    expect(years).toBeLessThan(2.9e7)
+    // independent: light is 299,792.458 km/s, so the trip takes (c / v) years per light-year
+    expect(years).toBeCloseTo((299_792.458 / VOYAGER_1_SPEED_KM_PER_SECOND) * 1560, 0)
+    expect(yearsAtVoyagerSpeed(3120) / years).toBeCloseTo(2, 12)
+    expect(() => yearsAtVoyagerSpeed(0)).toThrow(RangeError)
   })
 })

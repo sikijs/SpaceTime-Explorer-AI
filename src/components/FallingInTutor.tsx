@@ -12,6 +12,7 @@ import {
   travelerClock,
 } from '../physics/fallingInExperiment'
 import type { EndChoice, FarClockChoice, StretchChoice } from '../physics/fallingInExperiment'
+import { FallingInFieldGuide } from './FallingInFieldGuide'
 import { formatBig, formatFour, formatNumber, formatSeconds } from './FallingInPictures'
 
 // Black Holes, Experiment 5 (audit update): the tutor (docs/audit/black-holes-and-strong-gravity/05-draft-wording.md, section 8, approved by the owner
@@ -117,6 +118,7 @@ export function FallingInExplanation({ predictedEnd, predictedFarClock, predicte
       <p style={paragraphStyle}>
         <strong>10. Where this goes next.</strong> Black Holes 6 asks what a far-away watcher would actually see of the fall, as light reaching them, rather than reading off a clock. Black Holes 7 asks what color that light is. Black Holes 8 asks what changes when a black hole spins; this page’s equations are for one that does not.
       </p>
+      <FallingInFieldGuide />
     </div>
   )
 }

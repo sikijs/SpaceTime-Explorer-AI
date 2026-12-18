@@ -463,3 +463,90 @@ export function threeHoleRows(startInHorizonRadii: number = PART_ONE_START_IN_HO
 
 // The worked-math numbers the Results typed ("9.81") and the unit conversion: Earth's gravity at its surface, to 3 figures.
 export const GRAVITY_AT_EARTH_SURFACE_ROUNDED = Number(GRAVITY_AT_EARTH_SURFACE.toPrecision(3))
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Falling In field guide". No new physics: this page's own stretch formula, 2GM h / r^3 with h the
+// length of the body, set at the horizon for more black holes than the page's three, and used once more on a whole star.
+// Since r_s is proportional to the mass M, the stretch at the horizon is proportional to 1 / M^2.
+// ---------------------------------------------------------------------------------------------------------------
+
+// The mass, in Suns, whose horizon stretches a 2-meter body by the given number of g. Stretch at the horizon is
+// (stretch at the horizon of a 1-Sun black hole) / M^2, so M = sqrt(that / g).
+export function horizonMassForStretchInG(stretchInGAtHorizon: number): number {
+  if (!(stretchInGAtHorizon > 0) || !Number.isFinite(stretchInGAtHorizon)) throw new RangeError('The stretch must be greater than zero.')
+  return Math.sqrt(stretchInG(1, 1) / stretchInGAtHorizon)
+}
+
+// A rough estimate for a Sun-like star (our own simple rule, not a published result): the star is pulled apart where the stretch
+// across its own width, 2GM (2R) / r^3, equals its own surface pull G m / R^2, which gives r^3 = 4 M R^3 / m. It ignores how the
+// star is built, its spin, and the black hole's spin. With the Sun's radius R and r_s per Sun k: r = (4 M)^(1/3) R, with M in Suns.
+const SUN_RADIUS_KM = OBJECT_PRESETS.find((p) => p.id === 'sun')!.realRadiusKm as number
+export function sunLikeStarTornApartAtHorizonRadii(massSolarMasses: number): number {
+  if (!(massSolarMasses > 0) || !Number.isFinite(massSolarMasses)) throw new RangeError('The mass must be greater than zero.')
+  return ((4 * massSolarMasses) ** (1 / 3) * SUN_RADIUS_KM) / horizonRadiusKm(massSolarMasses)
+}
+// Above this mass, in Suns, the rule says a Sun-like star reaches the horizon before it is pulled apart: r_tear = r_s gives
+// M = 2 (R / k)^1.5 with k = r_s per Sun, in km.
+export const SUN_LIKE_STAR_SWALLOWED_WHOLE_SOLAR_MASSES = 2 * (SUN_RADIUS_KM / horizonRadiusKm(1)) ** 1.5
+
+export interface HorizonStretchObject {
+  id: 'ten-suns' | 'gaia-bh3' | 'million' | 'sgr-a-star' | 'm87'
+  label: string
+  massSolarMasses: number
+  source: string
+}
+// The page's three black holes (Experiment 1) plus two more: Gaia BH3 (ESO eso2408: 33 Suns) and a black hole of about a million
+// Suns (the size ESO's release of 12 Oct 2020 and NASA's of 27 Jul 2026 describe in two star-shredding events; "more than" a million in ESO's words).
+export const HORIZON_STRETCH_OBJECTS: HorizonStretchObject[] = [
+  { id: 'ten-suns', label: BLACK_HOLE_PRESETS.find((p) => p.id === 'stellar-black-hole')!.label, massSolarMasses: BLACK_HOLE_PRESETS.find((p) => p.id === 'stellar-black-hole')!.massSolarMasses, source: 'this page (Black Holes 1)' },
+  { id: 'gaia-bh3', label: 'Gaia BH3', massSolarMasses: 33, source: 'ESO eso2408' },
+  { id: 'million', label: 'A black hole of about a million Suns', massSolarMasses: 1e6, source: 'ESO eso2018 and NASA, "more than" and "about" a million' },
+  { id: 'sgr-a-star', label: BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.label, massSolarMasses: BLACK_HOLE_PRESETS.find((p) => p.id === 'sgr-a-star')!.massSolarMasses, source: 'this page (Black Holes 1)' },
+  { id: 'm87', label: BLACK_HOLE_PRESETS.find((p) => p.id === 'm87-star')!.label, massSolarMasses: BLACK_HOLE_PRESETS.find((p) => p.id === 'm87-star')!.massSolarMasses, source: 'this page (Black Holes 1)' },
+]
+
+export interface HorizonStretchRow {
+  object: HorizonStretchObject
+  horizonRadiusKm: number
+  stretchAtHorizonInG: number
+  starTornApartAtHorizonRadii: number
+  starTornApartOutsideHorizon: boolean
+}
+export function horizonStretchRows(): HorizonStretchRow[] {
+  return HORIZON_STRETCH_OBJECTS.map((object) => {
+    const starTornApartAtHorizonRadii = sunLikeStarTornApartAtHorizonRadii(object.massSolarMasses)
+    return {
+      object,
+      horizonRadiusKm: horizonRadiusKm(object.massSolarMasses),
+      stretchAtHorizonInG: stretchInG(object.massSolarMasses, 1),
+      starTornApartAtHorizonRadii,
+      starTornApartOutsideHorizon: starTornApartAtHorizonRadii > 1,
+    }
+  })
+}
+
+// The trial slider: the mass as a power of ten, so equal steps multiply it by the same amount.
+export const HORIZON_STRETCH_SLIDER = { minExponent: 0, maxExponent: 10, step: 0.1, startExponent: 3 }
+export function trialHorizonStretch(massExponent: number) {
+  const s = HORIZON_STRETCH_SLIDER
+  if (!(massExponent >= s.minExponent - 1e-9 && massExponent <= s.maxExponent + 1e-9)) throw new RangeError('The mass slider is outside its range.')
+  const massSolarMasses = 10 ** massExponent
+  const starTornApartAtHorizonRadii = sunLikeStarTornApartAtHorizonRadii(massSolarMasses)
+  return {
+    massSolarMasses,
+    horizonRadiusKm: horizonRadiusKm(massSolarMasses),
+    stretchAtHorizonInG: stretchInG(massSolarMasses, 1),
+    starTornApartAtHorizonRadii,
+    starTornApartOutsideHorizon: starTornApartAtHorizonRadii > 1,
+  }
+}
+
+// The opening hook's sum: how long Voyager 1 would take to reach the nearest known black hole. NASA's Voyager 1 page: "17.0 km/second
+// relative to the Sun" (as of 21 Aug 2024); ESA's Gaia release of 30 Mar 2023: Gaia BH1 "just 1560 light-years away".
+export const VOYAGER_1_SPEED_KM_PER_SECOND = 17.0
+export const NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS = 1560
+export function yearsAtVoyagerSpeed(distanceLightYears: number): number {
+  if (!(distanceLightYears > 0) || !Number.isFinite(distanceLightYears)) throw new RangeError('The distance must be greater than zero.')
+  const kmPerLightYear = REAL_SPEED_OF_LIGHT_KM_PER_S * 365.25 * 86_400
+  return (distanceLightYears * kmPerLightYear) / VOYAGER_1_SPEED_KM_PER_SECOND / (365.25 * 86_400)
+}

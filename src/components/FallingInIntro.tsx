@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import {
   BODY_LENGTH_METERS,
+  NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS,
+  VOYAGER_1_SPEED_KM_PER_SECOND,
+  yearsAtVoyagerSpeed,
   PART_ONE_START_IN_HORIZON_RADII,
   LN_10,
   runPartOne,
@@ -219,6 +222,22 @@ export function FallingInIntro() {
   const run = runPartOne()
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/05-fieldguide-draft-wording.md, section 1): why this is a thought experiment, before any
+          definition. It says nothing about how long a fall takes, what a clock far away shows, or how much a traveler is stretched (CLAUDE.md §12). Facts: ESA's Gaia release of 30 March 2023
+          (Gaia BH1, 1560 light-years) and NASA's Voyager 1 page (17.0 km/s). The sum comes from the physics module. */}
+      <div data-testid="falling-in-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>No one will ever send a person to a black hole. So how can we say what the fall would be like?</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          The nearest black hole we know, Gaia BH1, is &ldquo;just {NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS} light-years away&rdquo;, says ESA. Voyager 1, the farthest-flying spacecraft we have built, moves at {VOYAGER_1_SPEED_KM_PER_SECOND.toFixed(1)} kilometers every second relative to the Sun, says NASA.
+          At that speed the journey would take about {Math.round(yearsAtVoyagerSpeed(NEAREST_KNOWN_BLACK_HOLE_LIGHT_YEARS) / 1e6)} million years.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Nobody has watched anything cross the edge of a black hole, and nobody will soon. What we have is Einstein&rsquo;s theory, worked out on paper, and this page puts it in your hands. Before you run anything, guess what a traveler who falls in would find.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: ESA&rsquo;s &ldquo;Gaia discovers a new family of black holes&rdquo; (30 March 2023) and NASA&rsquo;s Voyager 1 page (speed as of 21 August 2024). The travel time is our sum: distance divided by speed. As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Experiment 2 of this chapter you compared two clocks held at rest, one far from a black hole and one hovering close to its horizon, and saw that the hovering clock ticks differently. That experiment said nothing about a traveler who falls in. So what happens to a
         traveler who falls straight toward a black hole? What does their own watch show, what does a clock far away show, and what do they feel on the way?
