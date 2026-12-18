@@ -65,6 +65,20 @@ import {
   widthAnswer,
   widthGuessMarker,
   widthRulerPosition,
+  CENSUS_EFFICIENCIES,
+  CENSUS_OBJECTS,
+  CENSUS_SLIDER,
+  EARTH_MASS_KG,
+  EUCLID_QUASAR_LUMINOSITY_SOLAR,
+  censusRows,
+  earthMassesPerSecond,
+  secondsPerEarthMass,
+  trialCensus,
+  J0529_DISC_DIAMETER_LIGHT_YEARS,
+  LENSED_QUASAR_ACTUAL_SOLAR,
+  LENSED_QUASAR_APPARENT_SOLAR,
+  lensingMagnification,
+  universeAgeWhenLightLeftBillionYears,
 } from './quasarBrightness'
 
 // Tests of the physics the specification defines (Required Physics Tests 1 to 10). The hand values were worked on 2026-11-20.
@@ -450,5 +464,75 @@ describe('how sure is the share of mass that becomes light, and spin (added deta
     expect(J0529_BLACK_HOLE_MASS_SOLAR).toBe(17e9)
     expect(j0529MassOverSlowSpinMass()).toBeCloseTo(566.67, 1)
     expect(j0529MassOverSlowSpinMass()).toBe(J0529_BLACK_HOLE_MASS_SOLAR / REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('a feeding rate of 1 Sun a year is about 0.0105 Earth masses a second, one Earth mass every 95 seconds or so', () => {
+    expect(EARTH_MASS_KG).toBe(5.9722e24)
+    // 1 Sun a year = 1.988e30 kg / 3.156e7 s = 6.3e22 kg per second; divided by 5.97e24 kg that is 0.0105 Earth masses a second.
+    expect(earthMassesPerSecond(1)).toBeGreaterThan(0.0100)
+    expect(earthMassesPerSecond(1)).toBeLessThan(0.0111)
+    expect(secondsPerEarthMass(1)).toBeCloseTo(1 / earthMassesPerSecond(1), 9)
+    expect(secondsPerEarthMass(1)).toBeGreaterThan(90)
+    expect(secondsPerEarthMass(1)).toBeLessThan(100)
+    expect(() => earthMassesPerSecond(0)).toThrow(RangeError)
+  })
+
+  it('3C 273 at no spin needs about 4.7 Suns a year, one Earth mass every 20 seconds or so; J0529-4351 at 10 percent about 340 Suns a year', () => {
+    const rows = censusRows()
+    const c = rows.find((r) => r.object.id === '3c273')!.byEfficiency.find((e) => e.id === 'no-spin')!
+    expect(c.solarMassesPerYear).toBeGreaterThan(4.5)
+    expect(c.solarMassesPerYear).toBeLessThan(4.9)
+    expect(c.secondsPerEarthMass).toBeGreaterThan(19)
+    expect(c.secondsPerEarthMass).toBeLessThan(21)
+    const j = rows.find((r) => r.object.id === 'j0529')!.byEfficiency
+    expect(j.find((e) => e.id === 'no-spin')!.solarMassesPerYear).toBeGreaterThan(500)
+    expect(j.find((e) => e.id === 'ceiling')!.solarMassesPerYear).toBeLessThan(100)
+  })
+
+  it('fusion needs the most fuel and the fastest spin the least, for every object, and the ratio between them is the light-per-kilogram ratio', () => {
+    for (const r of censusRows()) {
+      const fuel = r.byEfficiency.map((e) => e.solarMassesPerYear)
+      for (let i = 1; i < fuel.length; i++) expect(fuel[i]).toBeLessThan(fuel[i - 1])
+      expect(fuel[0] / fuel[3]).toBeCloseTo(CENSUS_EFFICIENCIES[3].efficiency / CENSUS_EFFICIENCIES[0].efficiency, 9)
+    }
+  })
+
+  it('the objects are in order of brightness, and Euclid\'s are a trillion Suns', () => {
+    expect(CENSUS_OBJECTS.map((o) => o.id)).toEqual(['milky-way', 'euclid', '3c273', 'j0529'])
+    expect(EUCLID_QUASAR_LUMINOSITY_SOLAR).toBe(1e12)
+    const l = CENSUS_OBJECTS.map((o) => o.luminositySolar)
+    for (let i = 1; i < l.length; i++) expect(l[i]).toBeGreaterThan(l[i - 1])
+  })
+
+  it('the trial slider matches the table and refuses positions outside its range or an unknown efficiency', () => {
+    const t = trialCensus(Math.log10(4e12), 'no-spin')
+    expect(t.solarMassesPerYear).toBeCloseTo(censusRows()[2].byEfficiency[1].solarMassesPerYear, 6)
+    expect(t.timesMilkyWay).toBeGreaterThan(100)
+    expect(CENSUS_SLIDER.startExponent).toBe(13)
+    expect(() => trialCensus(9, 'fusion')).toThrow(RangeError)
+    expect(() => trialCensus(16, 'fusion')).toThrow(RangeError)
+    expect(() => trialCensus(12, 'nope' as never)).toThrow(RangeError)
+  })
+})
+
+describe('the hook\'s sum and ESO\'s figures (Step 10, 2026-12-18)', () => {
+  it('the light of J0529-4351 set out when the universe was under about 1.8 billion years old (13.82 minus 12)', () => {
+    expect(universeAgeWhenLightLeftBillionYears()).toBeCloseTo(1.82, 12)
+  })
+
+  it('ESO\'s lensed quasar looked about 55 times brighter than it is (600 against 11 trillion Suns)', () => {
+    expect(LENSED_QUASAR_APPARENT_SOLAR).toBe(600e12)
+    expect(LENSED_QUASAR_ACTUAL_SOLAR).toBe(11e12)
+    expect(lensingMagnification()).toBeGreaterThan(54)
+    expect(lensingMagnification()).toBeLessThan(55)
+  })
+
+  it('J0529-4351\'s published feeding rate implies an efficiency of about 9 percent, close to OpenStax\'s 10, and its disc is seven light-years across', () => {
+    expect(J0529_DISC_DIAMETER_LIGHT_YEARS).toBe(7)
+    const check = j0529RateCheck(0.1)
+    expect(check.impliedEfficiency).toBeGreaterThan(0.09)
+    expect(check.impliedEfficiency).toBeLessThan(0.1)
   })
 })

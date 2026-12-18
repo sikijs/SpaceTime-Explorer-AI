@@ -14,6 +14,9 @@ import {
   lightDayAU,
   lightPerKilogramRatio,
   runQuasarExperiment,
+  J0529_LIGHT_TRAVEL_BILLION_YEARS,
+  PLANCK_UNIVERSE_AGE_BILLION_YEARS,
+  universeAgeWhenLightLeftBillionYears,
 } from '../physics/quasarBrightness'
 import { paragraph } from './TidalEffectExperiment'
 import { formatNumber, formatPercent, powerOfTen, scientific } from './QuasarBrightnessFormat'
@@ -66,6 +69,22 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 export function QuasarBrightnessIntro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/11-fieldguide-draft-wording.md, section 1): the light of the record-holding quasar left when the universe was
+          under two billion years old. It says nothing about how many times brighter a quasar is than the Milky Way, how small the source must be, or how much matter must fall in each year
+          (CLAUDE.md §12). It does not name the quasar, which the page holds back until the first Run. Facts: ESO's release of 19 February 2024 and ESA's Planck release (13.82 billion years). The subtraction comes from the physics module. */}
+      <div data-testid="quasar-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The light of the most luminous object ever observed set out when the universe was less than two billion years old.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In February 2024 the European Southern Observatory said its telescopes had characterised a quasar that is &ldquo;not only the brightest of its kind, but also the most luminous object ever observed&rdquo;. It &ldquo;is so far away from Earth that its light took over {J0529_LIGHT_TRAVEL_BILLION_YEARS} billion years to reach us&rdquo;.
+          ESA&rsquo;s Planck mission puts the age of the universe at {PLANCK_UNIVERSE_AGE_BILLION_YEARS} billion years, so that light set out when the universe was less than about {universeAgeWhenLightLeftBillionYears().toFixed(1)} billion years old.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Where does a light like that come from? Guess first, then work it out.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: ESO&rsquo;s press release of 19 February 2024 and ESA&rsquo;s &ldquo;Planck reveals an almost perfect Universe&rdquo; (2013). The subtraction, {PLANCK_UNIVERSE_AGE_BILLION_YEARS} minus {J0529_LIGHT_TRAVEL_BILLION_YEARS}, is our sum. As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> Our galaxy, the Milky Way, holds about a hundred billion stars. Now picture one single point of light, so far away that even the
         best telescopes show it as a dot, that gives out more light than a whole galaxy of stars. Astronomers found the first of these in 1963 and named them{' '}

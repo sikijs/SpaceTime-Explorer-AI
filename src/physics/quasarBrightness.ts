@@ -424,3 +424,90 @@ export function overlapsTheoryRange(low: number, high: number): boolean {
 export function j0529MassOverSlowSpinMass(): number {
   return J0529_BLACK_HOLE_MASS_SOLAR / REYNOLDS_2020_SLOWER_SPIN_MASS_SOLAR
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Why Do Quasars Outshine Galaxies? field guide". No new physics: this page's own fuel formula, m_dot = L / (e c^2), set out for the
+// real quasars the page already names and for four efficiencies, and turned into everyday units. It does not teach the Eddington limit or how long a quasar lasts
+// (left to Cosmic Horizons 23, as above).
+// ---------------------------------------------------------------------------------------------------------------
+// NASA's Earth fact sheet (read 18 Dec 2026): mass 5.9722 x 10^24 kg.
+export const EARTH_MASS_KG = 5.9722e24
+// Earth masses per second for a feeding rate in Suns per year.
+export function earthMassesPerSecond(solarMassesPerYear: number): number {
+  checkPositive(solarMassesPerYear, 'The feeding rate')
+  return (solarMassesPerYear * SUN_MASS_KG) / SECONDS_PER_YEAR / EARTH_MASS_KG
+}
+// The other way round: how many seconds pass for each Earth mass that falls in (more readable than a small fraction).
+export function secondsPerEarthMass(solarMassesPerYear: number): number {
+  return 1 / earthMassesPerSecond(solarMassesPerYear)
+}
+
+// The efficiencies of the guide's chart, with fusion first (0.71%, OpenStax), then falling toward a black hole with no spin, at spin 0.9 and at the ceiling.
+export const CENSUS_EFFICIENCIES: { id: 'fusion' | 'no-spin' | 'spin-0.9' | 'ceiling'; label: string; efficiency: number }[] = [
+  { id: 'fusion', label: 'hydrogen fusion in a star', efficiency: FUSION_EFFICIENCY },
+  { id: 'no-spin', label: 'falling in, no spin', efficiency: infallEfficiency(0) },
+  { id: 'spin-0.9', label: 'falling in, spin 0.9', efficiency: infallEfficiency(0.9) },
+  { id: 'ceiling', label: 'falling in, the fastest spin', efficiency: CEILING_EFFICIENCY },
+]
+
+// The quasars the page already names, and the Milky Way's starlight for scale (a galaxy, not a quasar).
+export interface CensusObject {
+  id: 'milky-way' | 'euclid' | '3c273' | 'j0529'
+  label: string
+  luminositySolar: number
+  source: string
+}
+export const EUCLID_QUASAR_LUMINOSITY_SOLAR = 1e12 // ESA/Euclid, 6 July 2026: "shone with the light of a trillion Suns"
+export const CENSUS_OBJECTS: CensusObject[] = [
+  { id: 'milky-way', label: 'The Milky Way’s starlight', luminositySolar: MILKY_WAY_LUMINOSITY_SOLAR, source: 'this page (2 to 3 × 10¹⁰ Suns)' },
+  { id: 'euclid', label: 'One of Euclid’s early quasars', luminositySolar: EUCLID_QUASAR_LUMINOSITY_SOLAR, source: 'ESA/Euclid, 6 July 2026' },
+  { id: '3c273', label: '3C 273', luminositySolar: THREE_C_273_LUMINOSITY_SOLAR, source: 'this page (4 trillion Suns)' },
+  { id: 'j0529', label: 'J0529-4351', luminositySolar: J0529_LUMINOSITY_SOLAR, source: 'ESO eso2402 (500 trillion Suns)' },
+]
+export interface CensusRow {
+  object: CensusObject
+  byEfficiency: { id: string; efficiency: number; solarMassesPerYear: number; secondsPerEarthMass: number }[]
+}
+export function censusRows(): CensusRow[] {
+  return CENSUS_OBJECTS.map((object) => ({
+    object,
+    byEfficiency: CENSUS_EFFICIENCIES.map((e) => {
+      const solarMassesPerYear = massPerYearSolar(object.luminositySolar, e.efficiency)
+      return { id: e.id, efficiency: e.efficiency, solarMassesPerYear, secondsPerEarthMass: secondsPerEarthMass(solarMassesPerYear) }
+    }),
+  }))
+}
+
+// The slider: the luminosity as a power of ten of a Sun's output, from a little above the Milky Way's to above J0529-4351's.
+export const CENSUS_SLIDER = { minExponent: 10, maxExponent: 15, step: 0.05, startExponent: 13 }
+export function trialCensus(luminosityExponent: number, efficiencyId: (typeof CENSUS_EFFICIENCIES)[number]['id']) {
+  const s = CENSUS_SLIDER
+  if (!(luminosityExponent >= s.minExponent - 1e-9 && luminosityExponent <= s.maxExponent + 1e-9)) throw new RangeError('The luminosity slider is outside its range.')
+  const choice = CENSUS_EFFICIENCIES.find((e) => e.id === efficiencyId)
+  if (!choice) throw new RangeError('That is not one of the four efficiencies.')
+  const luminositySolar = 10 ** luminosityExponent
+  const solarMassesPerYear = massPerYearSolar(luminositySolar, choice.efficiency)
+  return {
+    luminositySolar,
+    efficiency: choice.efficiency,
+    solarMassesPerYear,
+    secondsPerEarthMass: secondsPerEarthMass(solarMassesPerYear),
+    timesMilkyWay: luminositySolar / MILKY_WAY_LUMINOSITY_SOLAR,
+  }
+}
+
+// The opening hook's sum. ESO eso2402 (19 Feb 2024): J0529-4351's "light took over 12 billion years to reach us"; ESA's Planck release: "the age of the Universe is 13.82 billion years".
+export const J0529_LIGHT_TRAVEL_BILLION_YEARS = 12
+export const PLANCK_UNIVERSE_AGE_BILLION_YEARS = 13.82
+// How old the universe was when that light set out, at most (the light took "over" 12 billion years).
+export function universeAgeWhenLightLeftBillionYears(): number {
+  return PLANCK_UNIVERSE_AGE_BILLION_YEARS - J0529_LIGHT_TRAVEL_BILLION_YEARS
+}
+// ESO eso2402: J0529-4351 has a mass of 17 billion Suns and a disc "seven light-years in diameter", "about 15 000 times the distance from the Sun to the orbit of Neptune".
+export const J0529_DISC_DIAMETER_LIGHT_YEARS = 7
+// ESO's footnote: a lensed quasar "as bright as 600 trillion Suns" whose actual luminosity "is estimated to be equivalent to about 11 trillion Suns".
+export const LENSED_QUASAR_APPARENT_SOLAR = 600e12
+export const LENSED_QUASAR_ACTUAL_SOLAR = 11e12
+export function lensingMagnification(): number {
+  return LENSED_QUASAR_APPARENT_SOLAR / LENSED_QUASAR_ACTUAL_SOLAR
+}

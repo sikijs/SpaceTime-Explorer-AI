@@ -1,3 +1,4 @@
+import { QuasarBrightnessFieldGuide } from './QuasarBrightnessFieldGuide'
 import { useState } from 'react'
 import {
   CEILING_EFFICIENCY,
@@ -193,6 +194,7 @@ export function QuasarBrightnessTutor({ ratioGuess, widthGuess, fuelGuess, match
             <strong>7. The honest limits.</strong> This page used a stand-in: the share of mass that a probe gives up on its way down to the last safe orbit (Black Holes 8), as the share of falling gas that becomes light. It did not model the disk, magnetic fields, jets, dust, the host galaxy’s own light, or how long a quasar lasts. The one-week flicker, the four trial brightnesses and the “star-powered” bar are examples for the question, and not measurements.
           </p>
           <QuasarBrightnessMoreSure />
+          <QuasarBrightnessFieldGuide />
         </div>
       )}
     </div>
