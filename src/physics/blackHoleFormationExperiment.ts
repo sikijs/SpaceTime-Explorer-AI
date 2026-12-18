@@ -291,3 +291,120 @@ export function checkUp(): CheckUpRow[] {
     },
   ]
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "How a Black Hole Forms field guide". No new physics: this page's own sizes (the white dwarf's radius formula, the neutron
+// star's 12 km, the horizon radius), turned into an average density, mass divided by the volume of a sphere of that radius. For a black hole this is a
+// naive measure: it spreads the mass over the volume inside the horizon and says nothing about what is inside.
+// ---------------------------------------------------------------------------------------------------------------
+// NASA's Sun fact sheet (read 18 Dec 2026; last updated 9 May 2024): mass 1,988,400 x 10^24 kg, volumetric mean radius 695,700 km, mean density 1408 kg/m^3.
+export const SOLAR_MASS_KG = 1.9884e30
+export const SUN_MEAN_DENSITY_NASA_KG_PER_M3 = 1408
+export const WATER_DENSITY_KG_PER_M3 = 1000 // the everyday reference, a round number
+
+export function averageDensityKgPerM3(massSolarMasses: number, radiusKm: number): number {
+  checkPositive(massSolarMasses)
+  if (!Number.isFinite(radiusKm) || !(radiusKm > 0)) throw new RangeError('The radius must be a positive, finite number of kilometers.')
+  const radiusM = radiusKm * 1000
+  return (massSolarMasses * SOLAR_MASS_KG) / ((4 / 3) * Math.PI * radiusM ** 3)
+}
+export const sunMeanDensityKgPerM3 = () => averageDensityKgPerM3(1, SUN_RADIUS_KM)
+
+// A cube 1 cm on a side is a millionth of a cubic meter: its mass in kg.
+export const SUGAR_CUBE_VOLUME_M3 = 1e-6
+export function sugarCubeMassKg(densityKgPerM3: number): number {
+  if (!(densityKgPerM3 >= 0) || !Number.isFinite(densityKgPerM3)) throw new RangeError('The density must not be negative.')
+  return densityKgPerM3 * SUGAR_CUBE_VOLUME_M3
+}
+
+export type DeadCoreKind = 'white-dwarf' | 'neutron-star' | 'black-hole'
+// The radius this page gives each kind of dead core at a mass.
+export function deadCoreRadiusKm(kind: DeadCoreKind, massSolarMasses: number): number {
+  if (kind === 'white-dwarf') return whiteDwarfRadiusKm(massSolarMasses)
+  if (kind === 'neutron-star') return NEUTRON_STAR_RADIUS_KM
+  return horizonRadiusKm(massSolarMasses)
+}
+export function deadCoreDensityKgPerM3(kind: DeadCoreKind, massSolarMasses: number): number {
+  return averageDensityKgPerM3(massSolarMasses, deadCoreRadiusKm(kind, massSolarMasses))
+}
+
+// The mass range each kind can have on this page's ladder (the white dwarf stops short of the limit, where its radius falls to zero).
+export const DENSITY_RANGES: Record<DeadCoreKind, { minSolarMasses: number; maxSolarMasses: number; startExponent: number; minExponent: number; maxExponent: number }> = {
+  'white-dwarf': { minSolarMasses: 0.3, maxSolarMasses: 1.4, minExponent: Math.log10(0.3), maxExponent: Math.log10(1.4), startExponent: Math.log10(0.6) },
+  'neutron-star': { minSolarMasses: 1, maxSolarMasses: 3, minExponent: 0, maxExponent: Math.log10(3), startExponent: Math.log10(1.4) },
+  'black-hole': { minSolarMasses: 3, maxSolarMasses: 1e10, minExponent: Math.log10(3), maxExponent: 10, startExponent: 1 },
+}
+export function trialDensity(kind: DeadCoreKind, massExponent: number) {
+  const r = DENSITY_RANGES[kind]
+  if (!(massExponent >= r.minExponent - 1e-9 && massExponent <= r.maxExponent + 1e-9)) throw new RangeError('The mass slider is outside its range.')
+  const massSolarMasses = 10 ** massExponent
+  const radiusKm = deadCoreRadiusKm(kind, massSolarMasses)
+  const densityKgPerM3 = averageDensityKgPerM3(massSolarMasses, radiusKm)
+  return {
+    kind,
+    massSolarMasses,
+    radiusKm,
+    densityKgPerM3,
+    timesSun: densityKgPerM3 / sunMeanDensityKgPerM3(),
+    timesWater: densityKgPerM3 / WATER_DENSITY_KG_PER_M3,
+    sugarCubeKg: sugarCubeMassKg(densityKgPerM3),
+  }
+}
+
+// Real and page objects for the chart and the table: each with its mass and radius, and where they come from.
+export interface DensityObject {
+  id: 'sun' | 'sirius-b' | 'psr-j0437' | 'psr-j0740' | 'bh-10' | 'sgr-a-star' | 'm87'
+  label: string
+  massSolarMasses: number
+  radiusKm: number
+  source: string
+}
+export const DENSITY_OBJECTS: DensityObject[] = [
+  { id: 'sun', label: 'The Sun', massSolarMasses: 1, radiusKm: SUN_RADIUS_KM, source: 'NASA Sun fact sheet' },
+  { id: 'sirius-b', label: 'Sirius B (a white dwarf)', massSolarMasses: PUBLISHED.siriusBMassSolarMasses, radiusKm: PUBLISHED.siriusBDiameterKm / 2, source: 'Bond et al. 2017 (mass); ESA/Hubble 2005 (diameter 12,000 km)' },
+  { id: 'psr-j0437', label: 'PSR J0437−4715 (a neutron star)', massSolarMasses: PUBLISHED.neutronStarRadii[0].massSolarMasses, radiusKm: PUBLISHED.neutronStarRadii[0].radiusKm, source: 'NICER, Choudhury et al. 2024' },
+  { id: 'psr-j0740', label: 'PSR J0740+6620 (a neutron star)', massSolarMasses: PUBLISHED.neutronStarRadii[1].massSolarMasses, radiusKm: PUBLISHED.neutronStarRadii[1].radiusKm, source: 'NICER, Salmi et al. 2024' },
+  { id: 'bh-10', label: 'A 10-Sun black hole (horizon)', massSolarMasses: 10, radiusKm: horizonRadiusKm(10), source: 'this page (Black Holes 1)' },
+  { id: 'sgr-a-star', label: 'Sagittarius A* (horizon)', massSolarMasses: 4.3e6, radiusKm: horizonRadiusKm(4.3e6), source: 'this page (Black Holes 1)' },
+  { id: 'm87', label: 'M87* (horizon)', massSolarMasses: 6.5e9, radiusKm: horizonRadiusKm(6.5e9), source: 'this page (Black Holes 1)' },
+]
+export interface DensityRow {
+  object: DensityObject
+  densityKgPerM3: number
+  timesSun: number
+  sugarCubeKg: number
+}
+export function densityRows(): DensityRow[] {
+  return DENSITY_OBJECTS.map((object) => {
+    const densityKgPerM3 = averageDensityKgPerM3(object.massSolarMasses, object.radiusKm)
+    return { object, densityKgPerM3, timesSun: densityKgPerM3 / sunMeanDensityKgPerM3(), sugarCubeKg: sugarCubeMassKg(densityKgPerM3) }
+  })
+}
+
+// The checks against NASA Imagine the Universe (read 18 Dec 2026): "An Earth-sized white dwarf has a density of 1 x 10^9 kg/m^3" for "half as massive as the
+// Sun"; and "One sugar cube of neutron star material would weigh about 1 trillion kilograms" for "the mass of a sun squished down" to about 20 km across.
+export const NASA_WHITE_DWARF = { massSolarMasses: 0.5, radiusKm: 6371, densityKgPerM3: 1e9 } // Earth's volumetric mean radius, 6,371 km (NASA Earth fact sheet)
+export const NASA_NEUTRON_STAR = { massSolarMasses: 1, radiusKm: 10, sugarCubeKg: 1e12 }
+export function nasaChecks() {
+  const whiteDwarf = averageDensityKgPerM3(NASA_WHITE_DWARF.massSolarMasses, NASA_WHITE_DWARF.radiusKm)
+  const neutronStarCube = sugarCubeMassKg(averageDensityKgPerM3(NASA_NEUTRON_STAR.massSolarMasses, NASA_NEUTRON_STAR.radiusKm))
+  return {
+    whiteDwarfDensity: whiteDwarf,
+    whiteDwarfRatio: whiteDwarf / NASA_WHITE_DWARF.densityKgPerM3,
+    neutronStarCubeKg: neutronStarCube,
+    neutronStarCubeRatio: neutronStarCube / NASA_NEUTRON_STAR.sugarCubeKg,
+  }
+}
+
+// The Crab Nebula's neutron star "appear[s] to pulse 30 times a second" (ESA/Hubble heic0515; NASA's Hubble Messier 1 page). If an object spins that often, a point on
+// its equator moves at 2 pi x radius x spins per second. No page read gives the Crab pulsar's own size, so the guide tries this page's two sizes.
+export const CRAB_PULSES_PER_SECOND = 30
+export const SPEED_OF_LIGHT_KM_PER_S = 299_792.458
+export function equatorSpeedKmPerS(radiusKm: number, spinsPerSecond: number): number {
+  if (!Number.isFinite(radiusKm) || !(radiusKm > 0)) throw new RangeError('The radius must be a positive, finite number of kilometers.')
+  if (!Number.isFinite(spinsPerSecond) || !(spinsPerSecond > 0)) throw new RangeError('The spin rate must be a positive, finite number.')
+  return 2 * Math.PI * radiusKm * spinsPerSecond
+}
+export function equatorSpeedOverLight(radiusKm: number, spinsPerSecond: number): number {
+  return equatorSpeedKmPerS(radiusKm, spinsPerSecond) / SPEED_OF_LIGHT_KM_PER_S
+}

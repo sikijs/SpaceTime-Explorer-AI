@@ -1,3 +1,4 @@
+import { BlackHoleFormationFieldGuide } from './BlackHoleFormationFieldGuide'
 import { useState } from 'react'
 import {
   CHANDRASEKHAR_LIMIT_SOLAR_MASSES,
@@ -242,6 +243,7 @@ export function BlackHoleFormationTutor({ predictedSize, predictedThreshold, pre
             inside the horizon were not modeled. The limits were given, not derived, and the sizes are round or fitted numbers.
           </p>
           <BlackHoleFormationMoreSure />
+          <BlackHoleFormationFieldGuide />
         </div>
       )}
     </div>

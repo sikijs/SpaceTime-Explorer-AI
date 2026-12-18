@@ -24,6 +24,21 @@ import {
   thresholdAnswer,
   whiteDwarfRadiusKm,
   whiteDwarfRadiusSteps,
+  DENSITY_OBJECTS,
+  DENSITY_RANGES,
+  SOLAR_MASS_KG,
+  SUN_MEAN_DENSITY_NASA_KG_PER_M3,
+  averageDensityKgPerM3,
+  deadCoreDensityKgPerM3,
+  densityRows,
+  nasaChecks,
+  sugarCubeMassKg,
+  sunMeanDensityKgPerM3,
+  trialDensity,
+  WATER_DENSITY_KG_PER_M3 as WATER_DENSITY,
+  CRAB_PULSES_PER_SECOND,
+  equatorSpeedKmPerS,
+  equatorSpeedOverLight,
 } from './blackHoleFormationExperiment'
 import { horizonRadiusKm } from './blackHoleSizeExperiment'
 
@@ -421,5 +436,76 @@ describe('audit update: the check-up against published values', () => {
 
   it('is deterministic', () => {
     expect(checkUp()).toEqual(checkUp())
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('the Sun\'s average density from its mass and radius agrees with NASA\'s 1408 kg/m3', () => {
+    expect(sunMeanDensityKgPerM3()).toBeGreaterThan(1380)
+    expect(sunMeanDensityKgPerM3()).toBeLessThan(1440)
+    expect(Math.abs(sunMeanDensityKgPerM3() / SUN_MEAN_DENSITY_NASA_KG_PER_M3 - 1)).toBeLessThan(0.02)
+    expect(SOLAR_MASS_KG).toBeCloseTo(1.9884e30, -26)
+  })
+
+  it('density is mass over the volume of a sphere, and a sugar cube is a millionth of a cubic meter', () => {
+    expect(averageDensityKgPerM3(2, 10) / averageDensityKgPerM3(1, 10)).toBeCloseTo(2, 12)
+    expect(averageDensityKgPerM3(1, 20) / averageDensityKgPerM3(1, 10)).toBeCloseTo(1 / 8, 12)
+    expect(sugarCubeMassKg(1e9)).toBeCloseTo(1e3, 9)
+    expect(() => averageDensityKgPerM3(0, 10)).toThrow(RangeError)
+    expect(() => averageDensityKgPerM3(1, 0)).toThrow(RangeError)
+    expect(() => sugarCubeMassKg(-1)).toThrow(RangeError)
+  })
+
+  it('the page\'s sizes give NASA\'s densities to about a factor of two: an Earth-sized half-Sun white dwarf near 10^9 kg/m3, a sugar cube of neutron star near 10^12 kg', () => {
+    const c = nasaChecks()
+    expect(c.whiteDwarfRatio).toBeGreaterThan(0.8)
+    expect(c.whiteDwarfRatio).toBeLessThan(1.1)
+    expect(c.neutronStarCubeRatio).toBeGreaterThan(0.3)
+    expect(c.neutronStarCubeRatio).toBeLessThan(1)
+  })
+
+  it('a heavier white dwarf is denser, much more so near the limit; a neutron star is far denser than a white dwarf', () => {
+    expect(deadCoreDensityKgPerM3('white-dwarf', 1.2)).toBeGreaterThan(deadCoreDensityKgPerM3('white-dwarf', 0.6))
+    expect(deadCoreDensityKgPerM3('white-dwarf', 1.4)).toBeGreaterThan(10 * deadCoreDensityKgPerM3('white-dwarf', 1.0))
+    expect(deadCoreDensityKgPerM3('neutron-star', 1.4) / deadCoreDensityKgPerM3('white-dwarf', 1.4)).toBeGreaterThan(1e6)
+  })
+
+  it('a neutron star is denser than the average inside a 10-Sun black hole\'s horizon, which is denser than any bigger black hole\'s (density falls as 1 / mass squared)', () => {
+    const rows = densityRows()
+    const get = (id: string) => rows.find((r) => r.object.id === id)!
+    expect(get('psr-j0437').densityKgPerM3).toBeGreaterThan(get('bh-10').densityKgPerM3)
+    expect(get('bh-10').densityKgPerM3 / get('sgr-a-star').densityKgPerM3).toBeCloseTo((4.3e6 / 10) ** 2, -2)
+    expect(get('m87').densityKgPerM3).toBeLessThan(WATER_DENSITY)
+    expect(get('sun').timesSun).toBeCloseTo(1, 12)
+    expect(DENSITY_OBJECTS.map((o) => o.id)).toEqual(['sun', 'sirius-b', 'psr-j0437', 'psr-j0740', 'bh-10', 'sgr-a-star', 'm87'])
+  })
+
+  it('the trial slider matches the functions and refuses positions outside each kind\'s range', () => {
+    const t = trialDensity('neutron-star', Math.log10(1.4))
+    expect(t.radiusKm).toBe(12)
+    expect(t.densityKgPerM3).toBeCloseTo(deadCoreDensityKgPerM3('neutron-star', 1.4), 3)
+    expect(t.sugarCubeKg).toBeCloseTo(t.densityKgPerM3 * 1e-6, 3)
+    expect(t.timesWater).toBeCloseTo(t.densityKgPerM3 / 1000, 3)
+    expect(trialDensity('black-hole', DENSITY_RANGES['black-hole'].startExponent).massSolarMasses).toBeCloseTo(10, 6)
+    expect(() => trialDensity('white-dwarf', Math.log10(1.5))).toThrow(RangeError)
+    expect(() => trialDensity('black-hole', 11)).toThrow(RangeError)
+  })
+})
+
+describe('the Crab pulsar\'s spin (Step 10, 2026-12-18)', () => {
+  it('a neutron star of 12 km radius spinning 30 times a second has an equator moving at about 2,300 km/s, under one percent of the speed of light', () => {
+    expect(CRAB_PULSES_PER_SECOND).toBe(30)
+    expect(equatorSpeedKmPerS(12, 30)).toBeCloseTo(2 * Math.PI * 12 * 30, 9)
+    expect(equatorSpeedOverLight(12, 30)).toBeGreaterThan(0.007)
+    expect(equatorSpeedOverLight(12, 30)).toBeLessThan(0.008)
+  })
+
+  it('an Earth-sized white dwarf spinning 30 times a second would have an equator moving several times faster than light, which is impossible', () => {
+    const ratio = equatorSpeedOverLight(6371, 30)
+    expect(ratio).toBeGreaterThan(3.5)
+    expect(ratio).toBeLessThan(4.2)
+    expect(equatorSpeedOverLight(6371, 30) / equatorSpeedOverLight(12, 30)).toBeCloseTo(6371 / 12, 9)
+    expect(() => equatorSpeedKmPerS(0, 30)).toThrow(RangeError)
+    expect(() => equatorSpeedKmPerS(12, 0)).toThrow(RangeError)
   })
 })

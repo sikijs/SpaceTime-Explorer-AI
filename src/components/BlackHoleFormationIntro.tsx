@@ -149,6 +149,22 @@ function SeatsDrawing() {
 export function BlackHoleFormationIntro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/09-fieldguide-draft-wording.md, section 1): a sugar cube of neutron-star material weighs about as much as a
+          mountain. It says nothing about how big a white dwarf is or how it changes with mass, at what mass a core becomes a black hole, or how the two limits compare (CLAUDE.md §12). Facts: NASA's
+          Imagine the Universe page on neutron stars (text updated March 2017). */}
+      <div data-testid="black-hole-formation-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>One sugar cube of a dead star would weigh about as much as a mountain.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          NASA says so about a neutron star, the crushed core that a massive star leaves behind when it dies: &ldquo;One sugar cube of neutron star material would weigh about 1 trillion kilograms (or 1 billion tons) on Earth &ndash; about as much as a mountain.&rdquo;
+          NASA adds that it is the &ldquo;most dense object known&rdquo;, with the mass of a Sun squeezed down to the size of a city.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          What squeezes a dead core that hard, and what can hold it up? And is there a point where nothing can? Guess first, then pick the mass of a dead core.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s Imagine the Universe page &ldquo;Neutron Stars&rdquo; (its text was updated in March 2017). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Black Holes 1 you squeezed objects until they became black holes, and found how small each one would have to be. You also found that a neutron star, a dead star only about {NEUTRON_STAR_RADIUS_KM} km in radius, is only about 3 times too big. "Too big" means too big to be a black hole. Any object turns into a black hole if all of its mass is squeezed inside its own critical radius, and that radius is larger for a heavier object. A neutron star holds about 1.4 Suns of mass, so its critical radius is about 4.1 km. Its real radius is {NEUTRON_STAR_RADIUS_KM} km, so it would have to shrink to about a third of its size ({NEUTRON_STAR_RADIUS_KM} ÷ 4.1 is about 3). That is a tiny squeeze compared with the Sun, which would have to shrink about 236,000 times. In other words, a neutron star is already almost small enough. But in nature there is no hand doing the squeezing. When a star runs out of fuel, its own gravity squeezes its core, the middle of the star. So what does the squeezing, and what can stop it?
       </p>

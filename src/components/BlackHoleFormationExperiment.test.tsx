@@ -9,6 +9,8 @@ import { BlackHoleFormationGoingFurther, BlackHoleFormationHeldBackLinks, BlackH
 import { GraphCaption, Ladder, LadderCaption, RulerCaption, SizeRuler, WhiteDwarfGraph } from './BlackHoleFormationPictures'
 import { BlackHoleFormationResults } from './BlackHoleFormationResults'
 import { BlackHoleFormationMoreSure, BlackHoleFormationTutor } from './BlackHoleFormationTutor'
+import { BlackHoleFormationFieldGuide, kmText, massText, sciText } from './BlackHoleFormationFieldGuide'
+import { densityRows, nasaChecks } from '../physics/blackHoleFormationExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -264,5 +266,88 @@ describe('Black Holes 9, added detail (2026-12-01)', () => {
   it('nothing new appears before the learner has run: no "Going further", no point 9 and no M31 on the page at rest', () => {
     const page = render(createElement(BlackHoleFormationExperiment, {}))
     for (const text of ['Going further', 'How sure are the limits', 'M31-2014-DS1', 'Where the size formula comes from']) expect(page).not.toContain(text)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(BlackHoleFormationExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="black-hole-formation-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const guide = render(createElement(BlackHoleFormationFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook above "The question", from NASA Imagine the Universe', () => {
+    expect(page.indexOf('black-hole-formation-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('black-hole-formation-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('One sugar cube of a dead star would weigh about as much as a mountain.')
+    expect(hook).toContain('One sugar cube of neutron star material would weigh about 1 trillion kilograms (or 1 billion tons) on Earth')
+    expect(hook).toContain('most dense object known')
+    expect(hook).toContain('March 2017')
+  })
+
+  it('the hook says nothing about the white dwarf\'s size, a limit, the mass of a black hole\'s birth, or how the limits compare (CLAUDE.md §12)', () => {
+    for (const word of ['limit', 'smaller', '1.4', 'chandrasekhar', 'heavier', 'electron', 'degeneracy']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation', () => {
+    expect(page).not.toContain('The How a Black Hole Forms field guide')
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the Crab picture with credit, licence, caption and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/crab-hubble-heic0515a.jpg')
+    expect(guide).toContain('Credit: NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). Acknowledgement: Davide De Martin (ESA/Hubble).')
+    expect(guide).toContain('Creative Commons Attribution 4.0 International')
+    expect(occurrences(guide, '<img ')).toBe(1)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart, buttons, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How tightly is each kind of dead core squeezed?')
+    expect(guide).toContain('Try a dead core (trial values)')
+    expect(guide).toContain('A neutron star')
+    expect(guide).toContain('Seven objects: mass, size and average density')
+    for (const r of densityRows()) {
+      expect(guide).toContain(r.object.label)
+      expect(guide).toContain(sciText(r.densityKgPerM3))
+    }
+    expect(guide).toContain(sciText(nasaChecks().whiteDwarfDensity))
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the Crab pulsar\'s equator speeds come from the module: about 2,262 km/s for 12 km and several times the speed of light for an Earth-sized white dwarf', () => {
+    expect(guide).toContain('2,262 km every second')
+    expect(guide).toContain('0.75% of the speed of light')
+    expect(guide).toMatch(/4\.0 times the speed of light/)
+  })
+
+  it('the number formatters read well', () => {
+    expect(sciText(3.8e17)).toBe('3.8 × 10¹⁷')
+    expect(sciText(0.44)).toBe('0.44')
+    expect(sciText(1408)).toBe('1,408')
+    expect(sciText(4.4e-7)).toBe('4.4 × 10⁻⁷')
+    expect(massText(6.5e9)).toBe('6.5 billion')
+    expect(massText(4.3e6)).toBe('4.3 million')
+    expect(massText(1.4)).toBe('1.4')
+    expect(kmText(12)).toBe('12 km')
+    expect(kmText(6000)).toBe('6,000 km')
+  })
+
+  it('names the disagreements and the gaps: NASA\'s round numbers, the naive black hole density, the Crab pulsar\'s size', () => {
+    for (const part of ['NASA’s round numbers.', 'A black hole’s “density”.', 'naive measure', 'No page read gives it', 'Not covered']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and three new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(3)
+    for (const u of ['esahubble.org/news/heic0515/', 'hubble-messier-catalog/messier-1/', 'nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })
