@@ -1,3 +1,4 @@
+import { SpinningBlackHoleFieldGuide } from './SpinningBlackHoleFieldGuide'
 import { useState } from 'react'
 import { BLACK_HOLE_PRESETS, PART_ONE_PRESET_ID, PART_ONE_SPIN, energyReleasedSteps, runSpinningBlackHoleExperiment } from '../physics/spinningBlackHoleExperiment'
 import type { EdgeAnswer as EdgeChoice, EnergyAnswer as EnergyChoice, HorizonAnswer as HorizonChoice } from '../physics/spinningBlackHoleExperiment'
@@ -83,6 +84,7 @@ export function SpinningBlackHoleRealSpins() {
       <p style={paragraphStyle}>
         <strong>10. Where this goes next.</strong> Black Holes 9 asks where a black hole comes from; Reynolds’ review calls a black hole’s spin “a window into the processes by which a black hole was born and grew”. Black Holes 11 asks why quasars outshine galaxies, which depends on the energy that falling matter gives up (point 6 here).
       </p>
+      <SpinningBlackHoleFieldGuide />
     </>
   )
 }

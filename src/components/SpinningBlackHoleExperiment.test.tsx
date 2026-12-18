@@ -9,6 +9,8 @@ import { GuessNotes, RealSpinningBlackHoles, SpinningBlackHoleGoingFurther, Spin
 import { EdgesCaption, EdgesGraph, EnergyCaption, EnergyPicture, MapCaption, SafeOrbitMap } from './SpinningBlackHolePictures'
 import { SpinningBlackHoleResults } from './SpinningBlackHoleResults'
 import { SpinningBlackHoleRealSpins, SpinningBlackHoleTutor } from './SpinningBlackHoleTutor'
+import { SpinningBlackHoleFieldGuide, percentText, spinText, timesText } from './SpinningBlackHoleFieldGuide'
+import { measuredSpinRows } from '../physics/spinningBlackHoleExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -281,5 +283,83 @@ describe('Black Holes 8, added detail (2026-12-01)', () => {
   it('nothing new appears before the learner has run: no "Going further", no point 9 and no MCG–6-30-15 on the page at rest', () => {
     const page = render(createElement(SpinningBlackHoleExperiment, {}))
     for (const text of ['Going further', 'How are the spins of real black holes found', 'MCG–6-30-15']) expect(page).not.toContain(text)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(SpinningBlackHoleExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="spinning-black-hole-hook"'), page.indexOf('<strong>The question.</strong>') > -1 ? page.indexOf('<strong>The question.</strong>') : undefined)
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const points = render(createElement(SpinningBlackHoleRealSpins))
+  const guide = render(createElement(SpinningBlackHoleFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook at the top of the introduction, from Chandra\'s release of 9 January 2019', () => {
+    expect(page.indexOf('spinning-black-hole-hook')).toBeGreaterThan(-1)
+    expect(hook).toContain('A black hole’s edge, 300 times wider than the Earth, turns once every two minutes.')
+    expect(hook).toContain('about 300 times the diameter of the Earth, yet rotates once every two minutes')
+    expect(hook).toContain('spinning at least half as fast as the speed of light')
+    expect(hook).toContain('9 January 2019')
+  })
+
+  it('the hook says nothing about which way the last safe orbit moves, the horizon\'s size as the spin grows, or which probe gives up more energy (CLAUDE.md §12)', () => {
+    for (const word of ['closer in', 'farther', 'shrink', 'smaller', 'more energy', 'last safe', 'frame dragging']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 10', () => {
+    expect(page).not.toContain('The Spinning Black Holes field guide')
+    expect(points).toContain('The Spinning Black Holes field guide')
+    expect(points.indexOf('10. Where this goes next')).toBeLessThan(points.indexOf('The Spinning Black Holes field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the two pictures with credits, usage lines, captions and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/spinning-black-hole-disk-illustration-chandra-weiss.jpg')
+    expect(guide).toContain('images/black-holes/supermassive-black-hole-artist-concept-nasa-jpl-hurt.jpg')
+    expect(guide).toContain('Credit: Illustration: NASA/CXC/M.Weiss.')
+    expect(guide).toContain('Credit: NASA/JPL-Caltech/R. Hurt (IPAC).')
+    expect(guide).toContain('without prior permission')
+    expect(occurrences(guide, '<img ')).toBe(2)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('the chart, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('What do the measured spins mean in this page’s numbers?')
+    expect(guide).toContain('Try a spin (trial values)')
+    expect(guide).toContain('Four published spins, read through this page’s formulas')
+    measuredSpinRows().forEach((r, i) => {
+      expect(guide).toContain(spinText(i))
+      expect(guide).toContain(percentText(r.energyWith))
+    })
+    expect(guide).toContain('above 0.9985')
+    expect(guide).toContain('at least about')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(percentText(0.156)).toBe('15.6%')
+    expect(percentText(0.007)).toBe('0.7%')
+    expect(timesText(8.1)).toBe('8.1 times')
+    expect(timesText(59.7)).toBe('about 60 times')
+    expect(spinText(1)).toBe('0.90 (+0.10, −0.19)')
+    expect(spinText(2)).toBe('0.80 (+0.20, −0.52)')
+  })
+
+  it('names the disagreements and the gaps: Chandra\'s multiples against the page\'s percentages, the Sun\'s 0.7%, NGC 1365\'s number', () => {
+    for (const part of ['“Six times” and “42 times”, or 5.7% and 42%?', 'the release may be quoting percentages as multiples', 'our subtraction', 'No official page read gives a number', 'Not covered']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and three new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(3)
+    for (const u of ['Speedy_black_hole', 'speedy-black-hole-holds-galaxy-s-history', 'starchild.gsfc.nasa.gov/docs/StarChild/questions/question13.html', 'sci.esa.int/web/education/-/35774']) if (u !== 'Speedy_black_hole') expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

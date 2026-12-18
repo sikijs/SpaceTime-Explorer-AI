@@ -246,3 +246,82 @@ export function radiiToKm(radii: number, presetId: ObjectPreset['id']): number {
   if (!preset) throw new Error(`Unknown black hole: ${presetId}`)
   return radii * horizonRadiusKm(preset.massSolarMasses)
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Spinning Black Holes field guide". No new physics: this page's own last safe orbit and energy share, read the
+// other way round and applied to the spins that astronomers have published. Spins are those already quoted on this page's real-black-holes block
+// (Cygnus X-1: above 0.9985, 3 sigma, one 2021 analysis; GW231123: 0.90 +0.10 -0.19 and 0.80 +0.20 -0.52, the paper's 90% ranges; NGC 1365: NuSTAR's
+// paper finds the disk's light comes from "within 2.5 gravitational radii"). A gravitational radius is M, half a reference radius.
+// A disk of gas is assumed to circle with the black hole's spin (our assumption, stated on the page).
+// ---------------------------------------------------------------------------------------------------------------
+
+// The spin at which the last safe orbit for a probe circling with the spin is at the given radius (reference radii), by bisection: the radius falls
+// from 3 at no spin toward 0.5 as the spin approaches 1. Radii outside that range have no spin.
+export function spinForLastSafeOrbit(radiusInReferenceRadii: number): number {
+  if (!Number.isFinite(radiusInReferenceRadii) || !(radiusInReferenceRadii > 0.5 && radiusInReferenceRadii <= NO_SPIN_LAST_SAFE)) {
+    throw new RangeError('The radius must be more than 0.5 and no more than 3 reference radii.')
+  }
+  let low = 0
+  let high = 1 - 1e-12
+  for (let i = 0; i < 200; i++) {
+    const middle = (low + high) / 2
+    if (lastSafeOrbitRadius(middle, 'with') > radiusInReferenceRadii) low = middle
+    else high = middle
+  }
+  return (low + high) / 2
+}
+
+export interface MeasuredSpin {
+  id: 'cygnus-x1' | 'gw231123-heavier' | 'gw231123-lighter' | 'ngc1365'
+  label: string
+  kind: 'lower-limit' | 'range' | 'from-radius'
+  spin: number // the value, the lower limit, or (for "from-radius") the least spin this page's formula allows
+  lowerSpin: number | null // the bottom of the 90% range, when there is one
+  upperSpin: number | null // the top of the 90% range, when there is one
+  source: string
+}
+// "within 2.5 gravitational radii" is 1.25 reference radii.
+export const NGC1365_INNER_EDGE_IN_REFERENCE_RADII = 1.25
+export const MEASURED_SPINS: MeasuredSpin[] = [
+  { id: 'cygnus-x1', label: 'Cygnus X-1', kind: 'lower-limit', spin: 0.9985, lowerSpin: null, upperSpin: null, source: 'Zhao et al. 2021, arXiv 2011.08948 (3 sigma, one analysis)' },
+  { id: 'gw231123-heavier', label: 'GW231123, heavier black hole', kind: 'range', spin: 0.9, lowerSpin: 0.71, upperSpin: 1, source: 'the GW231123 paper, arXiv 2507.08219 (latest version): 0.90 +0.10 -0.19' },
+  { id: 'gw231123-lighter', label: 'GW231123, lighter black hole', kind: 'range', spin: 0.8, lowerSpin: 0.28, upperSpin: 1, source: 'the GW231123 paper, arXiv 2507.08219 (latest version): 0.80 +0.20 -0.52' },
+  { id: 'ngc1365', label: 'NGC 1365 (from its disk’s inner edge)', kind: 'from-radius', spin: spinForLastSafeOrbit(NGC1365_INNER_EDGE_IN_REFERENCE_RADII), lowerSpin: null, upperSpin: null, source: 'NuSTAR paper, arXiv 1302.7002: light from "within 2.5 gravitational radii"; the spin is this page’s own reading' },
+]
+
+export interface MeasuredSpinRow {
+  measured: MeasuredSpin
+  lastSafeWithRadii: number
+  energyWith: number // the share of rest-mass energy, as a fraction
+  energyWithLower: number | null
+  energyWithUpper: number | null
+  timesNoSpin: number
+}
+export function measuredSpinRows(): MeasuredSpinRow[] {
+  const noSpin = energyReleasedFraction(0, 'with')
+  return MEASURED_SPINS.map((measured) => {
+    const energyWith = energyReleasedFraction(measured.spin, 'with')
+    return {
+      measured,
+      lastSafeWithRadii: lastSafeOrbitRadius(measured.spin, 'with'),
+      energyWith,
+      energyWithLower: measured.lowerSpin === null ? null : energyReleasedFraction(measured.lowerSpin, 'with'),
+      energyWithUpper: measured.upperSpin === null ? null : energyReleasedFraction(Math.min(measured.upperSpin, 0.9999999), 'with'),
+      timesNoSpin: energyWith / noSpin,
+    }
+  })
+}
+
+// The comparison with the Sun. ESA's "Stellar Radiation & Stellar Types" (read 18 Dec 2026): "Each helium-4 nucleus has a mass that is about 99.3% of the mass
+// of four protons", and the missing mass "is released as energy". So hydrogen fusion turns 1 - 0.993 = 0.7% of the rest-mass energy into energy (our subtraction;
+// no official page read says "0.7%" in so many words).
+export const HELIUM_MASS_SHARE_OF_FOUR_PROTONS = 0.993
+export const HYDROGEN_FUSION_SHARE = 1 - HELIUM_MASS_SHARE_OF_FOUR_PROTONS
+export function timesHydrogenFusion(energyShare: number): number {
+  if (!(energyShare >= 0) || !Number.isFinite(energyShare)) throw new RangeError('The share must not be negative.')
+  return energyShare / HYDROGEN_FUSION_SHARE
+}
+// Chandra's press release of 9 January 2019 says a non-rotating black hole is "six times more energy efficient" than the Sun's nuclear reactions and one spinning at the
+// maximum rate "42 times more efficient". These are its figures, not ours: the page's own shares divided by the Sun's are different numbers (see the guide).
+export const CHANDRA_TIMES_NO_SPIN = 6
+export const CHANDRA_TIMES_MAX_SPIN = 42

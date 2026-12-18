@@ -20,6 +20,14 @@ import {
   markGuesses,
   radiiToKm,
   runSpinningBlackHoleExperiment,
+  MEASURED_SPINS,
+  NGC1365_INNER_EDGE_IN_REFERENCE_RADII,
+  measuredSpinRows,
+  spinForLastSafeOrbit,
+  CHANDRA_TIMES_MAX_SPIN,
+  CHANDRA_TIMES_NO_SPIN,
+  HYDROGEN_FUSION_SHARE,
+  timesHydrogenFusion,
 } from './spinningBlackHoleExperiment'
 import { horizonRadiusKm } from './blackHoleSizeExperiment'
 
@@ -459,5 +467,68 @@ describe('audit update: kilometers', () => {
 
   it('throws for an unknown black hole', () => {
     expect(() => radiiToKm(1, 'moon' as never)).toThrow()
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('the spin for a given last safe orbit round-trips with the page\'s own formula, from 3 radii (no spin) toward 0.5', () => {
+    for (const radius of [2.9, 2, 1.25, 1, 0.8, 0.6]) {
+      expect(lastSafeOrbitRadius(spinForLastSafeOrbit(radius), 'with')).toBeCloseTo(radius, 8)
+    }
+    expect(spinForLastSafeOrbit(3)).toBeCloseTo(0, 6)
+    expect(() => spinForLastSafeOrbit(0.5)).toThrow(RangeError)
+    expect(() => spinForLastSafeOrbit(3.5)).toThrow(RangeError)
+  })
+
+  it('a disk reaching "within 2.5 gravitational radii" (1.25 reference radii) needs a spin of about 0.9 or more on this page\'s formula', () => {
+    expect(NGC1365_INNER_EDGE_IN_REFERENCE_RADII).toBe(1.25)
+    const spin = spinForLastSafeOrbit(NGC1365_INNER_EDGE_IN_REFERENCE_RADII)
+    expect(spin).toBeGreaterThan(0.85)
+    expect(spin).toBeLessThan(0.95)
+    expect(MEASURED_SPINS.find((m) => m.id === 'ngc1365')!.spin).toBeCloseTo(spin, 12)
+  })
+
+  it('the rows apply the page\'s formulas to the published spins: Cygnus X-1 above 0.9985 reaches a last safe orbit near 0.6 and about 30 percent or more', () => {
+    const rows = measuredSpinRows()
+    expect(rows.map((r) => r.measured.id)).toEqual(['cygnus-x1', 'gw231123-heavier', 'gw231123-lighter', 'ngc1365'])
+    const cyg = rows[0]
+    expect(cyg.lastSafeWithRadii).toBeLessThan(0.7)
+    expect(cyg.lastSafeWithRadii).toBeGreaterThan(0.5)
+    expect(cyg.energyWith).toBeGreaterThan(0.3)
+    expect(cyg.energyWith).toBeLessThan(0.42)
+    expect(cyg.timesNoSpin).toBeCloseTo(cyg.energyWith / energyReleasedFraction(0, 'with'), 12)
+    const gw = rows[1]
+    expect(gw.energyWith).toBeCloseTo(energyReleasedFraction(0.9, 'with'), 12)
+    expect(gw.energyWithLower!).toBeLessThan(gw.energyWith)
+    expect(gw.energyWithUpper!).toBeGreaterThan(gw.energyWith)
+  })
+
+  it('every measured spin is a valid spin, and the ranges are ordered', () => {
+    for (const m of MEASURED_SPINS) {
+      expect(m.spin).toBeGreaterThan(0)
+      expect(m.spin).toBeLessThan(1)
+      if (m.lowerSpin !== null) expect(m.lowerSpin).toBeLessThan(m.spin)
+      if (m.upperSpin !== null) expect(m.upperSpin).toBeGreaterThanOrEqual(m.spin)
+    }
+  })
+})
+
+describe('the comparison with the Sun (Step 10, 2026-12-18)', () => {
+  it('hydrogen fusion turns about 0.7 percent of the rest-mass energy into energy (1 - 0.993)', () => {
+    expect(HYDROGEN_FUSION_SHARE).toBeCloseTo(0.007, 12)
+    expect(timesHydrogenFusion(HYDROGEN_FUSION_SHARE)).toBeCloseTo(1, 12)
+    expect(() => timesHydrogenFusion(-0.1)).toThrow(RangeError)
+  })
+
+  it('this page\'s shares are about 8 and about 60 times the Sun\'s, which is not the 6 and 42 that Chandra\'s wording gives (the guide reports both)', () => {
+    const noSpin = timesHydrogenFusion(energyReleasedFraction(0, 'with'))
+    expect(noSpin).toBeGreaterThan(7.5)
+    expect(noSpin).toBeLessThan(8.5)
+    const nearMax = timesHydrogenFusion(energyReleasedFraction(0.9999999, 'with'))
+    expect(nearMax).toBeGreaterThan(55)
+    expect(nearMax).toBeLessThan(62)
+    expect(CHANDRA_TIMES_NO_SPIN).toBe(6)
+    expect(CHANDRA_TIMES_MAX_SPIN).toBe(42)
+    expect(noSpin).not.toBeCloseTo(CHANDRA_TIMES_NO_SPIN, 0)
   })
 })

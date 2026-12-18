@@ -132,6 +132,22 @@ export function SpinningBlackHoleIntro() {
   const referenceKm = runSpinningBlackHoleExperiment(PART_ONE_PRESET_ID, PART_ONE_SPIN).referenceRadiusKm
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/08-fieldguide-draft-wording.md, section 1): a black hole's edge, wider than 300 Earths, turns
+          once every two minutes. It says nothing about which way the last safe orbit moves, the size of the horizon as the spin grows, or which probe gives up more energy (CLAUDE.md §12).
+          Facts: Chandra's release of 9 January 2019 (the star-shredding event ASASSN-14li). */}
+      <div data-testid="spinning-black-hole-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A black hole&rsquo;s edge, 300 times wider than the Earth, turns once every two minutes.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          NASA&rsquo;s Chandra X-ray Observatory studied a black hole in another galaxy that had ripped a star apart. Chandra&rsquo;s team says the black hole&rsquo;s event horizon (its point of no return) is &ldquo;about 300 times the
+          diameter of the Earth, yet rotates once every two minutes&rdquo;, and that it is &ldquo;spinning at least half as fast as the speed of light&rdquo;.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          A black hole can spin, and the earlier experiments left that out. Does spin change anything about where a probe can safely circle? Guess first, then spin a black hole up.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA/Chandra&rsquo;s press release of 9 January 2019 on the black hole in ASASSN-14li (read as raw text through a helper). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Black Holes 3 you found that a black hole has a last safe circular orbit: the closest circle a small probe can follow without a tiny nudge sending it spiraling in. For a black hole that does not spin, it was at 3 horizon radii from the center. But real black holes usually spin. Does
         the spin change where the last safe orbit is?
