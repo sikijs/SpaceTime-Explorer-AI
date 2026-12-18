@@ -9,6 +9,8 @@ import { GuessNotes, SeeingTheFallGoingFurther, SeeingTheFallHeldBackLinks, Seei
 import { ClockCaption, ClockGraph, FlashRows, FlashesCaption, StretchCaption, StretchGraph } from './SeeingTheFallPictures'
 import { SeeingTheFallResults } from './SeeingTheFallResults'
 import { SeeingTheFallExplanation, SeeingTheFallTutor } from './SeeingTheFallTutor'
+import { SeeingTheFallFieldGuide, waitText, zerosText } from './SeeingTheFallFieldGuide'
+import { lastFlashRows } from '../physics/seeingTheFallExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -316,7 +318,7 @@ describe('Black Holes 6, added detail (2026-12-01)', () => {
   })
 
   it('does not give away or teach Black Holes 7 and 8: no colour, redshift, dimming or spin rate in the new points', () => {
-    const added = explained.slice(explained.indexOf('8. How much'))
+    const added = explained.slice(explained.indexOf('8. How much'), explained.indexOf('data-testid="seeing-the-fall-field-guide"'))
     expect(added).not.toMatch(/redder|redshift|dimmer|dims|fades|spin rate|frame dragging/i)
   })
 
@@ -336,5 +338,83 @@ describe('Black Holes 6, added detail (2026-12-01)', () => {
   it('nothing new appears before the learner has run: no "Going further" and no point 8 on the page at rest', () => {
     const page = render(createElement(SeeingTheFallExperiment, {}))
     for (const text of ['Going further', 'How much of this has actually been seen']) expect(page).not.toContain(text)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(SeeingTheFallExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="seeing-the-fall-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(SeeingTheFallExplanation, { predictedSpacing: 'further', predictedLastFlash: 'never', predictedCause: 'both' }))
+  const guide = render(createElement(SeeingTheFallFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook above "The question", from NASA\'s Voyager 1 release of 19 November 2026', () => {
+    expect(page.indexOf('seeing-the-fall-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('seeing-the-fall-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('Everything you see is already old news.')
+    expect(hook).toContain('the distance light travels in 24 hours')
+    expect(hook).toContain('about 25.9 billion kilometers')
+    expect(hook).toContain('heard from the probe 24 hours later')
+    expect(hook).toContain('19 November 2026')
+  })
+
+  it('the hook says nothing about the spacing of the flashes, whether the last arrives, or the two causes (CLAUDE.md §12)', () => {
+    for (const word of ['further', 'closer', 'apart', 'never', 'stretch', 'horizon', 'gravity', 'receding', 'arrive later']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 9', () => {
+    expect(page).not.toContain('The Seeing the Fall field guide')
+    expect(explanation).toContain('The Seeing the Fall field guide')
+    expect(explanation.indexOf('9. Where this goes next')).toBeLessThan(explanation.indexOf('The Seeing the Fall field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows ESA\'s picture with the ©ESA credit, the licence, a caption and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/xmm-newton-light-echoes-infographic-esa.jpg')
+    expect(guide).toContain('Credit: ©ESA.')
+    expect(guide).toContain('ESA Standard Licence')
+    expect(occurrences(guide, '<img ')).toBe(1)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the chart, slider and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('How close to the edge was the traveler when the last flash you can receive was sent?')
+    expect(guide).toContain('Try a wait (trial values)')
+    expect(guide).toContain('Zeros in the gap above the edge when the last flash you can receive was sent')
+    for (const row of lastFlashRows()) for (const h of row.byHole) if (h.gapExponent >= 1) expect(guide).toContain(`${Math.round(h.gapExponent).toLocaleString('en-US')} zeros`)
+    expect(guide).toContain('1 million years')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(waitText(1)).toBe('1 second')
+    expect(waitText(3600)).toBe('1 hour')
+    expect(waitText(86_400)).toBe('1 day')
+    expect(waitText(365.25 * 86_400)).toBe('1 year')
+    expect(waitText(1e6 * 365.25 * 86_400)).toBe('1 million years')
+    expect(waitText(1e10 * 365.25 * 86_400)).toBe('10 billion years')
+    expect(zerosText(93)).toBe('1 divided by 1 followed by 93 zeros')
+    expect(zerosText(6.9e10)).toBe('1 divided by 1 followed by about 69.0 billion zeros')
+    expect(zerosText(-0.5)).toContain('horizon radii away')
+  })
+
+  it('names the disagreements and keeps clear of Black Holes 7 (no colour, redshift, dimming or fading)', () => {
+    for (const part of ['“Hover” or “freeze”?', 'Black Holes 7’s question', 'Waiting a very long time', 'Not covered']) expect(guide).toContain(part)
+    expect(guide).not.toMatch(/redder|redshift|dimmer|dimming|dims\b|fades|fading|wink|colour of|color of/i)
+  })
+
+  it('has its source note and one new link that opens in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(1)
+    expect(guide).toContain('nasas-voyager-1-makes-history-reaching-one-light-day-from-earth')
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })

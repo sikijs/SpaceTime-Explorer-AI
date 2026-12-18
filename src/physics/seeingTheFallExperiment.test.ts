@@ -41,6 +41,15 @@ import {
   stretchFactor,
   stretchFactorSteps,
   travelerWatch,
+  ONE_LIGHT_DAY_KM,
+  SECONDS_PER_YEAR,
+  WAIT_ROWS,
+  WAIT_SLIDER,
+  horizonLightTimeSeconds,
+  lastFlashReached,
+  lastFlashRows,
+  lightTravelDays,
+  trialWait,
 } from './seeingTheFallExperiment'
 
 const SPEED_OF_LIGHT = 299_792_458
@@ -536,5 +545,66 @@ describe('Table 2: the Part 1 fall in one row', () => {
     const row = partOneRow()
     expect(sgr.travelerWatchAtHorizon).toBeCloseTo(row.travelerWatchAtHorizon, 9)
     expect(sgr.travelerSecondsAtHorizon).toBeGreaterThan(row.travelerSecondsAtHorizon * 1000)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('a light-day is about 25.9 billion km (NASA\'s Voyager 1 page), and a distance in light-days divides by it', () => {
+    expect(ONE_LIGHT_DAY_KM).toBeGreaterThan(2.58e10)
+    expect(ONE_LIGHT_DAY_KM).toBeLessThan(2.60e10)
+    expect(lightTravelDays(ONE_LIGHT_DAY_KM)).toBeCloseTo(1, 12)
+    expect(lightTravelDays(0)).toBe(0)
+    expect(() => lightTravelDays(-1)).toThrow(RangeError)
+  })
+
+  it('one horizon light-time is about 0.0000985 s, 42.4 s and 64,000 s for the three black holes', () => {
+    expect(horizonLightTimeSeconds('stellar-black-hole')).toBeCloseTo(horizonRadiusKm(10) / 299_792.458, 9)
+    expect(horizonLightTimeSeconds('sgr-a-star')).toBeGreaterThan(42)
+    expect(horizonLightTimeSeconds('sgr-a-star')).toBeLessThan(43)
+    expect(horizonLightTimeSeconds('m87-star')).toBeGreaterThan(63_000)
+    expect(horizonLightTimeSeconds('m87-star')).toBeLessThan(65_000)
+    expect(() => horizonLightTimeSeconds('sun' as never)).toThrow(RangeError)
+  })
+
+  it('a wait of one year reaches a gap of about 10^-93 horizon radii for M87*, and about 10^-6.9e10 for the 10-Sun black hole', () => {
+    const m87 = lastFlashReached('m87-star', SECONDS_PER_YEAR)
+    expect(m87.gapExponent).toBeGreaterThan(90)
+    expect(m87.gapExponent).toBeLessThan(96)
+    const ten = lastFlashReached('stellar-black-hole', SECONDS_PER_YEAR)
+    expect(ten.gapExponent).toBeGreaterThan(6e10)
+    expect(ten.gapExponent).toBeLessThan(8e10)
+  })
+
+  it('agrees with the page\'s own arrival time: a flash sent from the gap the function returns arrives at the wait', () => {
+    // pick a wait whose gap is within the range the arrival time can be computed: 10^-6 horizon radii (about 1000 s for M87*... use light-times)
+    const lt = horizonLightTimeSeconds('sgr-a-star')
+    const wait = arrivalTime(10, 1 + 1e-5) * lt
+    expect(lastFlashReached('sgr-a-star', wait).gapExponent).toBeCloseTo(5, 1)
+    const shorter = arrivalTime(10, 1.5) * lt
+    expect(lastFlashReached('sgr-a-star', shorter).gapExponent).toBeCloseTo(-Math.log10(0.5), 4)
+  })
+
+  it('each tenfold closing of the gap costs 2 ln 10 light-times of waiting, and the gap exponent rises with the wait and falls with the size of the black hole', () => {
+    const lt = horizonLightTimeSeconds('sgr-a-star')
+    const a = lastFlashReached('sgr-a-star', 1000 * lt)
+    const b = lastFlashReached('sgr-a-star', (1000 + 2 * Math.LN10) * lt)
+    expect(b.gapExponent - a.gapExponent).toBeCloseTo(1, 9)
+    for (const w of WAIT_ROWS) {
+      const stellar = lastFlashReached('stellar-black-hole', w.seconds).gapExponent
+      const sgr = lastFlashReached('sgr-a-star', w.seconds).gapExponent
+      const m87 = lastFlashReached('m87-star', w.seconds).gapExponent
+      expect(stellar).toBeGreaterThan(sgr)
+      expect(sgr).toBeGreaterThan(m87)
+    }
+    expect(lastFlashReached('m87-star', 1).gapExponent).toBeLessThan(0)
+  })
+
+  it('the table has five waits and three black holes in the page\'s order, and the slider refuses positions outside its range', () => {
+    const rows = lastFlashRows()
+    expect(rows.length).toBe(5)
+    expect(rows[0].byHole.map((r) => r.presetId)).toEqual(['stellar-black-hole', 'sgr-a-star', 'm87-star'])
+    expect(trialWait('sgr-a-star', WAIT_SLIDER.startExponent).waitSeconds).toBeCloseTo(SECONDS_PER_YEAR, 3)
+    expect(() => trialWait('sgr-a-star', 18)).toThrow(RangeError)
+    expect(() => lastFlashReached('sgr-a-star', 0)).toThrow(RangeError)
   })
 })

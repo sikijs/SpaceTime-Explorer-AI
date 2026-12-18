@@ -12,6 +12,7 @@ import {
   workedSteps,
 } from '../physics/seeingTheFallExperiment'
 import type { CauseChoice, LastFlashChoice, SpacingChoice } from '../physics/seeingTheFallExperiment'
+import { SeeingTheFallFieldGuide } from './SeeingTheFallFieldGuide'
 import { causeLabel, lastFlashLabel, spacingLabel } from './SeeingTheFallChoices'
 
 // Black Holes, Experiment 6 (audit update): the tutor (docs/audit/black-holes-and-strong-gravity/06-draft-wording.md, section 8). Its three
@@ -124,6 +125,7 @@ export function SeeingTheFallExplanation({ predictedSpacing, predictedLastFlash,
       <p style={paragraphStyle}>
         <strong>9. Where this goes next.</strong> Black Holes 7 asks what the light from the fall is like, which this page does not model. Black Holes 8 asks what changes when a black hole spins; this page’s equations are for one that does not.
       </p>
+      <SeeingTheFallFieldGuide />
     </div>
   )
 }

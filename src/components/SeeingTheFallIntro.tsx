@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import {
   FLASH_COUNT,
   LN_10,
+  ONE_LIGHT_DAY_KM,
   PART_ONE_START_IN_HORIZON_RADII,
   arrivalIncreasesPerTenfoldGap,
   runPartOne,
@@ -177,6 +178,22 @@ function TwoFlashesDrawing() {
 export function SeeingTheFallIntro() {
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/06-fieldguide-draft-wording.md, section 1): news always arrives late. It says nothing about
+          how flashes from a falling traveler are spaced, whether the last one arrives, or which effects matter (CLAUDE.md §12). Facts: NASA's Voyager 1 release of 19 November 2026
+          (one light-day, 25.9 billion km). The conversion comes from the physics module. */}
+      <div data-testid="seeing-the-fall-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Everything you see is already old news.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          On 18 November 2026 NASA&rsquo;s Voyager 1 reached one light-day from Earth: &ldquo;the distance light travels in 24 hours&rdquo;, about {Math.round(ONE_LIGHT_DAY_KM / 1e8) / 10} billion kilometers. NASA says its team at the Jet Propulsion Laboratory &ldquo;heard from the probe 24 hours later, the time it took for the spacecraft&rsquo;s radio signal traveling at the speed of light to reach Earth&rdquo;. 
+          Whatever we hear from Voyager 1 left it a day ago.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Now put the sender somewhere stranger: a traveler falling into a black hole, sending a flash of light every few seconds on their own watch. What would an observer far away actually receive? Guess first, then watch the flashes arrive.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s &ldquo;NASA&rsquo;s Voyager 1 Makes History Reaching One Light-Day From Earth&rdquo; (19 November 2026). The conversion to kilometers is our sum: the speed of light times 86,400 seconds. As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Black Holes 5 you followed a traveler falling into a black hole and compared two clocks: the traveler’s watch and a clock at rest far away. That was a comparison of clocks. It was not what a far-away observer would actually <em>receive</em>, because light takes time to
         travel, and Black Holes 5 left that out. This time we put it back. What does an observer far away actually receive from the falling traveler, and do they ever see the traveler cross the horizon?

@@ -485,3 +485,68 @@ export function fallRow(result: SeeingTheFallResult): FallRow {
 export function partOneRow(): FallRow {
   return fallRow(runPartOne())
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Seeing the Fall field guide". No new physics: this page's own arrival time, turned around. Instead of asking
+// "when does the flash sent from this gap arrive?", ask "if the observer waits this long, how close to the horizon was the traveler when the
+// last flash they could receive was sent?". Close to the horizon the arrival time grows by 2 ln 10 (about 4.6) light-times for each tenfold
+// closing of the gap (the page's own "arrivalIncreasesPerTenfoldGap"), so a wait of T light-times past the arrival at a gap of 0.0001
+// reaches a gap of 10^-(4 + (T - arrival at 0.0001) / (2 ln 10)) horizon radii. Shorter waits are solved by bisection on the page's own arrival time.
+// ---------------------------------------------------------------------------------------------------------------
+export const SECONDS_PER_YEAR = 365.25 * 86_400
+// How far light goes in one day, in km (NASA's Voyager 1 page of 19 Nov 2026: "about 16.1 billion miles (25.9 billion kilometers)").
+export const ONE_LIGHT_DAY_KM = REAL_SPEED_OF_LIGHT_KM_PER_S * 86_400
+export function lightTravelDays(distanceKm: number): number {
+  if (!(distanceKm >= 0) || !Number.isFinite(distanceKm)) throw new RangeError('The distance must not be negative.')
+  return distanceKm / ONE_LIGHT_DAY_KM
+}
+
+export function horizonLightTimeSeconds(presetId: ObjectPreset['id']): number {
+  const preset = BLACK_HOLE_PRESETS.find((p) => p.id === presetId)
+  if (!preset) throw new RangeError('That is not one of the three black holes.')
+  return horizonRadiusKm(preset.massSolarMasses) / REAL_SPEED_OF_LIGHT_KM_PER_S
+}
+
+export interface LastFlashReached {
+  presetId: ObjectPreset['id']
+  waitSeconds: number
+  waitLightTimes: number
+  // The traveler's gap above the horizon, in horizon radii, was 10^-gapExponent when the last flash the observer could receive was sent.
+  // A negative exponent means the gap was more than 1 horizon radius (the observer has heard from only the start of the fall).
+  gapExponent: number
+}
+const TENFOLD_IN_LIGHT_TIMES = 2 * LN_10
+export function lastFlashReached(presetId: ObjectPreset['id'], waitSeconds: number, startInHorizonRadii: number = PART_ONE_START_IN_HORIZON_RADII): LastFlashReached {
+  if (!(waitSeconds > 0) || !Number.isFinite(waitSeconds)) throw new RangeError('The wait must be greater than zero.')
+  const waitLightTimes = waitSeconds / horizonLightTimeSeconds(presetId)
+  const arrivalAtSmallestGap = arrivalTime(startInHorizonRadii, 1 + SMALLEST_GAP_IN_HORIZON_RADII)
+  if (waitLightTimes > arrivalAtSmallestGap) {
+    return { presetId, waitSeconds, waitLightTimes, gapExponent: -Math.log10(SMALLEST_GAP_IN_HORIZON_RADII) + (waitLightTimes - arrivalAtSmallestGap) / TENFOLD_IN_LIGHT_TIMES }
+  }
+  let low = Math.log10(SMALLEST_GAP_IN_HORIZON_RADII) // log10 of the gap whose arrival is later than the wait
+  let high = Math.log10(startInHorizonRadii - 1) // the release itself, arrival 0
+  for (let i = 0; i < 100; i++) {
+    const middle = (low + high) / 2
+    if (arrivalTime(startInHorizonRadii, 1 + 10 ** middle) > waitLightTimes) low = middle
+    else high = middle
+  }
+  return { presetId, waitSeconds, waitLightTimes, gapExponent: -(low + high) / 2 }
+}
+
+// The waits for the table, in seconds.
+export const WAIT_ROWS: { label: string; seconds: number }[] = [
+  { label: '1 second', seconds: 1 },
+  { label: '1 hour', seconds: 3600 },
+  { label: '1 day', seconds: 86_400 },
+  { label: '1 year', seconds: SECONDS_PER_YEAR },
+  { label: '1 million years', seconds: 1e6 * SECONDS_PER_YEAR },
+]
+export function lastFlashRows() {
+  return WAIT_ROWS.map((wait) => ({ wait, byHole: BLACK_HOLE_PRESETS.map((p) => lastFlashReached(p.id, wait.seconds)) }))
+}
+// The slider: the wait as a power of ten of a second, from 1 second to about 10 billion years.
+export const WAIT_SLIDER = { minExponent: 0, maxExponent: 17.5, step: 0.1, startExponent: Math.log10(SECONDS_PER_YEAR) }
+export function trialWait(presetId: ObjectPreset['id'], waitExponent: number) {
+  if (!(waitExponent >= WAIT_SLIDER.minExponent - 1e-9 && waitExponent <= WAIT_SLIDER.maxExponent + 1e-9)) throw new RangeError('The wait slider is outside its range.')
+  return lastFlashReached(presetId, 10 ** waitExponent)
+}
