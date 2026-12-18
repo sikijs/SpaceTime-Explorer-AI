@@ -18,6 +18,7 @@ import { Block, smallNote } from './TidalEffectExperiment'
 import { QuasarBrightnessResults } from './QuasarBrightnessResults'
 import { QuasarBrightnessTutor } from './QuasarBrightnessTutor'
 import { BlackHolesSynthesis } from './BlackHolesSynthesis'
+import { BlackHolesFieldGuide } from './BlackHolesFieldGuide'
 import {
   QuasarBrightnessHeldBack,
   QuasarBrightnessGoingFurther,
@@ -330,6 +331,7 @@ export function QuasarBrightnessExperiment({ onComplete, onTutorComplete }: Quas
             />
             {tutorExplained && <QuasarBrightnessGoingFurther />}
             {tutorExplained && <BlackHolesSynthesis />}
+            {tutorExplained && <BlackHolesFieldGuide />}
           </>
         )}
       </div>
