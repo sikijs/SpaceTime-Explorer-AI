@@ -38,6 +38,18 @@ import {
   runColorOfTheFallExperiment,
   stretchFactor,
   stretchFactorSteps,
+  EHT_OBSERVING_WAVELENGTH_NM,
+  EYE_RANGE_NM_NASA,
+  LAMP_GAP_SLIDER,
+  timesLongerThanGreen,
+  LAMP_NEEDED_GAPS,
+  RECEIVED_COLORS,
+  XRAY_RANGE_NM,
+  gapWhereLampNeedsToBeBelowNm,
+  lampBandOf,
+  lampNeededRows,
+  lampWavelengthForReceivedNm,
+  trialLamp,
 } from './colorOfTheFallExperiment'
 
 const closeTo = (actual: number, expected: number, relative: number) =>
@@ -450,5 +462,70 @@ describe('reuse (CLAUDE.md §8)', () => {
     ]) {
       expect(importLines.some((line: string) => line.includes(`/${other}'`))).toBe(false)
     }
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-18)', () => {
+  it('a lamp that is received at the wavelength R was sent at R divided by the stretch factor, so it round-trips with the page\'s own received wavelength', () => {
+    for (const r of [8, 5, 2, 1.1, 1.01, 1.0001]) {
+      const lamp = lampWavelengthForReceivedNm(10, r, 550)
+      expect(lamp * stretchFactor(10, r)).toBeCloseTo(550, 9)
+    }
+    expect(lampWavelengthForReceivedNm(10, 10, 550)).toBeCloseTo(550 / (1 / Math.sqrt(1 - 0.1)), 9)
+    expect(() => lampWavelengthForReceivedNm(10, 5, 0)).toThrow(RangeError)
+  })
+
+  it('to look green from far away, the lamp must be ultraviolet at 5 radii (about 348 nm), X-ray by 0.01 above the edge, and shorter than X-rays by 0.0001', () => {
+    const rows = lampNeededRows()
+    expect(rows.map((r) => r.gapInHorizonRadii)).toEqual(LAMP_NEEDED_GAPS)
+    expect(rows[0].lampNm).toBeGreaterThan(340)
+    expect(rows[0].lampNm).toBeLessThan(355)
+    expect(rows[0].band).toBe('ultraviolet')
+    expect(rows[3].band).toBe('x-ray')
+    expect(rows[5].lampNm).toBeLessThan(0.03)
+    expect(rows[5].band).toBe('shorter-than-x-ray')
+    for (let i = 1; i < rows.length; i++) expect(rows[i].lampNm).toBeLessThan(rows[i - 1].lampNm)
+  })
+
+  it('each tenfold closing of the gap shortens the needed lamp tenfold, close to the edge', () => {
+    const near = lampNeededRows().slice(3, 6)
+    expect(near[0].lampNm / near[1].lampNm).toBeCloseTo(10, 0)
+    expect(near[1].lampNm / near[2].lampNm).toBeCloseTo(10, 0)
+  })
+
+  it('the bands follow NASA\'s X-ray range and the page\'s own edges at 380 and 10 nm', () => {
+    expect(XRAY_RANGE_NM).toEqual({ fromNm: 0.03, toNm: 3 })
+    expect(lampBandOf(550)).toBe('visible-or-longer')
+    expect(lampBandOf(379.9)).toBe('ultraviolet')
+    expect(lampBandOf(9.9)).toBe('between-ultraviolet-and-x-ray')
+    expect(lampBandOf(3)).toBe('x-ray')
+    expect(lampBandOf(0.03)).toBe('x-ray')
+    expect(lampBandOf(0.0299)).toBe('shorter-than-x-ray')
+  })
+
+  it('the gap where the green lamp must have dropped below 380 nm agrees with the page\'s own gap where a 550 nm lamp passes 796 nm', () => {
+    const gap = gapWhereLampNeedsToBeBelowNm(10, 550, 380)!
+    expect(lampWavelengthForReceivedNm(10, 1 + gap, 550)).toBeCloseTo(380, 4)
+    expect(gapWhereLampNeedsToBeBelowNm(10, 550, 1000)).toBeNull()
+    expect(RECEIVED_COLORS.map((c) => c.wavelengthNm)).toEqual([380, 550, 700])
+  })
+
+  it('the trial slider matches the rows and refuses positions outside its range', () => {
+    const t = trialLamp(-2, 550)
+    expect(t.gapInHorizonRadii).toBeCloseTo(0.01, 12)
+    expect(t.lampNm).toBeCloseTo(lampNeededRows()[3].lampNm, 9)
+    expect(trialLamp(LAMP_GAP_SLIDER.startExponent, 550).band).toBe('visible-or-longer')
+    expect(() => trialLamp(-7, 550)).toThrow(RangeError)
+    expect(() => trialLamp(1.5, 550)).toThrow(RangeError)
+  })
+})
+
+describe('the opening hook\'s sum (Step 10, 2026-12-18)', () => {
+  it('the Event Horizon Telescope\'s 1.3 mm is about 2,400 times green light\'s wavelength and far outside the eye\'s 380 to 700 nm', () => {
+    expect(EHT_OBSERVING_WAVELENGTH_NM).toBe(1.3e6)
+    expect(timesLongerThanGreen(EHT_OBSERVING_WAVELENGTH_NM)).toBeCloseTo(2363.6, 1)
+    expect(EHT_OBSERVING_WAVELENGTH_NM).toBeGreaterThan(EYE_RANGE_NM_NASA.toNm)
+    expect(timesLongerThanGreen(550)).toBe(1)
+    expect(() => timesLongerThanGreen(0)).toThrow(RangeError)
   })
 })

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LAMP_WAVELENGTH_NM, PART_ONE_START_IN_HORIZON_RADII, lightPeriodSeconds, workedDistance, workedSteps } from '../physics/colorOfTheFallExperiment'
+import { EHT_OBSERVING_WAVELENGTH_NM, EYE_RANGE_NM_NASA, LAMP_WAVELENGTH_NM, PART_ONE_START_IN_HORIZON_RADII, lightPeriodSeconds, timesLongerThanGreen, workedDistance, workedSteps } from '../physics/colorOfTheFallExperiment'
 import { paragraph } from './TidalEffectExperiment'
 
 // Black Holes, Experiment 7 (audit update): the introduction, the links, the words box and the notes under the three questions
@@ -102,6 +102,22 @@ export function ColorOfTheFallIntro() {
   const period = lightPeriodSeconds(LAMP_WAVELENGTH_NM)
   return (
     <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 18 December 2026; docs/audit/black-holes-and-strong-gravity/07-fieldguide-draft-wording.md, section 1): the famous black-hole picture was made with
+          light no eye can see. It says nothing about what happens to a falling lamp's colour, whether it stays visible, or whether the mass matters (CLAUDE.md §12). Facts: ESO eso1907
+          (1.3 mm) and NASA's visible-light page (380 to 700 nm). The sum comes from the physics module. */}
+      <div data-testid="color-of-the-fall-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>The most famous picture of a black hole was made with light that no eye can see.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Light is a wave, and its color is set by its <strong>wavelength</strong>: the distance from one crest of the wave to the next. NASA says the human eye can detect wavelengths &ldquo;from {EYE_RANGE_NM_NASA.fromNm} to {EYE_RANGE_NM_NASA.toNm} nanometers&rdquo; (a nanometer is a billionth of a meter), and green light sits in the middle, around {LAMP_WAVELENGTH_NM}.
+          ESO says the Event Horizon Telescope took its 2019 picture of M87* &ldquo;at a wavelength of 1.3mm&rdquo;. That is about {Math.round(timesLongerThanGreen(EHT_OBSERVING_WAVELENGTH_NM)).toLocaleString('en-US')} times longer than green light, so the orange glow in the picture cannot be the light&rsquo;s own color: our eyes cannot see it at all.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          So what color is light from a black hole&rsquo;s surroundings, really? Here is a smaller version of that question: a traveler falling in shines a steady green lamp outward. What color does an observer far away receive? Guess first, then watch.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: ESO&rsquo;s release eso1907 (10 April 2019) and NASA&rsquo;s &ldquo;Visible Light&rdquo; page on the electromagnetic spectrum. The comparison of 1.3 mm with green light is our sum: 1.3 million nanometers divided by {LAMP_WAVELENGTH_NM}. As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> In Black Holes 6 a traveler fell toward a black hole, sending flashes of light at equal steps of their own watch, and a far-away observer received them. We followed the timing of the flashes. We did not ask about the light itself. This time the traveler carries a lamp that
         shines a steady green light straight outward. What color does the observer receive, as the traveler falls?

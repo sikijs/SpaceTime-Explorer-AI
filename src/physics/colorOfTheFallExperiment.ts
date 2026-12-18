@@ -439,3 +439,77 @@ export function fallRow(result: ColorOfTheFallResult): ColorFallRow {
 export function partOneRow(): ColorFallRow {
   return fallRow(runPartOne())
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-18): the "Color of the Fall field guide". No new physics: this page's own stretch factor, turned around. Instead of
+// "what does a green lamp look like from far away?", ask "which lamp would look green from far away?". A lamp that the observer receives at
+// the wavelength R must shine at R / (stretch factor) as it is sent, since received = emitted x stretch.
+// ---------------------------------------------------------------------------------------------------------------
+// NASA's pages on the electromagnetic spectrum (read 18 Dec 2026): X-rays "between 0.03 and 3 nanometers"; the eye "can detect wavelengths from
+// 380 to 700 nanometers". (This page's own visible range ends at 750 nm; see BANDS. NASA gives no number for gamma rays, only "the smallest wavelengths".)
+export const XRAY_RANGE_NM = { fromNm: 0.03, toNm: 3 }
+export type LampBand = 'visible-or-longer' | 'ultraviolet' | 'between-ultraviolet-and-x-ray' | 'x-ray' | 'shorter-than-x-ray'
+export function lampBandOf(wavelengthNm: number): LampBand {
+  checkWavelength(wavelengthNm)
+  if (wavelengthNm >= 380) return 'visible-or-longer'
+  if (wavelengthNm >= 10) return 'ultraviolet'
+  if (wavelengthNm > XRAY_RANGE_NM.toNm) return 'between-ultraviolet-and-x-ray'
+  if (wavelengthNm >= XRAY_RANGE_NM.fromNm) return 'x-ray'
+  return 'shorter-than-x-ray'
+}
+
+export const RECEIVED_COLORS: Array<{ id: 'violet' | 'green' | 'red'; label: string; wavelengthNm: number }> = [
+  { id: 'violet', label: 'violet', wavelengthNm: 380 },
+  { id: 'green', label: 'green', wavelengthNm: LAMP_WAVELENGTH_NM },
+  { id: 'red', label: 'red', wavelengthNm: 700 },
+]
+
+// The wavelength, in nm, that a lamp on the traveler must have as it is sent for the observer to receive receivedNm, when the traveler is at r.
+export function lampWavelengthForReceivedNm(startInHorizonRadii: number, rInHorizonRadii: number, receivedNm: number): number {
+  checkWavelength(receivedNm)
+  return receivedNm / stretchFactor(startInHorizonRadii, rInHorizonRadii)
+}
+
+// The gap above the horizon at which the lamp needed for receivedNm first has a wavelength below lampNm, as the traveler falls (null if it
+// already does at the release). Received = emitted x stretch, so the lamp is below lampNm when the stretch passes receivedNm / lampNm, that is
+// when the page's own lamp of 550 nm would arrive at 550 x receivedNm / lampNm.
+export function gapWhereLampNeedsToBeBelowNm(startInHorizonRadii: number, receivedNm: number, lampNm: number): number | null {
+  checkWavelength(receivedNm)
+  checkWavelength(lampNm)
+  return gapWherePasses(startInHorizonRadii, (LAMP_WAVELENGTH_NM * receivedNm) / lampNm)
+}
+
+export const LAMP_NEEDED_GAPS = [4, 1, 0.1, 0.01, 0.001, 0.0001, 0.000001] // horizon radii above the horizon (the first two are 5 and 2 radii from the center)
+export interface LampNeededRow {
+  gapInHorizonRadii: number
+  stretch: number
+  lampNm: number
+  band: LampBand
+}
+export function lampNeededRows(receivedNm: number = LAMP_WAVELENGTH_NM, startInHorizonRadii: number = PART_ONE_START_IN_HORIZON_RADII): LampNeededRow[] {
+  return LAMP_NEEDED_GAPS.map((gap) => {
+    const stretch = stretchFactor(startInHorizonRadii, 1 + gap)
+    const lampNm = receivedNm / stretch
+    return { gapInHorizonRadii: gap, stretch, lampNm, band: lampBandOf(lampNm) }
+  })
+}
+
+// The slider: the gap above the horizon as a power of ten, from about 9 horizon radii (just after the release at 10) down to a millionth.
+export const LAMP_GAP_SLIDER = { minExponent: -6, maxExponent: 0.9, step: 0.1, startExponent: 0.9 }
+export function trialLamp(gapExponent: number, receivedNm: number, startInHorizonRadii: number = PART_ONE_START_IN_HORIZON_RADII) {
+  const s = LAMP_GAP_SLIDER
+  if (!(gapExponent >= s.minExponent - 1e-9 && gapExponent <= s.maxExponent + 1e-9)) throw new RangeError('The distance slider is outside its range.')
+  const gap = 10 ** gapExponent
+  const stretch = stretchFactor(startInHorizonRadii, 1 + gap)
+  const lampNm = receivedNm / stretch
+  return { gapInHorizonRadii: gap, stretch, lampNm, band: lampBandOf(lampNm) }
+}
+
+// The opening hook's sum. ESO's release eso1907 (10 April 2019): the Event Horizon Telescope observed "at a wavelength of 1.3mm". NASA's page on
+// visible light: "the human eye can detect wavelengths from 380 to 700 nanometers".
+export const EHT_OBSERVING_WAVELENGTH_NM = 1.3e6 // 1.3 millimeters
+export const EYE_RANGE_NM_NASA = { fromNm: 380, toNm: 700 }
+export function timesLongerThanGreen(wavelengthNm: number): number {
+  checkWavelength(wavelengthNm)
+  return wavelengthNm / LAMP_WAVELENGTH_NM
+}

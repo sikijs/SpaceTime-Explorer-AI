@@ -1,3 +1,4 @@
+import { ColorOfTheFallFieldGuide } from './ColorOfTheFallFieldGuide'
 import { useState } from 'react'
 import {
   LAMP_WAVELENGTH_NM,
@@ -137,6 +138,7 @@ export function ColorOfTheFallExplanation({ predictedColor, predictedVisible, pr
       <p style={paragraphStyle}>
         <strong>9. Where this goes next.</strong> Black Holes 8 asks what changes when a black hole spins; this page’s equations are for one that does not. Black Holes 9 asks where a black hole comes from.
       </p>
+      <ColorOfTheFallFieldGuide />
     </div>
   )
 }

@@ -9,6 +9,8 @@ import { ColorOfTheFallGoingFurther, ColorOfTheFallHeldBackLinks, ColorOfTheFall
 import { ColorStrip, GraphCaption, StripCaption, WavelengthGraph } from './ColorOfTheFallPictures'
 import { ColorOfTheFallResults } from './ColorOfTheFallResults'
 import { ColorOfTheFallExplanation, ColorOfTheFallTutor } from './ColorOfTheFallTutor'
+import { ColorOfTheFallFieldGuide, bandText, nmText } from './ColorOfTheFallFieldGuide'
+import { lampNeededRows } from '../physics/colorOfTheFallExperiment'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, nothing that answers a guess is drawn before the run, the white marks appear
 // exactly when a guess is given and follow it, the real tables never change with a guess, white is used for nothing but guesses, and no page says
@@ -352,7 +354,7 @@ describe('Black Holes 7, added detail (2026-12-01)', () => {
   })
 
   it('does not teach spin or brightness in the new points', () => {
-    const added = explained.slice(explained.indexOf('8. Has the stretching'))
+    const added = explained.slice(explained.indexOf('8. Has the stretching'), explained.indexOf('data-testid="color-of-the-fall-field-guide"'))
     expect(added).not.toMatch(/brightness|dimmer|frame dragging|spin rate/i)
   })
 
@@ -374,5 +376,86 @@ describe('Black Holes 7, added detail (2026-12-01)', () => {
   it('nothing new appears before the learner has run: no "Going further", no point 8 and no XRISM on the page at rest', () => {
     const page = render(createElement(ColorOfTheFallExperiment, {}))
     for (const text of ['Going further', 'Has the stretching of light been seen', 'XRISM']) expect(page).not.toContain(text)
+  })
+})
+
+describe('opening hook and field guide (Step 10, 2026-12-18)', () => {
+  const page = render(createElement(ColorOfTheFallExperiment, {}))
+  const hook = page.slice(page.indexOf('data-testid="color-of-the-fall-hook"'), page.indexOf('<strong>The question.</strong>'))
+  const hookText = hook.replace(/^[^>]*>/, '').replace(/<[^>]*>/g, ' ')
+  const explanation = render(createElement(ColorOfTheFallExplanation, { predictedColor: 'no-limit', predictedVisible: 'well-before', predictedMass: 'same' }))
+  const guide = render(createElement(ColorOfTheFallFieldGuide))
+  const occurrences = (h: string, text: string) => h.split(text).length - 1
+
+  it('opens with the hook above "The question", from ESO\'s eso1907 and NASA\'s visible-light page, with the ratio from the module', () => {
+    expect(page.indexOf('color-of-the-fall-hook')).toBeGreaterThan(-1)
+    expect(page.indexOf('color-of-the-fall-hook')).toBeLessThan(page.indexOf('The question.'))
+    expect(hook).toContain('The most famous picture of a black hole was made with light that no eye can see.')
+    expect(hook).toContain('from 380 to 700 nanometers')
+    expect(hook).toContain('at a wavelength of 1.3mm')
+    expect(hook).toContain('about 2,364 times longer than green light')
+    expect(hook).toContain('10 April 2019')
+  })
+
+  it('the hook says nothing about what happens to a falling lamp\'s colour, whether it stays visible, or whether the mass matters (CLAUDE.md §12)', () => {
+    for (const word of ['redder', 'redshift', 'bluer', 'stretch', 'no limit', 'without limit', 'falling away', 'infrared', 'microwave band']) expect(hookText.toLowerCase()).not.toContain(word)
+  })
+
+  it('the field guide is not on the page before the explanation, and is inside it after point 9', () => {
+    expect(page).not.toContain('The Color of the Fall field guide')
+    expect(explanation).toContain('The Color of the Fall field guide')
+    expect(explanation.indexOf('9. Where this goes next')).toBeLessThan(explanation.indexOf('The Color of the Fall field guide'))
+    expect(guide.match(/<h4/g)?.length).toBe(7)
+  })
+
+  it('shows the two pictures with credits, usage lines, captions and three-part look-fors', () => {
+    expect(guide).toContain('images/black-holes/electromagnetic-spectrum-diagram-nasa.jpg')
+    expect(guide).toContain('images/black-holes/m87-eht-eso1907a.jpg')
+    expect(guide).toContain('Credit: NASA (the “Diagram of the Electromagnetic Spectrum”')
+    expect(guide).toContain('Credit: EHT Collaboration (CC BY 4.0), via ESO.')
+    expect(guide).toContain('acknowledged')
+    expect(occurrences(guide, '<img ')).toBe(2)
+    expect(guide).toContain('What it means:')
+    expect(guide).toContain('Why it matters:')
+    expect(occurrences(guide, 'Where the real picture comes from.')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('the chart, slider, buttons and table carry the module numbers, and nothing is NaN', () => {
+    expect(guide).toContain('Which lamp would the observer receive as green light?')
+    expect(guide).toContain('Try a distance (trial values)')
+    expect(guide).toContain('Received as violet (380 nm)')
+    expect(guide).toContain('Received as red (700 nm)')
+    for (const r of lampNeededRows()) {
+      expect(guide).toContain(nmText(r.lampNm))
+      expect(guide).toContain(bandText(r.band))
+    }
+    expect(guide).toContain('The lamp needed for the observer to receive 550 nm green light')
+    expect(guide).not.toContain('NaN')
+    expect(guide).not.toContain('Infinity')
+  })
+
+  it('the number formatters read well', () => {
+    expect(nmText(348.4)).toBe('348 nm')
+    expect(nmText(5.5)).toBe('5.5 nm')
+    expect(nmText(0.19)).toBe('0.19 nm')
+    expect(nmText(2.9e-4)).toBe('2.9 × 10⁻⁴ nm')
+    expect(nmText(1.3e6)).toBe('1.3 mm')
+    expect(nmText(2500)).toBe('2.5 µm')
+    expect(bandText('x-ray')).toBe('X-rays')
+  })
+
+  it('names the disagreements and the gaps: 750 against 700 nm, the X-ray and ultraviolet edges, "dim", the EHT\'s colors', () => {
+    for (const part of ['Where visible light ends.', 'from 380 to 700 nanometers', 'Between 3 and 10 nm the sources do not join up', '“Dim”.', 'do not say how the colors in the picture were chosen', 'Not covered']) expect(guide).toContain(part)
+  })
+
+  it('has its source note and three new links that open in a new tab', () => {
+    expect(guide).toContain('Source note.')
+    expect(occurrences(guide, 'target="_blank"')).toBe(3)
+    for (const u of ['science.nasa.gov/ems/11_xrays/', 'science.nasa.gov/ems/12_gammarays/', 'Planck_and_the_cosmic_microwave_background']) expect(guide).toContain(u)
+  })
+
+  it('gives no verdict on a guess', () => {
+    expect(guide).not.toMatch(/That (matches|differs from) the model/)
+    expect(noOwnWords(guide)).not.toMatch(VERDICT)
   })
 })
