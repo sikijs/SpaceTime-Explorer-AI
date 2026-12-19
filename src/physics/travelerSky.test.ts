@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { frequencyFactorFromTravelerAngle } from './dopplerShift'
 import {
   brightnessFactorFromTravelerAngle,
   brightnessFactorOf,
@@ -324,3 +325,97 @@ describe('added detail (Gravity 7 pass): Einstein\'s statements, Kepler stars an
   })
 })
 
+
+import {
+  BRANDEKER_CONE_DEGREES,
+  BRANDEKER_CONE_SPEED,
+  BRANDEKER_STREAK_ONE_MINUS_SPEED,
+  CMB_ANISOTROPY_FRACTION,
+  CMB_TEMPERATURE_KELVIN,
+  NASA_LOCAL_GROUP_SPEED_KM_PER_S,
+  SUN_SPEED_THROUGH_CMB_KM_PER_S,
+  dipoleAmplitudeMilliKelvin,
+  dipoleToAnisotropyRatio,
+  evenGlowEnergyShareWithin,
+  evenGlowRingShares,
+  glowTemperatureKelvin,
+  lightYearsPerShipSecondFromGap,
+} from './travelerSky'
+
+describe('Field guide: the microwave sky and an even glow (19 December 2026)', () => {
+  const sun = SUN_SPEED_THROUGH_CMB_KM_PER_S / 299792.458
+
+  it('N1. 369 km/s through a 2.728 K glow gives a dipole of 3.36 mK, and NASA\'s 600 km/s for the Local Group 5.46 mK', () => {
+    expect(dipoleAmplitudeMilliKelvin(SUN_SPEED_THROUGH_CMB_KM_PER_S)).toBeCloseTo(3.358, 2)
+    expect(dipoleAmplitudeMilliKelvin(NASA_LOCAL_GROUP_SPEED_KM_PER_S)).toBeCloseTo(5.46, 2)
+  })
+
+  it('N2. the Sun\'s speed is 0.12 percent of c ("one thousandth"), about 120 times the one-part-in-100,000 fluctuations ("about a hundred times")', () => {
+    expect(sun).toBeCloseTo(0.00123, 5)
+    expect(dipoleToAnisotropyRatio(SUN_SPEED_THROUGH_CMB_KM_PER_S, CMB_ANISOTROPY_FRACTION)).toBeGreaterThan(100)
+    expect(dipoleToAnisotropyRatio(SUN_SPEED_THROUGH_CMB_KM_PER_S)).toBeLessThan(150)
+  })
+
+  it('N3. straight ahead the glow is warmer by 3.36 mK and straight behind cooler by 3.36 mK, to a hundredth of a millikelvin', () => {
+    const ahead = glowTemperatureKelvin(sun, 0) - CMB_TEMPERATURE_KELVIN
+    const behind = CMB_TEMPERATURE_KELVIN - glowTemperatureKelvin(sun, 180)
+    expect(ahead * 1000).toBeCloseTo(3.36, 2)
+    expect(behind * 1000).toBeCloseTo(3.356, 2)
+    expect(ahead).toBeGreaterThan(behind)
+  })
+
+  it('N4. the direction the lab sees sideways is warmer by about 2 millionths of a kelvin: the page\'s sideways effect, at second order', () => {
+    const sideways = glowTemperatureKelvin(sun, Math.acos(sun) * (180 / Math.PI)) - CMB_TEMPERATURE_KELVIN
+    expect(sideways * 1e6).toBeCloseTo(2.07, 1)
+  })
+
+  it('N5. with no speed the rings of the sky share an even glow by solid angle: 0.76, 5.94, 43.3 and 50 percent', () => {
+    const rings = evenGlowRingShares(0)
+    expect(rings.map((r) => r.travelerShare)).toEqual(rings.map((r) => r.labShare))
+    expect(rings[0].labShare).toBeCloseTo(0.0076, 4)
+    expect(rings[1].labShare).toBeCloseTo(0.0594, 4)
+    expect(rings[2].labShare).toBeCloseTo(0.4330, 4)
+    expect(rings[3].labShare).toBeCloseTo(0.5, 12)
+  })
+
+  it('N6. the shares of the traveler and of the lab each add up to 1 at every speed, and the limit of a tiny speed matches no speed', () => {
+    for (const speed of [1e-12, 0.0012, 0.3, 0.6, 0.9, 0.99]) {
+      const rings = evenGlowRingShares(speed)
+      expect(rings.reduce((a, r) => a + r.travelerShare, 0)).toBeCloseTo(1, 9)
+      expect(rings.reduce((a, r) => a + r.labShare, 0)).toBeCloseTo(1, 9)
+    }
+    expect(evenGlowEnergyShareWithin(1e-12, 30)).toBeCloseTo(evenGlowEnergyShareWithin(0, 30), 6)
+  })
+
+  it('N7. the closed form agrees with adding up (f\' ÷ f)⁴ over the traveler\'s sky by an independent numerical sum', () => {
+    for (const speed of [0.3, 0.6, 0.9]) {
+      for (const cone of [10, 45, 120]) {
+        const steps = 20000
+        let part = 0
+        let whole = 0
+        for (let i = 0; i < steps; i++) {
+          const angle = ((i + 0.5) / steps) * 180
+          const weight = frequencyFactorFromTravelerAngle(angle, speed) ** 4 * Math.sin((angle * Math.PI) / 180)
+          whole += weight
+          if (angle <= cone) part += weight
+        }
+        expect(evenGlowEnergyShareWithin(speed, cone)).toBeCloseTo(part / whole, 3)
+      }
+    }
+  })
+
+  it('N8. at 0.99c, 93.6 percent of an even glow\'s energy is within 10 degrees of straight ahead: "almost all", as Brandeker says', () => {
+    const share = evenGlowEnergyShareWithin(BRANDEKER_CONE_SPEED, BRANDEKER_CONE_DEGREES)
+    expect(share).toBeCloseTo(0.936, 2)
+    expect(share).toBeGreaterThan(0.9)
+  })
+
+  it('N9. the forward cone\'s share grows with speed; Brandeker\'s film speed is about 0.9 light-years per ship second', () => {
+    const shares = [0.1, 0.3, 0.6, 0.9, 0.99].map((s) => evenGlowEnergyShareWithin(s, 10))
+    for (let i = 1; i < shares.length; i++) expect(shares[i]).toBeGreaterThan(shares[i - 1])
+    expect(lightYearsPerShipSecondFromGap(BRANDEKER_STREAK_ONE_MINUS_SPEED)).toBeCloseTo(0.915, 2)
+    expect(() => lightYearsPerShipSecondFromGap(0)).toThrow()
+    expect(() => evenGlowEnergyShareWithin(1, 10)).toThrow()
+    expect(() => evenGlowEnergyShareWithin(0.5, 200)).toThrow()
+  })
+})

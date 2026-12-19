@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { DEFAULT_SOURCE_NM } from '../physics/dopplerShift'
+import { TravelerSkyHook } from './TravelerSkyFieldGuide'
 
 // The introduction, the "Words and formulas" entries and the "Want to know more?" links of Experiment 9. Rebuilt in the audit of 2026-11-24
 // from docs/audit/spacetime-geometry/09-draft-wording.md (approved by the owner on 2026-11-24, "all defaults", §28.1). Nothing here says which
@@ -339,6 +340,7 @@ function PondCaption() {
 export function TravelerSkyIntroduction() {
   return (
     <div style={{ marginBottom: '2rem', ...small }}>
+      <TravelerSkyHook />
       <p style={para}>
         <strong>The question.</strong> In Experiment 7 we saw that a traveler and the lab see the same stars in different directions. In Experiment 8 we asked about their colors. Now we ask
         about <em>brightness</em>: how bright does each star look to the traveler, compared with how bright the same star looks to the lab? And what would the traveler’s sky look like with

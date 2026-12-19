@@ -3,6 +3,7 @@ import { everydayFrequencyFactorOf, DEFAULT_SOURCE_NM } from '../physics/doppler
 import { everydayBrightnessFactorOf, outcomeOfFactor, runTravelerSky } from '../physics/travelerSky'
 import type { TravelerSkyStar } from '../physics/travelerSky'
 import { MoreOnTravelerSky } from './TravelerSkyMore'
+import { TravelerSkyFieldGuide } from './TravelerSkyFieldGuide'
 
 type Prediction = 'brighter' | 'same' | 'dimmer'
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
@@ -269,6 +270,7 @@ export function TravelerSkyTutor({ speed, predictedAhead, predictedSideways, onE
             the traveler’s is the real sky: each observer measures the light that reaches them.
           </p>
           <MoreOnTravelerSky />
+          <TravelerSkyFieldGuide />
         </div>
       )}
     </div>
