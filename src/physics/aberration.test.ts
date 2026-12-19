@@ -458,3 +458,77 @@ describe('added detail (Gravity 7 pass): the microwave background, Gaia and a fa
   })
 })
 
+
+import {
+  BRADLEY_SIX_MONTH_CHANGE_DEGREES,
+  EARTH_ORBITAL_SPEED_KM_PER_S,
+  GUIDE_SPEED_SLIDER,
+  bradleySunlightTimeShortfall,
+  guideSpeedFraction,
+  guideSpeedMarks,
+  parkerSpeedKmPerS,
+  protonSpeedFractionFromKineticGeV,
+  sidewaysShiftArcseconds,
+  speedFractionOfKmPerS,
+} from './aberration'
+
+describe('Field guide: how big is the shift? (19 December 2026)', () => {
+  const mark = (id: string) => guideSpeedMarks().find((m) => m.id === id)!
+
+  it('L1. Earth\'s 29.78 km/s shifts a sideways star by 20.49 arcseconds, which the page already says is about 20.5', () => {
+    expect(sidewaysShiftArcseconds(mark('earth').speed)).toBeCloseTo(20.49, 1)
+  })
+
+  it('L2. the exact shift is 90 degrees minus the traveler\'s angle, for every speed, and agrees with the small-speed version to within 10 parts per million up to 400 km/s', () => {
+    for (const speed of [0.001, 0.3, 0.6, 0.9, 0.99]) {
+      expect(sidewaysShiftArcseconds(speed) / 3600).toBeCloseTo(90 - travelerAngleOf(90, speed), 9)
+    }
+    for (const kmPerS of [10, 29.78, 192, 369]) {
+      expect(sidewaysShiftArcseconds(speedFractionOfKmPerS(kmPerS)) / smallSpeedShiftArcseconds(kmPerS)).toBeCloseTo(1, 5)
+    }
+  })
+
+  it('L3. NASA\'s 430,000 miles per hour is 192.2 km/s, and shifts a sideways star by 132 arcseconds', () => {
+    expect(parkerSpeedKmPerS()).toBeCloseTo(192.23, 1)
+    expect(sidewaysShiftArcseconds(mark('parker').speed)).toBeCloseTo(132.3, 0)
+  })
+
+  it('L4. the Sun\'s 369 km/s through the microwave background shifts it by 254 arcseconds, the page\'s figure', () => {
+    expect(sidewaysShiftArcseconds(mark('cmb').speed)).toBeCloseTo(254, 0)
+  })
+
+  it('L5. 0.6c shifts the sideways star by 36.87 degrees, so the traveler sees it 53.13 degrees from straight ahead', () => {
+    expect(sidewaysShiftArcseconds(0.6) / 3600).toBeCloseTo(36.87, 2)
+    expect(travelerAngleOf(90, 0.6)).toBeCloseTo(53.13, 2)
+  })
+
+  it('L6. a 6.8 TeV proton has a speed within 10^-8 of c, and sees the sideways star about 28.5 arcseconds from straight ahead', () => {
+    const beta = protonSpeedFractionFromKineticGeV(6800)
+    expect(1 - beta).toBeLessThan(1e-8)
+    expect(1 - beta).toBeGreaterThan(5e-9)
+    expect(90 * 3600 - sidewaysShiftArcseconds(beta)).toBeCloseTo(28.46, 1)
+    expect(() => protonSpeedFractionFromKineticGeV(-1)).toThrow()
+  })
+
+  it('L7. the shift grows with speed but never reaches 90 degrees; speeds at or above c are refused', () => {
+    const marks = guideSpeedMarks().map((m) => sidewaysShiftArcseconds(m.speed))
+    expect(marks.every((s) => s < 90 * 3600)).toBe(true)
+    expect(sidewaysShiftArcseconds(0.99)).toBeGreaterThan(sidewaysShiftArcseconds(0.6))
+    expect(() => sidewaysShiftArcseconds(1)).toThrow()
+    expect(() => speedFractionOfKmPerS(299792.458)).toThrow()
+  })
+
+  it('L8. the slider runs from 1 km/s to just under c, starts at Earth\'s speed, and never returns a speed of 1', () => {
+    expect(guideSpeedFraction(GUIDE_SPEED_SLIDER.minExponent) * 299792.458).toBeCloseTo(1, 9)
+    expect(guideSpeedFraction(GUIDE_SPEED_SLIDER.startExponent) * 299792.458).toBeCloseTo(EARTH_ORBITAL_SPEED_KM_PER_S, 9)
+    expect(guideSpeedFraction(GUIDE_SPEED_SLIDER.maxExponent)).toBeLessThan(1)
+    expect(() => sidewaysShiftArcseconds(guideSpeedFraction(GUIDE_SPEED_SLIDER.maxExponent))).not.toThrow()
+  })
+
+  it('L9. MacTutor\'s two sunlight times differ by 1.6 percent, and Bradley\'s six-month change of 0.01 degree is 36 arcseconds, near twice Earth\'s 20.5 (41)', () => {
+    expect(bradleySunlightTimeShortfall()).toBeCloseTo(0.016, 3)
+    const sixMonths = BRADLEY_SIX_MONTH_CHANGE_DEGREES * 3600
+    expect(sixMonths).toBeCloseTo(36, 9)
+    expect(Math.abs(sixMonths - 2 * sidewaysShiftArcseconds(mark('earth').speed)) / sixMonths).toBeLessThan(0.2)
+  })
+})

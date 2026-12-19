@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { AberrationHook } from './AberrationFieldGuide'
 
 // Spacetime Geometry 7, introduction, "Words and formulas" entries and "Want to know more?" links. Audit update of 2026-11-23 (wording in
 // docs/audit/spacetime-geometry/07-draft-wording.md, sections 1 and 7, approved by the owner on 2026-11-23, CLAUDE.md §28.1). The introduction does not say
@@ -58,6 +59,7 @@ export const FORMULA_ENTRIES: { term: string; meaning: string }[] = [
 export function AberrationIntroduction() {
   return (
     <div style={{ marginBottom: '1.5rem', ...small }}>
+      <AberrationHook />
       <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
         <strong>The question.</strong> In Experiment 4 we saw that what you see is not the same as what you measure, because light takes time to arrive. Here is a different question about
         seeing: in <em>which direction</em> do you see a star?

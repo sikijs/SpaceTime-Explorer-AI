@@ -1,4 +1,4 @@
-import { makeReading, readingFor } from './energyMomentum'
+import { PROTON_REST_ENERGY_MEV, makeReading, readingFor } from './energyMomentum'
 import { timeDilationFactorFor } from './movingClockExperiment'
 
 // Spacetime Geometry, Experiment 7: aberration (docs/experiments/spacetime-geometry/07-aberration.md).
@@ -299,3 +299,67 @@ export function sidewaysLightFromFastSourceDegrees(speed: number): number {
   return toDegrees(Math.acos(speed))
 }
 
+
+// ---- Field guide (Step 10, 19 December 2026; docs/audit/spacetime-geometry/07-fieldguide-draft-wording.md) ----
+// "How big is the shift?": the shift of the star the lab sees exactly sideways, for real speeds. Sources read on 19 December 2026 (through helpers): NASA, "NASA's Parker Solar Probe Makes
+// History With Closest Pass to Sun" (27 December 2024: "430,000 miles per hour"; the page does not say what the speed is relative to and gives no km/s figure); MacTutor's biography of James Bradley
+// (University of St Andrews: Bradley invited to Kew in December 1725; sunlight takes "8 minutes 12 seconds" by his figure, "8 minutes 20 seconds" today; the star's change over six months "about a one
+// hundredth of a degree"); CERN's "Large Hadron Collider" page (6.8 TeV per proton, read on 19 December 2026 for Experiment 5); NASA's Earth Fact Sheet (29.78 km/s); Planck (369 km/s).
+export const EARTH_ORBITAL_SPEED_KM_PER_S = 29.78
+export const PARKER_SPEED_MILES_PER_HOUR = 430_000
+export const KILOMETRES_PER_MILE = 1.609344 // the exact international mile
+export const LHC_BEAM_PROTON_KINETIC_ENERGY_GEV = 6800
+export const BRADLEY_SUNLIGHT_TRAVEL_SECONDS = 8 * 60 + 12
+export const MODERN_SUNLIGHT_TRAVEL_SECONDS = 8 * 60 + 20
+export const BRADLEY_SIX_MONTH_CHANGE_DEGREES = 0.01
+
+export function parkerSpeedKmPerS(): number {
+  return (PARKER_SPEED_MILES_PER_HOUR * KILOMETRES_PER_MILE) / 3600
+}
+
+export function speedFractionOfKmPerS(speedKmPerS: number): number {
+  if (!(Number.isFinite(speedKmPerS) && speedKmPerS >= 0 && speedKmPerS < SPEED_OF_LIGHT_KM_PER_S)) {
+    throw new RangeError(`the speed must be from 0 up to, but not including, c, got ${speedKmPerS} km/s`)
+  }
+  return speedKmPerS / SPEED_OF_LIGHT_KM_PER_S
+}
+
+// A proton's speed (a fraction of c) from its energy of motion in GeV: γ = 1 + K ÷ (its rest energy), β = √(1 − 1/γ²).
+export function protonSpeedFractionFromKineticGeV(kineticGeV: number): number {
+  if (!(Number.isFinite(kineticGeV) && kineticGeV >= 0)) throw new RangeError(`the energy must be zero or more, got ${kineticGeV}`)
+  const gamma = 1 + (kineticGeV * 1000) / PROTON_REST_ENERGY_MEV
+  return Math.sqrt(1 - 1 / (gamma * gamma))
+}
+
+// How far the star the lab sees exactly sideways is pulled toward straight ahead, in arcseconds: 90° − θ' where cos θ' = β, which is arcsin β. It never reaches more than 90°.
+export function sidewaysShiftArcseconds(speed: number): number {
+  if (!(Number.isFinite(speed) && speed >= 0 && speed < 1)) throw new RangeError(`the speed must be from 0 up to, but not including, 1, got ${speed}`)
+  return toDegrees(Math.asin(speed)) * 3600
+}
+
+export interface GuideSpeedMark {
+  id: 'earth' | 'parker' | 'cmb' | 'lhc' | 'sixty'
+  label: string
+  speed: number
+  source: string
+}
+export function guideSpeedMarks(): GuideSpeedMark[] {
+  return [
+    { id: 'earth', label: 'Earth around the Sun', speed: speedFractionOfKmPerS(EARTH_ORBITAL_SPEED_KM_PER_S), source: 'NASA Earth Fact Sheet' },
+    { id: 'parker', label: 'Parker Solar Probe, December 2024', speed: speedFractionOfKmPerS(parkerSpeedKmPerS()), source: 'NASA, converted here' },
+    { id: 'cmb', label: 'The Sun through the microwave background', speed: PLANCK_CMB_SPEED_FRACTION, source: 'Planck Collaboration' },
+    { id: 'sixty', label: 'The page’s traveler (0.6c)', speed: 0.6, source: 'this page' },
+    { id: 'lhc', label: 'A proton in an LHC beam', speed: protonSpeedFractionFromKineticGeV(LHC_BEAM_PROTON_KINETIC_ENERGY_GEV), source: 'CERN’s 6.8 TeV, converted here' },
+  ]
+}
+
+// The guide's slider: a speed from 1 km/s up to c, each step multiplying it by the same amount.
+export const GUIDE_SPEED_SLIDER = { minExponent: 0, maxExponent: Math.log10(SPEED_OF_LIGHT_KM_PER_S), step: 0.01, startExponent: Math.log10(EARTH_ORBITAL_SPEED_KM_PER_S) }
+export function guideSpeedFraction(exponent: number): number {
+  return Math.min(10 ** exponent / SPEED_OF_LIGHT_KM_PER_S, 1 - 1e-12)
+}
+
+// Bradley's figure for the time sunlight takes, as MacTutor gives it, against today's: how far below, as a fraction.
+export function bradleySunlightTimeShortfall(): number {
+  return (MODERN_SUNLIGHT_TRAVEL_SECONDS - BRADLEY_SUNLIGHT_TRAVEL_SECONDS) / MODERN_SUNLIGHT_TRAVEL_SECONDS
+}

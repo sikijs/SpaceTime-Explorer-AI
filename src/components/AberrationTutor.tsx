@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { predictionMatches, runSky, sidewaysRayPush, smallSpeedShiftArcseconds } from '../physics/aberration'
 import type { SidewaysGuess } from '../physics/aberration'
+import { AberrationFieldGuide } from './AberrationFieldGuide'
 import { MoreOnAberration } from './AberrationMore'
 import { RayPushDrawing } from './AberrationPushDrawing'
 
@@ -212,6 +213,7 @@ export function AberrationTutor({ speed, predicted, onExplained }: AberrationTut
         <>
           <AberrationExplanation speed={speed} predicted={predicted} />
           <MoreOnAberration />
+          <AberrationFieldGuide />
         </>
       )}
     </div>
