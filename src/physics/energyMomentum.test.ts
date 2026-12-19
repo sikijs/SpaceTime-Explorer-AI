@@ -59,6 +59,25 @@ import {
   speedFromEnergy,
   systemMassOf,
   totalsOf,
+  ELECTRON_VOLT_JOULES,
+  PROTON_MASS_KG,
+  CERN_STEP_ANTIPROTONS,
+  CERN_ANTIMATTER_FACTORY,
+  LHC_COLLISION_ENERGY_TEV,
+  megaElectronVoltsToJoules,
+  restEnergyJoules,
+  massEquivalentKg,
+  protonPairAnnihilationJoules,
+  antiprotonsRestEnergyJoules,
+  antimatterFactoryYearDelivered,
+  lampSeconds,
+  heliumReleaseFraction,
+  releaseFraction,
+  energyReleasedJoules,
+  GUIDE_MASS_BUTTONS,
+  GUIDE_MASS_SLIDER,
+  guideMassKg,
+  energyMarks,
 } from './energyMomentum'
 import type { EnergyMomentumReading, ReactionKind, ReactionPiece } from './energyMomentum'
 
@@ -856,5 +875,75 @@ describe('Added detail (Gravity 7 pass): real-machine and Sun figures (docs/audi
   it('E5. the STAR counts are as the paper states', () => {
     expect(STAR_LIGHT_COLLISION_PAIR_COUNT).toBe(6085)
     expect(STAR_COLLISION_ENERGY_GEV_PER_NUCLEON_PAIR).toBe(200)
+  })
+})
+
+describe('what a mass is worth as energy (Step 10, 2026-12-19)', () => {
+  it('F1. a kilogram is worth 8.99 × 10¹⁶ joules, and E ÷ c² gives the mass back', () => {
+    expect(restEnergyJoules(1) / 8.987551787e16).toBeCloseTo(1, 9)
+    expect(massEquivalentKg(restEnergyJoules(0.25))).toBeCloseTo(0.25, 12)
+    expect(restEnergyJoules(0)).toBe(0)
+    expect(() => restEnergyJoules(-1)).toThrow(RangeError)
+    expect(() => massEquivalentKg(Infinity)).toThrow(RangeError)
+  })
+
+  it('F2. a proton weighs 1.67 × 10⁻²⁷ kg and an electron-volt is 1.602 × 10⁻¹⁹ joules', () => {
+    expect(ELECTRON_VOLT_JOULES).toBe(1.602176634e-19)
+    expect(PROTON_MASS_KG).toBeGreaterThan(1.672e-27)
+    expect(PROTON_MASS_KG).toBeLessThan(1.673e-27)
+    expect(megaElectronVoltsToJoules(1)).toBeCloseTo(1.602176634e-13, 24)
+  })
+
+  it('F3. CERN\'s trap: 1,000 antiprotons meeting 1,000 protons release about 3 × 10⁻⁷ J, the same order as CERN\'s "about a millionth of a Joule"', () => {
+    expect(CERN_STEP_ANTIPROTONS).toEqual({ min: 100, max: 1000 })
+    const joules = protonPairAnnihilationJoules(1000)
+    expect(joules).toBeCloseTo(3.0066e-7, 10)
+    expect(joules / CERN_ANTIMATTER_FACTORY.stepFailureJoules).toBeGreaterThan(0.1)
+    expect(joules / CERN_ANTIMATTER_FACTORY.stepFailureJoules).toBeLessThan(1)
+    expect(protonPairAnnihilationJoules(100)).toBeCloseTo(joules / 10, 12)
+  })
+
+  it('F4. CERN\'s year of antiprotons: 3.5 trillion delivered carry about 526 J (CERN says about 500), but its 300 billion would carry about 45 J', () => {
+    expect(antimatterFactoryYearDelivered()).toBeCloseTo(3.504e12, -8)
+    expect(antiprotonsRestEnergyJoules(antimatterFactoryYearDelivered())).toBeGreaterThan(500)
+    expect(antiprotonsRestEnergyJoules(antimatterFactoryYearDelivered())).toBeLessThan(550)
+    expect(antiprotonsRestEnergyJoules(CERN_ANTIMATTER_FACTORY.quotedYearAntiprotons)).toBeCloseTo(45.1, 0)
+    // CERN's 3 × 10⁻¹⁶ kg for 300 billion: a proton\'s mass gives 5.0 × 10⁻¹⁶ kg.
+    expect(CERN_ANTIMATTER_FACTORY.quotedYearAntiprotons * PROTON_MASS_KG).toBeCloseTo(5.018e-16, 18)
+    expect(CERN_ANTIMATTER_FACTORY.quotedYearAntiprotons * PROTON_MASS_KG / CERN_ANTIMATTER_FACTORY.quotedYearKg).toBeGreaterThan(1.6)
+    expect(() => antiprotonsRestEnergyJoules(-1)).toThrow(RangeError)
+  })
+
+  it('F5. 500 joules light a 100 W bulb for 5 seconds', () => {
+    expect(lampSeconds(CERN_ANTIMATTER_FACTORY.quotedYearJoules)).toBe(CERN_ANTIMATTER_FACTORY.quotedBulbSeconds)
+    expect(lampSeconds(restEnergyJoules(1)) / (365.25 * 86_400)).toBeCloseTo(2.85e7, -5)
+    expect(() => lampSeconds(1, 0)).toThrow(RangeError)
+  })
+
+  it('F6. forming helium-4 releases about 0.75% of the mass of its parts, and all of it for matter meeting antimatter', () => {
+    expect(heliumReleaseFraction()).toBeGreaterThan(0.0075)
+    expect(heliumReleaseFraction()).toBeLessThan(0.0076)
+    expect(releaseFraction('all')).toBe(1)
+    expect(energyReleasedJoules(1, 'helium') / energyReleasedJoules(1, 'all')).toBeCloseTo(heliumReleaseFraction(), 12)
+  })
+
+  it('F7. the ruler\'s six marks rise from an electron to the Sun\'s second, and the LHC collision is 2.18 × 10⁻⁶ J', () => {
+    const marks = energyMarks()
+    expect(marks.map((m) => m.id)).toEqual(['electron', 'proton', 'step-trap', 'lhc-collision', 'kilogram', 'sun-second'])
+    const j = marks.map((m) => m.joules)
+    expect([...j].sort((a, b) => a - b)).toEqual(j)
+    expect(LHC_COLLISION_ENERGY_TEV).toBe(13.6)
+    expect(marks[3].joules).toBeCloseTo(2.179e-6, 9)
+    expect(marks[5].joules).toBe(3.828e26)
+    // The Sun\'s light in a second is worth 4.26 × 10⁹ kg, NASA\'s figure, to within 1 percent.
+    expect(massEquivalentKg(marks[5].joules) / 4260e6).toBeGreaterThan(0.99)
+    expect(massEquivalentKg(marks[5].joules) / 4260e6).toBeLessThan(1.01)
+  })
+
+  it('F8. the buttons and slider: a proton to what the Sun converts in a second; the slider runs 10⁻³⁰ to 10¹² kg', () => {
+    expect(GUIDE_MASS_BUTTONS.map((b) => b.id)).toEqual(['proton', 'gram', 'kilogram', 'sun-second'])
+    expect(guideMassKg(GUIDE_MASS_SLIDER.minExponent)).toBe(1e-30)
+    expect(guideMassKg(GUIDE_MASS_SLIDER.maxExponent)).toBe(1e12)
+    expect(guideMassKg(GUIDE_MASS_SLIDER.startExponent)).toBe(1)
   })
 })

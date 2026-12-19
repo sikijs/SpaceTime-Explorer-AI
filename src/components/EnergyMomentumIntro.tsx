@@ -19,6 +19,21 @@ export const linkItem = { marginBottom: '0.4rem' } as const
 export function EnergyMomentumIntro() {
   return (
     <>
+      {/* The opening hook (Step 10, 19 December 2026; docs/audit/spacetime-geometry/05-fieldguide-draft-wording.md, section 1): CERN's antimatter loaded onto a lorry. It says nothing about what happens when
+          a particle meets its antiparticle, about energies or about masses adding (CLAUDE.md §12). Facts: CERN's "Antimatter" page (read 19 December 2026). */}
+      <div data-testid="energy-momentum-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>In November 2025, CERN loaded antimatter onto a lorry.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          CERN&rsquo;s antimatter page says that &ldquo;BASE-STEP trapped antiprotons inside a special transportable ion trap and loaded them onto a lorry to transfer them to a facility where scientists could study them with greater precision.&rdquo;
+          The trap holds &ldquo;between 100 and 1000 antiparticles&rdquo;. The page gives no distance, time or result for the journey.
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Each of those particles has an energy, a momentum and a mass. Which of them would every observer, however they move, agree on? And what do particles like these teach us about what mass is? Guess first, then see.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: CERN&rsquo;s &ldquo;Antimatter&rdquo; page (it shows no article date; read on 19 December 2026). As of December 2026.
+        </p>
+      </div>
       <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: 0, marginBottom: '0.75rem' }}>
         This chapter has three sections: <strong>A</strong> (energy and momentum seen by different observers), <strong>B</strong> (a
         collision) and <strong>C</strong> (reactions where the masses change). Section B opens when you finish A, and C when you finish

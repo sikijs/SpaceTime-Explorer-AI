@@ -648,3 +648,125 @@ export function sunMassLossFraction(): number {
   const massLoss = SOLAR_LUMINOSITY_WATTS / (SPEED_OF_LIGHT_METERS_PER_SECOND * SPEED_OF_LIGHT_METERS_PER_SECOND)
   return massLoss / SUN_HYDROGEN_FUSED_KG_PER_SECOND
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-19): the field guide ("The energy, momentum and mass field guide"). Draft wording: docs/audit/spacetime-geometry/05-fieldguide-draft-wording.md.
+// What a mass is worth as energy, in joules, set beside real figures. Nothing above changes; the page's own masses and rule (E = mc² for a particle at rest) are used.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+// One electron-volt in joules: exactly 1.602176634 × 10⁻¹⁹ J, by the 2019 definition of the SI (the elementary charge is fixed). Not fetched on 2026-12-19.
+export const ELECTRON_VOLT_JOULES = 1.602176634e-19
+
+export function megaElectronVoltsToJoules(megaElectronVolts: number): number {
+  return megaElectronVolts * 1e6 * ELECTRON_VOLT_JOULES
+}
+
+// The rest energy of a mass in kilograms: m × c², in joules.
+export function restEnergyJoules(massKg: number): number {
+  if (!(massKg >= 0) || !Number.isFinite(massKg)) throw new RangeError('The mass must be a non-negative number of kilograms.')
+  return massKg * SPEED_OF_LIGHT_METERS_PER_SECOND * SPEED_OF_LIGHT_METERS_PER_SECOND
+}
+
+// The mass that a stated energy is worth: E ÷ c², in kilograms.
+export function massEquivalentKg(joules: number): number {
+  if (!(joules >= 0) || !Number.isFinite(joules)) throw new RangeError('The energy must be a non-negative number of joules.')
+  return joules / (SPEED_OF_LIGHT_METERS_PER_SECOND * SPEED_OF_LIGHT_METERS_PER_SECOND)
+}
+
+// A proton's mass in kilograms, from its rest energy on this page: 938.272 MeV ÷ c², about 1.67 × 10⁻²⁷ kg.
+export const PROTON_MASS_KG = massEquivalentKg(megaElectronVoltsToJoules(PROTON_REST_ENERGY_MEV))
+
+// CERN, "Antimatter" (home.cern/science/physics/antimatter, no article date, read directly on 2026-12-19): "In November 2025, BASE-STEP trapped antiprotons inside a special
+// transportable ion trap and loaded them onto a lorry"; "STEP traps between 100 and 1000 antiparticles. If the trap fails during transport and the antiparticles annihilate, the
+// energy released will be about a millionth of a Joule"; the Antimatter Factory "delivers approximately 400 million antiprotons per hour", of which experiments capture about
+// 10%; "The total number of antiprotons delivered would be 300 billion, which is still only 3*10-16 kilograms"; "All the antiprotons produced by the Antimatter Factory running
+// non-stop throughout a whole year would equate to about 500 Joules of energy, enough to light a 100 W light bulb for five" (seconds).
+export const CERN_STEP_ANTIPROTONS = { min: 100, max: 1000 } as const
+export const CERN_ANTIMATTER_FACTORY = {
+  antiprotonsPerHour: 400e6,
+  captureFraction: 0.1,
+  quotedYearAntiprotons: 300e9,
+  quotedYearKg: 3e-16,
+  quotedYearJoules: 500,
+  bulbWatts: 100,
+  quotedBulbSeconds: 5,
+  stepFailureJoules: 1e-6,
+} as const
+
+// CERN, "Large Hadron Collider" (home.cern/science/accelerators/large-hadron-collider, read 2026-12-19): "The energy of the proton collision is 13.6 TeV".
+export const LHC_COLLISION_ENERGY_TEV = 13.6
+
+// The energy released if some pairs of an antiparticle and a particle, each with a proton's rest energy, annihilate completely: 2 × the pairs × 938.272 MeV, in joules.
+export function protonPairAnnihilationJoules(pairs: number): number {
+  if (!(pairs >= 0) || !Number.isFinite(pairs)) throw new RangeError('The number of pairs must be a non-negative number.')
+  return 2 * pairs * megaElectronVoltsToJoules(PROTON_REST_ENERGY_MEV)
+}
+
+// The rest energy of a number of antiprotons alone (the matter they would meet is not counted): count × 938.272 MeV, in joules.
+export function antiprotonsRestEnergyJoules(count: number): number {
+  if (!(count >= 0) || !Number.isFinite(count)) throw new RangeError('The number of antiprotons must be a non-negative number.')
+  return count * megaElectronVoltsToJoules(PROTON_REST_ENERGY_MEV)
+}
+
+// How many antiprotons a year of non-stop running delivers at CERN's quoted rate: 400 million an hour, 8,760 hours (this page's own multiplication, about 3.5 trillion).
+export function antimatterFactoryYearDelivered(): number {
+  return CERN_ANTIMATTER_FACTORY.antiprotonsPerHour * 365 * 24
+}
+
+// How long an energy would run a lamp of the given power, in seconds. CERN's comparison uses a 100 W bulb.
+export function lampSeconds(joules: number, watts: number = CERN_ANTIMATTER_FACTORY.bulbWatts): number {
+  if (!(joules >= 0) || !Number.isFinite(joules)) throw new RangeError('The energy must be a non-negative number of joules.')
+  if (!(watts > 0)) throw new RangeError('The power must be positive.')
+  return joules / watts
+}
+
+// The share of the mass of two protons and two neutrons that is released as energy when they form helium-4: 28.296 ÷ 3,755.6, about 0.75%.
+export function heliumReleaseFraction(): number {
+  return heliumBindingEnergyFromCodata() / (2 * CODATA_PROTON_MEV + 2 * CODATA_NEUTRON_MEV)
+}
+
+// The two ways of releasing a mass's energy that the guide's slider compares: all of it (a particle meeting its antiparticle) and the share released as helium-4 forms.
+export const RELEASE_WAYS = [
+  { id: 'all', label: 'all of it (matter meeting antimatter)' },
+  { id: 'helium', label: 'forming helium-4 from two protons and two neutrons' },
+] as const
+export type ReleaseWayId = (typeof RELEASE_WAYS)[number]['id']
+
+export function releaseFraction(way: ReleaseWayId): number {
+  return way === 'all' ? 1 : heliumReleaseFraction()
+}
+
+export function energyReleasedJoules(massKg: number, way: ReleaseWayId): number {
+  return restEnergyJoules(massKg) * releaseFraction(way)
+}
+
+// The masses on the guide's buttons, and its slider (the mass is 10 to the power of the slider's value, in kilograms).
+export const GUIDE_MASS_BUTTONS = [
+  { id: 'proton', label: 'a proton', kg: PROTON_MASS_KG },
+  { id: 'gram', label: '1 gram', kg: 1e-3 },
+  { id: 'kilogram', label: '1 kilogram', kg: 1 },
+  { id: 'sun-second', label: 'what the Sun converts in a second', kg: NASA_SUN_MASS_CONVERSION_KG_PER_SECOND },
+] as const
+export const GUIDE_MASS_SLIDER = { minExponent: -30, maxExponent: 12, step: 0.1, startExponent: 0 } as const
+export function guideMassKg(exponent: number): number {
+  return 10 ** exponent
+}
+
+export interface EnergyMark {
+  id: 'electron' | 'proton' | 'step-trap' | 'lhc-collision' | 'kilogram' | 'sun-second'
+  label: string
+  joules: number
+}
+
+// Six real figures on the guide's ruler of energy, nearest to the smallest first: an electron's and a proton's rest energy; the 1,000 antiprotons of CERN's trap meeting 1,000
+// protons; one LHC proton collision; the rest energy of a kilogram; and the Sun's light in a second (NASA's 3.828 × 10²⁶ W).
+export function energyMarks(): EnergyMark[] {
+  return [
+    { id: 'electron', label: 'one electron’s rest energy', joules: megaElectronVoltsToJoules(ELECTRON_REST_ENERGY_MEV) },
+    { id: 'proton', label: 'one proton’s rest energy', joules: megaElectronVoltsToJoules(PROTON_REST_ENERGY_MEV) },
+    { id: 'step-trap', label: 'CERN’s trap: 1,000 antiprotons meet 1,000 protons', joules: protonPairAnnihilationJoules(CERN_STEP_ANTIPROTONS.max) },
+    { id: 'lhc-collision', label: 'one LHC collision (13.6 TeV)', joules: LHC_COLLISION_ENERGY_TEV * 1e6 * megaElectronVoltsToJoules(1) },
+    { id: 'kilogram', label: 'the rest energy of 1 kilogram', joules: restEnergyJoules(1) },
+    { id: 'sun-second', label: 'the Sun’s light in one second', joules: SOLAR_LUMINOSITY_WATTS * 1 },
+  ]
+}

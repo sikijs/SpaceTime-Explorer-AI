@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { EnergyMomentumSourceNote, GoingFurtherC } from './EnergyMomentumIntro'
+import { EnergyMomentumFieldGuide } from './EnergyMomentumFieldGuide'
 import {
   CODATA_ELECTRON_MEV,
   COSMICOPIA_SUN_MASS_LOSS_KG_PER_SECOND,
@@ -370,6 +371,7 @@ export function EnergyMomentumReactionsTutor({ kind, setting, passingSpeed, pred
           ))}
           <GoingFurtherC />
           <EnergyMomentumSourceNote />
+          <EnergyMomentumFieldGuide />
         </div>
       )}
     </div>
