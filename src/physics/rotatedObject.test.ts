@@ -385,3 +385,82 @@ describe('added detail (Gravity 7 pass): the laboratory paper and its numbers (d
   })
 })
 
+
+import {
+  GUIDE_GAMMA_SLIDER,
+  KRAUS_DICE_SPEED_FRACTIONS,
+  LBL_RHIC_ENERGY_PER_NUCLEON_GEV,
+  guideLorentzFactor,
+  guideRotatedMarks,
+  lorentzFactorFromKineticGeVPerNucleon,
+  lorentzFactorOf,
+  speedFromLorentzFactor,
+  widestPhotographSpeed,
+} from './rotatedObject'
+
+describe('Field guide: measured and photographed (19 December 2026)', () => {
+  const rhicGamma = lorentzFactorFromKineticGeVPerNucleon(LBL_RHIC_ENERGY_PER_NUCLEON_GEV)
+  const rhic = speedFromLorentzFactor(rhicGamma)
+
+  it('Q1. a gold nucleon with 100 GeV of energy of motion has a Lorentz factor of 107.6, so the lab measures the ion 0.93 percent as thick as it is wide', () => {
+    expect(rhicGamma).toBeCloseTo(107.58, 1)
+    expect(1 / rhicGamma).toBeCloseTo(0.009296, 5)
+    expect(frontFaceWidth(rhic)).toBeCloseTo(1 / rhicGamma, 9)
+  })
+
+  it('Q2. the speed and the Lorentz factor are inverses of each other, and speed 0 has factor 1', () => {
+    for (const speed of [0, 0.3, 0.6, 0.9, 0.999]) expect(speedFromLorentzFactor(lorentzFactorOf(speed))).toBeCloseTo(speed, 9)
+    expect(lorentzFactorOf(0)).toBe(1)
+    expect(lorentzFactorOf(0.6)).toBeCloseTo(1.25, 12)
+    expect(() => speedFromLorentzFactor(0.5)).toThrow()
+  })
+
+  it('Q3. at the gold ion\'s speed the cube\'s photograph is 1.0093 wide, 0.93 percent wider than at rest, while the lab measures it 0.0093 wide', () => {
+    expect(photographWidth(rhic)).toBeCloseTo(1.0093, 3)
+    expect(photographWidth(rhic)).toBeGreaterThan(1)
+    expect(frontFaceWidth(rhic)).toBeLessThan(0.01)
+  })
+
+  it('Q4. a sphere keeps a round outline at every speed on the slider, while its measured thickness shrinks to 1 ÷ γ', () => {
+    for (let e = GUIDE_GAMMA_SLIDER.minExponent; e <= GUIDE_GAMMA_SLIDER.maxExponent + 1e-9; e += 0.25) {
+      const speed = speedFromLorentzFactor(guideLorentzFactor(e))
+      expect(sphereOutlineRadius(speed)).toBeCloseTo(1, 9)
+    }
+  })
+
+  it('Q5. dice at 0.9c and 0.95c, Physics World\'s examples: the side face is 0.9 and 0.95 of the edge, the turn 64.2 and 71.8 degrees', () => {
+    expect(KRAUS_DICE_SPEED_FRACTIONS).toEqual([0.9, 0.95])
+    expect(trailingFaceWidth(0.9)).toBeCloseTo(0.9, 12)
+    expect(apparentTurnDegrees(0.9)).toBeCloseTo(64.16, 1)
+    expect(apparentTurnDegrees(0.95)).toBeCloseTo(71.81, 1)
+  })
+
+  it('Q6. cos of the turn is D and sin of it is β at every speed (Physics World\'s θ = arcsin(v/c))', () => {
+    for (const speed of [0.1, 0.5, 0.8, 0.99]) {
+      const turn = (apparentTurnDegrees(speed) * Math.PI) / 180
+      expect(Math.cos(turn)).toBeCloseTo(frontFaceWidth(speed), 12)
+      expect(Math.sin(turn)).toBeCloseTo(trailingFaceWidth(speed), 12)
+    }
+  })
+
+  it('Q7. the photograph is widest, √2 sides, at 0.707c, where the turn is 45 degrees', () => {
+    expect(widestPhotographSpeed()).toBeCloseTo(0.70711, 5)
+    expect(photographWidth(widestPhotographSpeed())).toBeCloseTo(Math.SQRT2, 12)
+    expect(apparentTurnDegrees(widestPhotographSpeed())).toBeCloseTo(45, 9)
+    for (const speed of [0.3, 0.6, 0.9, 0.99]) expect(photographWidth(speed)).toBeLessThan(Math.SQRT2)
+  })
+
+  it('Q8. the guide\'s five marks run from 0.6c to the gold ion, in order of speed, all below c', () => {
+    const marks = guideRotatedMarks()
+    expect(marks.map((m) => m.id)).toEqual(['sixty', 'widest', 'ninety', 'hornof-sphere', 'rhic'])
+    for (let i = 1; i < marks.length; i++) expect(marks[i].speed).toBeGreaterThan(marks[i - 1].speed)
+    expect(marks[4].speed).toBeCloseTo(0.99996, 5)
+  })
+
+  it('Q9. the slider runs from γ = 1 to 1,000, starts at 0.6c, and negative or tiny energies are refused', () => {
+    expect(guideLorentzFactor(GUIDE_GAMMA_SLIDER.minExponent)).toBe(1)
+    expect(guideLorentzFactor(GUIDE_GAMMA_SLIDER.maxExponent)).toBeCloseTo(1000, 9)
+    expect(speedFromLorentzFactor(guideLorentzFactor(GUIDE_GAMMA_SLIDER.startExponent))).toBeCloseTo(0.6, 9)
+    expect(() => lorentzFactorFromKineticGeVPerNucleon(-1)).toThrow()
+  })
+})

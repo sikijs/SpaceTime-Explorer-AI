@@ -1,3 +1,4 @@
+import { PROTON_REST_ENERGY_MEV } from './energyMomentum'
 import { lorentzTransform } from './lorentzTransform'
 import { timeDilationFactorFor } from './movingClockExperiment'
 
@@ -184,3 +185,55 @@ export const HORNOF_FAR_CAMERA_METRES = 100 // "at a distance of 100 m (almost p
 export const HORNOF_EFFECTIVE_LIGHT_SPEED_METRES_PER_SECOND = 2 // "a virtual reduction of the speed of light to less than 2 m/s"
 export const HORNOF_GATING_TIME_PICOSECONDS = 300 // "gating times as short as 300 ps"
 
+
+// ---- Field guide (Step 10, 19 December 2026; docs/audit/spacetime-geometry/10-fieldguide-draft-wording.md) ----
+// Sources read on 19 December 2026 (through helpers, not by me): Berkeley Lab, "RHIC Records First Head-on Collisions" (19 June 2000: gold nuclei accelerated "to energies as high as 100 billion
+// electron volts (100 GeV) per nucleon"); Brookhaven's "The Physics of RHIC" (the ions "appear as flat disks because of a relativistic effect called "Lorentz contraction""; no thickness, energy or
+// speed is given); Appell, "The invisibility of length contraction" (Physics World, 13 August 2019: dice at "90% of the speed of light" and "95%"; a sphere keeps "a circular outline no matter what
+// its speed"; the cube's left side is L(v/c) and θ = arcsin(v/c)); the opening of Weisskopf, "The visual appearance of rapidly moving objects" (Physics Today, September 1960).
+export const LBL_RHIC_ENERGY_PER_NUCLEON_GEV = 100
+export const KRAUS_DICE_SPEED_FRACTIONS = [0.9, 0.95] as const
+
+// γ = 1 ÷ D, the factor by which the lab measures a moving object's length along its motion shortened (Experiment 6).
+export function lorentzFactorOf(speed: number): number {
+  assertSpeed(speed)
+  return 1 / timeDilationFactorFor(speed)
+}
+
+// The speed, a fraction of c, of an object whose Lorentz factor is γ: β = √(1 − 1 ÷ γ²).
+export function speedFromLorentzFactor(gamma: number): number {
+  if (!(Number.isFinite(gamma) && gamma >= 1)) throw new RangeError(`the Lorentz factor must be 1 or more, got ${gamma}`)
+  return Math.sqrt((1 - 1 / gamma) * (1 + 1 / gamma))
+}
+
+// A nucleon with `kineticGeV` of energy of motion has γ = 1 + (its energy of motion) ÷ (its rest energy). The proton's rest energy is used for a nucleon (a rough figure: a neutron's is 0.14 percent more).
+export function lorentzFactorFromKineticGeVPerNucleon(kineticGeV: number): number {
+  if (!(Number.isFinite(kineticGeV) && kineticGeV >= 0)) throw new RangeError(`the energy must be zero or more, got ${kineticGeV}`)
+  return 1 + (kineticGeV * 1000) / PROTON_REST_ENERGY_MEV
+}
+
+// The speed at which the photograph of a cube is widest: β = 1 ÷ √2, where the matching turn is 45 degrees and the photograph is √2 sides wide.
+export function widestPhotographSpeed(): number {
+  return 1 / Math.SQRT2
+}
+
+export interface GuideRotatedMark {
+  id: 'sixty' | 'widest' | 'ninety' | 'hornof-sphere' | 'rhic'
+  label: string
+  speed: number
+}
+export function guideRotatedMarks(): GuideRotatedMark[] {
+  return [
+    { id: 'sixty', label: 'The page’s cube (0.6c)', speed: 0.6 },
+    { id: 'widest', label: 'The widest photograph (0.707c)', speed: widestPhotographSpeed() },
+    { id: 'ninety', label: 'Dice at 0.9c', speed: 0.9 },
+    { id: 'hornof-sphere', label: 'The laboratory’s sphere (0.999c)', speed: HORNOF_SPHERE_SPEED_FRACTION },
+    { id: 'rhic', label: 'A gold ion at RHIC (100 GeV a nucleon)', speed: speedFromLorentzFactor(lorentzFactorFromKineticGeVPerNucleon(LBL_RHIC_ENERGY_PER_NUCLEON_GEV)) },
+  ]
+}
+
+// The guide's slider: the Lorentz factor from 1 to 1,000, each step multiplying it by the same amount.
+export const GUIDE_GAMMA_SLIDER = { minExponent: 0, maxExponent: 3, step: 0.01, startExponent: Math.log10(1 / 0.8) }
+export function guideLorentzFactor(exponent: number): number {
+  return 10 ** exponent
+}

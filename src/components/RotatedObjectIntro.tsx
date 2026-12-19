@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { RotatedObjectHook } from './RotatedObjectFieldGuide'
 
 // The introduction, the "Words and formulas" entries and the "Want to know more?" links of Experiment 10, rebuilt in the audit of 2026-11-25 from
 // docs/audit/spacetime-geometry/10-draft-wording.md, section 1 and section 9 (approved by the owner on 2026-11-25, "all defaults", §28.1). Nothing
@@ -139,6 +140,7 @@ function DrawingC() {
 export function RotatedObjectIntroduction() {
   return (
     <div style={{ marginBottom: '2rem', ...small }}>
+      <RotatedObjectHook />
       <p style={para}>
         <strong>The question.</strong> In Experiment 6 of the first chapter we saw that a fast-moving object is shorter along its direction of motion, as the lab measures it with a ruler. In
         Experiment 4 of this group we saw that what a camera records is not what a ruler measures, because light takes time to arrive. So what does a <em>photograph</em> of a fast cube look like,

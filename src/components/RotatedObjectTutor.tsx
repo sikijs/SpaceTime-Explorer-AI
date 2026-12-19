@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { outcomeOfFace, outcomeOfShape, runRotatedCube, sphereOutlineRadius } from '../physics/rotatedObject'
 import { MoreOnRotatedObject } from './RotatedObjectMore'
+import { RotatedObjectFieldGuide } from './RotatedObjectFieldGuide'
 
 type ShapePrediction = 'squashed' | 'same' | 'stretched' | 'turned'
 type FacePrediction = 'none' | 'leading' | 'trailing'
@@ -173,6 +174,7 @@ export function RotatedObjectTutor({ speed, predictedShape, predictedFace, onExp
             and it has not stopped being contracted. The lab’s ruler and the camera simply answer different questions.
           </p>
           <MoreOnRotatedObject />
+          <RotatedObjectFieldGuide />
         </div>
       )}
     </div>
