@@ -164,3 +164,69 @@ export function gapOverTravelTime(gapSeconds: number, distanceLightYears: number
   if (!(distanceLightYears > 0) || !Number.isFinite(distanceLightYears)) throw new RangeError('The distance must be a positive number of light-years.')
   return gapSeconds / (distanceLightYears * SECONDS_PER_YEAR)
 }
+
+// ---- Step 10 (2026-12-19): the field guide ("The interval field guide"). Draft wording: docs/audit/spacetime-geometry/01-fieldguide-draft-wording.md ----
+// Numbers the guide shows. No new physics: the observers' readings come from runIntervalExperiment above (time dilation, Experiment 3; Lorentz transformation,
+// Experiment 11), and the hyperbola is the set of every (distance, time) pair whose time² − distance² equals the clock's own tick squared.
+
+// NIST, "The Meter" (updated 28 May 2026): since 1983 the metre is defined from the speed of light, "locked" at 299,792,458 m/s exactly, so a light-second is exactly this many km.
+export const LIGHT_SECOND_KM = 299_792.458
+// NASA, Moon Fact Sheet (last updated 11 January 2024): the Moon's orbit has a semimajor axis of 0.3844 × 10⁶ km. The distance really ranges from about 357,000 to 407,000 km.
+export const MOON_DISTANCE_KM = 384_400
+
+// ESO, press release eso1733 (16 October 2017): GW170817 was detected on 17 August 2017 and "about two seconds later" two space observatories saw a short gamma-ray
+// burst from the same area; the source was "about 130 million light-years from Earth" (the galaxy NGC 4993). ESO gives no more exact gap; LIGO's page says 1.7 s (above).
+export const ESO_GW170817 = {
+  distanceLightYears: 1.3e8,
+  gapSecondsApprox: 2,
+} as const
+
+// A distance in light-seconds, in kilometres.
+export function lightSecondsToKm(lightSeconds: number): number {
+  return lightSeconds * LIGHT_SECOND_KM
+}
+
+// How many Moon distances a distance in light-seconds is (the Moon is about 1.28 light-seconds away).
+export function moonDistancesForLightSeconds(lightSeconds: number): number {
+  return lightSecondsToKm(Math.abs(lightSeconds)) / MOON_DISTANCE_KM
+}
+
+// The upper branch of the curve of every reading with the same interval: the time that goes with a given distance between the two events, so that
+// time² − distance² = intervalSeconds².
+export function intervalCurveTime(distance: number, intervalSeconds: number = CLOCK_TICK_SECONDS): number {
+  if (!(intervalSeconds > 0) || !Number.isFinite(distance)) throw new RangeError('The interval must be positive and the distance finite.')
+  return Math.sqrt(intervalSeconds * intervalSeconds + distance * distance)
+}
+
+export interface ObserverSpeedRow {
+  observerSpeed: number
+  timeBetween: number
+  distanceBetween: number
+  intervalSquared: number
+  distanceInMoonDistances: number
+}
+
+// One row per observer speed, for one clock speed: what that observer reads between the clock's two ticks.
+export function readingsForObservers(clockSpeed: number, observerSpeeds: readonly number[]): ObserverSpeedRow[] {
+  return observerSpeeds.map((u) => {
+    const { passing } = runIntervalExperiment(clockSpeed, u)
+    return {
+      observerSpeed: u,
+      timeBetween: passing.timeBetween,
+      distanceBetween: passing.distanceBetween,
+      intervalSquared: passing.intervalSquared,
+      distanceInMoonDistances: moonDistancesForLightSeconds(passing.distanceBetween),
+    }
+  })
+}
+
+// The five observer speeds the guide's table uses, and the slider (trial values for the guide's picture).
+export const GUIDE_OBSERVER_SPEEDS = [-0.9, -0.5, 0, 0.5, 0.9] as const
+export const GUIDE_CLOCK_SPEEDS = [0.3, 0.6, 0.9] as const
+export const GUIDE_SLIDER = { min: -0.9, max: 0.9, step: 0.05, start: 0.5 } as const
+
+// The biggest gap between any two of the rows' time² − distance² (zero, apart from rounding, if every observer agrees).
+export function intervalSpread(rows: readonly { intervalSquared: number }[]): number {
+  const values = rows.map((r) => r.intervalSquared)
+  return Math.max(...values) - Math.min(...values)
+}

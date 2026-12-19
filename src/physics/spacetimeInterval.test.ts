@@ -9,6 +9,17 @@ import {
   FERMI_GRB_090510,
   LIGO_GW170817,
   gapOverTravelTime,
+  LIGHT_SECOND_KM,
+  MOON_DISTANCE_KM,
+  ESO_GW170817,
+  lightSecondsToKm,
+  moonDistancesForLightSeconds,
+  intervalCurveTime,
+  readingsForObservers,
+  GUIDE_OBSERVER_SPEEDS,
+  GUIDE_CLOCK_SPEEDS,
+  GUIDE_SLIDER,
+  intervalSpread,
 } from './spacetimeInterval'
 import type { IntervalGuess } from './spacetimeInterval'
 import { timeDilationFactorFor } from './movingClockExperiment'
@@ -196,5 +207,64 @@ describe('real tests of the speed of light (added detail)', () => {
     expect(() => gapOverTravelTime(1, -5)).toThrow(RangeError)
     expect(() => gapOverTravelTime(1, Infinity)).toThrow(RangeError)
     expect(() => gapOverTravelTime(NaN, 1e9)).toThrow(RangeError)
+  })
+})
+
+describe('field guide numbers (Step 10, 2026-12-19)', () => {
+  it('a light-second is exactly 299,792.458 km (NIST) and the Moon is about 1.28 light-seconds away (NASA)', () => {
+    expect(LIGHT_SECOND_KM).toBe(299_792.458)
+    expect(lightSecondsToKm(1)).toBeCloseTo(299_792.458, 6)
+    expect(MOON_DISTANCE_KM / LIGHT_SECOND_KM).toBeCloseTo(1.2822, 3)
+    expect(moonDistancesForLightSeconds(MOON_DISTANCE_KM / LIGHT_SECOND_KM)).toBeCloseTo(1, 9)
+    expect(moonDistancesForLightSeconds(-1.2823)).toBeGreaterThan(0.99)
+  })
+
+  it('the curve gives time² − distance² = 1 for every distance, and starts at 1 second', () => {
+    expect(intervalCurveTime(0)).toBe(1)
+    for (const d of [-8, -2.5, 0.3, 1, 6]) expect(intervalCurveTime(d) ** 2 - d ** 2).toBeCloseTo(1, 9)
+    expect(intervalCurveTime(3, 2) ** 2 - 9).toBeCloseTo(4, 9)
+    expect(() => intervalCurveTime(1, 0)).toThrow(RangeError)
+    expect(() => intervalCurveTime(Infinity)).toThrow(RangeError)
+  })
+
+  it('every observer lands on the curve: for each clock speed, time and distance differ but time² − distance² is 1', () => {
+    for (const clock of GUIDE_CLOCK_SPEEDS) {
+      const rows = readingsForObservers(clock, GUIDE_OBSERVER_SPEEDS)
+      expect(rows).toHaveLength(5)
+      expect(intervalSpread(rows)).toBeLessThan(1e-9)
+      for (const r of rows) {
+        expect(r.intervalSquared).toBeCloseTo(1, 9)
+        expect(r.timeBetween).toBeCloseTo(intervalCurveTime(r.distanceBetween), 9)
+      }
+      // Time and distance do change from observer to observer.
+      expect(Math.max(...rows.map((r) => r.timeBetween)) - Math.min(...rows.map((r) => r.timeBetween))).toBeGreaterThan(0.1)
+    }
+  })
+
+  it('an observer moving with the clock reads no distance and one second; the lab reads the time-dilated time', () => {
+    const rows = readingsForObservers(0.6, [0.6, 0])
+    expect(rows[0].distanceBetween).toBeCloseTo(0, 9)
+    expect(rows[0].timeBetween).toBeCloseTo(1, 9)
+    expect(rows[1].timeBetween).toBeCloseTo(1.25, 9)
+    expect(rows[1].distanceBetween).toBeCloseTo(0.75, 9)
+    expect(rows[1].distanceInMoonDistances).toBeCloseTo((0.75 * LIGHT_SECOND_KM) / MOON_DISTANCE_KM, 9)
+  })
+
+  it('the largest reading on the slider stays on the guide picture\'s axes', () => {
+    for (const clock of GUIDE_CLOCK_SPEEDS) {
+      for (const u of [GUIDE_SLIDER.min, GUIDE_SLIDER.max]) {
+        const row = readingsForObservers(clock, [u])[0]
+        expect(row.timeBetween).toBeLessThan(10)
+        expect(Math.abs(row.distanceBetween)).toBeLessThan(10)
+      }
+    }
+  })
+
+  it('ESO gives about two seconds in about 130 million light-years, a gap of about 5 parts in a thousand trillion', () => {
+    expect(ESO_GW170817.distanceLightYears).toBe(1.3e8)
+    expect(ESO_GW170817.gapSecondsApprox).toBe(2)
+    const fraction = gapOverTravelTime(ESO_GW170817.gapSecondsApprox, ESO_GW170817.distanceLightYears)
+    expect(fraction).toBeGreaterThan(4.5e-16)
+    expect(fraction).toBeLessThan(5.5e-16)
   })
 })

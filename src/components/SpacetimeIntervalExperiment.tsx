@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
+  ESO_GW170817,
   INTERVAL_SCALE_END,
   checkUpRows,
   guessMarkerOnScale,
@@ -8,6 +9,7 @@ import {
   runIntervalExperiment,
 } from '../physics/spacetimeInterval'
 import type { IntervalExperimentResult, IntervalGuess, ObserverReading } from '../physics/spacetimeInterval'
+import { SpacetimeIntervalFieldGuide } from './SpacetimeIntervalFieldGuide'
 import { SpacetimeIntervalTutor } from './SpacetimeIntervalTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
@@ -717,6 +719,21 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         {/* Introduction: approved wording of docs/audit/spacetime-geometry/01-draft-wording.md (CLAUDE.md §28.1). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          {/* The opening hook (Step 10, 19 December 2026; docs/audit/spacetime-geometry/01-fieldguide-draft-wording.md, section 1): the gravitational waves and the gamma-ray burst of GW170817. It does not say
+              what the prediction is about, what stays the same, or give any reason (CLAUDE.md §12). Facts: ESO's release eso1733 (16 October 2017). The arithmetic comes from the physics module. */}
+          <div data-testid="interval-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+            <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Two kinds of signal from one source, after a journey of about {ESO_GW170817.distanceLightYears / 1e6} million years, reached Earth about two seconds apart.</p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              On 17 August 2017, ESO reports, detectors in the United States and Italy caught gravitational waves, ripples that pass through the Earth. &ldquo;About two seconds later&rdquo;, two space observatories saw a short burst of gamma rays from the same area of sky.
+              The source, two neutron stars that had just merged, was &ldquo;about {ESO_GW170817.distanceLightYears / 1e6} million light-years from Earth&rdquo;.
+            </p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              A gap of two seconds in more than a hundred million years is a very fine thing to measure. We come back to it at the end. First, a smaller puzzle with the same ingredients, a clock, a distance and observers who move at different speeds. Guess first, then see.
+            </p>
+            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Where these facts come from: ESO&rsquo;s press release eso1733, &ldquo;ESO Telescopes Observe First Light from Gravitational Wave Source&rdquo; (16 October 2017). As of December 2026.
+            </p>
+          </div>
           <p style={paragraph}>
             <strong>The question.</strong> Imagine you are on a train and drop a ball. You see it fall straight down, so for you it
             landed in the same spot it was dropped. Someone on the platform sees the train carry the ball forward as it falls, so for
@@ -1144,6 +1161,7 @@ export function SpacetimeIntervalExperiment({ onComplete, onTutorComplete }: Spa
               }}
             />
             {tutorExplained && <SpacetimeIntervalGoingFurther />}
+            {tutorExplained && <SpacetimeIntervalFieldGuide />}
           </>
         )}
       </div>
