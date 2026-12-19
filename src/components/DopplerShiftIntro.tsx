@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { DopplerHook } from './DopplerShiftFieldGuide'
 import { DEFAULT_SOURCE_NM, VISIBLE_MAX_NM, VISIBLE_MIN_NM } from '../physics/dopplerShift'
 import { HALO, LAB_COLOR, MUTED_COLOR, SVG_STYLE, TEXT_COLOR, TRAVELER_COLOR, colorOfWavelength } from './DopplerShiftPictures'
 
@@ -418,6 +419,7 @@ function Figure({ children, caption }: { children: ReactNode; caption: string })
 export function DopplerShiftIntroduction() {
   return (
     <div style={{ marginBottom: '1.5rem', ...small }}>
+      <DopplerHook />
       <p style={para}>
         <strong>The question.</strong> In Experiment 7 we saw that a traveler and the lab see the same stars in different directions. Does the <em>color</em> of the light change too? Light is a
         wave, and the color we see depends on how close together its crests are. Does the traveler’s own motion change what color the light has, or does a star simply have one color, whoever

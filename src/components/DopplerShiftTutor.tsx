@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DEFAULT_SOURCE_NM, colorSideOf, everydayFrequencyFactorOf, frequencyFactorFromTravelerAngle, predictionMatches, runDoppler } from '../physics/dopplerShift'
 import type { ColorSide, DopplerStar } from '../physics/dopplerShift'
+import { DopplerFieldGuide } from './DopplerShiftFieldGuide'
 import { MoreOnDoppler } from './DopplerShiftMore'
 import { ClockBarsDrawing, CrossingDrawing, SirenDrawing } from './DopplerShiftTutorDrawings'
 
@@ -200,6 +201,7 @@ export function DopplerShiftTutor({ speed, predictedAhead, predictedSideways, on
             pure color. Real stars send out a mixture of colors, and the brightness of their light changes too. You did not see brightness.
           </p>
           <MoreOnDoppler />
+          <DopplerFieldGuide />
         </div>
       )}
     </div>

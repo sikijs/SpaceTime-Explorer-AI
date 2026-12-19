@@ -407,3 +407,85 @@ describe('added detail (Gravity 7 pass): a laboratory test, SS 433 and small spe
   })
 })
 
+
+import {
+  HALF_TONE_FREQUENCY_RATIO,
+  PEGASI_51_VELOCITY_MODULATION_M_PER_S,
+  PHYSICS_TODAY_LOCAL_CMB_MOTION_KM_PER_S,
+  SMALLEST_RESOLVED_VELOCITY_M_PER_S,
+  bandOfNm,
+  halfToneFractionOfSoundSpeed,
+  halfToneSpeedForLightKmPerS,
+  headOnWavelengthChangeNm,
+  speedForColourChange,
+  wavelengthsAtSpeed,
+} from './dopplerShift'
+import { protonSpeedFractionFromKineticGeV } from './aberration'
+
+describe('Field guide: how fast to change a colour? (19 December 2026)', () => {
+  it('M1. at 0.6c a 550 nm star lands at 275 nm ahead, 440 nm sideways and 1100 nm behind, as the specification says', () => {
+    const w = wavelengthsAtSpeed(0.6)
+    expect(w.ahead).toBeCloseTo(275, 9)
+    expect(w.sideways).toBeCloseTo(440, 9)
+    expect(w.behind).toBeCloseTo(1100, 9)
+  })
+
+  it('M2. turning 650 nm light into 550 nm needs 0.1655c (49,600 km/s) straight ahead and 0.533c sideways; straight behind cannot do it', () => {
+    expect(speedForColourChange(650, 550, 'ahead')).toBeCloseTo(0.16552, 4)
+    expect((speedForColourChange(650, 550, 'ahead') as number) * 299792.458).toBeCloseTo(49622, -1)
+    expect(speedForColourChange(650, 550, 'sideways')).toBeCloseTo(0.53293, 4)
+    expect(speedForColourChange(650, 550, 'behind')).toBeNull()
+  })
+
+  it('M3. the speed found really does land the light on the target colour, in each direction that can do it', () => {
+    for (const [from, to] of [[650, 550], [550, 450], [700, 400]] as const) {
+      for (const d of ['ahead', 'sideways'] as const) {
+        const speed = speedForColourChange(from, to, d) as number
+        expect(wavelengthsAtSpeed(speed, from)[d]).toBeCloseTo(to, 6)
+      }
+    }
+    const back = speedForColourChange(550, 650, 'behind') as number
+    expect(wavelengthsAtSpeed(back, 550).behind).toBeCloseTo(650, 6)
+  })
+
+  it('M4. the sideways star can only be seen bluer, and behind gives the mirror image of ahead at the same speed', () => {
+    expect(speedForColourChange(550, 650, 'sideways')).toBeNull()
+    expect(speedForColourChange(550, 650, 'behind')).toBeCloseTo(speedForColourChange(650, 550, 'ahead') as number, 12)
+    expect(speedForColourChange(550, 550, 'ahead')).toBe(0)
+  })
+
+  it('M5. the Earth\'s 29.78 km/s moves a 550 nm star ahead by 0.0546 nm toward shorter wavelengths', () => {
+    expect(headOnWavelengthChangeNm(29.78)).toBeCloseTo(-0.0546, 3)
+  })
+
+  it('M6. Physics Today\'s 60 m/s and 3 m/s are 0.00011 nm and 0.0000055 nm of a 550 nm line, and its 370 km/s is 0.68 nm', () => {
+    expect(Math.abs(headOnWavelengthChangeNm(PEGASI_51_VELOCITY_MODULATION_M_PER_S / 1000))).toBeCloseTo(1.1e-4, 5)
+    expect(Math.abs(headOnWavelengthChangeNm(SMALLEST_RESOLVED_VELOCITY_M_PER_S / 1000))).toBeCloseTo(5.5e-6, 8)
+    expect(Math.abs(headOnWavelengthChangeNm(PHYSICS_TODAY_LOCAL_CMB_MOTION_KM_PER_S))).toBeCloseTo(0.679, 2)
+  })
+
+  it('M7. a half-tone needs 5.6 percent of sound\'s speed, and the same size of change in light needs about 17,300 km/s', () => {
+    expect(HALF_TONE_FREQUENCY_RATIO).toBeCloseTo(1.05946, 5)
+    expect(halfToneFractionOfSoundSpeed()).toBeCloseTo(0.0561, 3)
+    expect(halfToneSpeedForLightKmPerS()).toBeCloseTo(17300, -2)
+  })
+
+  it('M8. a 6.8 TeV proton sees a 550 nm star as X-rays ahead and sideways and as microwaves behind', () => {
+    const beta = protonSpeedFractionFromKineticGeV(6800)
+    const w = wavelengthsAtSpeed(beta)
+    expect(w.ahead).toBeCloseTo(0.0379, 3)
+    expect(w.sideways).toBeCloseTo(0.0759, 3)
+    expect(w.behind / 1e6).toBeCloseTo(8, 0)
+    expect(bandOfNm(w.ahead)).toBe('X-rays')
+    expect(bandOfNm(w.behind)).toBe('microwaves')
+  })
+
+  it('M9. bands: 275 nm ultraviolet, 550 visible, 1100 infrared; zero or negative colours and speeds are refused', () => {
+    expect(bandOfNm(275)).toBe('ultraviolet')
+    expect(bandOfNm(550)).toBe('visible')
+    expect(bandOfNm(1100)).toBe('infrared')
+    expect(() => bandOfNm(0)).toThrow()
+    expect(() => wavelengthsAtSpeed(1)).toThrow()
+    expect(() => speedForColourChange(0, 500, 'ahead')).toThrow()
+  })
+})

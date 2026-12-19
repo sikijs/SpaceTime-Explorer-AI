@@ -266,3 +266,66 @@ export function smallSpeedSidewaysShift(speedKmPerS: number): number {
   return (ratio * ratio) / 2
 }
 
+
+// ---- Field guide (Step 10, 19 December 2026; docs/audit/spacetime-geometry/08-fieldguide-draft-wording.md) ----
+// Sources read on 19 December 2026 (through helpers, not by me): Nolte, "The fall and rise of the Doppler effect" (Physics Today 73(3), March 2020, AIP): Doppler's paper read on 25 May 1842;
+// he "was mistaken in his assumption that stellar motion would cause a change in the broad-spectrum color"; Buys Ballot's trumpeters between Utrecht and Maarssen in 1845 ("a half-tone higher"
+// approaching, "a half-tone lower" receding); "Radial velocities as small as 3 m/s are resolved if measured over many years"; 51 Pegasi: "The velocity modulation is 60 m/s"; "the motion of Earth,
+// 370 km/s relative to the local cosmic microwave background". Becker, "How William Huggins shaped astrophysics" (Astronomy, 2018): Buys Ballot "The speed of light is nearly a million times faster than that of sound".
+export const SMALLEST_RESOLVED_VELOCITY_M_PER_S = 3
+export const PEGASI_51_VELOCITY_MODULATION_M_PER_S = 60
+export const PHYSICS_TODAY_LOCAL_CMB_MOTION_KM_PER_S = 370
+// A musical half-tone is a frequency ratio of 2^(1/12) (equal temperament; general knowledge, not from a page read).
+export const HALF_TONE_FREQUENCY_RATIO = 2 ** (1 / 12)
+
+export type LightDirection = 'ahead' | 'sideways' | 'behind'
+const DIRECTION_ANGLE: Record<LightDirection, number> = { ahead: 0, sideways: 90, behind: 180 }
+
+// Where a star of the given color (nm) lands for a traveler at `speed`, for the three directions of the page's ring.
+export function wavelengthsAtSpeed(speed: number, sourceNm = DEFAULT_SOURCE_NM): Record<LightDirection, number> {
+  assertTravelerSpeed(speed)
+  assertWavelength(sourceNm)
+  const at = (d: LightDirection) => wavelengthNm(sourceNm, frequencyFactorOf(DIRECTION_ANGLE[d], speed))
+  return { ahead: at('ahead'), sideways: at('sideways'), behind: at('behind') }
+}
+
+// The speed (a fraction of c) at which light of `fromNm` in the lab is seen as `toNm`, for a star straight ahead, sideways or straight behind; null where no speed does it.
+//   ahead: f = √((1 + β) ÷ (1 − β)), so β = (f² − 1) ÷ (f² + 1), which needs f ≥ 1 (a shorter wavelength);
+//   behind: the factor is 1 ÷ that, so it needs f ≤ 1 (a longer wavelength), with the same speed as the mirror-image ahead case;
+//   sideways: f = 1 ÷ D, so β = √(1 − 1 ÷ f²), which needs f ≥ 1: the sideways star can only be seen bluer.
+export function speedForColourChange(fromNm: number, toNm: number, direction: LightDirection): number | null {
+  assertWavelength(fromNm)
+  assertWavelength(toNm)
+  const f = fromNm / toNm
+  if (direction === 'sideways') return f >= 1 ? Math.sqrt(1 - 1 / (f * f)) : null
+  const g = direction === 'ahead' ? f : 1 / f
+  if (g < 1) return null
+  return (g * g - 1) / (g * g + 1)
+}
+
+// The change in wavelength (nm) for light of `sourceNm`, for a star straight ahead (negative: shorter) of an observer at `speedKmPerS`.
+export function headOnWavelengthChangeNm(speedKmPerS: number, sourceNm = DEFAULT_SOURCE_NM): number {
+  if (!(Number.isFinite(speedKmPerS) && speedKmPerS >= 0 && speedKmPerS < SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER)) throw new RangeError(`the speed must be from 0 up to, but not including, c, got ${speedKmPerS} km/s`)
+  return wavelengthNm(sourceNm, frequencyFactorOf(0, speedKmPerS / SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER)) - sourceNm
+}
+
+// A half-tone for sound: the fraction of the wave's own speed that a source must move toward a still listener, 1 − 1 ÷ 2^(1/12) (the simple sound rule f' = f ÷ (1 − v ÷ speed of sound)).
+export function halfToneFractionOfSoundSpeed(): number {
+  return 1 - 1 / HALF_TONE_FREQUENCY_RATIO
+}
+// The same size of change for light, straight ahead: β from the page's rule.
+export function halfToneSpeedForLightKmPerS(): number {
+  return (speedForColourChange(HALF_TONE_FREQUENCY_RATIO, 1, 'ahead') as number) * SPEED_OF_LIGHT_KM_PER_S_FOR_DOPPLER
+}
+
+export type SpectrumBand = 'gamma rays' | 'X-rays' | 'ultraviolet' | 'visible' | 'infrared' | 'microwaves'
+// Rough band edges in nm: general knowledge, not from a page read (the visible range is this page's 400 to 700).
+export function bandOfNm(nm: number): SpectrumBand {
+  assertWavelength(nm)
+  if (nm < 0.01) return 'gamma rays'
+  if (nm < 10) return 'X-rays'
+  if (nm < VISIBLE_MIN_NM) return 'ultraviolet'
+  if (nm <= VISIBLE_MAX_NM) return 'visible'
+  if (nm < 1_000_000) return 'infrared'
+  return 'microwaves'
+}
