@@ -6,6 +6,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { PartHeader } from './GravitationalWaveExperiment'
 import { RotatedObjectTutor } from './RotatedObjectTutor'
 import { SpacetimeGeometrySynthesis } from './SpacetimeGeometrySynthesis'
+import { SpacetimeGeometryFieldGuide } from './SpacetimeGeometryFieldGuide'
 import { FORMULA_ENTRIES, PART_ONE_SPEED, REFERENCE_ENTRIES, RotatedObjectIntroduction, RotatedObjectLinks } from './RotatedObjectIntro'
 import { CaptionEnd, CaptionOpening, GuideOne, GuideThree, GuideTwo } from './RotatedObjectCaption'
 import type { CaptionStage } from './RotatedObjectCaption'
@@ -365,6 +366,7 @@ export function RotatedObjectExperiment({ onComplete, onTutorComplete }: Rotated
       </div>
 
       {partOneDone && guesses !== null && explanationReached && <SpacetimeGeometrySynthesis />}
+      {partOneDone && guesses !== null && explanationReached && <SpacetimeGeometryFieldGuide />}
     </div>
   )
 }
