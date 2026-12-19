@@ -1,7 +1,7 @@
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 import { lorentzTransform } from './lorentzTransform'
 import { intervalSquared } from './spacetimeInterval'
-import { classifyEventPair, EVENT_O, INTERVAL_ZERO_TOLERANCE, SPEED_OF_LIGHT_KM_PER_SECOND } from './lightCones'
+import { PLACES, classifyEventPair, EVENT_O, INTERVAL_ZERO_TOLERANCE, SPEED_OF_LIGHT_KM_PER_SECOND } from './lightCones'
 import type { EventRelation } from './lightCones'
 import type { WorldlinePoint } from './spacetimeDiagramView'
 
@@ -240,3 +240,107 @@ export function lightDelayMicrosecondsPerKilometre(): number {
 export function pathDelayMicroseconds(kilometres: number): number {
   return kilometres * lightDelayMicrosecondsPerKilometre()
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-19): the field guide ("The cause before effect field guide"). Draft wording: docs/audit/spacetime-geometry/03-fieldguide-draft-wording.md.
+// Real places, and the slowest observer who finds two events there in the opposite order. No new physics: it is the page's own rule (the same-moment speed
+// t ÷ x, `simultaneitySpeed`) applied to real distances. Nothing above changes.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const SECONDS_PER_YEAR = 365.25 * 86_400
+
+// NASA, "Messier 31 (The Andromeda Galaxy)" (Hubble's Messier Catalog, page updated 10 November 2026): "2.5 million light-years" away.
+export const ANDROMEDA_DISTANCE_LIGHT_YEARS = 2.5e6
+
+// ESO, press release eso0708, "SN1987A's Twentieth Anniversary" (24 February 2007): the supernova in the Large Magellanic Cloud was "at a distance of 163,000
+// light-years"; "A few hours earlier, still on 23 February, two large underground detectors - in Japan and the USA - had registered the passage of high-energy
+// neutrinos", before the first signs were "noticed early on 24 February" 1987. ESO's own image page (eso0708a) gives 170000 light years.
+export const SN_1987A_ESO = { distanceLightYears: 163_000, imagePageDistanceLightYears: 170_000 } as const
+
+// NHS, "Walking for health" (reviewed 15 December 2022): "A brisk walk is about 3 miles an hour." In metres a second: 3 × 1609.344 ÷ 3600.
+export const WALKING_SPEED_MILES_PER_HOUR = 3
+export const WALKING_SPEED_METRES_PER_SECOND = (WALKING_SPEED_MILES_PER_HOUR * 1609.344) / 3_600
+const SPEED_OF_LIGHT_METRES_PER_SECOND = SPEED_OF_LIGHT_KM_PER_SECOND * 1_000
+
+export function metresPerSecondToFractionOfLight(metresPerSecond: number): number {
+  if (!(metresPerSecond >= 0) || !Number.isFinite(metresPerSecond)) throw new RangeError('The speed must be a non-negative number of metres a second.')
+  return metresPerSecond / SPEED_OF_LIGHT_METRES_PER_SECOND
+}
+
+export interface OrderPlace {
+  id: 'moon' | 'mars-closest' | 'sun' | 'voyager-1' | 'andromeda'
+  label: string
+  // The distance from Earth, in light-seconds.
+  distanceLightSeconds: number
+}
+
+// Five places, nearest first: four from Spacetime Geometry 2 and the Andromeda Galaxy.
+const fromLightCones = (id: 'moon' | 'mars-closest' | 'sun' | 'voyager-1'): OrderPlace => {
+  const place = PLACES.find((p) => p.id === id)!
+  return { id, label: place.label, distanceLightSeconds: place.distanceLightSeconds }
+}
+export const ORDER_PLACES: readonly OrderPlace[] = [
+  fromLightCones('moon'),
+  fromLightCones('mars-closest'),
+  fromLightCones('sun'),
+  fromLightCones('voyager-1'),
+  { id: 'andromeda', label: 'The Andromeda Galaxy', distanceLightSeconds: ANDROMEDA_DISTANCE_LIGHT_YEARS * SECONDS_PER_YEAR },
+]
+
+// The gaps offered on the buttons, and the slider (the gap is 10 to the power of its value, in seconds).
+export const GAP_BUTTONS = [
+  { id: 'second', label: '1 second', seconds: 1 },
+  { id: 'minute', label: '1 minute', seconds: 60 },
+  { id: 'hour', label: '1 hour', seconds: 3_600 },
+  { id: 'day', label: '1 day', seconds: 86_400 },
+  { id: 'year', label: '1 year', seconds: SECONDS_PER_YEAR },
+] as const
+export const GAP_SLIDER = { minExponent: 0, maxExponent: 8, step: 0.05, startExponent: 3 } as const
+
+export interface FlipVerdict {
+  place: OrderPlace
+  gapSeconds: number
+  // True when the gap is less than light's travel time, so a fast enough observer finds the two events in the opposite order.
+  canFlip: boolean
+  // The slowest passing speed (a fraction of c) that finds them at the same moment, and so, just above it, in the opposite order: gap ÷ distance. Null when it cannot flip.
+  slowestFraction: number | null
+  slowestMetresPerSecond: number | null
+}
+
+// Two events: one here and one at the place, the gap apart in time. Could any observer find them in the opposite order, and how slow can that observer be?
+export function flipVerdict(place: OrderPlace, gapSeconds: number): FlipVerdict {
+  if (!(gapSeconds > 0) || !Number.isFinite(gapSeconds)) throw new RangeError('The gap must be a positive number of seconds.')
+  const canFlip = orderCanFlip(gapSeconds, place.distanceLightSeconds)
+  const slowestFraction = canFlip ? gapSeconds / place.distanceLightSeconds : null
+  return { place, gapSeconds, canFlip, slowestFraction, slowestMetresPerSecond: slowestFraction === null ? null : slowestFraction * SPEED_OF_LIGHT_METRES_PER_SECOND }
+}
+
+export function flipVerdictsForGap(gapSeconds: number): FlipVerdict[] {
+  return ORDER_PLACES.map((place) => flipVerdict(place, gapSeconds))
+}
+
+export function gapSliderSeconds(exponent: number): number {
+  return 10 ** exponent
+}
+
+// How far an observer's "same moment as here, now" shifts at a place when they move at the given speed (a fraction of c): distance × speed, in seconds
+// (the page's rule t = u × x; the Lorentz transformation's shift in the time between two events that are at the same moment for the lab).
+export function nowShiftSeconds(distanceLightSeconds: number, speedFraction: number): number {
+  if (!(distanceLightSeconds >= 0) || !Number.isFinite(distanceLightSeconds)) throw new RangeError('The distance must be a non-negative number of light-seconds.')
+  if (!(Math.abs(speedFraction) < 1)) throw new RangeError('The speed must be below the speed of light.')
+  return distanceLightSeconds * speedFraction
+}
+
+// The shift for a brisk walker at each place.
+export function walkerNowShiftSeconds(place: OrderPlace): number {
+  return nowShiftSeconds(place.distanceLightSeconds, metresPerSecondToFractionOfLight(WALKING_SPEED_METRES_PER_SECOND))
+}
+
+// Speeds the guide's picture marks for scale. NASA, "Spot the Station Frequently Asked Questions" (6 May 2025): the ISS "travels at about 17,500 mph (28,000 kilometers per
+// hour)"; NASA Science, "Basics of Space Flight", chapter 2 (28 January 2026): Earth goes round the Sun "at a speed ranging from 29.29 to 30.29 km/s" (the middle, 29.79, is
+// used). Both were read on 2026-12-07 for Relativity 8 and not re-read on 2026-12-19. The brisk walk is the NHS figure above.
+export const REFERENCE_SPEEDS = [
+  { id: 'walk', label: 'a brisk walk', metresPerSecond: WALKING_SPEED_METRES_PER_SECOND },
+  { id: 'iss', label: 'the space station', metresPerSecond: 28_000_000 / 3_600 },
+  { id: 'earth', label: 'Earth round the Sun', metresPerSecond: 29_790 },
+  { id: 'light', label: 'light', metresPerSecond: SPEED_OF_LIGHT_METRES_PER_SECOND },
+] as const

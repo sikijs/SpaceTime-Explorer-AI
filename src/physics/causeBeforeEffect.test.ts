@@ -16,6 +16,19 @@ import {
   lightDelayMicrosecondsPerKilometre,
   orderCanFlip,
   pathDelayMicroseconds,
+  ANDROMEDA_DISTANCE_LIGHT_YEARS,
+  SN_1987A_ESO,
+  WALKING_SPEED_METRES_PER_SECOND,
+  metresPerSecondToFractionOfLight,
+  ORDER_PLACES,
+  GAP_BUTTONS,
+  GAP_SLIDER,
+  flipVerdict,
+  flipVerdictsForGap,
+  gapSliderSeconds,
+  nowShiftSeconds,
+  walkerNowShiftSeconds,
+  REFERENCE_SPEEDS,
 } from './causeBeforeEffect'
 import { PRESET_EVENTS } from './lightCones'
 
@@ -303,5 +316,84 @@ describe('Cause before effect: real-world numbers for tutor points 8 and 11 (2 D
 
   it('the Sagnac figure is a published constant of 200 ns', () => {
     expect(NIST_SAGNAC_DELAY_MAX_NANOSECONDS).toBe(200)
+  })
+})
+
+describe('real places and the order of events (Step 10, 2026-12-19)', () => {
+  const place = (id: string) => ORDER_PLACES.find((p) => p.id === id)!
+
+  it('the five places run from the Moon to the Andromeda Galaxy, 2.5 million light-years away', () => {
+    expect(ORDER_PLACES.map((p) => p.id)).toEqual(['moon', 'mars-closest', 'sun', 'voyager-1', 'andromeda'])
+    const d = ORDER_PLACES.map((p) => p.distanceLightSeconds)
+    expect([...d].sort((a, b) => a - b)).toEqual(d)
+    expect(ANDROMEDA_DISTANCE_LIGHT_YEARS).toBe(2.5e6)
+    expect(place('andromeda').distanceLightSeconds).toBeCloseTo(2.5e6 * 365.25 * 86_400, -4)
+    expect(SN_1987A_ESO.distanceLightYears).toBe(163_000)
+  })
+
+  it('a brisk walk of 3 miles an hour is 1.34 metres a second, 4.5 parts in a billion of light\'s speed', () => {
+    expect(WALKING_SPEED_METRES_PER_SECOND).toBeCloseTo(1.34112, 5)
+    expect(metresPerSecondToFractionOfLight(WALKING_SPEED_METRES_PER_SECOND)).toBeCloseTo(4.4735e-9, 12)
+    expect(() => metresPerSecondToFractionOfLight(-1)).toThrow(RangeError)
+  })
+
+  it('the slowest observer is the gap divided by the distance, and the order cannot flip once the gap reaches light\'s travel time', () => {
+    const moon = place('moon')
+    expect(flipVerdict(moon, 1).canFlip).toBe(true)
+    expect(flipVerdict(moon, 1).slowestFraction).toBeCloseTo(1 / moon.distanceLightSeconds, 12)
+    expect(flipVerdict(moon, 1).slowestFraction).toBeCloseTo(0.78, 2)
+    expect(flipVerdict(moon, 60).canFlip).toBe(false)
+    expect(flipVerdict(moon, 60).slowestFraction).toBeNull()
+    // Voyager 1 at exactly one day (its light time): the light-only edge, no flip.
+    expect(flipVerdict(place('voyager-1'), 86_400).canFlip).toBe(false)
+    expect(flipVerdict(place('voyager-1'), 86_399).canFlip).toBe(true)
+  })
+
+  it('a flip speed always agrees with the page\'s same-moment speed t ÷ x', () => {
+    for (const p of ORDER_PLACES) {
+      const v = flipVerdict(p, p.distanceLightSeconds / 4)
+      expect(v.slowestFraction).toBeCloseTo(0.25, 9)
+      expect(simultaneitySpeed({ time: p.distanceLightSeconds / 4, position: p.distanceLightSeconds })).toBeCloseTo(0.25, 9)
+    }
+  })
+
+  it('at Andromeda a one-day gap is flipped by an observer moving at about 0.33 metres a second, slower than a brisk walk', () => {
+    const v = flipVerdict(place('andromeda'), 86_400)
+    expect(v.canFlip).toBe(true)
+    expect(v.slowestFraction!).toBeCloseTo(1.095e-9, 12)
+    expect(v.slowestMetresPerSecond!).toBeGreaterThan(0.32)
+    expect(v.slowestMetresPerSecond!).toBeLessThan(0.34)
+    expect(v.slowestMetresPerSecond!).toBeLessThan(WALKING_SPEED_METRES_PER_SECOND)
+  })
+
+  it('the buttons: the number of places where the order can flip falls from 5 at one second to 1 (Andromeda) at one day and one year', () => {
+    expect(GAP_BUTTONS.map((b) => b.seconds)).toEqual([1, 60, 3_600, 86_400, 365.25 * 86_400])
+    const flipCounts = GAP_BUTTONS.map((b) => flipVerdictsForGap(b.seconds).filter((v) => v.canFlip).length)
+    expect(flipCounts).toEqual([5, 4, 2, 1, 1])
+    expect(gapSliderSeconds(GAP_SLIDER.minExponent)).toBe(1)
+    expect(gapSliderSeconds(GAP_SLIDER.maxExponent)).toBe(1e8)
+    expect(() => flipVerdict(place('moon'), 0)).toThrow(RangeError)
+  })
+
+  it('a brisk walker\'s "now" shifts by about 4 days at Andromeda, 0.4 milliseconds at Voyager 1 and a few billionths of a second at the Moon', () => {
+    expect(walkerNowShiftSeconds(place('andromeda')) / 86_400).toBeGreaterThan(4.0)
+    expect(walkerNowShiftSeconds(place('andromeda')) / 86_400).toBeLessThan(4.2)
+    expect(walkerNowShiftSeconds(place('voyager-1'))).toBeCloseTo(86_400 * 4.4735e-9, 7)
+    expect(walkerNowShiftSeconds(place('moon'))).toBeLessThan(1e-8)
+    expect(nowShiftSeconds(100, 0.5)).toBe(50)
+    expect(nowShiftSeconds(100, -0.5)).toBe(-50)
+    expect(() => nowShiftSeconds(100, 1)).toThrow(RangeError)
+    expect(() => nowShiftSeconds(-1, 0.1)).toThrow(RangeError)
+  })
+})
+
+describe('reference speeds for the guide\'s picture (Step 10, 2026-12-19)', () => {
+  it('a walk, the space station (7.8 km/s), Earth round the Sun (about 30 km/s) and light, in rising order', () => {
+    const v = REFERENCE_SPEEDS.map((r) => r.metresPerSecond)
+    expect([...v].sort((a, b) => a - b)).toEqual(v)
+    expect(REFERENCE_SPEEDS.find((r) => r.id === 'iss')!.metresPerSecond).toBeCloseTo(7_777.8, 1)
+    expect(REFERENCE_SPEEDS.find((r) => r.id === 'light')!.metresPerSecond).toBe(299_792_458)
+    expect(REFERENCE_SPEEDS.find((r) => r.id === 'earth')!.metresPerSecond).toBeGreaterThan(29_290)
+    expect(REFERENCE_SPEEDS.find((r) => r.id === 'earth')!.metresPerSecond).toBeLessThan(30_290)
   })
 })

@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { PRESET_EVENTS } from '../physics/lightCones'
 import type { EventRelation } from '../physics/lightCones'
 import { checkUpRows, orderFromStrip, orderStripForEvent, runCauseBeforeEffectExperiment } from '../physics/causeBeforeEffect'
+import { CauseBeforeEffectFieldGuide } from './CauseBeforeEffectFieldGuide'
 import { CauseBeforeEffectTutor } from './CauseBeforeEffectTutor'
 import type { EventOrder, OrderReading, PredictionAnswer } from '../physics/causeBeforeEffect'
 import { ChainFigure, SameMomentFigure, ScrambledFigure, SeeingFigure, SpeedStrip } from './CauseBeforeEffectFigures'
@@ -1051,6 +1052,21 @@ export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: Cau
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         {/* Introduction: draft wording of docs/audit/spacetime-geometry/03-draft-wording.md (CLAUDE.md §28.1). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          {/* The opening hook (Step 10, 19 December 2026; docs/audit/spacetime-geometry/03-fieldguide-draft-wording.md, section 1): the neutrinos of Supernova 1987A, registered a few hours before the first
+              signs of the light. It does not say whether observers can disagree about order, nor anything about the cone (CLAUDE.md §12). Facts: ESO's release eso0708 (24 February 2007). */}
+          <div data-testid="cause-before-effect-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+            <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A few hours before anyone noticed a star exploding, two underground detectors had already registered something from it.</p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              ESO tells the story of Supernova 1987A, in the Large Magellanic Cloud, &ldquo;at a distance of 163,000 light-years&rdquo;. Its first signs were &ldquo;noticed early on 24 February&rdquo; 1987. &ldquo;A few hours earlier, still on 23 February, two large underground detectors &ndash; in Japan and the USA &ndash;
+              had registered the passage of high-energy neutrinos.&rdquo;
+            </p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              So one signal was noticed here before the other. But does that tell us which event happened first out there? And for two events far apart, how would anyone decide? Guess first, then see.
+            </p>
+            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Where these facts come from: ESO&rsquo;s press release eso0708, &ldquo;SN1987A&rsquo;s Twentieth Anniversary&rdquo; (24 February 2007). As of December 2026.
+            </p>
+          </div>
           <p style={paragraph}>
             <strong>The question.</strong> Imagine a flash of light is sent out, and when it reaches a light-sensitive switch, a firecracker goes off. The flash is the{' '}
             <strong>cause</strong>, because it makes the bang happen. The bang is the <strong>effect</strong>. In everyday life, nobody would ever find that the
@@ -1579,6 +1595,7 @@ export function CauseBeforeEffectExperiment({ onComplete, onTutorComplete }: Cau
                 </ul>
               </div>
             )}
+            {explained && <CauseBeforeEffectFieldGuide />}
           </>
         )}
       </div>
