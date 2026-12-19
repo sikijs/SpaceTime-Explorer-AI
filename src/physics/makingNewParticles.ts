@@ -472,3 +472,72 @@ export function decayCheckUpRows(result: DecayResult): CheckUpRow[] {
     },
   ]
 }
+
+// ---- Field guide (Step 10, 19 December 2026; docs/audit/spacetime-geometry/06-fieldguide-draft-wording.md) ----
+// Figures from CERN Courier, "Fifty years of antiprotons" (Lynn Yarris, Lawrence Berkeley National Laboratory, 2 November 2005; read 19 December 2026 through a helper):
+// the Bevatron "was designed to accelerate protons up to 6.5 GeV"; making a proton-antiproton pair "would require twice the proton rest energy, or about 2 billion eV";
+// striking a stationary target "with a beam of protons accelerated to an energy of about 6 billion eV"; "a total of 60 antiprotons produced during a run that lasted
+// approximately 7 h"; "For every antiproton created, 40,000 other particles would be created".
+export const BEVATRON_DESIGN_ENERGY_GEV = 6.5
+export const COURIER_FIXED_TARGET_ENERGY_GEV = 6
+export const COURIER_PAIR_ENERGY_GEV = 2
+export const BEVATRON_ANTIPROTONS_COUNTED = 60
+export const BEVATRON_RUN_HOURS = 7
+export const BEVATRON_OTHER_PARTICLES_PER_ANTIPROTON = 40000
+
+// A new particle's mass in proton masses (the colliding particle of this page's model is a proton).
+export function newMassInProtonMasses(massMeV: number): number {
+  assertPositive(massMeV, 'the new particle\'s mass')
+  return massMeV / PROTON_REST_ENERGY_MEV
+}
+
+// The least energy of motion, in GeV, that makes a new particle of mass X (in proton masses) from two protons, by this page's simplified rule.
+export function priceInGeV(setup: Setup, newMassInProtons: number): number {
+  return (thresholdKineticEnergy(setup, newMassInProtons) * PROTON_REST_ENERGY_MEV) / 1000
+}
+
+// A stationary-target beam's total energy, in GeV: the energy of motion plus the proton's own rest energy.
+export function fixedTargetBeamTotalGeV(newMassInProtons: number): number {
+  return priceInGeV('stationary-target', newMassInProtons) + PROTON_REST_ENERGY_MEV / 1000
+}
+
+// How many times more energy of motion a stationary target needs than head-on beams.
+export function priceRatio(newMassInProtons: number): number {
+  return priceInGeV('stationary-target', newMassInProtons) / priceInGeV('head-on', newMassInProtons)
+}
+
+export interface GuideParticle {
+  id: 'pion' | 'antiproton-pair' | 'higgs'
+  label: string
+  massMeV: number
+  source: string
+}
+// The three real particles marked in the guide. The antiproton is made with a proton (p + p -> p + p + p + antiproton), so the new "particle" is the pair, 2 proton masses.
+export const GUIDE_PARTICLES: GuideParticle[] = [
+  { id: 'pion', label: 'a neutral pion', massMeV: NEUTRAL_PION_REST_ENERGY_MEV, source: 'Particle Data Group, 2026 release' },
+  { id: 'antiproton-pair', label: 'an antiproton, made together with a proton', massMeV: 2 * PROTON_REST_ENERGY_MEV, source: 'twice the proton rest energy (CERN Courier)' },
+  { id: 'higgs', label: 'a Higgs boson', massMeV: HIGGS_MASS_PDG_GEV * 1000, source: 'Particle Data Group, 2026 release' },
+]
+
+export interface GuidePrice {
+  id: GuideParticle['id']
+  label: string
+  newMass: number
+  headOnGeV: number
+  fixedTargetGeV: number
+  fixedTargetBeamTotalGeV: number
+  ratio: number
+}
+export function guidePrice(massMeV: number, id: GuideParticle['id'], label: string): GuidePrice {
+  const x = newMassInProtonMasses(massMeV)
+  return { id, label, newMass: x, headOnGeV: priceInGeV('head-on', x), fixedTargetGeV: priceInGeV('stationary-target', x), fixedTargetBeamTotalGeV: fixedTargetBeamTotalGeV(x), ratio: priceRatio(x) }
+}
+export function guidePrices(): GuidePrice[] {
+  return GUIDE_PARTICLES.map((p) => guidePrice(p.massMeV, p.id, p.label))
+}
+
+// The guide's slider: the new particle's mass from 0.1 to 1000 proton masses, each step multiplying by the same amount.
+export const GUIDE_X_SLIDER = { minExponent: -1, maxExponent: 3, step: 0.05, startExponent: Math.log10(2) }
+export function guideNewMass(exponent: number): number {
+  return 10 ** exponent
+}

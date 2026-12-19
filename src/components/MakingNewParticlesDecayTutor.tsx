@@ -12,6 +12,7 @@ import {
 } from '../physics/makingNewParticles'
 import type { PassingObserverMassGuess } from '../physics/makingNewParticles'
 import { MakingNewParticlesDecayTutorLinks } from './MakingNewParticlesDecayIntro'
+import { MakingNewParticlesFieldGuide } from './MakingNewParticlesFieldGuide'
 import { HiggsGoingFurtherB, HiggsSourceNote, NeutronDecayPanel } from './MakingNewParticlesAddedDetail'
 
 type Prediction = 'less' | 'same' | 'more'
@@ -330,6 +331,7 @@ export function MakingNewParticlesDecayTutor({ pieceMass, passingSpeed, predicte
           <MakingNewParticlesDecayTutorLinks />
           <HiggsGoingFurtherB />
           <HiggsSourceNote />
+          <MakingNewParticlesFieldGuide />
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { LookForList } from './WideBinariesExperiment'
 import { WhereFrom } from './TidalEffectExperiment'
+import { MakingNewParticlesHook } from './MakingNewParticlesFieldGuide'
 
 // Spacetime Geometry 6, Section A (making a new particle): the introduction, its own drawing, the links and the "Words and formulas" entries.
 // Audit update of 2026-11-22 (wording in docs/audit/spacetime-geometry/06-draft-wording.md, approved by the owner on 2026-11-22). Wording here is draft for the
@@ -513,6 +514,7 @@ const P: CSSProperties = { marginTop: 0, marginBottom: '0.75rem' }
 export function SectionAIntroduction({ partOneK, partOneX }: { partOneK: number; partOneX: number }) {
   return (
     <div style={{ marginBottom: '2rem', ...SECTION_NOTE }}>
+      <MakingNewParticlesHook />
       <p style={P}>
         <strong>The question.</strong> In Experiment 5 we found that when several particles are taken together, the whole set has a mass of its own, the system's mass. You work it out from the
         total energy and total momentum, and every observer agrees on it. We also saw that energy of motion can change form: when two lumps of clay hit and stick, their energy of motion

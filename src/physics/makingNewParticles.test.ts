@@ -659,3 +659,78 @@ describe('Added detail (Gravity 7 pass): the Higgs boson as a real new particle 
     expect(() => meanLifeFromWidthSeconds(-1)).toThrow()
   })
 })
+
+import {
+  BEVATRON_ANTIPROTONS_COUNTED,
+  BEVATRON_DESIGN_ENERGY_GEV,
+  BEVATRON_OTHER_PARTICLES_PER_ANTIPROTON,
+  COURIER_FIXED_TARGET_ENERGY_GEV,
+  COURIER_PAIR_ENERGY_GEV,
+  GUIDE_PARTICLES,
+  GUIDE_X_SLIDER,
+  fixedTargetBeamTotalGeV,
+  guideNewMass,
+  guidePrices,
+  newMassInProtonMasses,
+  priceInGeV,
+  priceRatio,
+} from './makingNewParticles'
+
+describe('Field guide: the price of a new particle (19 December 2026)', () => {
+  const byId = (id: string) => guidePrices().find((p) => p.id === id)!
+
+  it('G1. an antiproton made with a proton (2 proton masses) needs 1.88 GeV head-on and 5.63 GeV of motion on a stationary target', () => {
+    const p = byId('antiproton-pair')
+    expect(p.newMass).toBeCloseTo(2, 12)
+    expect(p.headOnGeV).toBeCloseTo(1.8765, 3)
+    expect(p.fixedTargetGeV).toBeCloseTo(5.6296, 3)
+    expect(p.ratio).toBeCloseTo(3, 12)
+  })
+
+  it('G2. the stationary-target beam\'s total energy for the antiproton is 6.57 GeV, between CERN Courier\'s "about 6" and the Bevatron\'s 6.5 plus a little', () => {
+    const total = fixedTargetBeamTotalGeV(2)
+    expect(total).toBeCloseTo(6.5679, 3)
+    expect(Math.abs(total - COURIER_FIXED_TARGET_ENERGY_GEV)).toBeLessThan(1)
+    expect(Math.abs(total - BEVATRON_DESIGN_ENERGY_GEV)).toBeLessThan(0.1)
+  })
+
+  it('G3. head-on, the antiproton price matches CERN Courier\'s "about 2 billion eV" to within 10 percent', () => {
+    expect(Math.abs(priceInGeV('head-on', 2) - COURIER_PAIR_ENERGY_GEV) / COURIER_PAIR_ENERGY_GEV).toBeLessThan(0.1)
+  })
+
+  it('G4. the neutral pion on a stationary target needs 279.6 MeV, the figure recorded in the specification', () => {
+    const p = byId('pion')
+    expect(p.newMass).toBeCloseTo(NEUTRAL_PION_REST_ENERGY_MEV / PROTON_REST_ENERGY_MEV, 12)
+    expect(p.fixedTargetGeV * 1000).toBeCloseTo(279.65, 1)
+  })
+
+  it('G5. the Higgs on a stationary target needs about 8.6 TeV of motion (the earlier tutor figure), and head-on 125.13 GeV', () => {
+    const p = byId('higgs')
+    expect(p.fixedTargetGeV / 1000).toBeCloseTo(8.59, 1)
+    expect(p.headOnGeV).toBeCloseTo(HIGGS_MASS_PDG_GEV, 9)
+  })
+
+  it('G6. the price ratio is (2X + X²/2) ÷ X = 2 + X/2, so it grows with the mass', () => {
+    for (const x of [0.1, 1, 2, 50, 133]) expect(priceRatio(x)).toBeCloseTo(2 + x / 2, 9)
+    expect(priceRatio(133)).toBeGreaterThan(priceRatio(2))
+  })
+
+  it('G7. the stationary target always costs more than head-on, for every mass on the slider', () => {
+    for (let e = GUIDE_X_SLIDER.minExponent; e <= GUIDE_X_SLIDER.maxExponent + 1e-9; e += GUIDE_X_SLIDER.step) {
+      const x = guideNewMass(e)
+      expect(priceInGeV('stationary-target', x)).toBeGreaterThan(priceInGeV('head-on', x))
+    }
+  })
+
+  it('G8. the slider runs from 0.1 to 1000 proton masses, starts at 2, and refuses a zero mass', () => {
+    expect(guideNewMass(GUIDE_X_SLIDER.minExponent)).toBeCloseTo(0.1, 12)
+    expect(guideNewMass(GUIDE_X_SLIDER.maxExponent)).toBeCloseTo(1000, 9)
+    expect(guideNewMass(GUIDE_X_SLIDER.startExponent)).toBeCloseTo(2, 12)
+    expect(() => newMassInProtonMasses(0)).toThrow()
+    expect(GUIDE_PARTICLES).toHaveLength(3)
+  })
+
+  it('G9. CERN Courier\'s counts: 60 antiprotons and 40,000 other particles for each, so about 2.4 million others in the run (our multiplication)', () => {
+    expect(BEVATRON_ANTIPROTONS_COUNTED * BEVATRON_OTHER_PARTICLES_PER_ANTIPROTON).toBe(2_400_000)
+  })
+})
