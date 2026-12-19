@@ -9,6 +9,7 @@ import {
   runLightConeExperiment,
 } from '../physics/lightCones'
 import type { EventRelation, LightConeGuess, PairReading } from '../physics/lightCones'
+import { LightConesFieldGuide } from './LightConesFieldGuide'
 import { LightConesTutor } from './LightConesTutor'
 import { SPEED_OF_LIGHT } from '../physics/movingClockExperiment'
 import { ConeFigure, ShoutFigure, SnapshotsFigure } from './LightConesFigures'
@@ -900,6 +901,21 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         {/* Introduction: approved wording of docs/audit/spacetime-geometry/02-draft-wording.md (CLAUDE.md §28.1). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          {/* The opening hook (Step 10, 19 December 2026; docs/audit/spacetime-geometry/02-fieldguide-draft-wording.md, section 1): Voyager 1 reaching one light-day from Earth. It does not say
+              which events a flash can reach, what the cone's regions mean or what the prediction's answer is (CLAUDE.md §12). Facts: NASA's release of 19 November 2026. */}
+          <div data-testid="light-cone-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+            <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>On 18 November 2026 a spacecraft became the first human-made object to be a full day away, at the speed of light.</p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              NASA says Voyager 1, launched in 1977, reached one light-day from Earth that day: about 16.1 billion miles. &ldquo;Even traveling at the speed of light,&rdquo; its project manager said, &ldquo;signals now take 24 hours to reach the spacecraft and 24 hours to reach us.&rdquo;
+              A question sent to it today gets its answer two days later (our sum).
+            </p>
+            <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+              So whatever anyone on Earth does right now, nothing from here can touch Voyager 1 for a whole day. Is there a way to tell, for any two events, whether one could reach the other? Guess first, then see.
+            </p>
+            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Where these facts come from: NASA&rsquo;s release &ldquo;NASA&rsquo;s Voyager 1 Makes History Reaching One Light-Day From Earth&rdquo; (19 November 2026). The sum, 24 hours out and 24 back, is ours. As of December 2026.
+            </p>
+          </div>
           <p style={paragraph}>
             <strong>The question.</strong> Imagine you shout across a field. Sound travels about 340 meters every second. A friend stands
             1,000 meters away. Two seconds after your shout, the sound has covered only 680 meters, so it has not reached your friend yet.
@@ -1416,6 +1432,7 @@ export function LightConesExperiment({ onComplete, onTutorComplete }: LightCones
                 </ul>
               </div>
             )}
+            {explained && <LightConesFieldGuide />}
           </>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { SPEED_OF_LIGHT } from './movingClockExperiment'
 import { lorentzTransform } from './lorentzTransform'
-import { intervalSquared } from './spacetimeInterval'
+import { MOON_DISTANCE_KM, intervalSquared } from './spacetimeInterval'
 import type { WorldlinePoint } from './spacetimeDiagramView'
 
 // Units: velocity is a fraction of c (c = 1); time in seconds, distance in light-seconds.
@@ -220,4 +220,87 @@ export function consistentWithLightSpeed(delayNanoseconds: number, stat: number,
 // How many times larger the 2011 velocity difference was than the 2012 upper bound (about 11). This page's arithmetic.
 export function claimToBoundRatio(): number {
   return OPERA_2011.velocityDifference / OPERA_2012.upperBound
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-19): the field guide ("The light cone field guide"). Draft wording: docs/audit/spacetime-geometry/02-fieldguide-draft-wording.md.
+// Real places set on the cone. Nothing here changes the run; the verdicts reuse classifyEventPair (c = 1, seconds and light-seconds).
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+// A distance in kilometres, in light-seconds (the distance light covers in one second).
+export function kilometresToLightSeconds(kilometres: number): number {
+  return kilometres / SPEED_OF_LIGHT_KM_PER_SECOND
+}
+
+// NASA, "NASA's Voyager 1 Makes History Reaching One Light-Day From Earth" (19 November 2026): Voyager 1 reached one light-day, "the distance light travels in 24
+// hours", at 2:16 a.m. PST on 18 November 2026; "signals now take 24 hours to reach the spacecraft and 24 hours to reach us".
+export const VOYAGER_1_LIGHT_DAY_SECONDS = 86_400
+// NASA's "What Is a Light-Day?" (updated 24 November 2026): the Sun is "about eight minutes and 20 seconds" of light-travel from Earth, 93 million miles or about
+// 150 million km. NASA's Sun Fact Sheet (updated 9 May 2024) gives the mean distance as 149.6 × 10⁶ km.
+export const SUN_MEAN_DISTANCE_KM = 149.6e6
+const KM_PER_MILE_FOR_PLACES = 1.609344
+
+export interface Place {
+  id: 'moon' | 'mars-closest' | 'sun' | 'mars-farthest' | 'voyager-1'
+  label: string
+  // The distance from Earth, in light-seconds.
+  distanceLightSeconds: number
+}
+
+// Five places, from the nearest to the farthest (Mars at its closest is nearer than the Sun). The Moon's is the mean distance (NASA's Moon Fact Sheet); Mars's two are NASA's 35 and 250 million miles.
+export const PLACES: readonly Place[] = [
+  { id: 'moon', label: 'The Moon', distanceLightSeconds: kilometresToLightSeconds(MOON_DISTANCE_KM) },
+  { id: 'mars-closest', label: 'Mars, at its closest', distanceLightSeconds: kilometresToLightSeconds(MARS_CLOSEST_MILES * KM_PER_MILE_FOR_PLACES) },
+  { id: 'sun', label: 'The Sun', distanceLightSeconds: kilometresToLightSeconds(SUN_MEAN_DISTANCE_KM) },
+  { id: 'mars-farthest', label: 'Mars, at its farthest', distanceLightSeconds: kilometresToLightSeconds(MARS_FARTHEST_MILES * KM_PER_MILE_FOR_PLACES) },
+  { id: 'voyager-1', label: 'Voyager 1', distanceLightSeconds: VOYAGER_1_LIGHT_DAY_SECONDS },
+]
+
+export interface PlaceReach {
+  place: Place
+  timeSeconds: number
+  relation: EventRelation
+  // How many times the speed of light a signal would need, to cover the distance in the time: distance ÷ time.
+  speedNeeded: number
+}
+
+// Whether a signal sent from here, now, could reach the place in the given time: the event "that place, timeSeconds from now" against event O.
+export function placeReach(place: Place, timeSeconds: number): PlaceReach {
+  if (!(timeSeconds > 0) || !Number.isFinite(timeSeconds)) throw new RangeError('The time must be a positive number of seconds.')
+  const event: WorldlinePoint = { time: timeSeconds, position: place.distanceLightSeconds }
+  return { place, timeSeconds, relation: classifyEventPair(EVENT_O, event), speedNeeded: speedNeeded(EVENT_O, event) }
+}
+
+export function reachForAllPlaces(timeSeconds: number): PlaceReach[] {
+  return PLACES.map((place) => placeReach(place, timeSeconds))
+}
+
+// The five times offered on the buttons, and the slider (the time is 10 to the power of the slider's value, in seconds).
+export const REACH_TIME_BUTTONS = [
+  { id: 'second', label: '1 second', seconds: 1 },
+  { id: 'minute', label: '1 minute', seconds: 60 },
+  { id: 'hour', label: '1 hour', seconds: 3_600 },
+  { id: 'day', label: '1 day', seconds: 86_400 },
+  { id: 'two-days', label: '2 days', seconds: 172_800 },
+] as const
+export const REACH_SLIDER = { minExponent: 0, maxExponent: 6, step: 0.05, startExponent: 2 } as const
+export function reachSliderSeconds(exponent: number): number {
+  return 10 ** exponent
+}
+
+// The soonest a signal from here, now, could reach the place: light's own time, equal to the distance in light-seconds.
+export function earliestArrivalSeconds(place: Place): number {
+  return place.distanceLightSeconds
+}
+
+// How many places a signal could reach in the given time (a slower-than-light signal for "reachable"; light itself for "light-only").
+export function countReachable(timeSeconds: number): number {
+  return reachForAllPlaces(timeSeconds).filter((r) => r.relation !== 'unreachable').length
+}
+
+// NASA's Voyager 1 release (19 November 2026): "Traveling about 38,000 mph (61,155 kph)". The fraction of the speed of light that is: about 5.7 × 10⁻⁵.
+export const VOYAGER_1_SPEED_KM_PER_HOUR = 61_155
+export function speedAsFractionOfLight(kilometresPerHour: number): number {
+  if (!(kilometresPerHour >= 0) || !Number.isFinite(kilometresPerHour)) throw new RangeError('The speed must be a non-negative number of km per hour.')
+  return kilometresPerHour / 3_600 / SPEED_OF_LIGHT_KM_PER_SECOND
 }

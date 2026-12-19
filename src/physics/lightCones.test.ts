@@ -22,6 +22,20 @@ import {
   earlyArrivalFraction,
   consistentWithLightSpeed,
   claimToBoundRatio,
+  kilometresToLightSeconds,
+  VOYAGER_1_LIGHT_DAY_SECONDS,
+  SUN_MEAN_DISTANCE_KM,
+  PLACES,
+  placeReach,
+  reachForAllPlaces,
+  REACH_TIME_BUTTONS,
+  REACH_SLIDER,
+  reachSliderSeconds,
+  earliestArrivalSeconds,
+  countReachable,
+  SPEED_OF_LIGHT_KM_PER_SECOND,
+  VOYAGER_1_SPEED_KM_PER_HOUR,
+  speedAsFractionOfLight,
 } from './lightCones'
 import type { EventRelation, LightConeGuess } from './lightCones'
 
@@ -275,5 +289,72 @@ describe('Light cones: real-world numbers for tutor points 8 and 9 (2 December 2
   it('light time grows in proportion to distance', () => {
     expect(lightTimeMinutes(2e7)).toBeCloseTo(2 * lightTimeMinutes(1e7), 12)
     expect(lightTimeMinutes(0)).toBe(0)
+  })
+})
+
+describe('real places on the cone (Step 10, 2026-12-19)', () => {
+  const place = (id: string) => PLACES.find((p) => p.id === id)!
+
+  it('the places sit where NASA puts them: the Moon 1.28 light-seconds, the Sun about 8 min 20 s, Mars 3.1 and 22.4 minutes, Voyager 1 one light-day', () => {
+    expect(place('moon').distanceLightSeconds).toBeCloseTo(1.2822, 3)
+    expect(place('sun').distanceLightSeconds / 60).toBeGreaterThan(8.2)
+    expect(place('sun').distanceLightSeconds / 60).toBeLessThan(8.4)
+    expect(place('mars-closest').distanceLightSeconds / 60).toBeCloseTo(lightTimeMinutes(MARS_CLOSEST_MILES), 9)
+    expect(place('mars-farthest').distanceLightSeconds / 60).toBeCloseTo(lightTimeMinutes(MARS_FARTHEST_MILES), 9)
+    expect(place('voyager-1').distanceLightSeconds).toBe(86_400)
+    // NASA: a light-day is about 25.9 billion kilometres (exactly 25,902,068,356 km on its explainer page).
+    expect(VOYAGER_1_LIGHT_DAY_SECONDS * SPEED_OF_LIGHT_KM_PER_SECOND).toBeCloseTo(25_902_068_356, -2)
+    expect(SUN_MEAN_DISTANCE_KM).toBe(149.6e6)
+    expect(kilometresToLightSeconds(SPEED_OF_LIGHT_KM_PER_SECOND)).toBe(1)
+  })
+
+  it('the places are listed from the nearest to the farthest', () => {
+    const d = PLACES.map((p) => p.distanceLightSeconds)
+    expect([...d].sort((a, b) => a - b)).toEqual(d)
+  })
+
+  it('in exactly one day, Voyager 1 is the light-only case; in less it is unreachable; in more it is reachable', () => {
+    expect(placeReach(place('voyager-1'), 86_400).relation).toBe('light-only')
+    expect(placeReach(place('voyager-1'), 86_400).speedNeeded).toBe(1)
+    expect(placeReach(place('voyager-1'), 3_600).relation).toBe('unreachable')
+    expect(placeReach(place('voyager-1'), 172_800).relation).toBe('reachable')
+    expect(placeReach(place('voyager-1'), 3_600).speedNeeded).toBeCloseTo(24, 9)
+    expect(placeReach(place('voyager-1'), 172_800).speedNeeded).toBeCloseTo(0.5, 9)
+  })
+
+  it('the verdict agrees with "light needs at least the distance in seconds"', () => {
+    for (const p of PLACES) {
+      expect(placeReach(p, earliestArrivalSeconds(p) * 0.99).relation).toBe('unreachable')
+      expect(placeReach(p, earliestArrivalSeconds(p) * 1.01).relation).toBe('reachable')
+    }
+  })
+
+  it('the buttons: one second reaches nothing, one minute only the Moon, one hour all but Voyager 1, a day and two days everything (a day only just)', () => {
+    const counts = REACH_TIME_BUTTONS.map((b) => countReachable(b.seconds))
+    expect(counts).toEqual([0, 1, 4, 5, 5])
+    expect(reachForAllPlaces(1).every((r) => r.relation === 'unreachable')).toBe(true)
+    expect(reachForAllPlaces(172_800).every((r) => r.relation === 'reachable')).toBe(true)
+  })
+
+  it('the slider runs from 1 second to about 11.6 days and steps through the buttons\' times', () => {
+    expect(reachSliderSeconds(REACH_SLIDER.minExponent)).toBe(1)
+    expect(reachSliderSeconds(REACH_SLIDER.maxExponent)).toBe(1_000_000)
+    expect(reachSliderSeconds(REACH_SLIDER.startExponent)).toBe(100)
+  })
+
+  it('rejects a time that is not positive and finite', () => {
+    expect(() => placeReach(PLACES[0], 0)).toThrow(RangeError)
+    expect(() => placeReach(PLACES[0], Infinity)).toThrow(RangeError)
+  })
+})
+
+describe('Voyager 1\'s speed beside light\'s (Step 10, 2026-12-19)', () => {
+  it('61,155 km/h is about 17 km/s, 5.7 parts in 100,000 of the speed of light', () => {
+    expect(VOYAGER_1_SPEED_KM_PER_HOUR).toBe(61_155)
+    expect(speedAsFractionOfLight(VOYAGER_1_SPEED_KM_PER_HOUR)).toBeGreaterThan(5.6e-5)
+    expect(speedAsFractionOfLight(VOYAGER_1_SPEED_KM_PER_HOUR)).toBeLessThan(5.8e-5)
+    expect(speedAsFractionOfLight(SPEED_OF_LIGHT_KM_PER_SECOND * 3_600)).toBe(1)
+    expect(speedAsFractionOfLight(0)).toBe(0)
+    expect(() => speedAsFractionOfLight(-1)).toThrow(RangeError)
   })
 })
