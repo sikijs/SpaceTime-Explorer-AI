@@ -295,6 +295,21 @@ function Figure({ children, caption }: { children: ReactNode; caption: ReactNode
 export function SeeingThePastIntro() {
   return (
     <div style={{ marginBottom: '1.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+      {/* The opening hook (Step 10, 19 December 2026; docs/audit/spacetime-geometry/04-fieldguide-draft-wording.md, section 1): the light echo of V838 Monocerotis, one outburst seen again by a
+          longer path. It does not mention an image that seems to move faster or slower, or any speed (CLAUDE.md §12). Facts: NASA's release of 26 March 2003. */}
+      <div data-testid="seeing-the-past-hook" style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}>
+        <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Hubble watched the light of one star&rsquo;s outburst reach Earth twice, months apart.</p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          In 2002 a star called V838 Monocerotis, &ldquo;about 20,000 light-years from Earth&rdquo;, flared up. NASA says its light &ldquo;travels to the dust and then is reflected to Earth&rdquo;. &ldquo;Because of this indirect path, the light arrives at Earth months after light coming
+          directly toward Earth from the star itself.&rdquo;
+        </p>
+        <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
+          Everything we see is light that has been on a journey. So when something moves while its light is on the way, where does it look to be, and does it look the way it really moves? Guess first, then see.
+        </p>
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          Where these facts come from: NASA&rsquo;s release &ldquo;Hubble Watches Light from Mysterious Erupting Star Reverberate Through Space&rdquo; (26 March 2003). As of December 2026.
+        </p>
+      </div>
       <p style={paragraph}>
         <strong>The question.</strong> When you look at something through a telescope, you do not see it as it is now. Light takes time to travel, so the light that reaches your eye left the thing
         a while ago. You already know this for the Sun: it is about 8 light-minutes from Earth (a light-minute is the distance light travels in one minute), so its light takes about 8 minutes to

@@ -237,3 +237,68 @@ export function anglesForApparentSpeed(beta: number, apparent: number): { small:
   }
   return { small: solve(0, peak, true), large: solve(peak, Math.PI, false) }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Step 10 (2026-12-19): the field guide ("The seeing the past field guide"). Draft wording: docs/audit/spacetime-geometry/04-fieldguide-draft-wording.md.
+// Nothing above changes. The curves reuse `closedFormImageSpeed`; the echo's numbers are NASA's.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+// The real speeds the guide's picture offers on its buttons and slider (a fraction of c). The slider stops at 0.9 so that the approaching image (9c) fits the chart.
+export const GUIDE_SPEED_BUTTONS = [0.3, 0.5, 0.6, 0.9] as const
+export const GUIDE_SPEED_SLIDER = { min: 0, max: 0.9, step: 0.01, start: 0.6 } as const
+
+export interface ImageSpeedRow {
+  speed: number
+  approaching: number
+  receding: number
+  // How many times faster than the real speed the approaching image looks, and how many times slower (as a fraction) the receding image looks.
+  approachingTimes: number
+  recedingTimes: number
+}
+
+export function imageSpeedRow(speed: number): ImageSpeedRow {
+  // At rest the image does not move either (the page's formulas are for a moving spaceship, so 0 is handled here).
+  if (speed === 0) return { speed, approaching: 0, receding: 0, approachingTimes: 1, recedingTimes: 1 }
+  const approaching = closedFormImageSpeed('approaching', speed)
+  const receding = closedFormImageSpeed('receding', speed)
+  return { speed, approaching, receding, approachingTimes: speed === 0 ? 1 : approaching / speed, recedingTimes: speed === 0 ? 1 : receding / speed }
+}
+
+// The real speed (a fraction of c) that gives a stated image speed (a fraction of c), by inverting the two formulas: approaching i = v ÷ (1 − v) gives
+// v = i ÷ (1 + i); receding i = v ÷ (1 + v) gives v = i ÷ (1 − i), which exists only for an image speed below 1 (a receding image never looks as fast as light).
+export function realSpeedForImageSpeed(direction: Direction, imageSpeed: number): number | null {
+  if (!(imageSpeed >= 0) || !Number.isFinite(imageSpeed)) throw new RangeError('The image speed must be a non-negative number.')
+  if (direction === 'approaching') return imageSpeed / (1 + imageSpeed)
+  return imageSpeed < 1 ? imageSpeed / (1 - imageSpeed) : null
+}
+
+// NASA, "Light Echo from Star V838 Monocerotis" (Hubble image page, release date 26 March 2003; credit "NASA, ESA and H.E. Bond (STScI)"): the star is "about 20,000
+// light-years" away; "From the first to last image the apparent diameter of the nebula appears to balloon from 4 to 7 light-years. This gives the illusion that the dust is
+// expanding into space faster than the speed of light. In reality the dust shells are not expanding at all". The four frames are dated 20 May, 2 September, 28 October and
+// 17 December 2002 in the picture itself.
+export const V838_MON = {
+  distanceLightYears: 20_000,
+  firstDiameterLightYears: 4,
+  lastDiameterLightYears: 7,
+  firstFrame: '2002-05-20',
+  lastFrame: '2002-12-17',
+} as const
+
+export function daysBetweenDates(first: string, last: string): number {
+  const a = Date.parse(`${first}T00:00:00Z`)
+  const b = Date.parse(`${last}T00:00:00Z`)
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) throw new RangeError('The last date must be after the first, as YYYY-MM-DD.')
+  return (b - a) / 86_400_000
+}
+
+// How fast the edge of a ring seems to move outward, as a fraction of c, when its diameter grows from one size to another (in light-years) over some years:
+// half the growth in diameter, divided by the time. A light-year a year is the speed of light.
+export function apparentEdgeSpeed(diameterStartLightYears: number, diameterEndLightYears: number, years: number): number {
+  if (!(years > 0) || !Number.isFinite(years)) throw new RangeError('The time must be a positive number of years.')
+  if (!(diameterStartLightYears >= 0) || !(diameterEndLightYears >= diameterStartLightYears)) throw new RangeError('The ring must be growing, from a diameter of at least 0.')
+  return (diameterEndLightYears - diameterStartLightYears) / 2 / years
+}
+
+export function v838ApparentEdgeSpeed(): number {
+  return apparentEdgeSpeed(V838_MON.firstDiameterLightYears, V838_MON.lastDiameterLightYears, daysBetweenDates(V838_MON.firstFrame, V838_MON.lastFrame) / 365.25)
+}

@@ -14,6 +14,7 @@ import type { Direction, SpeedGuess } from '../physics/seeingThePast'
 import { SeeingThePastTutor } from './SeeingThePastTutor'
 import { PartHeader } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
+import { SeeingThePastFieldGuide } from './SeeingThePastFieldGuide'
 import { WhereFrom } from './TidalEffectExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { SeeingThePastIntro, SeeingThePastLinks, seeingThePastWordsEntries } from './SeeingThePastIntro'
@@ -1245,6 +1246,7 @@ export function SeeingThePastExperiment({ onComplete, onTutorComplete }: SeeingT
           </ul>
         </div>
       )}
+      {partOneDone && prediction !== null && explained && <SeeingThePastFieldGuide />}
     </div>
   )
 }

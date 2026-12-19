@@ -24,6 +24,14 @@ import {
   greatestApparentSpeed,
   leastSpeedForSuperluminal,
   sidewaysApparentSpeed,
+  GUIDE_SPEED_BUTTONS,
+  GUIDE_SPEED_SLIDER,
+  imageSpeedRow,
+  realSpeedForImageSpeed,
+  V838_MON,
+  daysBetweenDates,
+  apparentEdgeSpeed,
+  v838ApparentEdgeSpeed,
 } from './seeingThePast'
 import type { Direction, SpeedGuess } from './seeingThePast'
 
@@ -410,5 +418,48 @@ describe('Seeing the past: real jets and real light delays for tutor points 7 to
     const xray = M87_HST1_MEASUREMENTS[1]
     const hubble2026 = M87_HST1_MEASUREMENTS[4]
     expect(Math.abs(xray.apparentC - hubble2026.apparentC)).toBeGreaterThan(xray.plusMinus! + hubble2026.plusMinus!)
+  })
+})
+
+describe('the guide\'s curves and the V838 Monocerotis light echo (Step 10, 2026-12-19)', () => {
+  it('a row gives the two image speeds from the same formulas as the page: at 0.6c, 1.5c toward and 0.375c away', () => {
+    const row = imageSpeedRow(0.6)
+    expect(row.approaching).toBeCloseTo(1.5, 12)
+    expect(row.receding).toBeCloseTo(0.375, 12)
+    expect(row.approachingTimes).toBeCloseTo(2.5, 12)
+    expect(row.recedingTimes).toBeCloseTo(0.625, 12)
+    expect(imageSpeedRow(0)).toMatchObject({ approaching: 0, receding: 0, approachingTimes: 1, recedingTimes: 1 })
+  })
+
+  it('an approaching image reaches the speed of light when the real speed is half of it, and a receding one never does', () => {
+    expect(realSpeedForImageSpeed('approaching', 1)).toBe(0.5)
+    expect(closedFormImageSpeed('approaching', 0.5)).toBeCloseTo(1, 12)
+    expect(imageSpeedRow(0.9).receding).toBeLessThan(0.5)
+    expect(realSpeedForImageSpeed('receding', 1)).toBeNull()
+    expect(realSpeedForImageSpeed('receding', 0.375)).toBeCloseTo(0.6, 12)
+    expect(realSpeedForImageSpeed('approaching', 1.5)).toBeCloseTo(0.6, 12)
+    expect(() => realSpeedForImageSpeed('approaching', -1)).toThrow(RangeError)
+  })
+
+  it('the buttons and slider stay on the chart: at the top of the slider the approaching image is 9c', () => {
+    expect([...GUIDE_SPEED_BUTTONS]).toEqual([0.3, 0.5, 0.6, 0.9])
+    expect(imageSpeedRow(GUIDE_SPEED_SLIDER.max).approaching).toBeCloseTo(9, 9)
+    expect(GUIDE_SPEED_SLIDER.start).toBe(PART_ONE_SPEED)
+  })
+
+  it('the four Hubble frames of the echo run from 20 May to 17 December 2002, 211 days', () => {
+    expect(V838_MON.distanceLightYears).toBe(20_000)
+    expect(daysBetweenDates(V838_MON.firstFrame, V838_MON.lastFrame)).toBe(211)
+    expect(() => daysBetweenDates('2002-12-17', '2002-05-20')).toThrow(RangeError)
+    expect(() => daysBetweenDates('nonsense', '2002-05-20')).toThrow(RangeError)
+  })
+
+  it('a ring that grows from 4 to 7 light-years across in 211 days has an edge that seems to move at about 2.6 times the speed of light', () => {
+    expect(v838ApparentEdgeSpeed()).toBeGreaterThan(2.55)
+    expect(v838ApparentEdgeSpeed()).toBeLessThan(2.65)
+    expect(apparentEdgeSpeed(4, 7, 1.5)).toBeCloseTo(1, 12)
+    expect(apparentEdgeSpeed(4, 4, 1)).toBe(0)
+    expect(() => apparentEdgeSpeed(4, 7, 0)).toThrow(RangeError)
+    expect(() => apparentEdgeSpeed(7, 4, 1)).toThrow(RangeError)
   })
 })
