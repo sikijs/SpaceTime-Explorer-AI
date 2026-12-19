@@ -1,0 +1,39 @@
+# Draft wording: Spacetime Geometry Experiment 5 (Energy, Momentum and Mass), opening hook and field guide ("the energy, momentum and mass field guide")
+Date: 2026-12-19 | Status: **BUILT on 2026-12-19 on the owner's standing "approve all defaults" (Step 10 instructions of 2026-12-15). APPROVED by the owner on 2026-12-19 ("approved. update specs and commit"), including the decision to embed no image.** Step 10 of the clean-up plan, the fifth of Spacetime Geometry's ten experiments. The page has three sections (A, B, C); the hook sits at the top of the page and the guide after Section C's tutor explanation.
+
+## 1. The opening hook (introduction)
+**Placement:** at the very top of the page's introduction (above "This chapter has three sections"), amber bar. **Heading:** "In November 2025, CERN loaded antimatter onto a lorry."
+**Text:** CERN's antimatter page says "BASE-STEP trapped antiprotons inside a special transportable ion trap and loaded them onto a lorry to transfer them to a facility where scientists could study them with greater precision"; the trap holds "between 100 and 1000 antiparticles"; the page gives no distance, time or result for the journey. Then: each of those particles has an energy, a momentum and a mass; which would every observer agree on? And what do particles like these teach us about what mass is? Guess first.
+**Spoiler rule (§12):** says nothing about annihilation, the energy released, masses adding or E = mc². A render test checks "annihilat", "millionth", "joule", "e = mc", "turn into", "lump", "converting", "heavier" and "photon" are absent.
+
+## 2. What the field guide adds and what it leaves alone
+- **Adds** "The energy, momentum and mass field guide" after Section C's tutor explanation, seven sections. **Leaves alone:** all three sections' introductions, predictions, pictures, tables, white marks, tutors and earlier links.
+- **Our own picture** "A ruler of energy: from one electron to the Sun's light in a second": a logarithmic ruler of energy in joules (10⁻¹⁴ to 10²⁷, 41 steps), six gold dots (an electron's and a proton's rest energy; CERN's lorry trap if its 1,000 antiprotons met 1,000 protons, 3 × 10⁻⁷ J; one LHC collision, 13.6 TeV = 2.2 × 10⁻⁶ J; a kilogram's rest energy, 9 × 10¹⁶ J; the Sun's light in a second, 3.8 × 10²⁶ J), a pink ring for the rest energy of a trial mass and a teal dot for the energy released if all of it, or the helium-4 share (about 0.75%), is let go; mass buttons (a proton, 1 gram, 1 kilogram, what the Sun converts in a second), a slider (10⁻³⁰ to 10¹² kg), release buttons, and a table of the six figures with the mass each is worth. Worked moment: m × c² = 8.99 × 10¹⁶ J for 1 kg, a 100 W bulb for 28 million years; the Sun's second is worth 4.26 × 10⁹ kg, NASA's figure within 1 percent. Full caption, three-part look-fors, "Where the real picture comes from".
+- **Section 3, "CERN's antimatter lorry, checked against E = mc²":** a table of three CERN figures beside this page's arithmetic. **No picture is embedded:** CERN's "Terms of Use for CERN Audiovisual Media" allow educational use with credit but say the image "may not be sold, distributed or otherwise made available for use by third parties", which a public page would do; its image pages are also behind a bot check. A NASA picture of the Sun was looked for and not found with a clean credit in the time available. **Decision for the owner:** add an image from a clearly licensed source later, or leave as it is (the default).
+- **New physics-module numbers (8 new tests, 76 in the file):** `ELECTRON_VOLT_JOULES`, `megaElectronVoltsToJoules`, `restEnergyJoules`, `massEquivalentKg`, `PROTON_MASS_KG`, `CERN_STEP_ANTIPROTONS`, `CERN_ANTIMATTER_FACTORY`, `LHC_COLLISION_ENERGY_TEV`, `protonPairAnnihilationJoules`, `antiprotonsRestEnergyJoules`, `antimatterFactoryYearDelivered`, `lampSeconds`, `heliumReleaseFraction`, `RELEASE_WAYS`, `releaseFraction`, `energyReleasedJoules`, `GUIDE_MASS_BUTTONS`, `GUIDE_MASS_SLIDER`, `guideMassKg`, `energyMarks`. No existing function changed. **Left out on purpose:** why a proton's mass is mostly not its parts' (Section B's tutor points to the source), the Higgs field, antimatter's weight.
+
+## 3. Where each claim comes from (read 2026-12-19 unless noted)
+| # | Source | Read how | What it gives |
+|---|---|---|---|
+| C1 | CERN, "Antimatter" (no article date) | **raw HTML, read directly by me** | the lorry in November 2025; "between 100 and 1000 antiparticles"; "about a millionth of a Joule"; 400 million antiprotons an hour, about 10% captured; "300 billion", "3*10-16 kilograms"; "about 500 Joules", a 100 W bulb for five (seconds); "approximately one extra particle per billion antiparticles"; "One of the greatest challenges in physics today" |
+| C2 | CERN, "Large Hadron Collider" | helper | 13.6 TeV for a collision, 6.8 TeV per proton; collision compared with "a needle falling" a few centimetres |
+| C3 | CERN, "Terms of Use for CERN Audiovisual Media" | helper | educational use with credit; not to be made available to third parties; the CERN logo needs approval |
+| C4 | CERN news, "BASE experiment takes a big step towards portable antimatter" (25 Oct 2024); CERN's BASE page | helper | 70 protons driven across the main site; antiproton trapping for 600 days |
+| Earlier | NASA's Sun fact sheet (3.828 × 10²⁶ W; 4,260 million kg a second); NIST's masses | read 2026-11-21 and 2026-12-02 | already used on this page |
+
+**Gaps (§29 rule 3(c)):** no plain official page for the electron-volt (CERN's FAQ link redirects to the LHC page, which has no definition), none for E = mc² in plain words (CERN's Standard Model and Antimatter pages say it only in effect), and none on the proton's mass. The exact electron-volt in joules (1.602176634 × 10⁻¹⁹ J, the SI definition) was **not fetched today**. No 2025 or 2026 CERN news article on the lorry transport was found.
+
+## 4. The guide (as built)
+Seven sections: (1) myth, fact or mystery (seven rows, including CERN's "converting their mass" against this page's more careful reading, and the matter-antimatter asymmetry as the open question); (2) the ruler, buttons, slider and table; (3) CERN's antimatter figures checked against E = mc²; (4) a five-row timeline (1928 to Nov 2025); (5) how sure; (6) where the sources differ; (7) two new links and a source note.
+
+## 5. What the checking found (stated in the guide, not hidden)
+- **The lorry trap:** 1,000 antiprotons meeting 1,000 protons release 3.0 × 10⁻⁷ J; CERN says "about a millionth of a Joule": the same order of magnitude.
+- **CERN's year of antiprotons:** 400 million an hour for a year is about 3.5 trillion (our multiplication), carrying about 527 J of rest energy and a 100 W bulb for 5.3 seconds: this fits CERN's "about 500 Joules" and "five seconds". CERN's "300 billion" (the 10 percent that experiments capture) would carry about 45 J and weigh 5.0 × 10⁻¹⁶ kg, not CERN's 3 × 10⁻¹⁶. **The guide says CERN's figures do not all fit together, that it cannot tell which numbers CERN used, and does not decide.**
+
+## 6. Corrections made on the way
+- The helper's first report listed CERN pages it had not read; every CERN figure used in the guide was re-read in the raw page by me. The helper's two news items (25 October 2024 article, BASE page) and the LHC and terms pages are marked "through a helper".
+- The first draft said "the world's only antiproton factory" (unsourced) and "a trillion antiprotons" (loose); both removed.
+- A first caption read "a share 1 of the rest energy"; it now says "100 percent". Digits made consistent (14,500 proton masses everywhere).
+
+## 7. Open
+- Not checked: sections 1 and 4 to 7 by eye, narrow widths, dark mode, other browsers, whether the two new links open, the slider by hand at its ends; no deliberate-break pass on the new render tests. The ruler's tick labels slightly overlap the gold dots' lines near 10⁻⁵ to 10⁻⁷.
