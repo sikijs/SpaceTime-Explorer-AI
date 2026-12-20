@@ -32,6 +32,7 @@ import { NicerPhotographFigure } from './NeutronStarSizeFigures'
 import { NeutronStarSizeFieldGuide } from './NeutronStarSizeFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 15 (docs/experiments/cosmic-horizons/15-how-big-is-a-neutron-star.md).
 // The page has an introduction and four parts. The introduction has the question, the new-word list, the assumptions, the "Want to know more?" links, an illustration of a pulsar and
@@ -887,11 +888,11 @@ export function NeutronStarSizeExperiment({ onComplete, onTutorComplete }: Neutr
     <div>
       <h2>Experiment 15 — How Big Is a Neutron Star, and Where Do They End? (NICER and GW230529)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+        <EvidenceHookBox testId="neutron-star-size-hook" title="A telescope on the Space Station and a star the size of a city" source="NASA&rsquo;s NICER mission pages and the 2024 NICER paper on the nearest bright millisecond pulsar, as described on this page."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
           <strong>A star heavier than the Sun, squeezed into a ball about as wide as a city.</strong> That is a neutron star. An X-ray telescope bolted to the outside of the International
           Space Station has watched the flashes from one of them as it spins, and used them to measure how big it really is. The answer tells us how hard matter can be squeezed before it
           gives way. You will make two guesses before you see any numbers.
-        </p>
+        </p></EvidenceHookBox>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
             Where this stands (as of December 2026): space-telescope measurements of the size of a neutron star agree to about a kilometre, and that is strong evidence. How heavy

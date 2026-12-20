@@ -40,6 +40,7 @@ import { CatchingASupernovaTutor } from './CatchingASupernovaTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 13 (docs/experiments/cosmic-horizons/13-catching-a-supernova.md).
 // Step 6 builds the tutor (CatchingASupernovaTutor.tsx) and, in App, the chapter summary.
@@ -850,14 +851,14 @@ export function CatchingASupernovaExperiment({ onComplete, onTutorComplete }: Ca
       <h2>Experiment 13 — Catching a Supernova in the Act: What Exploded, and Where Did the Energy Go? (SN 2023ixf)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <EvidenceHookBox testId="catching-supernova-hook" title="A supernova with a picture from before" source="the amateur astronomer Kōichi Itagaki&rsquo;s discovery of 19 May 2023 and the professional reports on the supernova listed on this page."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
             <strong>A star was caught dying, and astronomers had its picture from before.</strong>
           </p>
           <p style={paragraph}>
             On 19 May 2023 a Japanese amateur astronomer, Kōichi Itagaki, spotted a new bright point of light in the Pinwheel Galaxy. It was a star exploding. Because that galaxy has been
             photographed again and again, astronomers could go back through old pictures and find the star as it was before the end. In the first days, telescopes round the world showed that it
             had been shedding gas for years. We are about to ask you two questions about the explosion, then show you what the evidence says and where it still disagrees.
-          </p>
+          </p></EvidenceHookBox>
         </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>

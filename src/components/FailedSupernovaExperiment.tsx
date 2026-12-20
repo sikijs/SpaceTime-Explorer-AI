@@ -28,6 +28,7 @@ import { AndromedaFigure } from './FailedSupernovaFigures'
 import { FailedSupernovaFieldGuide } from './FailedSupernovaFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 17 (docs/experiments/cosmic-horizons/17-a-star-that-vanished.md).
 // STEPS 2 to 4 (the interface skeleton, the predictions, and the run with its three pictures): this file has the status line, the introduction, one illustration (an ordinary
@@ -848,11 +849,11 @@ export function FailedSupernovaExperiment({ onComplete, onTutorComplete }: Faile
     <div>
       <h2>Experiment 16 — A Star That Vanished: Can a Star Become a Black Hole Without Exploding? (M31-2014-DS1)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+        <EvidenceHookBox testId="failed-supernova-hook" title="A star that faded from Andromeda" source="the 2026 paper in Science by De and others on the star that disappeared from the Andromeda galaxy, as described on this page. The papers that read it differently are not named in the box."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
           <strong>A star in the next big galaxy grew a little brighter, then faded away, and no explosion was seen.</strong> The Andromeda galaxy is our nearest large neighbour, and in 2014
           astronomers noticed one of its stars change. By 2023 it had all but vanished from view. Did it collapse straight into a black hole, with no flash at all? Or is something else hiding
           there? Some astronomers say one thing, and others say the other. You will make two guesses before you see any numbers.
-        </p>
+        </p></EvidenceHookBox>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
             Where this stands (as of December 2026): a bright star in the Andromeda galaxy grew a little brighter in infrared light, then faded from view, and no bright supernova was

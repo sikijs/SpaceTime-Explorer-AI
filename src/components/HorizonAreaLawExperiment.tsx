@@ -9,6 +9,7 @@ import { LigoHanfordFigure, LigoSignalsFigure } from './HorizonAreaLawFigures'
 import { HorizonAreaFieldGuide } from './HorizonAreaFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 18 (docs/experiments/cosmic-horizons/18-does-a-black-holes-area-ever-shrink.md).
 // STEPS 2 and 3 (the interface skeleton, the introduction and the two predictions): this file has the status line, the introduction, one illustration (what the "area" of a black
@@ -651,11 +652,11 @@ export function HorizonAreaLawExperiment({ onComplete, onTutorComplete }: Horizo
     <div>
       <h2>Experiment 17 — Does a Black Hole’s Surface Area Ever Shrink? (GW250114 and Hawking’s Area Theorem)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+        <EvidenceHookBox testId="horizon-area-hook" title="The clearest black-hole signal so far" source="the LIGO-Virgo-KAGRA collaboration&rsquo;s 2025 paper on the event GW250114 (Physical Review Letters), as described on this page."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
           <strong>Two black holes collided, and for the first time the signal was clear enough to test a prediction made more than fifty years ago.</strong> On {GW250114.detected} the LIGO
           detectors recorded the clearest gravitational-wave signal ever heard from a black hole merger. Scientists used it to check something that Stephen Hawking said in 1971 about the
           surface of black holes. You will make two guesses before you see any numbers.
-        </p>
+        </p></EvidenceHookBox>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
             Where this stands (as of December 2026): in January 2025 the LIGO detectors recorded the clearest gravitational-wave signal so far, from two black holes merging. It was clear

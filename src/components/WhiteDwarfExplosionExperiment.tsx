@@ -27,6 +27,7 @@ import { RemnantEdgeFigure } from './WhiteDwarfExplosionFigures'
 import { WhiteDwarfExplosionFieldGuide } from './WhiteDwarfExplosionFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 14 (docs/experiments/cosmic-horizons/14-what-makes-a-white-dwarf-explode.md).
 // Step 6 builds the tutor (WhiteDwarfExplosionTutor.tsx) and, in App, the chapter summary.
@@ -742,12 +743,12 @@ export function WhiteDwarfExplosionExperiment({ onComplete, onTutorComplete }: W
     <div>
       <h2>Experiment 14 — What Makes a White Dwarf Explode? (the double-detonation remnant SNR 0509-67.5)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+        <EvidenceHookBox testId="white-dwarf-hook" title="Rings inside a supernova remnant" source="the 2025 Very Large Telescope study of the remnant in the Large Magellanic Cloud (Das, Seitenzahl and others), as described on this page."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
           <strong>A star blew itself apart, and what it left behind still glows.</strong> In a small galaxy next to ours, a white dwarf exploded a few hundred years ago. In 2025
           astronomers pointed one of the biggest telescopes on Earth at the glowing cloud it left, split its light into colours, and found something like the rings inside a
           tree trunk: two thin shells of calcium, one outside the other. Those shells may be a fingerprint of <em>how</em> the star exploded. You will make two guesses before you
           see any numbers.
-        </p>
+        </p></EvidenceHookBox>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>
             Where this stands (as of December 2026): in 2025 astronomers found a pattern in the remains of one supernova that fits a white dwarf exploding in two steps. That is

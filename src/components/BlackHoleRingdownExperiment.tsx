@@ -11,6 +11,7 @@ import { BlackHoleRingdownFieldGuide } from './BlackHoleRingdownFieldGuide'
 import { RINGDOWN_CONFIDENCE } from '../physics/blackHoleRingdownGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 19 (docs/experiments/cosmic-horizons/19-do-black-holes-ring-like-bells.md).
 // STEPS 2 to 8 (the interface skeleton and the introduction, the two predictions, the run and Picture 1, Pictures 2 and 3, Part 2: the learner's own trial black hole, Part 3: the results, then Part 4: the tutor): this file has the title, the status line, the introduction, one illustration (a bell and a black hole, to explain "ringing") with its
@@ -685,12 +686,12 @@ export function BlackHoleRingdownExperiment({ onComplete, onTutorComplete }: Bla
     <div>
       <h2>Experiment 18 — Do Black Holes Ring Like Bells? (GW250114’s Ringdown and the “No-Hair” Test)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="ringdown-hook" title="A black hole, still shaking" source="the LIGO-Virgo-KAGRA collaboration&rsquo;s 2025 papers on the event GW250114, as listed on this page. The masses are rounded from the page&rsquo;s own numbers."><p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
           <strong>A black hole has just been born, and it is still shaking.</strong> In January 2025 two black holes, each about {Math.round((GW250114.massesSolar[0] + GW250114.massesSolar[1]) / 2 / 10) * 10} times the mass of the
           Sun, crashed into one another more than a billion light-years away. For a fraction of a second afterwards the new black hole was lopsided and trembling, and the trembling sent out ripples in space that
           our detectors on Earth could catch. Those ripples carry a signature. Einstein’s theory says that signature should depend on just two numbers about the black hole, and nothing else. This time the signal
           was clear enough to check.
-        </p>
+        </p></EvidenceHookBox>
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img
             src={`${import.meta.env.BASE_URL}images/cosmic-horizons-19/ligo-cosmic-symphony-artwork-simonnet.jpg`}
