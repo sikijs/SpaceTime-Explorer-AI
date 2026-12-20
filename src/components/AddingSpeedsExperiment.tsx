@@ -16,6 +16,7 @@ import { AddingSpeedsResults } from './AddingSpeedsResults'
 import { AddingSpeedsWordsBox } from './AddingSpeedsWordsBox'
 import { AddingSpeedsTutor } from './AddingSpeedsTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, probeLabel, trialCaption } from './AddingSpeedsPictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 3 (docs/experiments/evidence-and-imagination/03-adding-speeds.md).
 // The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 3 and their captions, "Now try it yourself" with its two controls and
@@ -145,7 +146,7 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+          <EvidenceHookBox testId="adding-speeds-hook" title="Does plain addition always work?" source="Fizeau&rsquo;s 1851 water experiment and the CERN test of 1964, described on this page. The ball and the car are our own everyday example.">
             <p style={paragraph}>
               <strong>A sum you have used all your life.</strong> Throw a ball forward from a moving car, and someone standing on the road sees the ball move at the car’s speed plus your throw. Add the two numbers. You have done this sum, one way or another, for
               as long as you have thought about speed, and nobody has ever seen it go wrong on a road, a train or a plane.
@@ -154,7 +155,7 @@ export function AddingSpeedsExperiment({ onComplete, onTutorComplete }: AddingSp
               But has anyone tried it where the speeds are enormous? Here the question is a real one: is that plain sum <em>exactly</em> true, or only true for the slow things we meet every day? Two real experiments, one from 1851 with water flowing past a beam of
               light, and one from 1964 with a flash of light from a particle moving at almost the speed of light, put it to the test. Before the page tells you what they found, you will make a guess of your own.
             </p>
-          </div>
+          </EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Everyone knows how to add speeds. If you walk forward at 1 metre per second on a train that moves at 20 metres per second, a person standing on the platform sees you move at 21 metres per second. You just add the

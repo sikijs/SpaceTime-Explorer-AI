@@ -8,6 +8,7 @@ import { WormholeFoldedSheetFigure } from './WormholeImages'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { wormholeReferenceEntries } from './WormholeWordsBox'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './WormholePictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 1 (docs/experiments/evidence-and-imagination/01-can-a-wormhole-exist.md).
 // Steps 2 to 7: the title, the status line, the introduction, the "Want to know more?" links, the two predictions and the five-stage run with Pictures 1 to 3 and their captions, and (Step 5) the "Now try it yourself" part with its two controls and Drawing A (all in `WormholePictures.tsx`).
@@ -118,11 +119,11 @@ export function WormholeExperiment({ onComplete, onTutorComplete }: WormholeExpe
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="wormhole-hook" title="Headlines about a wormhole" source="the Caltech, Fermilab and Google pages of 30 November 2022. Caltech&rsquo;s press release says the experiment &ldquo;has not created an actual wormhole&rdquo;."><p style={paragraph}>
             <strong>A wormhole in a computer?</strong> On 30 November 2022 Google, Caltech and Fermilab each announced that a team of physicists had made something that behaves like a traversable wormhole on a quantum computer. Caltech’s
             headline said they had observed “wormhole dynamics”. Caltech’s own press release then said plainly that the experiment “has not created an actual wormhole”. So what would it take to make a real one: a tunnel through space that something could
             cross? This page asks two plain questions about the simplest tunnel in the mathematics. Will it stay open? And what would it take to hold one open? Make your guesses first, then watch.
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Films often show a wormhole as a tunnel that joins two faraway places, so that a ship can cross the galaxy in minutes. Could such a tunnel really exist? Einstein’s theory of gravity, general relativity, allows

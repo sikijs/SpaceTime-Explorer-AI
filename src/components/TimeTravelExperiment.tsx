@@ -6,6 +6,7 @@ import { TimeTravelFoldedSheetFigure, TimeTravelGpsFigure } from './TimeTravelIm
 import { TimeTravelWordsBox } from './TimeTravelWordsBox'
 import { TimeTravelOpeningBlock, TimeTravelRealClocksBlock, TimeTravelStoriesBlock } from './TimeTravelIntroBlocks'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './TimeTravelPictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 2 (docs/experiments/evidence-and-imagination/02-can-you-travel-back-in-time.md).
 // Steps 2 to 5: the title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 3 and their captions, and (Step 5) the "Now try it yourself" part with its two controls and Drawing A (all in `TimeTravelPictures.tsx`), (Step 6) the results (`TimeTravelResults.tsx`) with the papers list (Step 8), and (Step 7) the tutor as Part 4 (`TimeTravelTutor.tsx`, wording approved 2026-10-30). The chapter summary comes in a later step.
@@ -119,7 +120,7 @@ export function TimeTravelExperiment({ onComplete, onTutorComplete }: TimeTravel
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <TimeTravelOpeningBlock />
+          <EvidenceHookBox testId="time-travel-hook" title="Already travelling in time" source="the clock tests described on this page (clocks flown on aircraft and satellites, and NIST&rsquo;s clocks a foot apart). The opening itself states no outside figure."><TimeTravelOpeningBlock /></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> In films, a time traveller steps into a machine and steps out in the past. Could that really happen? This experiment keeps two questions apart. Travelling to the <em>future</em> is not a dream: you met it in the

@@ -8,6 +8,7 @@ import { EarlyUniverseRecipeResults } from './EarlyUniverseRecipeResults'
 import { EarlyUniverseRecipeTutor } from './EarlyUniverseRecipeTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './EarlyUniverseRecipePictures'
 import { ATOM_ANSWER_CHOICES, HELIUM_TO_HYDROGEN_WEIGHT, MASS_DIFFERENCE_CHOICES, PRESET_MASS_DIFFERENCE_ID, PRESET_WAIT_S, SHARE_ANSWER_CHOICES, WAIT_CHOICES_S, settingsFromChoices, NEUTRON_LIFETIME_BOTTLE_S, NEUTRON_LIFETIME_IN_BEAM_S, NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV } from '../physics/earlyUniverseRecipe'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 6 (docs/experiments/evidence-and-imagination/06-the-early-universes-recipe.md).
 // This file holds the title, the status line, the introduction and the "Want to know more?" links, Part 1's two predictions (five buttons each) and the five-stage run with Pictures 1 to 3 (`EarlyUniverseRecipePictures.tsx`),
@@ -133,11 +134,11 @@ export function EarlyUniverseRecipeExperiment({ onComplete, onTutorComplete }: E
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="early-universe-hook" title="The first kitchen in the universe" source="NASA&rsquo;s account of the first minutes after the Big Bang (about 10 billion degrees Celsius one second in) and Burns&rsquo;s 2026 review of Big Bang nucleosynthesis (arXiv:2603.22414) for the range of amounts."><p style={paragraph}>
             <strong>Before anything else: the first cooking in the universe.</strong> For a few minutes, a very short time after the Big Bang, the whole universe was one enormous kitchen. One second in, it was about 10 billion degrees Celsius, far hotter than the middle of any star we know of today. Then it cooled quickly, and in those minutes the first nuclei were made: the same kinds of nuclei that you can find in
             air, in water and in the Sun. Then the kitchen closed. The cooking stopped, and the recipe that came out of it was fixed long before there was a single star. Today, astronomers can read that recipe in the sky. It is one of the oldest tests of the Big Bang we have, and one of the best, because the same simple idea has to get amounts right that differ by a factor of about{' '}
             <strong>a thousand million</strong> (nine zeros). This page lets you guess the recipe first, and then check it.
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Today the universe is full of stars, and stars make new elements inside themselves. But the first stars did not exist at the start. Before any star had shone, the universe was already made of something: a mixture of

@@ -25,6 +25,7 @@ import {
   targetDistanceM,
   trialDelay,
 } from '../physics/sunDelay'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 5 (docs/experiments/evidence-and-imagination/05-does-the-sun-slow-light.md).
 // The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the five-stage run with Pictures 1 to 4 (`SunDelayPictures.tsx`), Part 2, "Now try it yourself", with its two controls and Drawing A, Part 3, the results (`SunDelayResults.tsx`, with the papers list) and Part 4, the tutor (`SunDelayTutor.tsx`).
@@ -156,7 +157,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+          <EvidenceHookBox testId="sun-delay-hook" title="Venus, the Sun and a stopwatch" source="Irwin Shapiro&rsquo;s 1964 proposal, as described by Wikipedia (the paper itself could not be opened). The trip time and the comparison with a clock are our own calculations.">
             <p style={paragraph}>
               <strong>A half-hour trip, timed to a millionth of a second.</strong> In 1964 the physicist Irwin Shapiro suggested a strange test of Einstein’s gravity. Wait until Venus is on the far side of the Sun, send a radar pulse that just grazes the Sun’s edge, and time
               the round trip. With no help or hindrance from the Sun, the trip takes about {venusGrazingMinutes.toFixed(1)} minutes.
@@ -165,7 +166,7 @@ export function SunDelayExperiment({ onComplete, onTutorComplete }: SunDelayExpe
               Could anyone notice a change of even one millionth of a second in a trip that long? That is like spotting that a clock has gone wrong by one second in more than fifty years. And does the Sun’s gravity change the trip at all? Before the page tells you what was found,
               you will make a guess of your own.
             </p>
-          </div>
+          </EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> A radio signal can be sent from the Earth to a planet or a spacecraft and back, and the time of the round trip can be measured very precisely. Suppose the signal passes close to the Sun on its way. The Sun is by far the

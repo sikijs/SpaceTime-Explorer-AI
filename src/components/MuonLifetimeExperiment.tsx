@@ -21,6 +21,7 @@ import {
   shareAfterLifetimes,
   trialTrip,
 } from '../physics/muonLifetime'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 4 (docs/experiments/evidence-and-imagination/04-do-fast-muons-live-longer.md).
 // The title, the status line, the introduction, the "Want to know more?" links, the two predictions, the run with Pictures 1 to 3, the "Now try it yourself" part with its two controls and Drawing A,
@@ -141,7 +142,7 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderLeft: '4px solid #d97706' }}>
+          <EvidenceHookBox testId="muon-hook" title="A stopwatch inside a particle" source="the Particle Data Group&rsquo;s listing of the muon&rsquo;s mean life at rest (2.197 millionths of a second) and HyperPhysics&rsquo; note that most muons are made at about 15,000 metres. The distance light travels in that time is our own arithmetic.">
             <p style={paragraph}>
               <strong>A stopwatch that nobody can see.</strong> Every muon carries one. A muon is made in a collision high in the air, typically about 15 kilometres up, and about two millionths of a second later, on average, it falls apart. In that time even light
               travels only about {lightMetres.toFixed(0)} metres, less than half a mile.
@@ -150,7 +151,7 @@ export function MuonLifetimeExperiment({ onComplete, onTutorComplete }: MuonLife
               So here is a puzzle that real experiments have tested. A muon made 15 kilometres up has to cover more than twenty times that distance. By the everyday way of counting, almost none should get far. How many are still alive when they reach the ground? And
               what happens to a muon’s stopwatch when the muon moves very fast? Before the page tells you what was found, you will make a guess of your own.
             </p>
-          </div>
+          </EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Some particles do not last. They fall apart after a short time, and the time is always about the same for every particle of that kind. That makes the falling apart useful: it can be used as a clock. This

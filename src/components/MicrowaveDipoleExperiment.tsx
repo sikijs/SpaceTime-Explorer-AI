@@ -6,6 +6,7 @@ import { CobeSpacecraftFigure, SpeedLadder, TemperatureLadder, speedLadderCaptio
 import { MicrowaveDipoleTutor } from './MicrowaveDipoleTutor'
 import { PictureOne, PictureThree, PictureTwo, TrialDrawing, pictureOneCaption, pictureThreeCaption, pictureTwoCaption, trialCaption } from './MicrowaveDipolePictures'
 import { SPEED_LADDER, coolingFactor, ABSOLUTE_ZERO_CELSIUS, ANGLE_CHOICES_DEGREES, DIFFERENCE_ANSWER_CHOICES, MEASURED_SPEED_CHOICE, MEASURED_SPEED_KM_S, MICROWAVE_TEMPERATURE_K, SPEED_CHOICES_KM_S, SPEED_ANSWER_CHOICES, SPEED_OF_LIGHT_KM_S, celsiusOfKelvin, speedForChoice } from '../physics/microwaveDipole'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Evidence and Imagination, Experiment 7 (docs/experiments/evidence-and-imagination/07-the-microwave-dipole.md).
 // This file holds the title, the status line, the introduction and the "Want to know more?" note, Part 1's two predictions (five buttons each) and the five-stage run with Pictures 1 to 3 (`MicrowaveDipolePictures.tsx`),
@@ -134,10 +135,10 @@ export function MicrowaveDipoleExperiment({ onComplete, onTutorComplete }: Micro
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="microwave-sky-hook" title="Are you moving right now?" source="this site&rsquo;s own calculation of the speeds listed (the Earth&rsquo;s spin and its orbit round the Sun); no outside page was read for these two figures."><p style={paragraph}>
             <strong>Can you feel how fast you are moving?</strong> Sit still in your chair. You are not moving, are you? But the Earth is turning under you, which carries you round at about <strong>{ladderSpin.toFixed(2)} km/s</strong> if you live on the equator. The Earth is also carrying you round the Sun at about{' '}
             <strong>{ladderOrbit.toFixed(2)} km/s</strong>, which is more than a hundred times as fast as a jet airliner. And the Sun is moving too. Everything is. So is there anything you could measure your speed <em>against</em>, a kind of speedometer for the whole universe? It turns out that there is something that comes close, and it is made of light: the oldest light there is. This page asks you to guess how fast the Solar System is moving relative to it, and then shows you how scientists found out.
-          </p>
+          </p></EvidenceHookBox>
 
           <SpeedLadder />
           {speedLadderCaption()}
