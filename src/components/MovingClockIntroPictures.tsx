@@ -35,16 +35,23 @@ export function MovingClockHook() {
   const parker = speedLadder().find((r) => r.id === 'parker')!
   const halfC = 0.5 * C_KM_PER_SECOND
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="moving-clock-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Faster than anything we have built</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>{fmt(parker.milesPerHour)} miles an hour.</strong> That is how fast NASA&rsquo;s Parker Solar Probe was moving on 24 December
         2024, &ldquo;faster than any human-made object has ever moved&rdquo;, NASA says. In kilometres, about {Math.round(parker.kmPerSecond)} every
         second. Now look at the speed this experiment uses: half the speed of light, about {fmt(Math.round(halfC / 1000) * 1000)} kilometres every
         second. That is about {Math.round(parker.timesSlowerThanHalfC / 10) * 10} times faster than the fastest spacecraft ever built.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         It is far beyond anything we can build, so we will imagine it. Send an ordinary clock off at that speed, leave an identical one behind,
         and then read both. <strong>Will they still show the same time?</strong> In the last chapter, two clocks that stood still did.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NASA&rsquo;s announcement of the Parker Solar Probe&rsquo;s record speed on 24 December 2024, and our own arithmetic from the speed of light. As of December 2026.
       </p>
     </div>
   )

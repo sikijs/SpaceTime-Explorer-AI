@@ -26,15 +26,22 @@ const NASA_TWINS = 'https://www.nasa.gov/humans-in-space/twins-study/about/'
 
 export function TwinHook() {
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="twin-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>Two twins, one year apart</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>In 2015, NASA sent one twin to space and kept the other at home.</strong> Scott Kelly spent 340 days aboard the International Space
         Station. His identical twin, Mark, also an astronaut, stayed on Earth. NASA&rsquo;s scientists compared the two to see what a year in space does to a
         body: ten research teams, looking at genes, gut bacteria, thinking and more.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>Here is a different question about twins like these.</strong> If one goes away and comes back, are they still exactly the same age? Not their
         bodies, their clocks. This chapter asks you to guess.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NASA&rsquo;s &ldquo;About the Twins Study&rdquo; page. As of December 2026.
       </p>
     </div>
   )

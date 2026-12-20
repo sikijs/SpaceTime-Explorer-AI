@@ -55,17 +55,24 @@ export function LightClockHook() {
   const small = lightClockAtGap(GAP_LADDER[3].gapMetres, 0)
   const billion = small.ticksPerSecondAtRest > 9.5e8 ? 'about a billion' : fmt(Math.round(small.ticksPerSecondAtRest))
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="light-clock-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A clock made of light and two mirrors</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>A clock you could watch tick.</strong> Imagine a clock whose tick is a flash of light bouncing between two mirrors. Put the mirrors{' '}
         {fmt(km)} kilometres apart, {FRACTION_OF_WAY_TO_MOON > 1 / 3 ? 'more than a third of the way to the Moon' : 'a long way out into space'}, and the flash
         needs exactly one second to go up and back: <em>tick</em>. Move the mirrors to just 15 centimetres apart and the same clock ticks {billion} times
         every second.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         Either way it is only two mirrors and a flash of light. A clock is only a steady beat and something that counts it. In the last chapter a clock that
         moved counted less time than the clocks in the lab. <strong>So what could such a machine possibly do to count less time just because it moves?</strong>{' '}
         We open one up to find out.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: our own arithmetic from the speed of light, 299,792.458 kilometres a second. As of December 2026.
       </p>
     </div>
   )

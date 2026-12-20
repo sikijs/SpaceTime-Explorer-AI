@@ -23,16 +23,23 @@ const COMMONS_MAREY = "https://commons.wikimedia.org/wiki/File:Ibry%27s_Visual_T
 
 export function TimetableHook() {
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="timetable-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A timetable drawn as a picture</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>In the 1870s, a French scientist drew a train timetable as a picture.</strong> Étienne-Jules Marey published it, from a design by
         Ibry. Along the top are the hours of the day. Down the side are the stations from Paris to Lyon. Each slanted line is a train: where two lines
         cross, two trains pass each other.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>Could one picture like this show where a flash of light meets the two ends of a moving block?</strong> In this chapter we draw one,
         with a flash of light and a block instead of trains. One thing is turned around: here, time runs up the page. You will guess where the light
         and the block&rsquo;s two ends cross.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: Marey&rsquo;s &ldquo;La M&eacute;thode graphique&rdquo; (1878), as shown on Wikimedia Commons. As of December 2026.
       </p>
     </div>
   )

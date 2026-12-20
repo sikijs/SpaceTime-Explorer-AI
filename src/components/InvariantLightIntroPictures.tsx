@@ -28,15 +28,22 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 
 export function LightSpeedHook() {
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="light-speed-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A ball, a beam and a speed limit</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>A ball and a beam.</strong> Throw a ball forward from a moving train, and to someone on the platform it goes faster than the same throw from a standing train: the
         train&rsquo;s speed is added. Light is different. NIST says &ldquo;the speed limit in the universe is the speed of light&rdquo;, and Einstein Online says that it is &ldquo;the only speed that is
         &hellip; independent of the observer&rdquo;. Nothing you do to a lamp makes its light any faster.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>So why would a clock care?</strong> In the last chapter a moving light clock ticked more slowly, and we took light&rsquo;s rule on trust. This chapter asks what would happen if we did not:
         if a moving lamp <em>could</em> give its light an extra push, as the train gives the ball. Same clock, two rules, and you will guess how they differ.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NIST&rsquo;s page on the speed of light and Einstein Online&rsquo;s page on it. As of December 2026.
       </p>
     </div>
   )

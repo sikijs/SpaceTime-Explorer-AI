@@ -28,16 +28,23 @@ const BLUE = '#60a5fa'
 export function TwoClocksHook() {
   const f = CLOCK_COMPARISON_FACTS
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="two-clocks-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A billionth of a second</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>A nanosecond is one billionth of a second.</strong> In that time, NIST says, light travels about one foot. Now think of two
         time-keeping laboratories in the United States: NIST and the US Naval Observatory. They have agreed to keep their clocks in step to
         within {f.nistUsnoWithinNs} of those nanoseconds, and they check this regularly. <strong>Why does anyone have to check whether two
         clocks agree?</strong>
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         That is the question of this chapter, asked of two very simple clocks. Put two clocks in two different places, and let them run. Will
         they agree? That is what you are about to find out, and it is a better question than it sounds.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NIST&rsquo;s &ldquo;How Do We Know What Time It Is?&rdquo; page and its blog post on the nanosecond. As of December 2026.
       </p>
     </div>
   )

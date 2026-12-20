@@ -25,14 +25,21 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 
 export function LengthHook() {
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="length-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A ruler made of light</p>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>Your ruler is made of light.</strong> Since 1983 the metre has been <em>defined</em> as the distance light travels in 1/{fmt(SPEED_OF_LIGHT_M_PER_S)} of a second, NIST says. So when scientists
         measure a length, they can be doing it with a stopwatch and the speed of light. This chapter uses the same idea on a clock: we time a pulse of light, and the time tells us a length.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={{ margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 }}>
         <strong>But what if the thing you are measuring is moving?</strong> A ruler is always at rest on your desk. Here the thing measured, a clock half a light-second long, will be moving at half the speed of
         light. Will its length still be the same? You will guess.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NIST&rsquo;s page on the definition of the metre (1983). As of December 2026.
       </p>
     </div>
   )
