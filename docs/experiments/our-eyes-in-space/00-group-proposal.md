@@ -1,0 +1,51 @@
+# Our Eyes in Space (as of December 2026) — Group Proposal
+
+**Status: DRAFT for the owner's review (CLAUDE.md §23 Stage 2 and 4). Nothing here is approved, built or source-checked.** Every number below is a working figure from the agent's memory and must be fetched from an official page before any wording is approved (§29, "Keeping the facts honest").
+
+## Overview
+
+Almost every result in the project was measured by a telescope in space: the Hubble tension (Hubble, Planck), early galaxies (Webb), the sky's afterglow (Planck), star maps (Gaia), a vanished star (Hubble, Webb), black hole X-rays (Chandra), dark matter maps (Euclid), exploding stars and planets (TESS, Roman). This group puts those instruments on stage, early in the journey, so that a learner meets them before the results that depend on them.
+
+Each chapter is a real experiment, not a gallery: the learner predicts one number about what the telescope can do, runs a tested model of it, and compares. Each chapter also carries the telescope's data, credited NASA/ESA images and links (the Gravity 7 standard: rich introduction, credited pictures, per-picture captions, many links, a field guide after the tutor).
+
+## Proposed chapters (learner's numbering; sidebar position: second group, after "Relativity of Time and Motion")
+
+The order is by launch date, so the learner also sees how instruments improved.
+
+| # | Title (working) | The learner predicts | Physics model (all tested, in `src/physics/`) | Working facts to verify |
+|---|---|---|---|---|
+| 0 | Why go to space? | Which colours of light reach the ground | Atmospheric transmission by wavelength (published windows, simplified) | Atmosphere blocks most X-ray, UV, much infrared |
+| 1 | Hubble (1990) | How many times more light its mirror gathers than an eye | Light gathering ∝ D²; sharpness θ ≈ 1.22 λ/D | 2.4 m mirror; about 540 km orbit |
+| 2 | Chandra (1999) | How energetic an X-ray photon from hot gas is | E = hc/λ; gas temperature to photon energy | Grazing-incidence mirrors; elliptical orbit |
+| 3 | Planck (2009–2013) | How cold the sky's afterglow is, and why detectors must be colder | Wien peak of a 2.725 K glow; cooling | Microwave sky; L2; detectors near 0.1 K |
+| 4 | Gaia (2013–2025) | How big a star's yearly shift is at a given distance | Parallax, d = 1/p | About 1.8 billion stars; mission end dates |
+| 5 | TESS (2018) | How much a planet dims its star | Transit depth = (Rp/Rs)² | Orbit, sky coverage, planets found |
+| 6 | Webb (2021) | Where visible light from an early galaxy lands | Redshift stretch, λ_obs = (1+z) λ_emit | 6.5 m; infrared; L2 at 1.5 million km |
+| 7 | Euclid (2023) | How much sky it can map against Hubble | Survey area, field of view | 1.2 m; L2; planned survey area; data releases |
+| 8 | Roman (launched 30 Aug 2026; science from 1 Jan 2027) | How many Hubble pictures cover one Roman picture | Field-of-view ratio | Ratio settled at about 200 (218 from two sourced fields; NASA's headline says "at least 100"); see `01-source-check.md` |
+| 9 | Closing recap: the telescope map | (no new prediction; a comparison of all eight by colour, size, orbit and what each found) | Data table only | — |
+
+Each of chapters 1 to 8 also has: Four Parts layout, a labelled diagram with a "How to read this diagram" caption, a white YOUR GUESS mark drawn on the real picture (§14, from Experiment 17 onward rule), a Start over button, a results reading guide, a tutor, a "Want to know more?" list, a "Words and formulas" box, and a telescope field guide after the tutor (instruments, dates, key results, credited images, a "facts that may change" note).
+
+## The "Seen by" panel (second deliverable, Phase D)
+
+A small panel above Part 1 of existing experiments naming the telescope behind the page's real result and linking to its chapter. Pilot on one experiment first; roll out only with approval. No existing physics or learning sequence changes.
+
+## Issues for the owner to decide
+
+1. **Early placement versus prerequisites.** Placed second, these chapters come before the learner has met redshift, the microwave background, lensing or dark matter. Each chapter must define such terms in plain words at the point of need (§15) and may not rely on later chapters. Webb (redshift), Planck (afterglow) and Euclid (dark matter, lensing) are the hardest. Alternative: keep the group early but give those three a lighter "what it is" framing, with the deeper results left to the existing chapters.
+2. **Scope fit.** `PROJECT.md` makes relativity the central subject and treats other space topics as applications (AGENTS.md). This group is application-heavy. Relativity links to mention: Planck and Webb and redshift (stretching of space), Gaia and gravity (star motions), Euclid and gravitational lensing, Chandra and black holes. Please confirm this fits.
+3. **Ten chapters is large.** One chapter at a time with review each time, as agreed. You may stop after any chapter.
+4. **Atmosphere chapter (0).** A "transmission by wavelength" model needs published data. If no clean official dataset is found, it becomes a labelled schematic and the page says so.
+5. **Roman, Gaia and Euclid statuses** change quickly (launch, end of mission, data releases) and need dated wording ("as of December 2026").
+6. **Progress storage.** New chapters are appended at the end of the `chapters` list and placed by `groupOrder`, as Cosmic Horizons was, so saved progress is not disturbed.
+7. **Images.** Only NASA, ESA or STScI images whose terms permit reuse, credited on the page; new files need a Vite restart.
+
+## Next steps once this proposal is approved
+
+1. Source check (step 4): fetch the official pages for each telescope, fill a source table with dates and note gaps (§29 rule 3(c)).
+2. Draft the specification for chapter 0 (and later each chapter), for your approval. No code before approval.
+
+## Not built
+
+Everything. No code, no images, no `App.tsx` change.
