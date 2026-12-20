@@ -33,6 +33,7 @@ import { HelloMoonFigure } from './LunarClocksFigures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 10 (docs/experiments/cosmic-horizons/10-does-time-tick-faster-on-the-moon.md).
 // Step 6 builds the controls (the place, the length of an orbit and the duration), shown after the run, which add a pink mark to each picture and a Table 4. Step 5 built the results (the status label, three tables, the formulas in the "Words and formulas" panel and the links kept back until after the run). Step 4 built the five-stage run: Picture 1 fills in at stages 1 to 3, Picture 2 at stages 3 and 4 and Picture 3 at stage 5, each with a guide. Step 3 built the two predictions (their answer buttons, Run gated on both, and Start over); Step 2 built the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of the Earth and the Moon with the
@@ -896,11 +897,11 @@ export function LunarClocksExperiment({ onComplete, onTutorComplete }: LunarCloc
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.0625rem', lineHeight: 1.6 }}>
+          <EvidenceHookBox testId="lunar-clocks-hook" title="A time of its own for the Moon" source="the 28th General Conference on Weights and Measures (October 2026) and the April 2026 flight round the Moon, as listed on this page."><p style={{ ...paragraph, fontSize: '1.0625rem', lineHeight: 1.6 }}>
             <strong>People have just flown round the Moon, and the world’s timekeepers have just asked for a clock of its own for the Moon.</strong> In April 2026 four astronauts flew round the Moon, the first people to
             do so in more than 50 years. Six months later, in October 2026, the international conference that looks after the world’s units of measurement asked for a time scale for the Moon, a time of its own that can be
             tied to the time on the Earth. Why would the Moon need a time of its own? Is a second on the Moon the same length as a second on the Earth? The two predictions below ask you to guess.
-          </p>
+          </p></EvidenceHookBox>
           <HelloMoonFigure />
 
           <p style={paragraph}>

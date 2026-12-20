@@ -35,6 +35,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { WideBinariesTutor } from './WideBinariesTutor'
 import { WideBinariesFieldGuide } from './WideBinariesFieldGuide'
 import { GaiaSkyFigure } from './WideBinariesFigures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 7 (docs/experiments/cosmic-horizons/07-wide-binary-stars.md).
 // Step 2 built the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of two stars orbiting
@@ -1055,13 +1056,13 @@ export function WideBinariesExperiment({ onComplete, onTutorComplete }: WideBina
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+          <EvidenceHookBox testId="wide-binaries-hook" title="A test lab made of double stars" source="ESA&rsquo;s Gaia mission and the December 2026 Gaia release described on this page. The months of light and the length of a lap are calculated here from the example pair."><p style={{ ...paragraph, fontSize: '1.0625rem' }}>
             <strong>Two suns, two months of light apart.</strong> Picture two stars so far apart that a beam of light takes about{' '}
             {Math.round(lightCrossingDays(P1_PAIR_AU) / 30)} months to cross the gap between them. Yet they are still tied together by gravity, each slowly circling the other, and one
             lap takes roughly {(Math.round(orbitalPeriodYears(P1_MASS, P1_PAIR_AU) / 100000) * 100000).toLocaleString('en-US')} years. ESA’s Gaia spacecraft has found thousands of pairs like this. They are
             a rare test lab: gravity between them is so feeble that if the law of gravity needs changing anywhere, it might show up here. But careful teams, using the same kind of data,
             have reached opposite answers. In December 2026 Gaia released its biggest batch of data yet. So who is right, and how can two careful teams disagree?
-          </p>
+          </p></EvidenceHookBox>
           <GaiaSkyFigure />
 
           <p style={paragraph}>

@@ -26,6 +26,7 @@ import { AntimatterGravityTutor } from './AntimatterGravityTutor'
 import { AntimatterGravityFieldGuide } from './AntimatterGravityFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 8 (docs/experiments/cosmic-horizons/08-does-antimatter-fall-down.md).
 // Step 6 builds the three controls (the ratio, the error bar with the possibility to test, and the difference to see), shown after the run, which change Picture 1's
@@ -930,13 +931,13 @@ export function AntimatterGravityExperiment({ onComplete, onTutorComplete }: Ant
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+          <EvidenceHookBox testId="antimatter-gravity-hook" title="Antimatter in a magnetic bottle" source="the ALPHA collaboration&rsquo;s 2023 measurement at CERN, as described on this page."><p style={{ ...paragraph, fontSize: '1.0625rem' }}>
             <strong>An atom that must never touch anything.</strong> Antimatter is the mirror image of the matter we are made of, and the moment it touches
             ordinary matter, both vanish in a flash. So to find out whether it falls, physicists at CERN did something delicate. They trapped about 100 atoms of
             antihydrogen in an upright tube about {Math.round(TRAP_LENGTH_M * 100)} centimetres tall, held by magnetic fields alone, with nothing solid touching them. Then they slowly weakened the magnetic “lids” at the top and the
             bottom, and counted, flash by flash, which end each atom escaped through. Until 2023 nobody had ever watched antimatter fall. So does it fall down, as
             ordinary matter does?
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Drop a ball and it falls. Drop a feather in a vacuum and it falls just as fast. On the Moon, where there is no air,

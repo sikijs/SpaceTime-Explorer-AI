@@ -33,6 +33,7 @@ import { FastestSpacecraftTutor } from './FastestSpacecraftTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 11 (docs/experiments/cosmic-horizons/11-the-fastest-spacecraft.md).
 // Step 7 builds the tutor (FastestSpacecraftTutor.tsx) and, in App, the chapter summary.
@@ -948,7 +949,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
       <h2>Experiment 11 — The Fastest Spacecraft: How Much Does Its Clock Lag?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <EvidenceHookBox testId="fastest-spacecraft-hook" title="Thirty flybys of the Sun" source="NASA&rsquo;s Parker Solar Probe pages (including NASA&rsquo;s post of 9 December 2026) and Guinness World Records for the 24 December 2024 closest approach."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
             <strong>A spacecraft has now flown past the Sun thirty times, closer and faster than anything we have ever built.</strong>
           </p>
           <p style={paragraph}>
@@ -956,7 +957,7 @@ export function FastestSpacecraftExperiment({ onComplete, onTutorComplete }: Fas
             {speedKmS.toFixed(0)} kilometres every second. No human-made object has ever gone faster, or flown closer to a star. Out there, two things are acting on its clock at
             once: how fast it moves and how strong the Sun’s gravity is. In the last experiment you met both on the Moon. Here they are pushed to the most extreme values we have
             ever sent anything to. We are about to ask you to guess what that does to the probe’s clock.
-          </p>
+          </p></EvidenceHookBox>
         </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>

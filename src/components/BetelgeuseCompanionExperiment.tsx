@@ -8,6 +8,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { BetelgeuseCompanionTutor } from './BetelgeuseCompanionTutor'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 12 (docs/experiments/cosmic-horizons/12-betelgeuse-and-its-companion.md).
 // Step 8 builds the tutor (BetelgeuseCompanionTutor.tsx) and, in App, the chapter summary.
@@ -887,14 +888,14 @@ export function BetelgeuseCompanionExperiment({ onComplete, onTutorComplete }: B
       <h2>Experiment 12 — A Star Near the End of Its Life: What Is Betelgeuse, and Does It Have a Companion?</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.125rem' }}>
+          <EvidenceHookBox testId="betelgeuse-hook" title="A second star in the glare?" source="NASA JPL&rsquo;s release of 23 July 2025 on the probable companion (Howell and others, Astrophysical Journal Letters, 2025) and the 2026 reports described on this page."><p style={{ ...paragraph, fontSize: '1.125rem' }}>
             <strong>Hidden in the glare of one of the brightest stars in the sky, there may be a second star.</strong>
           </p>
           <p style={paragraph}>
             Betelgeuse is the orange-red star on Orion’s shoulder, a red supergiant near the end of its life. For years astronomers have suspected that something small circles it, so
             close that it moves through the star’s outer atmosphere. In 2025 a team announced that they had probably seen it, and in 2026 more teams reported signs of it. We are about
             to ask you two questions about the star, and then show you how sure anyone can be.
-          </p>
+          </p></EvidenceHookBox>
         </div>
         <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '0.875rem' }}>
           <strong>

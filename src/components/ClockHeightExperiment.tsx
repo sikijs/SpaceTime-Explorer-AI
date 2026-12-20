@@ -30,6 +30,7 @@ import { JilaStrontiumFigure } from './ClockHeightFigures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 9 (docs/experiments/cosmic-horizons/09-can-a-clock-tell-its-height.md).
 // Step 6 builds the three controls (the height, the duration and the clock's precision), shown after the run, which add a pink mark to each picture and a Table 4. Step 5 built the results (the status label, three tables, the formulas in the "Words and formulas" panel and the links kept back until after the run). Step 4 built the five-stage run: Picture 1 fills in at stages 1 and 3, Picture 2 at stages 2 and 3, Picture 3 at stages 4 and 5, each with a guide. Step 3 built the two predictions. Step 2 built the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of an optical lattice clock
@@ -898,12 +899,12 @@ export function ClockHeightExperiment({ onComplete, onTutorComplete }: ClockHeig
         </p>
 
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ ...paragraph, fontSize: '1.0625rem' }}>
+          <EvidenceHookBox testId="clock-height-hook" title="Clocks right to one part in ten million trillion" source="the 2022 JILA and Wisconsin optical-clock papers (Bothwell and others; Zheng and others) listed on this page. The comparison with the age of the universe is our own arithmetic."><p style={{ ...paragraph, fontSize: '1.0625rem' }}>
             <strong>A clock that would be right to the second for twenty times the age of the universe.</strong> Physicists have built clocks that can compare
             their ticks to better than one part in ten million trillion ({tenTo(-19)}). A clock that was wrong by only that much would be wrong by one second in
             about {billionYears.toFixed(0)} billion years, which is about {timesAgeOfUniverse.toFixed(0)} times the age of the universe. Such a clock can do something strange: it can notice that gravity changes as it is lifted. Gravity gets weaker with
             height, and a clock where gravity is weaker ticks a little faster. So how small a lift can the best clocks in the world now notice?
-          </p>
+          </p></EvidenceHookBox>
           <JilaStrontiumFigure />
 
           <p style={paragraph}>
