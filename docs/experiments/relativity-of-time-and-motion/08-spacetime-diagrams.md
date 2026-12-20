@@ -281,3 +281,7 @@ The same pass as Relativity 1 to 7 (`01-clock.md` §21; `02-two-clocks.md` to `0
     - **Our own words, not from a page:** "each slanted line is a train" and "where two lines cross, two trains meet"; the hook's last paragraph; "How far does a line lean?" and its sums; the "How far does it lean?" tool and its sentences; the speed conversions and the "1 part in N" values; "we are not saying Minkowski took the idea from them"; "nobody has photographed a world-line"; the words-box entries "Timetable graph" and "Slope / steepness"; R1 to R3.
     - **Not checked:** narrow widths (the new drawing is 760 px wide), dark mode (the tutor box keeps fixed light colours), other browsers, keyboard use, a real learner; the Experiment 8 chapter summary in `src/App.tsx` was not re-read; not every link was opened.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "A timetable drawn as a picture", and a new source line: "Where these facts come from: Marey's "La Méthode graphique" (1878), via Wikimedia Commons. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

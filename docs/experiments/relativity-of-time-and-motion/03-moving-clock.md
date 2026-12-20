@@ -539,3 +539,7 @@ The same pass as Relativity 1 and 2 (`01-clock.md` §21; `02-two-clocks.md`, "Ad
     - **Weaker licences:** the Parker image is an artist's concept; the two photographs' licences were read from Wikimedia Commons, which quotes NASA's policy; the 747SP photograph is a 1977 scan.
     - **Not checked:** narrow widths and dark mode (the tutor box keeps fixed light colours); keyboard use; tutor points 4 to 6 and stops 2 to 4 were confirmed in the page text but not read by eye; the new links were not opened in a second pass; the strip, bars and Part 2 code was not re-read in this pass. Sign-off of the whole audit is not recorded.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "Faster than anything we have built", and a new source line: "Where these facts come from: NASA's Parker Solar Probe record-speed announcement (24 December 2024); our own arithmetic from the speed of light. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

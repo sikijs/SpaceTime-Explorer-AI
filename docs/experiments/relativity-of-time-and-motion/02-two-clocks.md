@@ -419,3 +419,7 @@ The same pass as Relativity 1 (`01-clock.md`, §21), Gravity 1 to 9, Gravitation
     - **Unsourced, our own:** the room drawing and its 4 m example; "real watches are never exactly alike"; the "time scale" meaning; the two-watches slider; the feet-of-light arithmetic; the description of what the Schriever photograph shows; the kitchen-timer comparison and the sentence "everyone standing still in that frame agrees about time" (on the page since 2026-11-08, kept by the owner).
     - **Not checked:** narrow widths and dark mode (the tutor box keeps fixed light colours); keyboard use; points 5 to 7 and stops 3 and 4 were confirmed in the page text but not read by eye; the new links were not opened in a second pass; the strip and Part 2 code was not re-read in this pass. Sign-off of the whole audit is not recorded.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "A billionth of a second", and a new source line: "Where these facts come from: NIST's "How Do We Know What Time It Is?" and its nanosecond blog post. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

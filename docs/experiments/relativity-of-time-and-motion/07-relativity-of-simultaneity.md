@@ -363,3 +363,7 @@ The same pass as Relativity 1 to 6 (`01-clock.md` §21; `02-two-clocks.md` to `0
     - **Our own words, not from a page:** the "Clocks set to agree" worked example; the equal-trip reading of Einstein's rule and of NIST's sentence; "The flash and the two walls" and its sums; the "How big is the gap?" tool; the 62-metre sum; "most likely the camera's default"; "nobody has built this block and flash"; R2 to R6.
     - **Weaker licence:** the Bristol photograph is public domain by the author's own declaration, with a conflicting embedded "Copyright" string.
     - **Not checked:** narrow widths (the new drawing is 760 px wide), dark mode (the tutor box keeps fixed light colours), other browsers, keyboard use, a real learner; the Experiment 7 chapter summary was not re-read; not every link was opened.
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "A city with two times", and a new source line: "Where these facts come from: Royal Museums Greenwich's page on railway time and Bristol. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

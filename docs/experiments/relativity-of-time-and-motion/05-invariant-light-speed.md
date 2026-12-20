@@ -417,3 +417,7 @@ The same pass as Relativity 1 to 4 (`01-clock.md` §21; `02-two-clocks.md`, `03-
     - **Our own words, not from a page:** the train drawing and its rows; "nobody could tell the two rules apart at everyday speeds"; the 1/299,792,458 s sum; the "Two rules, one dial" graph and sentences; "that is a fact about measuring units"; the distinction that Michelson and Morley tested the Earth's motion and not a moving source; the interferometer definition; R1 and R5.
     - **Not checked:** narrow widths (the everyday-speeds drawing is 720 px wide), dark mode (the tutor box keeps fixed light colours), other browsers, keyboard use, a real learner; not every link was opened.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "A ball, a beam and a speed limit", and a new source line: "Where these facts come from: NIST's and Einstein Online's pages on the speed of light. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

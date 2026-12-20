@@ -436,3 +436,7 @@ The same pass as Relativity 1 to 5 (`01-clock.md` §21; `02-two-clocks.md` to `0
     - **Our own words, not from a page:** the "How time tells a distance" drawing and its corridor row; "a stopwatch and the speed of light"; the 340 conversion; "nobody holds a ruler to a nucleus"; the 0.4 mm and 99.999992 percent sums; the "How much shorter?" tool; the definitions of "Collider" and "Nucleus"; R1, R5 and R6.
     - **Not checked:** narrow widths (the new drawing is 720 px wide), dark mode (the tutor box keeps fixed light colours), other browsers, keyboard use, a real learner; not every link was opened.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "A ruler made of light", and a new source line: "Where these facts come from: NIST's page on the 1983 definition of the metre. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.

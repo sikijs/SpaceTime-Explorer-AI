@@ -288,3 +288,7 @@ The same pass as Relativity 1 to 9 (`01-clock.md` §21; `02-two-clocks.md` to `0
     - **Our own words, not from a page:** the hook's "genes, gut bacteria, thinking and more", "Not their bodies, their clocks" and second paragraph; "Two paths, two readings" and its sums; point 10's 0.200 and 0.201 s; point 11's "muons in a ring turn all the time"; point 12's 0.0099 s and the gravity remark; the trips tool, its sentences and numbers and "Langevin's star (about 100 light-years)"; the words-box entries; R1 to R3; "we do not repeat" Langevin's view of acceleration.
     - **Not checked:** the drawing after the last layout fix beyond one screenshot, narrow widths (the drawing is 760 px wide), dark mode (the tutor box keeps fixed light colours), other browsers, keyboard use, a real learner; the Experiment 10 chapter summary in `src/App.tsx` was not re-read; not every link was opened.
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cd1dd1`. The hook's approved paragraphs are unchanged. It is now shown as the boxed callout that Cosmology 1 and Relativity 1 use (amber left border, light amber background), with a new title, "Two twins, one year apart", and a new source line: "Where these facts come from: NASA's "About the Twins Study" page. As of December 2026." Both are new wording, approved with the rest. The source line was written from the component's code comments, not from a fresh read of the pages. Not checked: narrow widths, dark mode, other browsers.
