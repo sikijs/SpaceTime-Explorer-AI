@@ -288,3 +288,7 @@ Built to `docs/audit/gravity-and-curved-spacetime/07-draft-wording.md`, under th
 ## Added detail (2026-11-27): considered and skipped, at the owner's decision
 
 The owner chose on 2026-11-27 to skip the added-detail pass for this experiment. The page already carries the owner's special brief of 2026-11-13 (see "Audit Update (2026-11-13)"): a nine-section field guide after the tutor, two credited Event Horizon Telescope images and a NASA visualization, and about 24 links to official sources. A further pass would repeat the Black Holes chapter. **Nothing was changed.**
+
+## Audit Update: opening hook (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `12bea1c` (`src/components/GravityHooks.tsx`). This chapter had no opening paragraph of facts, so one was added in the boxed style that Cosmology 1 and Relativity 1 to 11 use (amber left border, light amber background): title "A shadow 40 billion kilometres wide", two short paragraphs of real figures, and a source line ("Where these facts come from: ESO's releases eso1907 (April 2019) and eso2208 (May 2022). As of December 2026."). It gives no answer to the chapter's prediction (CLAUDE.md §12); note: NASA's "not even light can escape" line is not used. The figures were checked against the live pages on 2026-12-20 through a summarising fetch tool, so quotations are extracts, not guaranteed verbatim. The title, both paragraphs and the source line are new wording, approved with the rest. Not checked: narrow widths, dark mode, other browsers.
