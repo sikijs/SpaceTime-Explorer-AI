@@ -22,6 +22,7 @@ import { BlackHoleGrowthResults } from './BlackHoleGrowthResults'
 import { BlackHoleGrowthTutor } from './BlackHoleGrowthTutor'
 import { BlackHoleGrowthFieldGuide } from './BlackHoleGrowthFieldGuide'
 import { OBJECT_BUTTON_LABELS, PictureOne, PictureTwo, TRIAL_SEED_LABELS, TrialDrawing, efficiencyPercent, pictureOneCaption, pictureTwoCaption, trialCaption, trialVerdict } from './BlackHoleGrowthPictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 23 (docs/experiments/cosmic-horizons/23-how-fast-can-a-black-hole-grow.md).
 // STEPS 2 to 4 (the interface skeleton and the introduction, the two predictions, then the run and Pictures 1 and 2 with the guesses): this file has the title, the status line, the introduction, the collapsed "Words and formulas" panel and the "Want to know more?"
@@ -126,10 +127,10 @@ export function BlackHoleGrowthExperiment({ onComplete, onTutorComplete }: Black
     <div>
       <h2>Experiment 22 — How Fast Can a Black Hole Grow? (The “Little Red Dots”)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="black-hole-growth-hook" title="A red dot in the early universe" source="the James Webb Space Telescope papers on the little red dots listed on this page. The 90-year-life comparison is our own arithmetic."><p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
           <strong>A tiny red dot in a telescope image may be a black hole that was already as heavy as 38 million Suns when the universe was only about half a billion years old.</strong> That is young: if the universe’s whole history were a 90-year life, this
           black hole is seen at about 3½ years old. The James Webb Space Telescope has found many of these odd red dots, and nobody is sure yet what they all are. This experiment asks how fast a black hole can possibly grow, and whether there was time.
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img

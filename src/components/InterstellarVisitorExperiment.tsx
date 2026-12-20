@@ -21,6 +21,7 @@ import { InterstellarVisitorResults } from './InterstellarVisitorResults'
 import { InterstellarVisitorTutor } from './InterstellarVisitorTutor'
 import { InterstellarVisitorFieldGuide } from './InterstellarVisitorFieldGuide'
 import { PictureOne, PictureTwo, TRIAL_CLOSEST_LABELS, TRIAL_SPEED_LABELS, TrialDrawing, pictureOneCaption, pictureTwoCaption, trialCaption } from './InterstellarVisitorPictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 24 (docs/experiments/cosmic-horizons/24-a-visitor-from-another-star.md).
 // This file has the title, the status line, the introduction, the collapsed "Words and formulas" panel, the "Want to know more?" links, Part 1 (the two predictions and the five-stage run), Part 2 (the two controls
@@ -167,10 +168,10 @@ export function InterstellarVisitorExperiment({ onComplete, onTutorComplete }: I
     <div>
       <h2>Experiment 23 — A Visitor From Another Star (How Far Does the Sun Bend Its Path?)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="interstellar-visitor-hook" title="A visitor from another star" source="NASA&rsquo;s comets page and the Hubble picture of the comet shown on this page."><p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
           <strong>In July 2025 a telescope in Chile spotted a comet that did not belong to our solar system.</strong> It had come from the space between the stars, going round the Sun the opposite way to every planet, and the Sun could not hold on to it. It is only
           the third visitor from another star ever seen. This experiment asks what the Sun’s gravity did to its path as it swept past, between the orbits of Earth and Mars.
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img

@@ -7,6 +7,7 @@ import { BlackHoleShadowTutor } from './BlackHoleShadowTutor'
 import { BlackHoleShadowFieldGuide } from './BlackHoleShadowFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 21 (docs/experiments/cosmic-horizons/21-black-hole-shadow.md).
 // STEPS 2, 4, 5a and 5b (the interface skeleton and the introduction, the two predictions, the run and Picture 1, then Picture 2): this file has the title, the status line, the introduction, the new-word list, the collapsed "Words and formulas" panel
@@ -510,11 +511,11 @@ export function BlackHoleShadowExperiment({ onComplete, onTutorComplete }: Black
     <div>
       <h2>Experiment 20 — Can We Photograph a Black Hole’s Shadow? (Event Horizon Telescope)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="black-hole-shadow-hook" title="A picture of a shadow" source="the Event Horizon Telescope team&rsquo;s 2019 and 2022 results, with ESO&rsquo;s 2019 release for the picture, as described on this page."><p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
           <strong>You cannot photograph a black hole, but in 2019 astronomers photographed what it does to the glow around it.</strong> The picture is a bright ring of glowing gas round a dark patch. It was
           taken by a telescope as wide as the Earth, of a black hole 55 million light-years away. In 2022 the same team did it again for the black hole at the centre of our own galaxy. This experiment asks two
           things: how big should such a dark patch look in our sky, and does the size that was measured match what Einstein’s theory says?
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img

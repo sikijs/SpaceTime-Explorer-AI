@@ -28,6 +28,7 @@ import { LocalGroupCollisionResults } from './LocalGroupCollisionResults'
 import { LocalGroupCollisionTutor } from './LocalGroupCollisionTutor'
 import { LocalGroupCollisionFieldGuide } from './LocalGroupCollisionFieldGuide'
 import { PictureOne, PictureTwo, TRIAL_MASS_LABELS, TRIAL_SPEED_LABELS, TrialDrawing, pictureOneCaption, pictureTwoCaption, trialCaption } from './LocalGroupCollisionPictures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 25 (docs/experiments/cosmic-horizons/25-will-the-milky-way-and-andromeda-collide.md).
 // Steps 2 to 4: the title, the status line, the introduction, the "Want to know more?" links, the two predictions and the five-stage run with Pictures 1 and 2 (in `LocalGroupCollisionPictures.tsx`). The controls, the results and the tutor come in later steps.
@@ -115,11 +116,11 @@ export function LocalGroupCollisionExperiment({ onComplete, onTutorComplete }: L
     <div>
       <h2>Experiment 24 — Will the Milky Way and Andromeda Collide? (Two Studies, Two Answers)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="local-group-collision-hook" title="Two studies, two answers" source="the 2025 and 2026 studies of the Milky Way&rsquo;s meeting with Andromeda and ESA&rsquo;s December 2026 Gaia release, as described on this page."><p style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.0625rem', lineHeight: 1.6 }}>
           <strong>For years the answer was “certainly”: the Milky Way and its giant neighbour, the Andromeda galaxy, would crash together. Then careful studies disagreed.</strong> One in 2025 found close to a coin toss. One in 2026 found about nine chances in ten.
           And in December 2026, Europe’s Gaia telescope released new measurements of Andromeda’s sideways drift, a motion of only a few tens of millionths of an arcsecond a year, and the first two papers to use them already disagree. This experiment shows why one tiny,
           hard-to-measure number can decide the fate of a galaxy.
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img

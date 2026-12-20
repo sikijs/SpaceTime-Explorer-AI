@@ -7,6 +7,7 @@ import { PulsarTimingBackgroundTutor } from './PulsarTimingBackgroundTutor'
 import { PulsarTimingBackgroundFieldGuide } from './PulsarTimingBackgroundFieldGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 22 (docs/experiments/cosmic-horizons/22-does-the-universe-hum.md).
 // STEPS 2 to 8 (the interface skeleton and the introduction, the two predictions, the run and Picture 1, then Picture 2, then the "Now try it yourself" controls and Drawing A, then the results, then the tutor): this file has the title, the status line, the introduction, the new-word list, the collapsed "Words and formulas" panel and the
@@ -529,10 +530,10 @@ export function PulsarTimingBackgroundExperiment({ onComplete, onTutorComplete }
     <div>
       <h2>Experiment 21 — Does the Universe Hum? (Pulsar Timing Arrays)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="pulsar-timing-hook" title="Dead stars as clocks" source="the 2023 announcements of the NANOGrav collaboration and the other pulsar-timing teams, as described on this page."><p style={{ marginTop: 0, marginBottom: '1rem', lineHeight: 1.6 }}>
           <strong>Dozens of dead stars, each spinning hundreds of times a second, are being used as clocks to listen for a hum in space itself.</strong> Astronomers have timed their radio flashes for 15 years, looking for a
           pattern in the tiny early and late arrivals. In 2023 teams around the world reported finding one. This experiment asks what could make a pattern like that, and how big the changes are.
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img

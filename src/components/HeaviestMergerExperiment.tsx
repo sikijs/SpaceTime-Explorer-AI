@@ -8,6 +8,7 @@ import { HeaviestMergerFieldGuide } from './HeaviestMergerFieldGuide'
 import { GUIDE_FIGURES } from '../physics/heaviestMergerGuide'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import type { LookFor } from './WideBinariesExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 20 (docs/experiments/cosmic-horizons/20-the-heaviest-merger.md).
 // STEPS 2 to 8 (the interface skeleton and the introduction, the two predictions, the run and Picture 1, Picture 2, Part 2: the learner's own climb, Part 3: the results, then Part 4: the tutor): this file has the title, the status line, the introduction, one illustration (two ways a very heavy star can end, to explain
@@ -546,11 +547,11 @@ export function HeaviestMergerExperiment({ onComplete, onTutorComplete }: Heavie
     <div>
       <h2>Experiment 19 — Black Holes That Should Not Exist: The Heaviest Merger (GW231123)</h2>
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
-        <p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
+        <EvidenceHookBox testId="heaviest-merger-hook" title="The heaviest merger heard so far" source="the LIGO-Virgo-KAGRA collaboration&rsquo;s 2025 announcement of the event GW231123, as described on this page."><p style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1rem', lineHeight: 1.6 }}>
           <strong>Two black holes, each too heavy to have come from a single star, collided, and we heard it.</strong> In November 2023 the LIGO detectors recorded a signal that lasted about a tenth of a second.
           It came from the heaviest merger of black holes ever heard in gravitational waves. Stars should not leave black holes in the weight range these were in, so how did they get there? Nobody knows yet,
           and that is the question this experiment is about.
-        </p>
+        </p></EvidenceHookBox>
 
         <figure style={{ margin: '0 0 1.5rem', padding: 0 }}>
           <img
