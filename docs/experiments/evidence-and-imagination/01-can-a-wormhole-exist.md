@@ -234,3 +234,7 @@ Built to `docs/audit/evidence-and-imagination/01-reaudit-draft-wording.md` ("all
 10. **Tutor:** the standard four-step sequence, and it never says that wormholes exist or that they cannot. Default: yes.
 11. **Introduction length and links:** long and detailed, to §29; no plain official page for exotic matter and the Casimir effect is recorded under rule 3(c) if none is found. Default: yes.
 12. **Title** "Can a wormhole exist?" (does not give away either prediction). Default: keep.
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `4cf795b`. This chapter already opened with a hook (the opening paragraph or block approved earlier); its wording is unchanged. It is now shown in the boxed callout that the other groups use (amber left border, light amber background, `src/components/EvidenceHookBox.tsx`), with a new title, "Headlines about a wormhole", and a new source line: "Where these facts come from: the Caltech, Fermilab and Google pages of 30 November 2022 (Caltech's press release says the experiment "has not created an actual wormhole"). As of December 2026." Title and source line are new wording, approved with the rest. A research pass found no further official facts that were safe (several pages could not be fetched, and the safe ones were already on the page), so no new facts were added. Not checked: narrow widths, dark mode, other browsers.
