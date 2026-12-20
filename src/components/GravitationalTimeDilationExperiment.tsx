@@ -20,6 +20,7 @@ import {
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
+import { TimeDilationHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 2, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
 // 02-draft-wording.md, approved by the owner on 2026-11-12 "all approved"): the page in four Parts, labels and a legend on the graph, a
@@ -851,6 +852,7 @@ export function GravitationalTimeDilationExperiment({
       <h2>Experiment 2 — Does Gravity Change Time?</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <TimeDilationHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> In Experiment 1 you saw that a ball falls the same way whether you&rsquo;re sitting still

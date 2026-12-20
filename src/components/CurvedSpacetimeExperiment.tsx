@@ -30,6 +30,7 @@ import {
   smallNote,
 } from './TidalEffectExperiment'
 import type { Geo } from './TidalEffectExperiment'
+import { CurvedSpacetimeHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 4, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/04-draft-wording.md,
 // approved by the owner on 2026-11-12 "all approved"): the page in four Parts, labelled surfaces and graph, two white ring markers for
@@ -784,6 +785,7 @@ export function CurvedSpacetimeExperiment({ onComplete, onTutorComplete }: Curve
       <h2>Experiment 4 — Curved Spacetime</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <CurvedSpacetimeHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>What Experiment 3 showed.</strong> Two balls dropped side by side above a planet drift a little towards each other as

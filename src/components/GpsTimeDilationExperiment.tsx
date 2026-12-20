@@ -30,6 +30,7 @@ import { GpsTimeDilationTutor } from './GpsTimeDilationTutor'
 import { GpsTimeDilationFieldGuide } from './GpsTimeDilationFieldGuide'
 import { PartHeader } from './GravitationalWaveExperiment'
 import { Block, ExternalLink, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
+import { GpsClocksHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 9, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/09-draft-wording.md,
 // approved by the owner on 2026-11-13). Every number comes from the physics module; this file only draws and words it. The closing
@@ -539,6 +540,7 @@ export function GpsTimeDilationExperiment({ onComplete, onTutorComplete }: GpsTi
       <h2>Gravity and Curved Spacetime 9: Real Clocks in Orbit</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <GpsClocksHook />
         <Intro />
 
         <ReferencePanel entries={referenceEntries(firstDone, explained)} />

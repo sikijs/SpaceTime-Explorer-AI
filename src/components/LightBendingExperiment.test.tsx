@@ -76,8 +76,8 @@ describe('Gravity 8 renders (Part 1)', () => {
     expect(html).toContain('Some new words')
     expect(html).toContain('not in metres, kilometres or light-years')
     expect(html).toContain('rolling a ball in a straight line past a post')
-    expect(html).not.toContain('1919')
-    expect(html).not.toContain('Eddington')
+    // The opening hook names the 1919 eclipse and Eddington (owner-approved 2026-12-20) but gives no result; the figures stay out.
+    expect(html).not.toContain('1.75')
     expect(html).not.toContain('exactly twice')
     expect(html).not.toContain('lensing')
     expect(html).not.toContain('exactly double')
@@ -313,8 +313,8 @@ describe('Gravity 8 renders (Part 3)', () => {
     expect(html).toContain('choose the next')
     expect(html).not.toContain('Experiment 7 of &ldquo;Relativity of Time and Motion&rdquo; showed how much the direction matters')
     expect(html).not.toContain('showed how much the direction matters')
-    expect(html).not.toContain('1919')
-    expect(html).not.toContain('Eddington')
+    // The opening hook names the 1919 eclipse and Eddington (owner-approved 2026-12-20) but gives no result; the figures stay out.
+    expect(html).not.toContain('1.75')
   })
 
   it('the two neutral NASA links are shown from the start, and the pages that say how light bends are still held back', () => {

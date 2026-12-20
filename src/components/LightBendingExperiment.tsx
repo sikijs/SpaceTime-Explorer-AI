@@ -21,6 +21,7 @@ import { LightBendingTutor } from './LightBendingTutor'
 import { LightBendingFieldGuide } from './LightBendingFieldGuide'
 import { Block, CaptionBox, LookFor, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
 import { EmSpectrumFigure, FieldWaveFigure, HowFastText, SetupCaption, SetupDrawing, WaveDiagramFigure } from './LightBendingIntroPictures'
+import { LightBendingHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 8, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/08-draft-wording.md,
 // approved by the owner on 2026-11-13). Every number comes from the physics module; this file only draws and words it.
@@ -1155,6 +1156,7 @@ export function LightBendingExperiment({ onComplete, onTutorComplete }: LightBen
       <h2>Experiment 8 — Does Gravity Bend Light?</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <LightBendingHook />
         <Intro />
 
         <ReferencePanel entries={referenceEntries(firstDone, explained)} />

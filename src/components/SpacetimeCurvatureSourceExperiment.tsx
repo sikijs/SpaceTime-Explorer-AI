@@ -28,6 +28,7 @@ import { SpacetimeCurvatureSourceTutor } from './SpacetimeCurvatureSourceTutor'
 import { SpacetimeCurvatureSourceFieldGuide } from './SpacetimeCurvatureSourceFieldGuide'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
+import { CurvatureSourceHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 5, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/05-draft-wording.md,
 // approved by the owner on 2026-11-12 "all approved"): the page in four Parts, four small strength graphs with four white ring
@@ -847,6 +848,7 @@ export function SpacetimeCurvatureSourceExperiment({ onComplete, onTutorComplete
       <h2>Experiment 5 — What Curves Spacetime? Mass and Distance</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <CurvatureSourceHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> In Experiment 2 (does gravity change time?), a &ldquo;strength&rdquo; number controlled how much

@@ -21,6 +21,7 @@ import { BlackHoleTutor } from './BlackHoleTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { Block, CaptionBox, LookFor, WhereFrom, listStyle, smallNote } from './TidalEffectExperiment'
+import { BlackHoleHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 7, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/07-draft-wording.md,
 // approved by the owner on 2026-11-13). This is Step 4a: the introduction, the words box, and Part 1 (the guesses, three launches
@@ -850,6 +851,7 @@ export function BlackHoleExperiment({ onComplete, onTutorComplete }: BlackHoleEx
       <h2>Experiment 7 — What Is a Black Hole?</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <BlackHoleHook />
         <BlackHoleIntro />
 
         <ReferencePanel entries={referenceEntries(allThree, explained)} />

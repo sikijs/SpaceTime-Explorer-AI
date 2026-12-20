@@ -411,7 +411,8 @@ describe('Gravity 9 added detail (2026-11-28)', () => {
     const html = page()
     expect(html).not.toContain('stroke="#ffffff"')
     expect(html).not.toContain('NTS-2')
-    expect(html).not.toContain('Galileo satellites')
+    // The opening hook names Galileo satellites 5 and 6 (owner-approved 2026-12-20) but gives no clock figure; the NIST figures stay out.
+    expect(html).not.toContain('38 microseconds')
     expect(html).not.toContain('442.5')
     expect(html).not.toContain('NIST: &quot;Putting Einstein')
     expect(html).not.toContain('NaN')

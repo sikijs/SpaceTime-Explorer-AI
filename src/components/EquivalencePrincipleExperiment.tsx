@@ -19,6 +19,7 @@ import { EquivalencePrincipleFieldGuide } from './EquivalencePrincipleFieldGuide
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
+import { EquivalenceHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 1, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/
 // 01-draft-wording.md, approved by the owner on 2026-11-11 "with defaults"): the page in four Parts, labels on the cabins and the
@@ -790,6 +791,7 @@ export function EquivalencePrincipleExperiment({ onComplete, onTutorComplete }: 
       <h2>Experiment 1 — The Equivalence Principle</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <EquivalenceHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>A room with no windows.</strong> You are sealed in a small room. Your feet press on the floor, and the floor presses

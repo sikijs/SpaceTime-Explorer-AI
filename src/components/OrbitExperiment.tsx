@@ -30,6 +30,7 @@ import {
   paragraph,
   smallNote,
 } from './TidalEffectExperiment'
+import { OrbitHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 6, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/06-draft-wording.md,
 // approved by the owner on 2026-11-12): the page in four Parts, a labelled top view and an outcome graph with three white guess marks,
@@ -953,6 +954,7 @@ export function OrbitExperiment({ onComplete, onTutorComplete }: OrbitExperiment
       <h2>Experiment 6 — Why Do Planets Orbit Instead of Falling In?</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <OrbitHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> Why do planets go around the Sun instead of falling straight into it, or flying off into space?

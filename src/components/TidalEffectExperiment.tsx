@@ -18,6 +18,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList } from './WideBinariesExperiment'
 import { Arrow, arrowLengthPx } from './EquivalencePrincipleExperiment'
+import { TidalHook } from './GravityHooks'
 
 // Gravity and Curved Spacetime, Experiment 3, audited to the newer rules (docs/audit/gravity-and-curved-spacetime/03-draft-wording.md,
 // approved by the owner on 2026-11-12 "all approved"): the page in four Parts, labelled cabins and graph, two white ring markers for
@@ -1009,6 +1010,7 @@ export function TidalEffectExperiment({ onComplete, onTutorComplete }: TidalEffe
       <h2>Experiment 3 — Why Gravity Isn't Just Acceleration</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <TidalHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>What Experiment 1 showed.</strong> Imagine you are sealed inside a closed box with no windows, and you let go of one
