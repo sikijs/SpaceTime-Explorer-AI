@@ -493,3 +493,11 @@ The same pass as Gravity 1 to 9, Gravitational Waves 1 to 7, Cosmology 1 to 10 a
    - **Unsourced, our own:** the "heart beating", "stopwatch", "drummer and a friend counting" and "kitchen timer" comparisons; "compared with one another" for UTC's clocks; the tick counter. No chip-scale atomic-clock image was found.
    - **Not checked:** narrow widths and dark mode (the Huygens engraving has a white background; the guide's boxes use fixed light colours); keyboard use; the sliders were not dragged; the text of guide stops 2, 4 and 6 and of points 6 to 8 was confirmed in the page text but not read by eye; the new links were not opened in a second pass. Sign-off of the whole audit is not recorded.
 
+
+## 21. Audit Update: opening hook style and field guide (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `6ba6b35`.
+
+* **Hook style.** The "Look at your wrist" hook (`ClockHook`, `src/components/ClockIntroPictures.tsx`) is shown as the same boxed callout Cosmology 1 uses: an amber left border, a light amber background, a bold title ("A shaking crystal and a counted atom"), the two approved paragraphs unchanged, and a source line ("Where these facts come from: NIST's 'Timekeeping and clocks FAQs' and 'SI Units – Time' pages. As of December 2026."). The title and the source line are new wording, approved with the rest. It has `data-testid="clock-hook"`. It states nothing about the prediction (§12).
+* **Field guide additions** (`ClockFieldGuide.tsx`): a myth, fact or mystery table of five claims, a "three meanings of a second" picker (Earth day, ephemeris year, cesium cycles; the statements are NIST's and the counts are our arithmetic), a timeline and a gathered list of source differences, with a photograph of Essen and Parry's 1955 cesium clock (`public/images/relativity-clock/essen-parry-caesium-clock.jpg`; Science Museum Group and Wikimedia Commons links). New module functions (`secondsInOneEarthDay`, `daysInEphemerisYear`, `cesiumCyclesInOneDay`, `CLOCK_TIMELINE`, `SECOND_DEFINITIONS`, `SOURCE_DIFFERENCES`) are tested.
+* **Not checked:** narrow widths, dark mode, other browsers, keyboard use of the picker; the new Commons and Science Museum licence lines were not re-read in a second pass.
