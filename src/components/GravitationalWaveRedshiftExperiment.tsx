@@ -22,6 +22,7 @@ import { ExpansionStretchFigure } from './GravitationalWaveRedshiftPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle, useRunner } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
+import { RedshiftHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 5, audited to the newer rules (docs/audit/gravitational-waves/05-draft-wording.md): the page in
 // four Parts, one Run at a fixed 0.5c, a picture with two panels (the arms and the two waves; the stretch bars), the white YOUR GUESS
@@ -769,6 +770,7 @@ export function GravitationalWaveRedshiftExperiment({ onComplete, onTutorComplet
       <h2>Experiment 5 — Stretched by Motion</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <RedshiftHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> The last three experiments, &ldquo;The Chirp&rdquo;, &ldquo;Where the Energy Comes From&rdquo; and &ldquo;Comparing Two Real Events&rdquo;, built a toy model of

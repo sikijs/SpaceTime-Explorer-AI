@@ -22,6 +22,7 @@ import { DetectorPhotoFigure } from './GravitationalWaveTriangulationPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
+import { TriangulationHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 6, audited to the newer rules (docs/audit/gravitational-waves/06-draft-wording.md): the page in four
 // Parts, one Run at a fixed Direction A, a picture with two panels (the map; the timeline), the white YOUR GUESS marks for both
@@ -847,6 +848,7 @@ export function GravitationalWaveTriangulationExperiment({ onComplete, onTutorCo
       <h2>Experiment 6 — Triangulation</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <TriangulationHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> A single detector can tell you that a gravitational wave arrived. Can it tell you which direction the wave came from? This is the problem astronomers faced with GW170817

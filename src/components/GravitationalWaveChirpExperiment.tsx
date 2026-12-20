@@ -36,6 +36,7 @@ import { GravitationalWaveChirpTutor } from './GravitationalWaveChirpTutor'
 import { SpiralCaption, SpiralDrawing } from './GravitationalWaveChirpPictures'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { ChirpHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 2 (docs/experiments/gravitational-waves/02-the-chirp.md), being audited to the newer
 // rules (docs/audit/gravitational-waves/02-draft-wording.md), Step 4: the page in four Parts, Picture 3, and Part 2's
@@ -1110,6 +1111,7 @@ export function GravitationalWaveChirpExperiment({ onComplete, onTutorComplete }
       <h2>Experiment 2 — The Chirp: A Wave That Builds</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <ChirpHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>The question.</strong> The last experiment, &ldquo;Ripples in Spacetime&rdquo;, showed a gravitational wave

@@ -31,6 +31,7 @@ import {
   useRunner,
 } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
+import { EnergyLossHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 3, audited to the newer rules (docs/audit/gravitational-waves/03-draft-wording.md): the
 // page in four Parts, labelled pictures with a caption each, the white YOUR GUESS mark on the energy graph, a reading guide
@@ -686,6 +687,7 @@ export function GravitationalWaveEnergyExperiment({ onComplete, onTutorComplete 
       <h2>Experiment 3 — Where the Energy Comes From</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <EnergyLossHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>What is energy?</strong> Energy is what lets something make a change happen —

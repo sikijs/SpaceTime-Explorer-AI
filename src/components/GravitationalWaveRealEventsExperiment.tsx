@@ -18,6 +18,7 @@ import { NeutronStarFigure } from './GravitationalWaveRealEventsPictures'
 import { ReferencePanel } from './EnergyMomentumExperiment'
 import { MUTED_COLOR, PartHeader, TEXT_COLOR, YOURS_COLOR, svgStyle, useRunner } from './GravitationalWaveExperiment'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
+import { RealEventsHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 4, audited to the newer rules (docs/audit/gravitational-waves/04-draft-wording.md): the page in
 // four Parts, two real events run one after the other and drawn side by side on Picture 2 with the white YOUR GUESS mark, pink
@@ -742,6 +743,7 @@ export function GravitationalWaveRealEventsExperiment({ onComplete, onTutorCompl
       <h2>Experiment 4 — Comparing Two Real Events</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <RealEventsHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> The last two experiments, &ldquo;The Chirp&rdquo; and &ldquo;Where the Energy Comes From&rdquo;, built a toy model of two objects

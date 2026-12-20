@@ -24,6 +24,7 @@ import { GravitationalWaveFieldGuide } from './GravitationalWaveFieldGuide'
 import { HanfordFigure, SetupCaption, SetupDrawing } from './GravitationalWaveIntroPictures'
 import { LookForList, ResultsTable } from './WideBinariesExperiment'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { RipplesHook } from './GravitationalWaveHooks'
 
 // Gravitational Waves, Experiment 1 (docs/experiments/gravitational-waves/01-gravitational-waves.md), audited to the
 // newer rules (docs/audit/gravitational-waves/01-draft-wording.md). Part 1 runs the fixed "Typical detected event" wave
@@ -596,6 +597,7 @@ export function GravitationalWaveExperiment({ onComplete, onTutorComplete }: Gra
       <h2>Experiment 1 — Ripples in Spacetime</h2>
 
       <div className="exp-card" style={{ marginTop: '2rem', padding: '1.5rem' }}>
+        <RipplesHook />
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           <p style={paragraph}>
             <strong>The question.</strong> The Curved Spacetime experiment (in the Gravity and Curved Spacetime chapter) showed
