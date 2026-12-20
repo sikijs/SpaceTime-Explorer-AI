@@ -128,6 +128,8 @@ import { DopplerShiftExperiment } from './components/DopplerShiftExperiment'
 import { TravelerSkyExperiment } from './components/TravelerSkyExperiment'
 import { RotatedObjectExperiment } from './components/RotatedObjectExperiment'
 import { ProjectConclusion } from './components/ProjectConclusion'
+import { WhyGoToSpaceExperiment } from './components/WhyGoToSpaceExperiment'
+import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
   title: string
@@ -144,6 +146,7 @@ interface Chapter {
 // what's coming, but no chapter list beneath it.
 const groupOrder = [
   'Relativity of Time and Motion',
+  'Our Eyes in Space',
   'Gravity and Curved Spacetime',
   'Gravitational Waves',
   'Cosmology',
@@ -157,12 +160,27 @@ const groupOrder = [
 // are listed. Wording approved by the owner on 2026-10-12 (CLAUDE.md §28.1), including the last clause, "and how one might
 // end", which was added for Experiment 10 (Hawking radiation). It names only what is built.
 const groupOverviews: Record<string, string> = {
+  // DRAFT wording of 2026-12-20, for the owner's approval (CLAUDE.md §28.1). Names only what is built: Chapter 0.
+  'Our Eyes in Space':
+    'This group looks at the telescopes in space behind many of the results in this project, and why they have to be up there. It starts with the air itself: which kinds of light it lets through to the ground.',
   'Evidence and Imagination: What Has Been Tested, What Has Not':
     'This group asks what has been tested in relativity and cosmology and what has not: real measurements of effects the theories predict, and ideas that the mathematics allows but that nobody has seen. Each experiment says how settled its result is, as of December 2026.',
   'Black Holes and Strong Gravity':
     'This group follows black holes from several sides: how small something must be to become one, what happens to time, orbits, light and a falling traveler near one, what spin changes, where black holes come from, how one might end, and how one that is fed gas can outshine a whole galaxy.',
   'Cosmic Horizons':
     'This group follows recent results that are still being tested: where measurements disagree, where something unexpected has been seen, and what a result must show before it counts as a discovery. Each experiment says how settled its result is, and the month its sources were last checked (October, November or December 2026).',
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 0 (DRAFT of 2026-12-20, for the owner's approval; shown only after the tutor's explanation, which is built in a later step). Every number is
+// read from the physics module (src/physics/whyGoToSpace.ts), so the text cannot drift from the page.
+function whyGoToSpaceSummary(): string {
+  const pct = (x: number) => `${Math.round(x * 100)} percent`
+  return (
+    `The air does not treat every kind of light the same way. On a clear day at sea level, NASA’s picture shows that visible light mostly gets through (${pct(bandShareThrough('visible'))} of its wavelengths), while X-rays, ultraviolet and gamma rays are mostly blocked ` +
+    `(${pct(bandShareThrough('xray'))} and ${pct(bandShareThrough('ultraviolet'))} of X-ray and ultraviolet wavelengths get through; gamma rays are blocked by NASA’s own statement). Infrared (${pct(bandShareThrough('infrared'))}), microwaves (${pct(bandShareThrough('microwave'))}) and ` +
+    `long radio waves (${pct(bandShareThrough('radio'))} of the radio band, which here runs to 1 kilometre) get through only in stretches. That is one reason telescopes that look at the blocked kinds of light have to fly above the air. The picture is an illustration, so every number is approximate, ` +
+    `and it is for one clear day at sea level. Blur and city lights are two more reasons NASA gives, and they are not modelled here.`
+  )
 }
 
 // The chapter summary of Cosmic Horizons Experiment 15 (wording approved by the owner on 2026-10-24). Every number is read from the experiment's physics module, so the
@@ -1291,6 +1309,15 @@ const chapters: Chapter[] = [
     learned:
       "A quasar is the very bright centre of a distant galaxy, powered by gas falling toward a supermassive black hole. 3C 273 gives out about 4 trillion Suns of light, about 160 times as much as the whole Milky Way (the sources differ, so this is good to about a factor of two). Two things explain it. First, falling toward a black hole turns a much larger share of a kilogram's mass into light than fusion does: 5.7 percent with no spin and up to about 42 percent in theory, against 0.71 percent for fusion, so the same light needs only about 4.7 Suns of mass a year instead of about 38 Suns of hydrogen. Second, a source whose brightness changes as a whole in a week (a week is the example used here) cannot be wider than the distance light travels in a week, about 1,200 AU, about 1 part in 5 million of the Milky Way's width. How the disk makes its light, what drives the jets and how fast a black hole can be fed are not modeled here.",
     next: 'This is currently the last experiment in this group. Cosmic Horizons 22 takes up a related question: how fast can a black hole grow?',
+  },
+  // Appended at the end of the list so that the saved progress (kept by position) is not disturbed; the sidebar and Previous/Next put it second through its group name.
+  // Chapter summary and "What's next": Claude's DRAFT of 2026-12-20, for the owner's approval. "What's next" is a planned direction only: Chapter 1 (Hubble) has no specification yet.
+  {
+    title: 'Why go to space? (what the air lets through)',
+    group: 'Our Eyes in Space',
+    Component: WhyGoToSpaceExperiment,
+    learned: whyGoToSpaceSummary(),
+    next: 'The next chapter in this group looks at the most famous telescope above the air, the Hubble Space Telescope: how much more light its mirror gathers than an eye, and how sharp a picture it can make.',
   },
 ]
 
