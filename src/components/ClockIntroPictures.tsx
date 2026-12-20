@@ -30,16 +30,25 @@ const NIST_F2_PAGE = 'https://www.nist.gov/image/f2atomicclockjpg'
 const NIST_COPYRIGHTS = 'https://www.nist.gov/oism/copyrights'
 
 export function ClockHook() {
+  // Styled like the Cosmology 1 opening hook (HubblesLawExperiment.tsx): a boxed callout with a title and a source line.
+  const p = { margin: '0 0 0.75rem', fontSize: '1rem', lineHeight: 1.6 } as const
   return (
-    <div style={{ marginBottom: '1.25rem', fontSize: '1rem', lineHeight: 1.65 }}>
-      <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+    <div
+      data-testid="clock-hook"
+      style={{ borderLeft: '5px solid #d97706', background: 'rgba(217, 119, 6, 0.07)', borderRadius: '0 8px 8px 0', padding: '0.9rem 1.1rem', marginBottom: '1.25rem', color: 'var(--text)' }}
+    >
+      <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', fontWeight: 'bold' }}>A shaking crystal and a counted atom</p>
+      <p style={p}>
         <strong>Look at your wrist.</strong> Inside a quartz watch is a sliver of crystal shaking {QUARTZ_HZ.toLocaleString('en-US')} times
         every second, and a tiny circuit counts every shake. Now picture a laboratory where a machine counts the shakes of cesium atoms. It
         counts {CESIUM_HZ.toLocaleString('en-US')} of them and says: <em>that was one second</em>.
       </p>
-      <p style={{ marginTop: 0, marginBottom: 0 }}>
+      <p style={p}>
         Two very different machines, doing one simple thing: <strong>counting</strong>. In this first chapter you will find out what that
         counting really gives us, and why it is the secret behind every clock ever made.
+      </p>
+      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+        Where these facts come from: NIST&rsquo;s &ldquo;Timekeeping and clocks FAQs&rdquo; and &ldquo;SI Units &ndash; Time&rdquo; pages. As of December 2026.
       </p>
     </div>
   )

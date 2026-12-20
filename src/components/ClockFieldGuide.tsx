@@ -2,11 +2,17 @@ import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   CESIUM_HZ,
+  CLOCK_TIMELINE,
   OPTICAL_CLOCK_FIGURES,
   QUARTZ_HZ,
+  SECOND_DEFINITIONS,
+  SOURCE_DIFFERENCES,
   STEADINESS_TABLE,
+  cesiumCyclesInOneDay,
+  daysInEphemerisYear,
   quartzDailyError,
   quartzFractionalError,
+  secondsInOneEarthDay,
   ticksFromVibrations,
   vibrationsCounted,
 } from '../physics/clockExperiment'
@@ -41,6 +47,8 @@ const L = {
   blog: <ExternalLink href="https://www.nist.gov/blogs/taking-measure/everyday-time-and-atomic-time-part-3">NIST: “Everyday Time and Atomic Time, Part 3” (a NIST physicist’s blog, April 2021)</ExternalLink>,
   faqs: <ExternalLink href="https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs">NIST: “Timekeeping and clocks FAQs”</ExternalLink>,
   si: <ExternalLink href="https://www.nist.gov/pml/owm/si-units-time">NIST: “SI Units – Time”</ExternalLink>,
+  museum: <ExternalLink href="https://collection.sciencemuseumgroup.org.uk/objects/co855/caesium-atomic-clock-1955">Science Museum Group: “Caesium Atomic Clock, 1955”</ExternalLink>,
+  commons: <ExternalLink href="https://commons.wikimedia.org/wiki/File:Atomic_Clock-Louis_Essen.jpg">Wikimedia Commons: the photograph of Essen and Parry’s clock</ExternalLink>,
 }
 
 // "Going further": the links after the explanation (draft wording section 4, items 6 to 13). Each opens in a new tab.
@@ -189,14 +197,121 @@ function Photo({ file, alt, width, height, maxWidth, children }: { file: string;
   )
 }
 
+
+const tableCell: CSSProperties = { padding: '0.25rem 0.5rem', verticalAlign: 'top', borderBottom: '1px solid #e2e8f0', textAlign: 'left' }
+
+function MythTable() {
+  const rows: { claim: string; verdict: string; plain: ReactNode }[] = [
+    {
+      claim: '“A second is a fixed slice of the day, set by how the Earth turns.”',
+      verdict: 'Fact until 1960; a myth today',
+      plain: 'NIST: in 1960 the second “was still understood as it had been for centuries: as a fraction of an Earth day”, 1/86,400th of one. In 1967 it became 9,192,631,770 cycles of cesium radiation.',
+    },
+    {
+      claim: '“A quartz watch counts the seconds.”',
+      verdict: 'Fact',
+      plain: 'It counts the shakes of a crystal, 32,768 a second, and lets one tick through for every 32,768 (NIST, “Timekeeping and clocks FAQs”; section 1 above).',
+    },
+    {
+      claim: '“An atomic clock works by counting radioactive decay.”',
+      verdict: 'Myth, on our reading',
+      plain: 'The pages we read describe something else: atoms change energy level when hit by a very specific frequency (NIST FAQ), and an electron’s jump between orbits has an energy that is “precise and stable” (NASA JPL). Neither page says “radioactive”; that this means the clock is not radioactive is our reading.',
+    },
+    {
+      claim: '“The first atomic clock used cesium.”',
+      verdict: 'Not quite',
+      plain: 'NIST: Lyons’s ammonia clock (working in 1948, shown in 1949) “proved no more accurate or precise than existing ones”. Essen’s cesium clock of May 1955 was “the first atomic clock stable enough to be used as a time standard”.',
+    },
+    {
+      claim: '“The second is about to be redefined.”',
+      verdict: 'Still a mystery',
+      plain: 'Not yet. BIPM’s Resolution 4 (2026) only asks for a proposal for 2030, and says no consensus has been reached on which atom, or several, to use.',
+    },
+  ]
+  return (
+    <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+      <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%' }}>
+        <thead>
+          <tr>
+            <th style={tableCell}>Claim</th>
+            <th style={tableCell}>Verdict</th>
+            <th style={tableCell}>In plain words</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.claim}>
+              <td style={tableCell}>{row.claim}</td>
+              <td style={tableCell}><strong>{row.verdict}</strong></td>
+              <td style={tableCell}>{row.plain}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Section 8's interactive element: the three meanings of "a second". The statements are NIST's; the three counts are our arithmetic.
+export function SecondMeanings() {
+  const [key, setKey] = useState<'earthDay' | 'ephemeris' | 'cesium'>('earthDay')
+  const def = SECOND_DEFINITIONS.find((d) => d.key === key) ?? SECOND_DEFINITIONS[0]
+  return (
+    <div style={{ padding: '0.75rem 1rem', border: '1px solid #cbd5e1', borderRadius: '8px', backgroundColor: '#ffffff' }}>
+      <p style={{ ...small, marginTop: 0 }}>
+        <strong>Choose a meaning.</strong>{' '}
+        {SECOND_DEFINITIONS.map((d) => (
+          <button
+            key={d.key}
+            type="button"
+            onClick={() => setKey(d.key)}
+            aria-pressed={key === d.key}
+            className="toggle-button"
+            style={{ marginRight: '0.5rem', marginBottom: '0.25rem', padding: '0.25rem 0.75rem', fontSize: '0.8125rem', fontWeight: key === d.key ? 'bold' : 'normal', outline: key === d.key ? '2px solid #be185d' : 'none' }}
+          >
+            {d.label}
+          </button>
+        ))}
+      </p>
+      <p style={{ ...paragraph, fontSize: '0.875rem' }}>
+        <strong>In force:</strong> {def.inForce}. <strong>What it counts:</strong> {def.counted}. <strong>The statement</strong> (NIST, “Second: The Past”): {def.statement}.
+      </p>
+      <p style={{ ...paragraph, fontSize: '0.875rem' }}>
+        {key === 'earthDay' && (
+          <>
+            <strong>Our arithmetic:</strong> 24 × 60 × 60 = <strong>{fmt(secondsInOneEarthDay())}</strong> seconds in one Earth day. If the Earth turns a little faster or slower,
+            every second changes with it.
+          </>
+        )}
+        {key === 'ephemeris' && (
+          <>
+            <strong>Our arithmetic:</strong> 31,556,925.9747 ÷ 86,400 ≈ <strong>{daysInEphemerisYear().toFixed(4)}</strong> days in that year. The yardstick is now the Earth’s orbit, for the
+            year 1900.
+          </>
+        )}
+        {key === 'cesium' && (
+          <>
+            <strong>Our arithmetic:</strong> 9,192,631,770 × 86,400 = <strong>{fmt(cesiumCyclesInOneDay())}</strong> cesium cycles in one day of 86,400 seconds. The yardstick is now an atom,
+            the same everywhere.
+          </>
+        )}
+      </p>
+      <p style={{ ...small, marginBottom: 0 }}>
+        These counts are our own arithmetic on NIST’s statements, to show what each meaning counts; they are not measurements.
+      </p>
+    </div>
+  )
+}
+
 export function ClockFieldGuide() {
   const quartzError = quartzDailyError(0.1)
   return (
     <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '2px solid #0066cc', fontSize: '0.875rem', color: '#333', lineHeight: 1.6 }}>
       <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.0625rem', color: '#0066cc' }}>The clock museum: a field guide</h3>
       <p style={paragraph}>
-        Optional. Six short stops on the clocks you met in the introduction, with the plain pages that tell the whole story. Everything on the page is
-        about one clock at rest, as in this chapter.
+        Optional. Six short stops on the clocks you met in the introduction, then five more that sort popular ideas about clocks into myth, fact and
+        open question, show the three meanings the second has had, set the dates on one timeline, and say how sure each statement is and where the
+        pages we read differ. Each has the plain pages that tell the whole story. Everything on the page is about one clock at rest, as in this chapter.
       </p>
 
       <Section n={1} title="A tick counter">
@@ -325,10 +440,120 @@ export function ClockFieldGuide() {
         <Deeper items={[L.future, L.faq, L.res4]} />
       </Section>
 
+      <Section n={7} title="Myth, fact or still a mystery?">
+        <p style={paragraph}>Five ideas people have about clocks, sorted by what the official pages say. The pages are named in each row.</p>
+        <MythTable />
+        <Deeper items={[L.past, L.history, L.jpl, L.faq]} />
+      </Section>
+
+      <Section n={8} title="Three meanings of “a second”">
+        <p style={paragraph}>
+          The second you use today has not always been the same thing. Pick a meaning to see what it counts and what number it gives. Each one was
+          the official second for its time.
+        </p>
+        <SecondMeanings />
+        <Photo
+          file="essen-parry-caesium-clock.jpg"
+          alt="A black-and-white photograph of two men in suits and glasses standing at either end of a long horizontal metal frame crowded with pipes, brass fittings and tubes, in a laboratory with a white-brick wall behind them."
+          width={620}
+          height={360}
+          maxWidth={560}
+        >
+          <strong>The first cesium clock that was steady enough to define time: Louis Essen (right) and a colleague at the National Physical Laboratory, 1955.</strong>{' '}
+          <em>
+            Credit: National Physical Laboratory, via <ExternalLink href="https://commons.wikimedia.org/wiki/File:Atomic_Clock-Louis_Essen.jpg">Wikimedia Commons</ExternalLink>.
+            Commons marks it public domain under its “PD-UKGov” label (a UK Government photograph taken before 1 June 1957); the file page names no
+            photographer and does not say which of the label’s conditions applies. Shown unchanged, 620 pixels wide. NIST’s caption names Essen (right);
+            Commons names his colleague as J. V. L. Parry. NIST calls it “the world’s first practical cesium clock”; the Science Museum Group calls the same
+            clock “the first successful atomic clock”.
+          </em>
+          <br />
+          <strong>How to read it.</strong> The long frame between the two men <em>is</em> the clock. <strong>Look at</strong> its size: it stretches between the two men and is
+          crowded with pipes and fittings. <strong>What it means:</strong> the first machine that counted atoms was a piece of laboratory equipment, not a watch.{' '}
+          <strong>Why it matters:</strong> NIST says it was the first atomic clock stable enough to serve as a time standard, and that in 1967 the second was
+          redefined according to Essen’s measurement of cesium’s vibrations. This page does not describe the machine’s parts, because the pages we read do not.{' '}
+          <strong>Where the real picture comes from:</strong> <em>photographed</em> by the National Physical Laboratory in 1955; nothing here was calculated or imagined by us.
+        </Photo>
+        <Deeper items={[L.past, L.history, L.museum, L.commons]} />
+      </Section>
+
+      <Section n={9} title="A timeline">
+        <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%' }}>
+            <tbody>
+              {CLOCK_TIMELINE.map((row) => (
+                <tr key={row.when}>
+                  <td style={{ ...tableCell, fontWeight: 'bold', whiteSpace: 'nowrap' }}>{row.when}</td>
+                  <td style={tableCell}>{row.what}</td>
+                  <td style={{ ...tableCell, color: '#475569' }}>{row.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style={small}>Only dates that appear on a page we read. The ammonia clock is dated by when it worked (1948) and by when it was shown (1949); the pages give both.</p>
+        <Deeper items={[L.past, L.history, L.res4]} />
+      </Section>
+
+      <Section n={10} title="How sure are we?">
+        <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: '0.8125rem', width: '100%' }}>
+            <thead>
+              <tr>
+                <th style={tableCell}>Finding</th>
+                <th style={tableCell}>How it is known</th>
+                <th style={tableCell}>How sure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style={tableCell}>The second was a slice of the Earth’s day until 1960, a slice of its year from 1960, and cesium vibrations from 1967</td><td style={tableCell}>NIST, “Second: The Past”; BIPM Resolution 4 repeats the 1967 wording</td><td style={tableCell}><strong>Published</strong>; the first two rest on one NIST page</td></tr>
+              <tr><td style={tableCell}>A quartz watch counts 32,768 shakes per tick, and 0.1 Hz off is about 0.26 seconds a day</td><td style={tableCell}>NIST FAQ; the division is this page’s arithmetic</td><td style={tableCell}><strong>Published and calculated</strong></td></tr>
+              <tr><td style={tableCell}>An atomic clock counts the vibration tied to an atom’s energy levels</td><td style={tableCell}>NASA JPL and the NIST FAQ</td><td style={tableCell}><strong>Published</strong></td></tr>
+              <tr><td style={tableCell}>It does not use radioactive decay</td><td style={tableCell}>Neither page says so; both describe energy levels instead</td><td style={tableCell}><strong>Our reading</strong> of what the pages describe, not a sentence on a page</td></tr>
+              <tr><td style={tableCell}>The ammonia clock came first and Essen’s cesium clock was the first steady enough for a standard</td><td style={tableCell}>NIST, “A Brief History of Atomic Time”</td><td style={tableCell}><strong>Published</strong>, on one page; the museum words it differently (section 11)</td></tr>
+              <tr><td style={tableCell}>The second has not been redefined, and a decision is planned for 2030</td><td style={tableCell}>BIPM FAQ (version 2.2, 13 October 2026) and Resolution 4</td><td style={tableCell}><strong>Published</strong>; the plan can change, so this is true <strong>as of December 2026</strong></td></tr>
+              <tr><td style={tableCell}>One day is {fmt(cesiumCyclesInOneDay())} cesium cycles</td><td style={tableCell}>86,400 × 9,192,631,770</td><td style={tableCell}><strong>Our calculation</strong>, exact for a day of 86,400 seconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section n={11} title="Where the sources differ, and what this guide does not tell you">
+        <ul style={{ margin: 0, paddingLeft: '1.25rem', lineHeight: 1.6 }}>
+          <li>
+            <strong>The first atomic clock.</strong> NIST’s “A Brief History of Atomic Time” captions Lyons’s ammonia machine “the world’s first atomic clock” and Essen’s “the
+            world’s first practical cesium clock”. The Science Museum Group calls Essen and Parry’s clock “the first successful atomic clock”. They give different
+            tests for “first”, so this guide gives all three and does not pick one.
+          </li>
+          <li>
+            <strong>How good Essen’s count was.</strong> For the 1958 count of cesium’s vibrations, “Second: The Past” gives “an error of a few parts per billion” and “A Brief
+            History” gives “around {SOURCE_DIFFERENCES.cesium1958ErrorPartsPerBillion.nistBriefHistory} parts per billion”. Both are NIST pages; they appear to describe the same count and
+            are not reconciled here.
+          </li>
+          <li>
+            <strong>How accurate the 1955 clock was.</strong> The Science Museum Group says “a second in {SOURCE_DIFFERENCES.essenClockYearsPerSecondScienceMuseum} years”; the NIST pages read give no figure for it.
+          </li>
+          <li>
+            <strong>How many laboratories feed world time.</strong> BIPM: around {SOURCE_DIFFERENCES.utcContributors.bipmLabs} laboratories and approximately {SOURCE_DIFFERENCES.utcContributors.bipmClocks} clocks (section 4). NIST’s
+            “How Do We Know What Time It Is?” (updated 28 May 2025): “Some {SOURCE_DIFFERENCES.utcContributors.nistOtherLabs} other labs around the world send data from around {SOURCE_DIFFERENCES.utcContributors.nistClocks} clocks to BIPM as well.”
+            The counts differ, and the pages may be counting differently.
+          </li>
+          <li>
+            <strong>Still open.</strong> BIPM’s Resolution 4 says there is no consensus on a single atom or several, and that some mandatory criteria are not yet met. Which
+            atom, or whether a blend, is undecided as of December 2026.
+          </li>
+          <li>
+            <strong>Not covered.</strong> How a clock behaves in other situations (later chapters), and the experimental “nuclear clock” NIST’s history page mentions.
+            The original papers (Essen’s 1955 and 1958 work) were not read.
+          </li>
+        </ul>
+      </Section>
+
       <p style={{ ...small, marginTop: '1.5rem', marginBottom: 0 }}>
-        <strong>About the sources.</strong> The quotations above were read on 6 December 2026 through a tool that summarises each page, so the wording is
-        close to the pages’ own, not guaranteed word for word. The tick counter and its sentences, and the remark that UTC’s clocks are compared with one
-        another, are our own words and do not come from a page.
+        <strong>About the sources.</strong> The quotations in sections 1 to 6 were read on 6 December 2026, and those in sections 7 to 11 on 19 December 2026,
+        through a tool that summarises each page (it cut quotations at 125 characters), so the wording is close to the pages’ own, not guaranteed word for
+        word. The tick counter and its sentences, the remark that UTC’s clocks are compared with one another, the three counts under “Three meanings of a second” and the “not radioactive” reading in section 10 are our own words or arithmetic and do not come
+        from a page.
       </p>
     </div>
   )

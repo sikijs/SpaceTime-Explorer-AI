@@ -120,3 +120,87 @@ export function quartzFractionalError(offsetHz: number): number {
   if (!isFinite(offsetHz)) throw new Error('The offset must be a finite number of hertz')
   return Math.abs(offsetHz) / QUARTZ_HZ
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Step 10 field guide (2026-12-19): the three meanings of "a second", the clock timeline and the figures on which sources differ.
+// Read 2026-12-19 through a helper (quotes capped at 125 characters): NIST "Second: The Past" (updated 25 Sep 2023), NIST "A Brief
+// History of Atomic Time" (updated 21 Aug 2026), NIST "Timekeeping and clocks FAQs" (updated 11 Oct 2024), NIST "How Do We Know What
+// Time It Is?" (updated 28 May 2025), BIPM FAQ on the redefinition (version 2.2, 13 Oct 2026), BIPM Resolution 4 of the 28th CGPM (2026),
+// Science Museum Group object 1962-59. Every figure below is as that page states it; the three "derived" functions are our arithmetic.
+
+export const EPHEMERIS_YEAR_SECONDS = 31556925.9747 // NIST: the 1960 second was "1/31,556,925.9747 of a tropical year ... for 1900"
+
+export type SecondDefinitionKey = 'earthDay' | 'ephemeris' | 'cesium'
+
+export interface SecondDefinition {
+  key: SecondDefinitionKey
+  label: string
+  inForce: string
+  counted: string
+  statement: string
+}
+
+export const SECOND_DEFINITIONS: SecondDefinition[] = [
+  {
+    key: 'earthDay',
+    label: 'A slice of the Earth’s day',
+    inForce: 'for centuries, until 1960',
+    counted: 'one turn of the Earth',
+    statement: 'a second was 1/86,400th of an Earth day',
+  },
+  {
+    key: 'ephemeris',
+    label: 'A slice of the Earth’s year',
+    inForce: '1960 to 1967',
+    counted: 'one orbit of the Earth around the Sun',
+    statement: '1/31,556,925.9747 of a tropical year (the time between two summer solstices) for 1900',
+  },
+  {
+    key: 'cesium',
+    label: 'Cesium vibrations',
+    inForce: 'since 1967',
+    counted: 'vibrations of a cesium atom’s microwave radiation',
+    statement: 'the duration of 9,192,631,770 cycles of that radiation',
+  },
+]
+
+// Our arithmetic. One Earth day, counted in seconds (the 1/86,400th definition read backwards).
+export function secondsInOneEarthDay(): number {
+  return SECONDS_PER_DAY
+}
+
+// Our arithmetic. The 1900 tropical year the 1960 definition used, counted in days of 86,400 seconds (about 365.2422).
+export function daysInEphemerisYear(): number {
+  return EPHEMERIS_YEAR_SECONDS / SECONDS_PER_DAY
+}
+
+// Our arithmetic. Cesium cycles in one day of 86,400 seconds.
+export function cesiumCyclesInOneDay(): number {
+  return CESIUM_HZ * SECONDS_PER_DAY
+}
+
+export interface ClockTimelineRow {
+  when: string
+  year: number
+  what: string
+  source: string
+}
+
+// Only dates that appear on a page read. "Aug 1948" is when the ammonia clock was working; it was shown to the public in 1949.
+export const CLOCK_TIMELINE: ClockTimelineRow[] = [
+  { when: '1657', year: 1657, what: 'Christiaan Huygens makes the first pendulum timepiece.', source: 'NIST, “Second: The Past”' },
+  { when: 'Aug 1948', year: 1948, what: 'Harold Lyons’s team has the ammonia clock working at the US National Bureau of Standards; it is shown to the public in 1949. NIST says it “proved no more accurate or precise than existing ones”.', source: 'NIST, “Second: The Past”; “A Brief History of Atomic Time”' },
+  { when: 'May 1955', year: 1955, what: 'Louis Essen’s cesium clock at the National Physical Laboratory is unveiled: “the first atomic clock stable enough to be used as a time standard”.', source: 'NIST, “A Brief History of Atomic Time”' },
+  { when: '1958', year: 1958, what: 'Essen and a US Naval Observatory colleague publish the count of cesium’s vibrations, 9,192,631,770 cycles a second.', source: 'NIST, “Second: The Past”; “A Brief History of Atomic Time”' },
+  { when: '1960', year: 1960, what: 'The second becomes a slice of the Earth’s year: the “ephemeris second”.', source: 'NIST, “Second: The Past”' },
+  { when: '1967', year: 1967, what: 'The second is redefined as 9,192,631,770 cycles of cesium’s microwave radiation.', source: 'NIST, “Second: The Past”; BIPM, Resolution 4 (2026)' },
+  { when: 'October 2026', year: 2026, what: 'The 28th General Conference on Weights and Measures asks for a proposal on a new definition of the second. Nothing is redefined.', source: 'BIPM, Resolution 4 (2026)' },
+  { when: '2030 (planned)', year: 2030, what: 'The 29th conference is to decide on a new definition and its date, “provided there is consensus and the mandatory criteria are met”.', source: 'BIPM, FAQ on the redefinition (version 2.2, 13 October 2026)' },
+]
+
+// Figures on which the pages read differ. Each is as its own page states it; the guide gives both and does not reconcile them.
+export const SOURCE_DIFFERENCES = {
+  utcContributors: { bipmLabs: 80, bipmClocks: 450, nistOtherLabs: 90, nistClocks: 450 },
+  cesium1958ErrorPartsPerBillion: { nistSecondPast: 'a few', nistBriefHistory: 20 },
+  essenClockYearsPerSecondScienceMuseum: 300,
+} as const

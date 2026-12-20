@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
   CESIUM_HZ,
+  CLOCK_TIMELINE,
+  EPHEMERIS_YEAR_SECONDS,
   OPTICAL_CLOCK_FIGURES,
   QUARTZ_HZ,
   SECONDS_PER_DAY,
+  SECOND_DEFINITIONS,
+  SOURCE_DIFFERENCES,
   STEADINESS_TABLE,
+  cesiumCyclesInOneDay,
+  daysInEphemerisYear,
   guessPositionOnStrip,
   quartzDailyError,
   quartzFractionalError,
   runClockExperiment,
+  secondsInOneEarthDay,
   stripScaleEnd,
   ticksFromVibrations,
   vibrationsCounted,
@@ -166,5 +173,57 @@ describe('how real clocks count (added detail, 2026-12-06)', () => {
   it('holds the optical-clock figures as NIST states them', () => {
     expect(OPTICAL_CLOCK_FIGURES.latticeYearsPerSecond).toBe(13.8e9)
     expect(OPTICAL_CLOCK_FIGURES.ionUncertainty).toBe(5.5e-19)
+  })
+})
+
+describe('the three meanings of a second (Step 10 field guide)', () => {
+  it('lists the three definitions in the order they were in force', () => {
+    expect(SECOND_DEFINITIONS.map((d) => d.key)).toEqual(['earthDay', 'ephemeris', 'cesium'])
+    expect(SECOND_DEFINITIONS[0].statement).toContain('1/86,400th')
+    expect(SECOND_DEFINITIONS[1].statement).toContain('31,556,925.9747')
+    expect(SECOND_DEFINITIONS[2].statement).toContain('9,192,631,770')
+  })
+
+  it('counts one Earth day as 86,400 seconds', () => {
+    expect(secondsInOneEarthDay()).toBe(86400)
+    expect(secondsInOneEarthDay()).toBe(24 * 60 * 60)
+  })
+
+  it('puts the 1900 tropical year at about 365.2422 days of 86,400 seconds', () => {
+    expect(EPHEMERIS_YEAR_SECONDS).toBe(31556925.9747)
+    expect(daysInEphemerisYear()).toBeCloseTo(365.2422, 4)
+    expect(daysInEphemerisYear() * 86400).toBeCloseTo(EPHEMERIS_YEAR_SECONDS, 6)
+  })
+
+  it('counts about 7.94 x 10^14 cesium cycles in a day', () => {
+    expect(cesiumCyclesInOneDay()).toBe(9192631770 * 86400)
+    expect(cesiumCyclesInOneDay() / 1e14).toBeCloseTo(7.9424, 3)
+    expect(cesiumCyclesInOneDay() / CESIUM_HZ).toBe(86400)
+  })
+})
+
+describe('the clock timeline and the figures on which sources differ', () => {
+  it('is in date order and gives a source for every row', () => {
+    const years = CLOCK_TIMELINE.map((row) => row.year)
+    expect([...years].sort((a, b) => a - b)).toEqual(years)
+    expect(CLOCK_TIMELINE.every((row) => row.source.length > 0 && row.what.length > 0)).toBe(true)
+  })
+
+  it('puts the ammonia clock before the cesium clock, and the 1967 definition after the 1960 one', () => {
+    const at = (when: string) => CLOCK_TIMELINE.findIndex((row) => row.when === when)
+    expect(at('Aug 1948')).toBeLessThan(at('May 1955'))
+    expect(at('1960')).toBeLessThan(at('1967'))
+    expect(at('1967')).toBeLessThan(at('2030 (planned)'))
+  })
+
+  it('does not say the second has been redefined', () => {
+    const oct = CLOCK_TIMELINE.find((row) => row.when === 'October 2026')
+    expect(oct?.what).toContain('Nothing is redefined')
+  })
+
+  it('holds each differing figure as its own page states it', () => {
+    expect(SOURCE_DIFFERENCES.utcContributors).toEqual({ bipmLabs: 80, bipmClocks: 450, nistOtherLabs: 90, nistClocks: 450 })
+    expect(SOURCE_DIFFERENCES.cesium1958ErrorPartsPerBillion.nistBriefHistory).toBe(20)
+    expect(SOURCE_DIFFERENCES.essenClockYearsPerSecondScienceMuseum).toBe(300)
   })
 })

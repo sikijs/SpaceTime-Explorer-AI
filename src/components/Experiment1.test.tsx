@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { guessPositionOnStrip } from '../physics/clockExperiment'
 import { ClockReadout, Experiment1, EventStrip, StripCaption, formatClockReading } from './Experiment1'
 import { ExperimentExplanation, ExperimentTutor } from './ExperimentTutor'
-import { ClockFieldGuide, ClockGoingFurther, TickCounter } from './ClockFieldGuide'
+import { ClockFieldGuide, ClockGoingFurther, SecondMeanings, TickCounter } from './ClockFieldGuide'
 import { ClockHook, HuygensFigure, NistF2Figure, QuartzCrystalFigure, ShakesToTicksDrawing } from './ClockIntroPictures'
 
 // Render checks only (no browser): nothing crashes, no "NaN" is drawn, and the white guess mark appears exactly when a guess
@@ -270,7 +270,7 @@ describe('Relativity 1 added detail, part B: tutor points 6 to 8, "Going further
     }
   })
 
-  it('the guide has both photographs with credits, licence wording and "where it comes from"', () => {
+  it('the guide has all three photographs with credits, licence wording and "where it comes from"', () => {
     const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
     expect(html).toContain('images/relativity-clock/deep-space-atomic-clock.jpg')
     expect(html).toContain('images/relativity-clock/ytterbium-lattice-clock.jpg')
@@ -278,7 +278,7 @@ describe('Relativity 1 added detail, part B: tutor points 6 to 8, "Going further
     expect(html).toContain('does not imply NASA')
     expect(html).toContain('Burrus/NIST')
     expect(html).toContain('may be distributed or copied')
-    expect((html.match(/Where the real picture comes from/g) ?? []).length).toBe(2)
+    expect((html.match(/Where the real picture comes from/g) ?? []).length).toBe(3)
   })
 
   it('the steadiness table says its figures must not be ranked, and lists every row with its source', () => {
@@ -309,5 +309,73 @@ describe('Relativity 1 added detail, part B: tutor points 6 to 8, "Going further
   it('draws nothing in white (white is the learner\'s guess)', () => {
     const html = renderToStaticMarkup(createElement(ClockFieldGuide, {})).toLowerCase()
     expect(html).not.toContain('your guess')
+  })
+  // Step 10 (2026-12-19): sections 7 to 11 of the field guide.
+  it('has sections 7 to 11 after the first six, in order', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    const titles = ['6. The next second?', '7. Myth, fact or still a mystery?', '8. Three meanings of', '9. A timeline', '10. How sure are we?', '11. Where the sources differ']
+    let at = -1
+    for (const t of titles) {
+      const found = html.indexOf(t)
+      expect(found, t).toBeGreaterThan(at)
+      at = found
+    }
+  })
+
+  it('sorts five ideas and does not state the "not radioactive" reading as a page\'s sentence', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    for (const text of ['Fact until 1960; a myth today', 'Myth, on our reading', 'Not quite', 'Still a mystery', 'proved no more accurate or precise than existing ones']) {
+      expect(html).toContain(text)
+    }
+    expect(html).toContain('Neither page says')
+    expect(html).toContain('our reading')
+  })
+
+  it('shows the Essen and Parry photograph with its credit, licence caveat and "where it comes from"', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(html).toContain('images/relativity-clock/essen-parry-caesium-clock.jpg')
+    expect(html).toContain('width="620"')
+    expect(html).toContain('PD-UKGov')
+    expect(html).toContain('names no')
+    expect(html).toContain('National Physical Laboratory')
+    expect(html).toContain('Look at')
+    expect(html).toContain('What it means')
+    expect(html).toContain('Why it matters')
+  })
+
+  it('starts the three meanings on the Earth day with 86,400, and each button shows its own number from the module', () => {
+    const html = renderToStaticMarkup(createElement(SecondMeanings, {}))
+    expect(html).toContain('1/86,400th')
+    expect(html).toContain('86,400</strong> seconds in one Earth day')
+    expect(html).toContain('our own arithmetic')
+    expect(html).not.toContain('NaN')
+    const guide = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(guide).toContain('794,243,384,928,000') // 9,192,631,770 x 86,400 in section 10
+  })
+
+  it('lists the timeline with the 2026 resolution and the planned 2030 decision, and says nothing is redefined', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    expect(html).toContain('Aug 1948')
+    expect(html).toContain('May 1955')
+    expect(html).toContain('2030 (planned)')
+    expect(html).toContain('Nothing is redefined')
+    const timeline = html.slice(html.indexOf('9. A timeline'), html.indexOf('10. How sure'))
+    expect(timeline.indexOf('Aug 1948')).toBeGreaterThan(-1)
+    expect(timeline.indexOf('Aug 1948')).toBeLessThan(timeline.indexOf('May 1955'))
+  })
+
+  it('gives both figures where sources differ, without choosing one', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    for (const text of ['around 20 parts per billion', 'a few parts per billion', 'Some 90 other labs', 'a second in 300 years', 'the first successful atomic clock', 'does not pick one']) {
+      expect(html).toContain(text)
+    }
+  })
+
+  it('links the new pages, each opening in a new tab', () => {
+    const html = renderToStaticMarkup(createElement(ClockFieldGuide, {}))
+    for (const href of ['collection.sciencemuseumgroup.org.uk/objects/co855', 'commons.wikimedia.org/wiki/File:Atomic_Clock-Louis_Essen.jpg']) {
+      expect(html).toContain(href)
+    }
+    expect(html.match(/<a [^>]*href/g)?.length ?? 0).toBe((html.match(/target="_blank"/g) ?? []).length)
   })
 })
