@@ -383,3 +383,7 @@ All five steps are built, tested and viewed in Chrome. Nothing was committed by 
 - **Not changed (owner's decision, by default).** The introduction's "a black hole that begins small has a lot of multiplying to do" and "tens of times the mass of the Sun" for a collapsed-star seed.
 - **Not checked.** Narrow widths, other browsers, keyboard use, a real learner; the Euclid paper beyond its abstract; the Chandra paper's arXiv number; Thorne 1974, Salpeter 1964; the 2026 news items beyond their snippets; a number for the age at z = 8.92 (the caption says "a little older than at z = 9.288"); the group blurb in `src/App.tsx` still says "as of October 2026".
 
+
+## Audit Update: opening hook style (2026-12-20)
+
+Approved by the owner on 2026-12-20 ("approved. update specs and commit"); code in `be4b9b7`. This chapter already opened with a hook (approved earlier); its wording is unchanged. It is now shown in the boxed callout that the other groups use (amber left border, light amber background, `src/components/EvidenceHookBox.tsx`), with a new title, "A red dot in the early universe", and a new source line: "Where these facts come from: the James Webb Space Telescope papers on the little red dots listed on the page; the 90-year-life comparison is our own arithmetic. As of December 2026." Title and source line are new wording, approved with the rest. No new facts were added, and no live page was re-fetched for this change. Not checked: narrow widths, dark mode, other browsers.
