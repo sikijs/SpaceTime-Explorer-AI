@@ -31,6 +31,7 @@ import { KatrinSpectrometerFigure } from './NeutrinoMassFigures'
 import { NeutrinoMassFieldGuide } from './NeutrinoMassFieldGuide'
 import { DesiOnMayallFigure } from './EvolvingDarkEnergyFigures'
 import { SatelliteMapsFigure } from './CosmicMicrowaveBackgroundFigures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 4 (docs/experiments/cosmic-horizons/04-can-the-universe-weigh-a-neutrino.md).
 // Step 2 built the status label, the introduction with its new-word list and its "Want to know more?" links, a drawing of the relic neutrino
@@ -362,12 +363,12 @@ export function NeutrinoMassExperiment({ onComplete, onTutorComplete }: Neutrino
             mass (that is what the predictions ask, §12). It leaves out the number of neutrinos per cubic centimetre and the number passing
             through a hand each second, which have no source check (Decision 14). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="neutrino-mass-hook" title="A laboratory and a sky" source="KATRIN&rsquo;s 2025 result (Aker and others) and the DESI collaboration&rsquo;s neutrino-mass analysis. The picture of a cold sea of neutrinos is background physics, not from a page we checked."><p style={paragraph}>
             <strong>Weighing a ghost.</strong> Neutrinos are the ghosts of particle physics. They have no electric charge and almost no mass, so they glide through planets, and through you, without a trace. Yet they are everywhere: the Big
             Bang left a cold sea of them filling all of space. And they are not quite weightless. Two completely different kinds of experiment are trying to say how much they weigh. One is a laboratory in Germany, where the KATRIN
             experiment tries to weigh a neutrino directly. The other is the sky itself: the neutrino sea has a tiny effect on how the universe expanded and clumped, so a survey of millions of galaxies can weigh the whole sea at once. Do the
             laboratory and the sky agree? As of December 2026, that is still being argued. On this page you will make two guesses, then see the real limits and judge for yourself.
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Can the whole universe, by the way it expands and clumps, tell us how much a neutrino weighs? And does

@@ -33,6 +33,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { GalaxyWithUnseenMatterFigure } from './DarkMatterSearchesFigures'
 import { DarkMatterSearchesFieldGuide } from './DarkMatterSearchesFieldGuide'
 import { DarkMatterSearchesTutor } from './DarkMatterSearchesTutor'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 6 (docs/experiments/cosmic-horizons/06-where-is-the-dark-matter.md).
 // Step 2 builds the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of a detector (an
@@ -525,13 +526,13 @@ export function DarkMatterSearchesExperiment({ onComplete, onTutorComplete }: Da
 
         {/* Introduction: draft wording for the owner's review (CLAUDE.md §28.1), written to the standard of CLAUDE.md §29. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="dark-matter-searches-hook" title="Ten tonnes of xenon, a mile down" source="the LZ collaboration&rsquo;s release (about 10 tonnes of liquid xenon, nearly one mile underground at the Sanford Underground Research Facility) and the September 2026 report described on this page."><p style={paragraph}>
             <strong>Waiting for one atom to move.</strong> Dark matter is thought to make up most of the matter in the universe, and if it is made of
             particles, they are passing through you as you read this. Nobody has ever caught one. So physicists built one of the world’s most
             sensitive detectors, a tank of about ten tonnes of liquid xenon, and put it nearly a mile underground, to wait for a single particle to
             bump a single atom. In September 2026 they reported that in one search a single flash looked odd. What does a search that finds nothing
             teach us? And what should we make of one odd flash?
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> If dark-matter particles are passing through the Earth all the time, why has no one caught one? And what

@@ -18,6 +18,7 @@ import { ReferencePanel } from './EnergyMomentumExperiment'
 import { HubbleTensionTutor } from './HubbleTensionTutor'
 import { HubbleTensionFieldGuide } from './HubbleTensionFieldGuide'
 import { DistanceLadderFigure, MicrowaveMapsFigure, RsPuppisFigure, SupernovaFigure } from './HubbleTensionFigures'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 1 (docs/experiments/cosmic-horizons/01-hubble-tension.md).
 // Step 2 built the status label, the introduction, the choice of a nearby-universe measurement and Picture 1. Step 3 added the two
@@ -289,14 +290,14 @@ export function HubbleTensionExperiment({ onComplete, onTutorComplete }: HubbleT
             detailed, simple terms, everyday examples, links for further reading). It does not say whether, or by how much, the measurements
             differ, and it does not say what the James Webb Space Telescope found (that is what the predictions ask, §12). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
+          <EvidenceHookBox testId="hubble-tension-hook" title="Two teams, one number" source="the Planck Collaboration&rsquo;s 2018 results, ESA&rsquo;s Planck page (for the microwave background&rsquo;s age) and the SH0ES team&rsquo;s 2022 measurement (Riess and others)."><p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Two ways to read one number.</strong> Imagine two teams, each with the best equipment ever built, each trying to answer the same question: <em>how fast is the
             universe expanding right now?</em> One team never watches a single galaxy move. It studies the oldest light there is. That light left when the universe was only about
             380,000 years old, and a satellite called Planck mapped it. From the patterns in that map, the team works out how fast space should be stretching today. The other team
             does the opposite. It measures stars in nearby galaxies, one step at a time, to find out how far away those galaxies are. Then it divides by how fast they are moving
             away. Both teams are among the most careful in science, and both are measuring the same single number. <strong>When you put the two answers side by side, do they
             match?</strong> On this page you will make a guess, then see the real published measurements and judge for yourself.
-          </p>
+          </p></EvidenceHookBox>
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>The question.</strong> In Cosmology Experiment 1 we saw that the universe is expanding: the farther away a galaxy is, the
             faster it is moving away from us. The number that says <em>how fast</em> is called the <strong>Hubble constant</strong>, written{' '}

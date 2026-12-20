@@ -32,6 +32,7 @@ import {
 import type { AgeShareRange, CountRange } from '../physics/earliestGalaxies'
 import { EarliestGalaxiesTutor } from './EarliestGalaxiesTutor'
 import { ReferencePanel } from './EnergyMomentumExperiment'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 5 (docs/experiments/cosmic-horizons/05-how-early-can-galaxies-form.md).
 // Step 2 built the status line, the introduction with its new-word list and its "Want to know more?" links, a drawing of a stretched wave
@@ -541,13 +542,13 @@ export function EarliestGalaxiesExperiment({ onComplete, onTutorComplete }: Earl
 
         {/* Introduction: draft wording for the owner's review (CLAUDE.md §28.1), written to the standard of CLAUDE.md §29. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="earliest-galaxies-hook" title="A smudge named MoM-z14" source="Naidu and others&rsquo;s paper on MoM-z14 and the ESA and NASA releases of 28 January 2026."><p style={paragraph}>
             <strong>A telescope that looks back in time.</strong> Light takes time to travel. The light the James Webb Space Telescope caught from one
             small, faint smudge left it more than 13 billion years ago, when the universe was still very young. It has been crossing space ever
             since, and while it travelled the universe itself stretched, pulling the light’s waves out longer and longer, until what left as
             ultraviolet arrived as infrared. In 2025 astronomers measured that stretching exactly and gave the smudge a name: MoM-z14. So how
             early can a galaxy exist, and how do you know the smudge really is that far away?
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> How soon after the Big Bang could galaxies already exist, and how can we know?

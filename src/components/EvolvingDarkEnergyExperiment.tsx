@@ -22,6 +22,7 @@ import { EvolvingDarkEnergyTutor } from './EvolvingDarkEnergyTutor'
 import { EvolvingDarkEnergyFieldGuide } from './EvolvingDarkEnergyFieldGuide'
 import { DesiFocalPlaneFigure, DesiOnMayallFigure, SupernovaFigure } from './EvolvingDarkEnergyFigures'
 import type { DistanceRange, RecalibrationEffect } from '../physics/evolvingDarkEnergy'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 2 (docs/experiments/cosmic-horizons/02-does-dark-energy-change.md).
 // Step 5 adds the tutor (EvolvingDarkEnergyTutor.tsx), shown below the results after the run; the chapter summary in App appears once the
@@ -283,12 +284,12 @@ export function EvolvingDarkEnergyExperiment({ onComplete, onTutorComplete }: Ev
             small the distance difference is (Prediction 1) or what the recalibration did (Prediction 2), and it does not say whether the
             newest results point toward a constant dark energy. */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="evolving-dark-energy-hook" title="A map with a hint in it" source="the DESI collaboration&rsquo;s second data release of 2025 and its 2026 update. The description of the telescope itself is not from a page we checked."><p style={paragraph}>
             <strong>A giant map, and a hint.</strong> On a mountain in Arizona, a telescope has spent years pointing many tiny robot-held fibres at galaxies, one fibre for each galaxy, so that the light of each can be caught and its distance
             measured. The result is the largest 3D map of the universe yet made. When scientists studied how the universe has grown over time, they noticed something odd: the growth fits a dark energy that <strong>changes over time</strong>{' '}
             slightly better than one that stays the same. If that is true, the thing that drives most of the universe’s expansion is not a fixed setting but a dial that has been turning for billions of years. Is it? As of December 2026,
             nobody can say. On this page you will see the real evidence, and judge how strong it is.
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> Is dark energy always the same strength, or does it change as the universe grows older?

@@ -21,6 +21,7 @@ import { LumpinessFieldGuide } from './LumpinessFieldGuide'
 import { BlancoDecamFigure, CosmosMapFigure, KidsDarkMatterFigure, VstFigure } from './LumpinessFigures'
 import { LumpinessTutor } from './LumpinessTutor'
 import type { LumpinessResult, ShiftDirection, TensionRange } from '../physics/lumpiness'
+import { EvidenceHookBox } from './EvidenceHookBox'
 
 // Cosmic Horizons, Experiment 3 (docs/experiments/cosmic-horizons/03-how-lumpy-is-the-universe.md).
 // Step 2 built the status label, the introduction with its "Want to know more?" links, the weak-lensing drawing and Picture 1 (wording approved
@@ -840,12 +841,12 @@ export function LumpinessExperiment({ onComplete, onTutorComplete }: LumpinessEx
             detailed, simple terms, everyday examples, links for further reading). It does not say what the KiDS team found in 2025, that its
             value rose, or what the Dark Energy Survey found in 2026 (that is what the predictions ask, §12). */}
         <div style={{ marginBottom: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          <p style={paragraph}>
+          <EvidenceHookBox testId="lumpiness-hook" title="A map of the invisible" source="the KiDS-1000 survey&rsquo;s 2020 result (Asgari and others)."><p style={paragraph}>
             <strong>A map of something you cannot see.</strong> Most of the matter in the universe is dark matter: it gives off no light at all. Yet astronomers can still map where it is. They do it by watching how it bends the
             light of galaxies behind it, so slightly that the bending can only be found by averaging the shapes of millions of galaxies. The map says how <em>lumpy</em> matter is today: crowded into clusters in some places, thin in
             the great gaps between. And the standard model of the universe predicts exactly how lumpy it should be. In 2020, one survey found the universe a little smoother than that prediction. Did it stay that way? As of
             December 2026, the answer depends on which survey you ask. On this page you will make two guesses, then see the real measurements and judge for yourself.
-          </p>
+          </p></EvidenceHookBox>
 
           <p style={paragraph}>
             <strong>The question.</strong> How lumpy is the universe today, and do the different ways of measuring that lumpiness agree?

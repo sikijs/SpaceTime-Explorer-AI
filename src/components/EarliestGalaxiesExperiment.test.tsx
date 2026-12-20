@@ -34,7 +34,8 @@ describe('Cosmic Horizons 5: the re-audit hook, dates and link', () => {
   it('is dated December 2026 everywhere in the introduction', () => {
     expect(intro).not.toContain('as of October 2026')
     expect(intro).not.toContain('As of October 2026')
-    expect(intro.match(/as of December 2026|As of December 2026/gi)?.length).toBe(4)
+    // 4 in the introduction's own text plus 1 in the opening hook's source line (added 2026-12-20)
+    expect(intro.match(/as of December 2026|As of December 2026/gi)?.length).toBe(5)
   })
 
   it('links NASA\'s Lyman-break page before the run', () => {

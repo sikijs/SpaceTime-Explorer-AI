@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-// Evidence and Imagination 1 to 7, opening hooks (2026-12-20, owner-approved restyle): the chapters' existing opening paragraphs (their wording is
+// Evidence and Imagination 1 to 7 and Cosmic Horizons, opening hooks (2026-12-20, owner-approved restyle): the chapters' existing opening paragraphs (their wording is
 // unchanged) are shown in the boxed callout used by the other groups: an amber left border, a title and a source line. The title and the source line
 // are new wording; each source line names only what the chapter's specification records as read, and says so where a figure is our own calculation.
 export function EvidenceHookBox({ testId, title, source, children }: { testId: string; title: string; source: string; children: ReactNode }) {
