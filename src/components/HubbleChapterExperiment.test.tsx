@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HubbleChapterExperiment } from './HubbleChapterExperiment'
-import { DrawingTwoStars, drawingReadout, drawingTwoStarsCaption, lightGatheredText, PictureLight, pictureLightCaption, PictureSharpness, pictureSharpnessCaption, wavelengthText, widthText } from './HubbleChapterPictures'
+import { DrawingTwoStars, STAR_LABEL_MIN_GAP_PX, starLabelPlacement, drawingReadout, drawingTwoStarsCaption, lightGatheredText, PictureLight, pictureLightCaption, PictureSharpness, pictureSharpnessCaption, wavelengthText, widthText } from './HubbleChapterPictures'
 import { HubbleChapterFieldGuide } from './HubbleChapterFieldGuide'
 import { HubbleChapterResults } from './HubbleChapterResults'
 import { HubbleChapterTutor } from './HubbleChapterTutor'
@@ -923,3 +923,20 @@ describe('Hubble chapter: the light comparison stays true at every size', () => 
     }
   })
 })
+
+describe('Hubble chapter: Drawing A star labels do not overlap', () => {
+  it('puts the labels outward when the stars are close, and centred when they are far apart', () => {
+    expect(starLabelPlacement(10)).toEqual([{ anchor: 'end', dx: -3 }, { anchor: 'start', dx: 3 }])
+    expect(starLabelPlacement(STAR_LABEL_MIN_GAP_PX - 1)[0].anchor).toBe('end')
+    expect(starLabelPlacement(STAR_LABEL_MIN_GAP_PX)).toEqual([{ anchor: 'middle', dx: 0 }, { anchor: 'middle', dx: 0 }])
+    expect(starLabelPlacement(300)[1].anchor).toBe('middle')
+  })
+
+  it('renders the case that overlapped in the browser (6.5 m, 2 µm, 2 arcsecond seeing, stars 0.3 arcsecond apart) with star 1 ending and star 2 starting at its tick, in both panels', () => {
+    const html = clean(renderToStaticMarkup(createElement(DrawingTwoStars, { separationArcsec: 0.3, diameterM: 6.5, wavelengthM: 2e-6, seeingArcsec: 2 })))
+    expect(html.match(/text-anchor="end"[^>]*><tspan[^>]*>star 1</g)?.length).toBe(2)
+    expect(html.match(/text-anchor="start"[^>]*><tspan[^>]*>star 2</g)?.length).toBe(2)
+    expect(html).not.toMatch(/text-anchor="middle"[^>]*><tspan[^>]*>star [12]</)
+  })
+})
+

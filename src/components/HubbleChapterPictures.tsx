@@ -375,12 +375,20 @@ const DISC_Y = 134
 const PROFILE_BASE = 292
 const PROFILE_H = 110
 
+/** Where each star's label sits. A label is about 40 px wide, so when the two ticks are closer than that plus a margin the labels are pushed outward (star 1 ends at its tick, star 2 starts at its tick) and cannot overlap. */
+export const STAR_LABEL_MIN_GAP_PX = 56
+export function starLabelPlacement(gapPx: number): { anchor: 'start' | 'middle' | 'end'; dx: number }[] {
+  if (gapPx >= STAR_LABEL_MIN_GAP_PX) return [{ anchor: 'middle', dx: 0 }, { anchor: 'middle', dx: 0 }]
+  return [{ anchor: 'end', dx: -3 }, { anchor: 'start', dx: 3 }]
+}
+
 export function DrawingTwoStars({ separationArcsec, diameterM, wavelengthM, seeingArcsec }: { separationArcsec: number; diameterM: number; wavelengthM: number; seeingArcsec: number }) {
   const r = twoStars(separationArcsec, diameterM, wavelengthM, seeingArcsec)
   const half = windowHalfWidthArcsec(separationArcsec, r.space.resolutionArcsec, r.ground.resolutionArcsec)
   const plotW = PANEL_W - 2 * PLOT_PAD
   const scale = plotW / (2 * half) // pixels per arcsecond, the same in both panels
   const stars = [-separationArcsec / 2, separationArcsec / 2]
+  const labelPlacement = starLabelPlacement(separationArcsec * scale)
   const panels = [
     { title: 'From space (no air)', sub: 'only the spreading of light limits it', panel: r.space },
     { title: `From the ground (seeing ${seeingArcsec} arcsecond${seeingArcsec === 1 ? '' : 's'})`, sub: 'the blur of the air is added', panel: r.ground },
@@ -428,7 +436,7 @@ export function DrawingTwoStars({ separationArcsec, diameterM, wavelengthM, seei
             {stars.map((a, k) => (
               <g key={`t${k}`}>
                 <line x1={xOfAngle(a)} y1={DISC_Y - 34} x2={xOfAngle(a)} y2={PROFILE_BASE} stroke={PINK} strokeWidth={1.5} strokeDasharray="3 3" />
-                <SvgLines x={xOfAngle(a)} y={DISC_Y - 40} lines={[k === 0 ? 'star 1' : 'star 2']} fill={PINK} size={10} bold anchor="middle" />
+                <SvgLines x={xOfAngle(a) + labelPlacement[k].dx} y={DISC_Y - 40} lines={[k === 0 ? 'star 1' : 'star 2']} fill={PINK} size={10} bold anchor={labelPlacement[k].anchor} />
               </g>
             ))}
             {/* the brightness along the line joining the stars */}
