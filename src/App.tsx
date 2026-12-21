@@ -129,6 +129,8 @@ import { TravelerSkyExperiment } from './components/TravelerSkyExperiment'
 import { RotatedObjectExperiment } from './components/RotatedObjectExperiment'
 import { ProjectConclusion } from './components/ProjectConclusion'
 import { WhyGoToSpaceExperiment } from './components/WhyGoToSpaceExperiment'
+import { HubbleChapterExperiment } from './components/HubbleChapterExperiment'
+import { hubbleNumbers, widerMirror } from './physics/hubbleChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -180,6 +182,20 @@ function whyGoToSpaceSummary(): string {
     `(${pct(bandShareThrough('xray'))} and ${pct(bandShareThrough('ultraviolet'))} of X-ray and ultraviolet wavelengths get through; gamma rays are blocked by NASA’s own statement). Infrared (${pct(bandShareThrough('infrared'))}), microwaves (${pct(bandShareThrough('microwave'))}) and ` +
     `long radio waves (${pct(bandShareThrough('radio'))} of the radio band, which here runs to 1 kilometre) get through only in stretches. That is one reason telescopes that look at the blocked kinds of light have to fly above the air. The picture is an illustration, so every number is approximate, ` +
     `and it is for one clear day at sea level. Blur and city lights are two more reasons NASA gives, and they are not modelled here.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 1 (Hubble) (DRAFT of 2026-12-21, for the owner's approval; shown only after the tutor's explanation, which is built in a later step). Every number is read from
+// the physics module (src/physics/hubbleChapter.ts), so the text cannot drift from the page.
+function hubbleChapterSummary(): string {
+  const n = hubbleNumbers()
+  const w = widerMirror(4)
+  const commas = (x: number) => Math.round(x).toLocaleString('en-US')
+  return (
+    `Hubble’s mirror is 2.4 metres across and a dark-adapted eye’s pupil about 7 millimetres, so by area the mirror gathers about ${commas(n.lightRatio)} times as much light as an eye. NASA’s page says ${commas(n.lightRatioNasa)} and does not say how it got that number; it would need a pupil ` +
+    `${Math.round(n.pupilNasaImpliesM * 1000)} millimetres across. For sharpness, the spreading of light waves limits a 2.4-metre mirror to about ${n.diffractionArcsec.toFixed(3)} arcseconds in visible light (NASA says ${n.nasaResolutionArcsec}), while the air limits a telescope on the ground to about ${n.groundArcsec}, so Hubble can ` +
+    `separate details about ${Math.round(n.sharpnessCalculated)} times finer. A mirror four times wider would gather ${w.lightFactor} times as much light and, above the air, see ${w.finerFactor} times finer; on the ground the air’s blur would still set the limit. The pupil, the formula and the ground’s blur each rest on a weaker source ` +
+    `than NASA’s own pages, and two of NASA’s own figures do not match arithmetic, so each number is approximate.`
   )
 }
 
@@ -1318,6 +1334,15 @@ const chapters: Chapter[] = [
     Component: WhyGoToSpaceExperiment,
     learned: whyGoToSpaceSummary(),
     next: 'The next chapter in this group looks at the most famous telescope above the air, the Hubble Space Telescope: how much more light its mirror gathers than an eye, and how sharp a picture it can make.',
+  },
+  // Appended at the end of the list so that the saved progress (kept by position) is not disturbed; the sidebar and Previous/Next put it after Chapter 0 through its group name.
+  // Chapter summary and "What's next": Claude's DRAFT of 2026-12-21, for the owner's approval. "What's next" is a planned direction only: Chapter 2 (Chandra) has no specification yet.
+  {
+    title: 'Hubble: how much light, how sharp? (a mirror and the air)',
+    group: 'Our Eyes in Space',
+    Component: HubbleChapterExperiment,
+    learned: hubbleChapterSummary(),
+    next: 'The next chapter looks at Chandra, the X-ray telescope. Its mirrors are built differently from Hubble’s: they are nested like barrels, and X-rays “ricochet” off them at very shallow angles.',
   },
 ]
 
