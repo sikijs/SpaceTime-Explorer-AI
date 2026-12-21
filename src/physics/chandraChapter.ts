@@ -259,3 +259,160 @@ export function timesDesignLife(years: number): number {
   return years / CHANDRA_TECH.designYearsMinimum
 }
 
+// ---- Part 2: the learner's trial values (the settings change the two drawings and nothing else) ----
+
+/** The temperature slider's range, in kelvin (100,000 to a thousand million), on a log scale. */
+export const TEMPERATURE_SLIDER_K = { min: 1e5, max: 1e9 } as const
+/** The shell-width slider's range in metres: from 0.2 m up to the real outermost shell's 1.23 m. Only the four real widths (0.65 to 1.23 m) are sourced; the rest are imagined for the question. */
+export const SHELL_SLIDER_M = { min: 0.2, max: 1.23 } as const
+/** The starting values of Part 2: the same gas and the same shell as in the two pictures above it. */
+export const PART_TWO_DEFAULTS = { temperatureK: CLUSTER_GAS_K, shellWidthM: SHELLS[0].diameterM } as const
+
+/** The jump buttons for the temperature: real cases from the Chandra X-ray Center's pages. */
+export const TEMPERATURE_JUMPS: readonly { id: string; label: string; kelvin: number }[] = [
+  { id: 'corona', label: 'The Sun’s corona', kelvin: CORONA_K },
+  { id: 'clusterLow', label: 'Cluster gas, low end', kelvin: CLUSTER_RANGE_K.min },
+  { id: 'cluster', label: 'Cluster gas', kelvin: CLUSTER_GAS_K },
+  { id: 'clusterHigh', label: 'Cluster gas, high end', kelvin: CLUSTER_RANGE_K.max },
+]
+
+export interface TemperatureReadout {
+  energyKeV: number
+  wavelengthNm: number
+  place: BandPlace
+  /** The temperature at which kT equals the band's lower and upper edge. */
+  bandLowK: number
+  bandHighK: number
+}
+
+/** What a trial gas temperature gives: the typical photon energy, its wavelength, and where it falls against Chandra's band. */
+export function temperatureReadout(kelvin: number): TemperatureReadout {
+  const energyKeV = thermalEnergyKeV(kelvin)
+  const band = bandKelvin()
+  return { energyKeV, wavelengthNm: wavelengthNmFromKeV(energyKeV), place: bandPlace(energyKeV), bandLowK: band.min, bandHighK: band.max }
+}
+
+export interface ShellReadout {
+  radiusM: number
+  angleDeg: number
+  headOnRatio: number
+  /** The id of the real shell whose width this is (to within half a centimetre), or null for an imagined width. */
+  realShellId: ShellId | null
+}
+
+/** What a trial shell width gives: its radius, its grazing angle and how many times shallower than head-on that is. */
+export function shellReadout(widthM: number): ShellReadout {
+  const radiusM = widthM / 2
+  const angleDeg = grazingAngleDeg(radiusM)
+  const real = SHELLS.find((s) => Math.abs(s.diameterM - widthM) < 0.005)
+  return { radiusM, angleDeg, headOnRatio: shallowerThanHeadOn(angleDeg), realShellId: real ? real.id : null }
+}
+
+/** The angle, in degrees, between the optical axis and the ray that leaves a shell of the given radius for the focus: r / f radians, which is four times the grazing angle. Used to draw Drawing B's rays. */
+export function exitAngleDeg(radiusM: number, focalLengthM: number = FOCAL_LENGTH_M): number {
+  return ((radiusM / focalLengthM) * 180) / Math.PI
+}
+
+// ---- Part 3: the check-up and the trial-values comparison ----
+
+/** The Chandra X-ray Center's pages: "twenty-five times sharper than the best previous X-ray telescope". Stated, not worked out; the page does not say which telescope it compares with. */
+export const HARVARD_SHARPER_TIMES = 25
+/** NASA's Chandra page: "eight-times greater resolution" than any previous X-ray telescope. Stated, not worked out; the page does not say which telescope it compares with. */
+export const NASA_SHARPER_TIMES = 8
+
+export interface BandRow {
+  id: 'cluster' | 'clusterLow' | 'clusterHigh' | 'corona'
+  kelvin: number
+  energyKeV: number
+  place: BandPlace
+  /** The energy as a multiple of the band's lower edge, and of its upper edge. */
+  ratioToLow: number
+  ratioToHigh: number
+}
+
+/** Table 1's first rows: each real gas temperature, its typical photon energy and where it falls against Chandra's band. */
+export function bandRows(): BandRow[] {
+  const row = (id: BandRow['id'], kelvin: number): BandRow => {
+    const energyKeV = thermalEnergyKeV(kelvin)
+    return { id, kelvin, energyKeV, place: bandPlace(energyKeV), ratioToLow: energyKeV / BAND_KEV.min, ratioToHigh: energyKeV / BAND_KEV.max }
+  }
+  return [row('cluster', CLUSTER_GAS_K), row('clusterLow', CLUSTER_RANGE_K.min), row('clusterHigh', CLUSTER_RANGE_K.max), row('corona', CORONA_K)]
+}
+
+export interface CheckUpRow {
+  id: 'vsVisible' | 'angleVsHeadOn' | 'angleVsConeLow' | 'angleVsConeHigh' | 'sharpComparisons'
+  value: number
+  reference: number
+  /** The first against the second, in words: "the same", "more" or "less" (no cut-off). */
+  comparison: Comparison
+  /** value / reference. */
+  ratio: number
+}
+
+/** The rest of Table 1: each number worked out here (or stated) set beside the number it is compared with, with "more", "less" or "the same" and the ratio. Every number is this module's. */
+export function checkUp(): CheckUpRow[] {
+  const n = chandraNumbers()
+  const [coneLow, coneHigh] = coneCheckDeg(1)
+  const row = (id: CheckUpRow['id'], value: number, reference: number): CheckUpRow => ({ id, value, reference, comparison: compareValues(value, reference), ratio: value / reference })
+  return [
+    row('vsVisible', n.clusterEnergyKeV, visibleLightEnergyKeV()),
+    row('angleVsHeadOn', n.outerShellAngleDeg, 90),
+    row('angleVsConeLow', n.outerShellAngleDeg, coneLow),
+    row('angleVsConeHigh', n.outerShellAngleDeg, coneHigh),
+    row('sharpComparisons', HARVARD_SHARPER_TIMES, NASA_SHARPER_TIMES),
+  ]
+}
+
+export interface TrialValue {
+  value: number
+  /** The starting value, the one the pictures above use. */
+  start: number
+  comparison: Comparison
+  ratio: number
+}
+
+export interface TrialComparison {
+  energy: TrialValue
+  wavelength: TrialValue
+  angle: TrialValue
+  headOnRatio: TrialValue
+  place: BandPlace
+  startPlace: BandPlace
+  /** True when both settings are on their starting values, so that every row reads "the same". */
+  allStart: boolean
+}
+
+/** Table 2 (it follows the learner's trial values): each trial number beside its starting value, with "more", "less" or "the same". At the starting values every row reads "the same". */
+export function trialComparison(temperatureK: number, widthM: number): TrialComparison {
+  const t = temperatureReadout(temperatureK)
+  const t0 = temperatureReadout(PART_TWO_DEFAULTS.temperatureK)
+  const s = shellReadout(widthM)
+  const s0 = shellReadout(PART_TWO_DEFAULTS.shellWidthM)
+  const v = (value: number, start: number): TrialValue => ({ value, start, comparison: compareValues(value, start), ratio: value / start })
+  const energy = v(t.energyKeV, t0.energyKeV)
+  const wavelength = v(t.wavelengthNm, t0.wavelengthNm)
+  const angle = v(s.angleDeg, s0.angleDeg)
+  const headOnRatio = v(s.headOnRatio, s0.headOnRatio)
+  return { energy, wavelength, angle, headOnRatio, place: t.place, startPlace: t0.place, allStart: energy.comparison === 'the same' && angle.comparison === 'the same' }
+}
+
+// ---- "How Chandra works": the numbers in the introduction's step-by-step block (owner approved 2026-12-21) ----
+// From the Chandra X-ray Center's "Chandra Spacecraft" (revised 3 December 2026), "Science Instruments" (revised 4 October 2025) and "The Chandra X-ray Center" pages, and NASA's Chandra Proposers' Observatory
+// Guide, chapters 5 and 6, read 2026-12-21 through a summarising tool. Nothing here gives either prediction's answer: the cameras' and gratings' energy ranges are left out on purpose (CLAUDE.md §12).
+export const CHANDRA_WORKS = {
+  sunshadeDegreesFromSun: 45, // the sunshade door lets Chandra "point as close as 45 degrees to the Sun"
+  focalSpotNote: 'about half as wide as a human hair', // Science Instruments page
+  hrcTubes: 69_000_000, // "69 million tiny lead-oxide glass tubes" in each of two plates
+  hrcElectronCloud: 30_000_000, // "a cloud of thirty million electrons"
+  electronVoltsPerElectron: 3.7, // POG chapter 6: "one electron-hole pair for each 3.7 eV of energy absorbed"
+  ditherAcisArcsec: 16, // POG chapter 5: default dither amplitude 16 arcsec for ACIS (20 for HRC)
+  downlinkEveryHours: 8,
+  archiveAfterYears: 1, // "After one year following observation, all processed data are placed in a public archive"
+  exampleXrayKeV: 1, // the page's own example: a neutral 1 keV X-ray, not the gas in Prediction 1
+} as const
+
+/** How many electrons an X-ray of the given energy (keV) frees in an ACIS chip: its energy in eV divided by 3.7. */
+export function electronsFreed(energyKeV: number): number {
+  return (energyKeV * 1000) / CHANDRA_WORKS.electronVoltsPerElectron
+}
+

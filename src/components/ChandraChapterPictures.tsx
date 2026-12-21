@@ -25,12 +25,12 @@ import type { LookFor } from './WideBinariesExperiment'
 // guess (CLAUDE.md §14). The real marks sit below the axis and the guess above it, so that a guess close to the real value cannot hide it. The guess is only a marker: it has no size or position of its own.
 // Deliberate change from the specification: the axis runs from 0.001 keV (not 0.01) so that visible light, at 0.00225 keV, can be drawn for scale.
 
-const TEXT_COLOR = '#e2e8f0'
-const MUTED_COLOR = '#94a3b8'
-const CYAN = '#22d3ee'
+export const TEXT_COLOR = '#e2e8f0'
+export const MUTED_COLOR = '#94a3b8'
+export const CYAN = '#22d3ee'
 const YOURS_COLOR = '#ffffff'
 
-const svgStyle = {
+export const svgStyle = {
   display: 'block',
   maxWidth: '100%',
   height: 'auto',
@@ -40,7 +40,7 @@ const svgStyle = {
   backgroundColor: '#0b1020',
 } as const
 
-function SvgLines({ x, y, lines, fill, size = 10, bold = false, anchor = 'start' }: { x: number; y: number; lines: string[]; fill: string; size?: number; bold?: boolean; anchor?: 'start' | 'middle' | 'end' }) {
+export function SvgLines({ x, y, lines, fill, size = 10, bold = false, anchor = 'start' }: { x: number; y: number; lines: string[]; fill: string; size?: number; bold?: boolean; anchor?: 'start' | 'middle' | 'end' }) {
   return (
     <text x={x} y={y} fill={fill} fontSize={size} fontWeight={bold ? 'bold' : 'normal'} textAnchor={anchor} stroke="#0b1020" strokeWidth={3} paintOrder="stroke" strokeLinejoin="round">
       {lines.map((line, i) => (
@@ -86,7 +86,7 @@ const TICKS: { keV: number; label: string }[] = [
   { keV: 1000, label: '1,000' },
 ]
 
-function Diamond({ x, y, fill }: { x: number; y: number; fill: string }) {
+export function Diamond({ x, y, fill }: { x: number; y: number; fill: string }) {
   return <polygon points={`${x},${y - 9} ${x + 9},${y} ${x},${y + 9} ${x - 9},${y}`} fill={fill} stroke="#0b1020" strokeWidth={2} />
 }
 

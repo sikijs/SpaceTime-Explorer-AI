@@ -68,6 +68,18 @@ export function ChandraChapterWordsBox({ afterRun }: { afterRun: boolean }) {
           <strong>Grating:</strong> a screen of very fine, closely spaced bars that spreads light, or X-rays, out by energy, as a prism spreads light into colours.
         </li>
         <li style={entry}>
+          <strong>Optical bench:</strong> the long tube on Chandra that holds the mirrors at one end and the cameras at the other, so that they stay exactly in line.
+        </li>
+        <li style={entry}>
+          <strong>Dither:</strong> a small, deliberate back-and-forth nudge of the telescope’s pointing. It spreads the X-rays over many pixels of a camera, so that no single pixel’s quirks show up in the picture.
+        </li>
+        <li style={entry}>
+          <strong>Aspect camera:</strong> a small camera on Chandra that watches guide stars, so that scientists know exactly where the telescope was pointing at every moment.
+        </li>
+        <li style={entry}>
+          <strong>Microchannel plate:</strong> a plate pierced by millions of tiny glass tubes. An X-ray that strikes a tube releases electrons, and the tube multiplies them into a cloud that wires can detect.
+        </li>
+        <li style={entry}>
           <strong>Log scale:</strong> a scale where each step is ten times the one before, used when numbers range from very small to very large.
         </li>
       </ul>

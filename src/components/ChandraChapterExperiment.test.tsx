@@ -95,6 +95,42 @@ describe('Chandra chapter renders at rest', () => {
     expect(intro.indexOf('Chandra at a glance.')).toBeLessThan(intro.indexOf('How sharp.'))
   })
 
+  it('explains how Chandra works in seven numbered steps, after "Mirrors for X-rays" and before the new words, following the drawing’s labels', () => {
+    expect(intro).toContain('data-testid="chandra-how-it-works"')
+    expect(intro).toContain('How Chandra works, step by step.')
+    expect(intro).toContain('Follow the labels on the drawing above, from left to right.')
+    expect(intro).toContain('<ol')
+    expect(count(intro.slice(intro.indexOf('<ol')), '<strong>The door.</strong>')).toBe(1)
+    for (const text of ['The door.', 'sunshade door', 'point as close as 45 degrees to the Sun', 'The mirrors catch the X-rays and steer them.', 'a front mirror and a back mirror, each a different curve', 'about half as wide as a human hair, about 10 metres away',
+      'The long tube holds everything in line.', 'optical bench is a tube about 10 metres long', 'A camera at the focus records each X-ray.', 'ACIS</strong> is a set of ten chips (CCDs)', 'about one for every 3.7 eV of its energy', 'an X-ray of 1 keV frees about 270 electrons',
+      'HRC</strong> is a pair of plates made of 69,000,000 tiny glass tubes each', 'a cloud of 30,000,000 electrons forms', '16 millionths of a second', 'position, energy and time of arrival', 'Or the gratings.', 'as a prism spreads light into colours', 'Keeping steady.', 'called dither, by about 16 arcseconds',
+      'Sending the pictures home.', 'about every 8 hours', 'Chandra X-ray Center in Cambridge, Massachusetts', 'A year after an observation, the processed data go into a public archive.']) {
+      expect(intro).toContain(text)
+    }
+    expect(intro.indexOf('Mirrors for X-rays.')).toBeLessThan(intro.indexOf('How Chandra works, step by step.'))
+    expect(intro.indexOf('How Chandra works, step by step.')).toBeLessThan(intro.indexOf('Some new words'))
+    expect(intro).toContain('No page says why each pair has two mirrors, so this page does not')
+    expect(intro).toContain('the 1 keV example is this page’s own sum')
+    expect(intro).toContain('One page gives the optical bench as 9.2 metres and the spacecraft page as 10; this page uses 10.')
+  })
+
+  it('uses a 1 keV example for the electrons, not the gas in Prediction 1, and keeps the cameras’ energy ranges for later', () => {
+    const block = intro.slice(intro.indexOf('data-testid="chandra-how-it-works"'), intro.indexOf('Some new words'))
+    expect(block).not.toContain('4.31')
+    expect(block).not.toContain('1,164 electrons')
+    expect(block).not.toMatch(/\d(\.\d+)? ?(–|to) ?\d+ keV/)
+    expect(block).not.toContain('0.2 to 10')
+  })
+
+  it('names the four new words and defines them in the Words box, and links the two plain pages before the run and the technical ones only after it', () => {
+    for (const word of ['optical bench', 'dither', 'aspect camera', 'microchannel plate']) expect(intro).toContain(word)
+    for (const entry of ['Optical bench:', 'Dither:', 'Aspect camera:', 'Microchannel plate:']) expect(intro).toContain(entry)
+    expect(intro).toContain('chandra.harvard.edu/about/asc.html')
+    expect(intro).toContain('chandra.harvard.edu/about/hardware.html')
+    expect(intro).not.toContain('science_instruments.html')
+    expect(intro).not.toContain('POG/html/chap5.html')
+  })
+
   it('tells a narrow-screen reader to slide the table sideways', () => {
     expect(intro).toContain('On a narrow screen, slide the table sideways to see all its columns.')
   })

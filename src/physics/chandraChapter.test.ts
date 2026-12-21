@@ -1,5 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import {
+  CHANDRA_WORKS,
+  electronsFreed,
+  bandRows,
+  checkUp,
+  HARVARD_SHARPER_TIMES,
+  NASA_SHARPER_TIMES,
+  trialComparison,
+  exitAngleDeg,
+  PART_TWO_DEFAULTS,
+  SHELL_SLIDER_M,
+  shellReadout,
+  TEMPERATURE_JUMPS,
+  TEMPERATURE_SLIDER_K,
+  temperatureReadout,
   A4_AREA_CM2,
   angleGuessDeg,
   angleOfWidthArcsec,
@@ -218,6 +232,160 @@ describe('Chandra: the technical facts', () => {
   it('gives neither prediction’s answer: no energy range and no angle among the facts', () => {
     const keys = Object.keys(CHANDRA_TECH).join(' ')
     expect(keys).not.toMatch(/energyRange|band|angle|grazing/i) // the one keV in a key is the 1 keV at which the mirrors' effective area is quoted, not a range
+  })
+})
+
+describe('Chandra: Part 2, the trial values', () => {
+  it('starts on the same gas and the same shell as the two pictures above it', () => {
+    const n = chandraNumbers()
+    expect(temperatureReadout(PART_TWO_DEFAULTS.temperatureK).energyKeV).toBe(n.clusterEnergyKeV)
+    expect(shellReadout(PART_TWO_DEFAULTS.shellWidthM).angleDeg).toBe(n.outerShellAngleDeg)
+    expect(shellReadout(PART_TWO_DEFAULTS.shellWidthM).headOnRatio).toBe(n.headOnRatio)
+  })
+
+  it('gives the readout for a trial temperature: energy, wavelength and where it falls against the band', () => {
+    const corona = temperatureReadout(2e6)
+    expect(corona.energyKeV).toBeCloseTo(0.1723, 3)
+    expect(corona.place).toBe('below')
+    const cluster = temperatureReadout(50e6)
+    expect(cluster.place).toBe('inside')
+    expect(cluster.wavelengthNm).toBeCloseTo(0.2878, 3)
+    expect(temperatureReadout(1e9).place).toBe('above')
+    expect(temperatureReadout(1e9).energyKeV).toBeCloseTo(86.17, 1)
+    expect(temperatureReadout(1e5).place).toBe('below')
+    expect(cluster.bandLowK).toBeCloseTo(2.321e6, -3)
+    expect(cluster.bandHighK).toBeCloseTo(1.16045e8, -4)
+  })
+
+  it('has slider ends that are inside or at the edges of what is drawn, and jump buttons for the real cases', () => {
+    expect(TEMPERATURE_SLIDER_K).toEqual({ min: 1e5, max: 1e9 })
+    expect(SHELL_SLIDER_M).toEqual({ min: 0.2, max: 1.23 })
+    expect(TEMPERATURE_JUMPS.map((j) => j.kelvin)).toEqual([2e6, 30e6, 50e6, 100e6])
+    for (const j of TEMPERATURE_JUMPS) {
+      expect(j.kelvin).toBeGreaterThanOrEqual(TEMPERATURE_SLIDER_K.min)
+      expect(j.kelvin).toBeLessThanOrEqual(TEMPERATURE_SLIDER_K.max)
+    }
+  })
+
+  it('gives the readout for a trial shell: a real shell is recognised, an imagined width is not, and the angle follows the radius', () => {
+    for (const s of SHELLS) {
+      const r = shellReadout(s.diameterM)
+      expect(r.realShellId).toBe(s.id)
+      expect(r.angleDeg).toBeCloseTo(shellGrazingAngleDeg(s.id), 12)
+    }
+    expect(shellReadout(0.5).realShellId).toBeNull()
+    expect(shellReadout(0.5).angleDeg).toBeCloseTo(grazingAngleDeg(0.25), 12)
+    expect(shellReadout(0.6).angleDeg).toBeLessThan(shellReadout(1.2).angleDeg)
+    expect(shellReadout(SHELL_SLIDER_M.min).angleDeg).toBeLessThan(shellReadout(SHELL_SLIDER_M.max).angleDeg)
+  })
+
+  it('makes the ray that leaves a shell for the focus four times the grazing angle', () => {
+    for (const s of SHELLS) expect(exitAngleDeg(s.diameterM / 2)).toBeCloseTo(4 * shellGrazingAngleDeg(s.id), 12)
+    expect(exitAngleDeg(0.615)).toBeCloseTo(3.4994, 3)
+  })
+})
+
+describe('Chandra: Part 3, the check-up', () => {
+  it('puts each real gas against Chandra’s band: the cluster gas and both ends of its range inside, the corona below', () => {
+    const rows = bandRows()
+    const by = (id: string) => rows.find((r) => r.id === id)!
+    expect(by('cluster').place).toBe('inside')
+    expect(by('clusterLow').place).toBe('inside')
+    expect(by('clusterHigh').place).toBe('inside')
+    expect(by('corona').place).toBe('below')
+    expect(by('cluster').energyKeV).toBeCloseTo(4.3087, 3)
+    expect(by('cluster').ratioToLow).toBeCloseTo(21.54, 1)
+    expect(by('cluster').ratioToHigh).toBeCloseTo(0.4309, 3)
+    expect(by('corona').ratioToLow).toBeCloseTo(0.8616, 3)
+    expect(by('corona').ratioToHigh).toBeLessThan(by('corona').ratioToLow)
+  })
+
+  it('sets the cluster gas’s photon energy beside green light (about 1,911 times more) and the angle beside head-on (about 103 times shallower)', () => {
+    const rows = checkUp()
+    const by = (id: string) => rows.find((r) => r.id === id)!
+    expect(by('vsVisible').comparison).toBe('more')
+    expect(by('vsVisible').ratio).toBeCloseTo(1911, -1)
+    expect(by('angleVsHeadOn').comparison).toBe('less')
+    expect(1 / by('angleVsHeadOn').ratio).toBeCloseTo(102.9, 0)
+  })
+
+  it('sets the angle beside the cross-check: more than the lower end, less than the upper end, each within about 2.5 percent', () => {
+    const rows = checkUp()
+    const low = rows.find((r) => r.id === 'angleVsConeLow')!
+    const high = rows.find((r) => r.id === 'angleVsConeHigh')!
+    expect(low.comparison).toBe('more')
+    expect(high.comparison).toBe('less')
+    expect(low.ratio).toBeCloseTo(1.0232, 3)
+    expect(high.ratio).toBeCloseTo(0.9998, 3)
+    expect(Math.abs(low.ratio - 1)).toBeLessThan(0.025)
+    expect(Math.abs(high.ratio - 1)).toBeLessThan(0.025)
+  })
+
+  it('holds the two sharpness comparisons as the pages state them, 25 and 8, and reads the first as more than the second', () => {
+    expect(HARVARD_SHARPER_TIMES).toBe(25)
+    expect(NASA_SHARPER_TIMES).toBe(8)
+    const row = checkUp().find((r) => r.id === 'sharpComparisons')!
+    expect(row.comparison).toBe('more')
+    expect(row.ratio).toBeCloseTo(3.125, 3)
+  })
+})
+
+describe('Chandra: Part 3, the trial-values comparison (Table 2)', () => {
+  it('says "the same" for every row while both settings are on their starting values', () => {
+    const t = trialComparison(PART_TWO_DEFAULTS.temperatureK, PART_TWO_DEFAULTS.shellWidthM)
+    expect(t.allStart).toBe(true)
+    for (const v of [t.energy, t.wavelength, t.angle, t.headOnRatio]) expect(v.comparison).toBe('the same')
+    expect(t.place).toBe(t.startPlace)
+  })
+
+  it('still says "the same" after the slider’s round trip through a logarithm', () => {
+    const viaSlider = Math.pow(10, Math.log10(PART_TWO_DEFAULTS.temperatureK))
+    expect(trialComparison(viaSlider, PART_TWO_DEFAULTS.shellWidthM).allStart).toBe(true)
+  })
+
+  it('moves when a setting moves: a hotter gas gives more energy and a shorter wavelength, a narrower shell a shallower angle', () => {
+    const hot = trialComparison(100e6, PART_TWO_DEFAULTS.shellWidthM)
+    expect(hot.allStart).toBe(false)
+    expect(hot.energy.comparison).toBe('more')
+    expect(hot.energy.ratio).toBeCloseTo(2, 9)
+    expect(hot.wavelength.comparison).toBe('less')
+    expect(hot.wavelength.ratio).toBeCloseTo(0.5, 9)
+    expect(hot.angle.comparison).toBe('the same')
+    const narrow = trialComparison(PART_TWO_DEFAULTS.temperatureK, 0.65)
+    expect(narrow.angle.comparison).toBe('less')
+    expect(narrow.headOnRatio.comparison).toBe('more')
+    expect(narrow.angle.ratio).toBeCloseTo(0.65 / 1.23, 9)
+    expect(narrow.energy.comparison).toBe('the same')
+  })
+
+  it('tracks where the trial gas falls against the band', () => {
+    expect(trialComparison(2e6, 1.23).place).toBe('below')
+    expect(trialComparison(5e8, 1.23).place).toBe('above')
+    expect(trialComparison(2e6, 1.23).startPlace).toBe('inside')
+  })
+})
+
+describe('Chandra: "How Chandra works", the numbers', () => {
+  it('holds the figures as the pages state them', () => {
+    expect(CHANDRA_WORKS.sunshadeDegreesFromSun).toBe(45)
+    expect(CHANDRA_WORKS.hrcTubes).toBe(69_000_000)
+    expect(CHANDRA_WORKS.hrcElectronCloud).toBe(30_000_000)
+    expect(CHANDRA_WORKS.electronVoltsPerElectron).toBe(3.7)
+    expect(CHANDRA_WORKS.ditherAcisArcsec).toBe(16)
+    expect(CHANDRA_WORKS.downlinkEveryHours).toBe(8)
+    expect(CHANDRA_WORKS.archiveAfterYears).toBe(1)
+  })
+
+  it('frees about 270 electrons for a 1 keV X-ray, in proportion to its energy', () => {
+    expect(electronsFreed(1)).toBeCloseTo(270.27, 2)
+    expect(Math.round(electronsFreed(CHANDRA_WORKS.exampleXrayKeV))).toBe(270)
+    expect(electronsFreed(2)).toBeCloseTo(2 * electronsFreed(1), 9)
+    expect(electronsFreed(0)).toBe(0)
+  })
+
+  it('uses an example that is not the answer to Prediction 1', () => {
+    expect(CHANDRA_WORKS.exampleXrayKeV).not.toBeCloseTo(chandraNumbers().clusterEnergyKeV, 0)
+    expect(Math.round(electronsFreed(chandraNumbers().clusterEnergyKeV))).not.toBe(270)
   })
 })
 

@@ -1,13 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ANGLE_CHOICES, bullseyeArcsec, CHANDRA_TECH, ENERGY_CHOICES, fahrenheitToCelsius, shellById, yearsSinceLaunch, type AngleChoiceId, type EnergyChoiceId } from '../physics/chandraChapter'
+import { ANGLE_CHOICES, bullseyeArcsec, CHANDRA_TECH, CHANDRA_WORKS, electronsFreed, ENERGY_CHOICES, fahrenheitToCelsius, shellById, yearsSinceLaunch, type AngleChoiceId, type EnergyChoiceId } from '../physics/chandraChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst, PictureAngle, pictureAngleCaption, PictureEnergy, pictureEnergyCaption } from './ChandraChapterPictures'
 import { ResultsTable } from './WideBinariesExperiment'
+import { ChandraChapterPartTwo, TRIAL_START, type TrialState } from './ChandraChapterPartTwo'
+import { ChandraChapterResults } from './ChandraChapterResults'
 import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
 
 // Our Eyes in Space, Chapter 2: Chandra, hot gas and mirrors like barrels (docs/experiments/our-eyes-in-space/chapter-02-chandra.md).
 // BUILD STEP 2 (2026-12-21): the introduction, the neutral "Want to know more?" links, the "Words and formulas" box, Part 1 (both guesses, Run, Start over, Picture 1 and its caption).
-// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run; Part 2 (the controls and the drawings) in step 4; Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
+// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run. BUILD STEP 4 (2026-12-21): Part 2 (the controls and the two drawings, in ChandraChapterPartTwo). BUILD STEP 5 (2026-12-21): Part 3, the results (ChandraChapterResults); Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1). Nothing here gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives neither the energy nor the angle, and does not say how large the angle is; the links that do say it are shown only after the run.
 // Presentation only: the timer paces the display; no number depends on it (CLAUDE.md §11).
@@ -22,6 +24,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 
 const paragraph = { marginTop: 0, marginBottom: '0.5rem' } as const
 const t = CHANDRA_TECH
+const w = CHANDRA_WORKS
 const withCommas = (x: number) => Math.round(x).toLocaleString('en-US')
 
 // A wide table scrolls sideways inside its own box on a narrow screen, with nothing to show that it does; this line says so (as in Chapter 0).
@@ -47,6 +50,7 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
   const [angleGuess, setAngleGuess] = useState<AngleChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [trial, setTrial] = useState<TrialState>(TRIAL_START)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothGuessed = energyGuess !== null && angleGuess !== null
@@ -74,6 +78,7 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
     setAngleGuess(null)
     setStatus('idle')
     setStage(0)
+    setTrial(TRIAL_START)
   }
 
   return (
@@ -186,8 +191,56 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
             barrels, lying nearly along the direction the X-rays travel.
           </p>
 
+          <div data-testid="chandra-how-it-works">
+            <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
+              <strong>How Chandra works, step by step.</strong> Follow the labels on the drawing above, from left to right.
+            </p>
+            <ol style={{ margin: '0 0 0.75rem', paddingLeft: '1.5rem' }}>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The door.</strong> At the front is a sunshade door. It shadows the entrance of the telescope, so that Chandra can point as close as {w.sunshadeDegreesFromSun} degrees to the Sun.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The mirrors catch the X-rays and steer them.</strong> X-rays from a distant source arrive nearly parallel to the barrel and skim along the inside of the nested mirrors. Each pair has a front mirror and a back mirror, each a different curve. Together they bring the X-rays to a focus: a spot{' '}
+                {w.focalSpotNote}, about 10 metres away.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The long tube holds everything in line.</strong> The optical bench is a tube about 10 metres long that keeps the mirrors and the cameras exactly in place. If they drifted out of line, the picture would blur.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>A camera at the focus records each X-ray.</strong> A mechanism slides one of two cameras into the focus.
+                <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
+                  <li>
+                    <strong>ACIS</strong> is a set of ten chips (CCDs), a more sophisticated version of the chips in camcorders. An X-ray absorbed in the chip frees electrons, about one for every {w.electronVoltsPerElectron} eV of its energy. For example, an X-ray of {w.exampleXrayKeV} keV frees about{' '}
+                    {Math.round(electronsFreed(w.exampleXrayKeV))} electrons, so counting them gives the X-ray’s energy. The chip also records where the X-ray landed.
+                  </li>
+                  <li>
+                    <strong>HRC</strong> is a pair of plates made of {withCommas(w.hrcTubes)} tiny glass tubes each. An X-ray that strikes a tube releases electrons. A high voltage speeds them down the tube, freeing more as they go, until a cloud of {withCommas(w.hrcElectronCloud)} electrons forms. Crossed wires find where the
+                    cloud arrived, and the camera notes when, to {t.hrcTimeMicroseconds} millionths of a second.
+                  </li>
+                  <li>Either way, the cameras report each X-ray’s <strong>position, energy and time of arrival.</strong></li>
+                </ul>
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Or the gratings.</strong> Two sets of gold gratings, hundreds of them in each, can be swung in behind the mirrors. They spread the X-rays out by energy, as a prism spreads light into colours, and a camera records where each one lands.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Keeping steady.</strong> A small camera watches guide stars, helped by gyroscopes and Earth and Sun sensors. The detectors count X-rays one at a time, so scientists record exactly where Chandra was pointing at every moment and rebuild the picture afterwards. Chandra is also nudged to and
+                fro in a small pattern, called dither, by about {w.ditherAcisArcsec} arcseconds for the main camera, to spread the X-rays over many pixels.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Sending the pictures home.</strong> Observations are stored on a recorder and sent to NASA’s Deep Space Network about every {w.downlinkEveryHours} hours. They go on to the Chandra X-ray Center in Cambridge, Massachusetts, where they are turned into images and spectra for scientists. A year after
+                an observation, the processed data go into a public archive.
+              </li>
+            </ol>
+            <p style={{ ...paragraph, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              From the Chandra X-ray Center’s “Chandra Spacecraft” (revised 3 December 2026), “Science Instruments” (revised 4 October 2025) and “The Chandra X-ray Center” pages, and NASA’s Chandra Proposers’ Observatory Guide (chapters 5 and 6), read on 21 December 2026 through a tool that summarises pages. No page
+              says why each pair has two mirrors, so this page does not; the electron count is from the guide’s chapter 6, which was read in part; the 1 keV example is this page’s own sum (1,000 eV ÷ {w.electronVoltsPerElectron}); and the prism comparison is the Center’s. One page gives the optical bench as 9.2 metres and the
+              spacecraft page as 10; this page uses 10. The cameras’ and gratings’ energy ranges are left for later in the chapter.
+            </p>
+          </div>
+
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
-            <strong>Some new words</strong> are in the “Words and formulas” box below: X-ray, photon, electron-volt, keV, temperature, kelvin, cluster of galaxies, kT, wavelength, grazing angle, nested, focal length, reaction wheel, CCD, effective area, Deep Space Network, grating and log scale. The box also has the two formulas this chapter uses, with an example worked
+            <strong>Some new words</strong> are in the “Words and formulas” box below: X-ray, photon, electron-volt, keV, temperature, kelvin, cluster of galaxies, kT, wavelength, grazing angle, nested, focal length, reaction wheel, CCD, effective area, Deep Space Network, grating, optical bench, dither, aspect camera, microchannel plate and log scale. The box also has the two formulas this chapter uses, with an example worked
             for an imagined gas and an imagined mirror.
           </p>
           <ChandraChapterWordsBox afterRun={done} />
@@ -213,6 +266,12 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
             </li>
             <li>
               <ExternalLink href="https://chandra.harvard.edu/about/spacecraft.html">Chandra X-ray Center: Chandra Spacecraft</ExternalLink>: how the spacecraft is powered, pointed, kept at the right temperature and talked to, in plain words.
+            </li>
+            <li>
+              <ExternalLink href="https://chandra.harvard.edu/about/asc.html">Chandra X-ray Center: The Chandra X-ray Center</ExternalLink>: who runs Chandra, where its data go and how they reach scientists and the public archive.
+            </li>
+            <li>
+              <ExternalLink href="https://chandra.harvard.edu/about/hardware.html">Chandra X-ray Center: Chandra Hardware</ExternalLink>: a plain tour of the mirrors, the cameras and the spacecraft (an older page, revised 2012).
             </li>
             <li>
               <ExternalLink href="https://chandra.harvard.edu/about/top_ten.html">Chandra X-ray Center: The Facts Behind the Top 10 Facts</ExternalLink>: ten surprising facts about Chandra, each with its explanation.
@@ -339,15 +398,24 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
                   <ExternalLink href="https://cxc.harvard.edu/proposer/POG/html/chap4.html">Chandra Proposers’ Observatory Guide, chapter 4: the mirror assembly</ExternalLink>: the exact widths of the four mirror pairs and the focal length (a technical page for astronomers).
                 </li>
                 <li>
+                  <ExternalLink href="https://chandra.harvard.edu/about/science_instruments.html">Chandra X-ray Center: Science Instruments</ExternalLink>: how the two cameras and the two gratings work, and the energies each one covers.
+                </li>
+                <li>
+                  <ExternalLink href="https://cxc.harvard.edu/proposer/POG/html/chap5.html">Chandra Proposers’ Observatory Guide, chapter 5: pointing and aspect</ExternalLink>: how Chandra’s pointing is tracked, and why it is dithered (a technical page for astronomers).
+                </li>
+                <li>
                   <ExternalLink href="https://chandra.harvard.edu/xray_astro/absorption.html">Chandra X-ray Center: X-ray Absorption</ExternalLink>: how much air an X-ray meets on its way down, and why Chandra must fly.
                 </li>
                 <li>
                   <ExternalLink href="https://physics.nist.gov/cgi-bin/cuu/Value?kev">NIST: Boltzmann constant in eV/K</ExternalLink>: the exact value of k used in the rule E ≈ kT.
                 </li>
               </ul>
+              <ChandraChapterPartTwo trial={trial} onTrial={setTrial} />
+              <ChandraChapterResults energyGuess={energyGuess} angleGuess={angleGuess} temperatureK={Math.pow(10, trial.temperatureLog)} widthM={trial.widthM} />
+
               {/* Temporary build note, removed when the chapter is finished. */}
               <p data-testid="chandra-build-note" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <em>Build note (to be removed): Parts 2, 3 and 4 and the field guide are built in the next steps.</em>
+                <em>Build note (to be removed): Part 4 and the field guide are built in the next steps.</em>
               </p>
             </>
           )}
