@@ -5,11 +5,12 @@ import { lowerFirst, PictureAngle, pictureAngleCaption, PictureEnergy, pictureEn
 import { ResultsTable } from './WideBinariesExperiment'
 import { ChandraChapterPartTwo, TRIAL_START, type TrialState } from './ChandraChapterPartTwo'
 import { ChandraChapterResults } from './ChandraChapterResults'
+import { ChandraChapterTutor } from './ChandraChapterTutor'
 import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
 
 // Our Eyes in Space, Chapter 2: Chandra, hot gas and mirrors like barrels (docs/experiments/our-eyes-in-space/chapter-02-chandra.md).
 // BUILD STEP 2 (2026-12-21): the introduction, the neutral "Want to know more?" links, the "Words and formulas" box, Part 1 (both guesses, Run, Start over, Picture 1 and its caption).
-// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run. BUILD STEP 4 (2026-12-21): Part 2 (the controls and the two drawings, in ChandraChapterPartTwo). BUILD STEP 5 (2026-12-21): Part 3, the results (ChandraChapterResults); Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
+// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run. BUILD STEP 4 (2026-12-21): Part 2 (the controls and the two drawings, in ChandraChapterPartTwo). BUILD STEP 5 (2026-12-21): Part 3, the results (ChandraChapterResults). BUILD STEP 6 (2026-12-21): Part 4, the tutor (ChandraChapterTutor); Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1). Nothing here gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives neither the energy nor the angle, and does not say how large the angle is; the links that do say it are shown only after the run.
 // Presentation only: the timer paces the display; no number depends on it (CLAUDE.md §11).
@@ -45,7 +46,7 @@ interface ChandraChapterExperimentProps {
   onTutorComplete?: () => void
 }
 
-export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimentProps) {
+export function ChandraChapterExperiment({ onComplete, onTutorComplete }: ChandraChapterExperimentProps) {
   const [energyGuess, setEnergyGuess] = useState<EnergyChoiceId | null>(null)
   const [angleGuess, setAngleGuess] = useState<AngleChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
@@ -413,9 +414,28 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
               <ChandraChapterPartTwo trial={trial} onTrial={setTrial} />
               <ChandraChapterResults energyGuess={energyGuess} angleGuess={angleGuess} temperatureK={Math.pow(10, trial.temperatureLog)} widthM={trial.widthM} />
 
+              <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #0066cc' }}>
+                <h3 style={{ margin: '0 0 0.5rem', color: '#0066cc' }}>Part 4: The tutor</h3>
+                <p style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <strong>What we are about to do.</strong> You have seen the pictures and the tables. This last part is a short conversation with a tutor.
+                </p>
+                <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <li>
+                    <strong>Three questions, one at a time.</strong> What you see in Pictures 1 and 2; how your own guesses (the white arrows) compare with the real numbers; and one bigger question about why Chandra’s mirrors are not a dish. Type a few words for each. Nothing is graded, and a short answer is fine.
+                  </li>
+                  <li>
+                    <strong>No verdict until you have replied.</strong> The tutor will not say whether your guesses were close until you have answered all three, so you can think it through first.
+                  </li>
+                  <li>
+                    <strong>Then the explanation.</strong> It marks your two guesses, says what gives off X-rays, why the mirrors are barrels, how the angle is worked out, answers the bigger question, and says how sure the numbers are.
+                  </li>
+                </ul>
+                <ChandraChapterTutor energyGuess={energyGuess} angleGuess={angleGuess} onExplained={onTutorComplete} />
+              </div>
+
               {/* Temporary build note, removed when the chapter is finished. */}
               <p data-testid="chandra-build-note" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <em>Build note (to be removed): Part 4 and the field guide are built in the next steps.</em>
+                <em>Build note (to be removed): The field guide is built in the next step.</em>
               </p>
             </>
           )}
