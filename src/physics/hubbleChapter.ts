@@ -350,10 +350,63 @@ export const HUBBLE_TECH = {
   pointingArcsec: 0.007,
   reactionWheels: 4,
   fineGuidanceSensors: 3,
+  // ---- added 2026-12-21 for the "Hubble at a glance" table and "How Hubble works" (owner approved), from NASA Science: About Hubble (updated 11 September 2026), Hubble Design, Optics (updated 5 August 2026), Instruments
+  // (9 September 2024), Pointing Control (21 January 2025), Electrical Power (21 January 2025), Communications (18 June 2026) and the one-gyro page, read 2026-12-21 through a summarising tool. Where the pages differ the
+  // choice is noted. Nothing here gives either prediction's answer: NASA's "40,000 times", "10 billion times fainter" and "0.05 arcsecond" are left out on purpose (CLAUDE.md §12).
+  widthM: 4.3, // diameter at the widest point (About Hubble); the Design page says 4.2 m
+  massAtLaunchKg: 10_800,
+  orbitAltitudeKm: 483, // "about 300 miles (483 km)"
+  inclinationDeg: 28.5,
+  shadowMinutes: 36, // Electrical Power: "in Earth's shadow for about 36 minutes of each orbit"
+  solarWattsLow: 5000, // Electrical Power: "roughly 5,000 watts"; About Hubble says 5,500 (solarPowerWatts)
+  averageUseWatts: 2100, // "roughly the same as five refrigerators"
+  primaryMassKg: 828,
+  mirrorTempC: 21, // "about 70F (21C)"
+  gyros: 6,
+  gyrosFailed: 3, // About Hubble / one-gyro page
+  oneGyroSinceYear: 2021,
+  oneGyroLossPercent: 12, // "roughly 12 percent" less efficient
+  torquerBars: 4,
+  fastestTurnDegrees: 90, // "approximately 90 degrees in 15 minutes"
+  fastestTurnMinutes: 15,
+  minSunAngleDegrees: 50, // Pointing Control: must point at least 50 degrees from the Sun
+  wfc3InfraredPixelsBefore: 65_000,
+  wfc3InfraredPixelsAfter: 1_000_000,
+  acsInstalledYear: 2002,
+  wfc3InstalledYear: 2009,
+  servicingVisits: 5,
+  lowGainAntennas: 2,
+  highGainAntennas: 2,
+  downlinkMbps: 1,
+  weeklyDataGigabytes: 18,
+  relayAltitudeMiles: 22_300,
+  exclusiveYears: 1,
 } as const
 
 /** How many times Hubble goes round Earth in one day: the minutes in a day divided by the minutes for one orbit (calculated for this page, not from NASA). */
 export function orbitsPerDay(orbitMinutes: number = HUBBLE_TECH.orbitMinutes): number {
   return (24 * 60) / orbitMinutes
+}
+
+/** The share of each lap that Hubble spends in Earth's shadow: 36 minutes of a 95-minute orbit (calculated here from NASA's two figures). */
+export function shadowShare(): number {
+  return HUBBLE_TECH.shadowMinutes / HUBBLE_TECH.orbitMinutes
+}
+
+/** How fast Hubble can turn at most, in degrees a minute: 90 degrees in 15 minutes (NASA's "minute hand of a clock"). */
+export function fastestTurnDegreesPerMinute(): number {
+  return HUBBLE_TECH.fastestTurnDegrees / HUBBLE_TECH.fastestTurnMinutes
+}
+
+/** Whole years from Hubble's launch (24 April 1990) to a date given as year, month (1 to 12) and day. */
+export function hubbleYearsSinceLaunch(year: number, month: number, day: number): number {
+  let years = year - 1990
+  if (month < 4 || (month === 4 && day < 24)) years -= 1
+  return years
+}
+
+/** How many times the infrared camera's pixel count grew with WFC3: 1,000,000 against 65,000 (NASA's figures). */
+export function infraredPixelGrowth(): number {
+  return HUBBLE_TECH.wfc3InfraredPixelsAfter / HUBBLE_TECH.wfc3InfraredPixelsBefore
 }
 

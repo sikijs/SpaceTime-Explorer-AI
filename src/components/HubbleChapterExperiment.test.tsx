@@ -28,52 +28,81 @@ describe('Hubble chapter renders at rest', () => {
     expect(html).toContain('What we are about to do.')
   })
 
-  it('opens with the exciting fact, then meets Hubble with a credited NASA photograph of it in orbit, before the question', () => {
+  it('opens with the exciting fact, asks the question, then meets Hubble with a credited NASA photograph of it in orbit, in the Chandra pattern’s order', () => {
     expect(intro).toContain('one small patch of sky that looked empty')
     expect(intro).toContain('342 separate pictures')
     expect(intro).toContain('four billion times fainter than the human eye can see')
-    expect(intro).toContain('Meet Hubble.')
-    expect(intro).toContain('24 April 1990')
-    expect(intro).toContain('about 480 kilometres up')
-    expect(intro).toContain('2.4 metres across')
-    expect(intro).toContain('What a mirror does.')
-    expect(intro).toContain('Astronauts have repaired Hubble five times.')
-    expect(intro).toContain('data-testid="hubble-intro-photo"')
-    expect(intro).toContain('images/our-eyes-hubble/hubble-in-orbit.jpg')
-    expect(intro).toContain('Credit: Image Credit: NASA')
-    expect(intro).toContain('hubble-space-telescope-hst-7')
-    expect(intro).toContain('NASA’s media guidelines')
-    expect(intro).toContain('Where the real picture comes from.')
-    expect(intro).toContain('A resized copy (1400 × 930 pixels), with no other change.')
-    expect(intro.indexOf('Meet Hubble.')).toBeLessThan(intro.indexOf('The question.'))
+    for (const text of ['The question.', 'What you will do.', 'Meet Hubble.', '24 April 1990', 'about 480 kilometres up', '2.4 metres across', 'What a mirror does.', 'data-testid="hubble-intro-photo"', 'images/our-eyes-hubble/hubble-in-orbit.jpg', 'Credit: Image Credit: NASA', 'hubble-space-telescope-hst-7',
+      'A resized copy (1400 × 930 pixels), with no other change.']) {
+      expect(intro).toContain(text)
+    }
+    expect(intro).not.toContain('Astronauts have repaired Hubble five times.')
+    const order = ['The question.', 'What you will do.', 'Meet Hubble.', 'data-testid="hubble-intro-photo"', 'data-testid="hubble-intro-drawing"', 'Hubble in more detail.', 'What a mirror does.', 'A light bucket.', 'Sharpness.', 'How Hubble works, step by step.', 'Some new words'].map((x) => intro.indexOf(x))
+    for (const at of order) expect(at).toBeGreaterThan(-1)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
-  it('adds "Hubble in more detail" with NASA’s facts in plain words, before the new words, with its source and what is the page’s own', () => {
-    const detail = intro.slice(intro.indexOf('Hubble in more detail.'), intro.indexOf('Some new words'))
-    expect(detail.length).toBeGreaterThan(1500)
-    for (const text of ['13.2 metres long', '12,200 kilograms', 'school bus', '27,000 kilometres an hour', 'about 95 minutes', 'about 15 trips round Earth every day', '2.4 metres across', '0.3 metres across', 'no bump taller than 15 centimetres',
-      '115 to 2,500 nanometres', 'about 5,500 watts', 'six batteries', '0.007 of an arcsecond', 'four <strong>reaction wheels</strong>', 'roller skates', 'Space Telescope Science Institute in Baltimore', 'updated 11 September 2026', 'updated 25 November 2024', 'summarises pages']) {
+  it('shows NASA’s labelled cutaway drawing after the photograph, with its credit, links, resize note, a "Where the real picture comes from" line and a note on what it shows', () => {
+    for (const text of ['data-testid="hubble-intro-drawing"', 'images/our-eyes-hubble/hubble-cutaway-labeled.jpg', 'A labelled cutaway of Hubble.', 'open the full-size picture to read it', 'Credit: NASA’s Goddard Space Flight Center', 'Cutaway diagram of the Hubble Space Telescope', 'science.nasa.gov/mission/hubble/observatory/design/',
+      'NASA’s media guidelines', 'A resized copy (2400 × 1150 pixels, from 5640 × 2704), with no other change.', 'wp-content/uploads/2023/04/hstcutout-labels.gif', 'a large file, about 5 megabytes', 'An artist’s cutaway drawing, not a photograph.', 'it includes NICMOS, an instrument that is now inactive']) {
+      expect(intro).toContain(text)
+    }
+    expect(intro).toMatch(/<img[^>]*alt="[^"]{120,}"/)
+    expect(intro).toContain('width="2400" height="1150"')
+  })
+
+  it('has the drawing file in place, a real JPEG', () => {
+    const bytes = readFileSync('public/images/our-eyes-hubble/hubble-cutaway-labeled.jpg')
+    expect(bytes[0]).toBe(0xff)
+    expect(bytes[1]).toBe(0xd8)
+    expect(bytes.length).toBeLessThan(1_500_000)
+  })
+
+  it('gives a "Hubble at a glance" table with fifteen rows, each with its source, and a note on where the pages differ and what is the page’s own', () => {
+    const detail = intro.slice(intro.indexOf('Hubble in more detail.'), intro.indexOf('What a mirror does.'))
+    for (const row of ['Launched', 'Servicing', 'Size and mass', 'Orbit', 'Power', 'Mirrors', 'Colours it sees', 'The main camera, WFC3', 'The survey camera, ACS', 'The two spectrographs', 'Fine Guidance Sensors', 'Staying steady', 'Gyroscopes', 'Talking to Earth', 'How long it has worked']) {
+      expect(detail).toContain(`>${row}</td>`)
+    }
+    for (const text of ['24 April 1990, on the space shuttle Discovery', '5 visits by shuttle astronauts', 'replaced all six gyroscopes', '13.2 m long and 4.3 m across', 'about 12,200 kg', 'school bus', 'About 483 km up, tilted 28.5°', 'about 15 laps a day (1,440 minutes ÷ 95, worked out for this page)',
+      'About 36 minutes of each lap are spent in Earth’s shadow', 'about 5,000 to 5,500 watts (NASA’s pages differ)', 'about 2,100 watts', 'roughly the same as five refrigerators', 'primary mirror is 2.4 m across and weighs 828 kg', 'near 21 °C', 'no bump on it would be taller than 15 cm',
+      '115 to 2,500 nanometres', 'rose from 65,000 to 1,000,000', 'Installed in 2009', 'Installed in 2002', 'the most sensitive ultraviolet spectrograph ever', 'two are needed for that, and the third can measure star positions', '4 reaction wheels and 4 magnetic torquer bars', '90° in 15 minutes', 'to within 0.007 arcsecond',
+      '6, of which 3 have failed', 'disagree on whether Hubble already uses one gyroscope', '1 megabit a second', 'about 18 gigabytes of science data a week', '36 years', 'over 23,000 papers', 'through the latter part of the 2020s and possibly into the 2030s']) {
       expect(detail).toContain(text)
     }
-    expect(intro.indexOf('Hubble in more detail.')).toBeGreaterThan(intro.indexOf('Sharpness.'))
-    expect(intro).toContain('science.nasa.gov/mission/hubble/observatory/design/')
+    expect(count(detail, '<tr')).toBe(16)
+    expect(detail).toContain('On a narrow screen, slide the table sideways to see all its columns.')
+    expect(detail).toContain('NASA’s pages differ in places')
+    expect(detail).toContain('The laps a day is this page’s own sum.')
+    expect(detail).toContain('are left for later in the chapter')
   })
 
-  it('gives neither prediction’s answer in the detail block (no resolution figure, no "times fainter than the eye", no light-gathering ratio)', () => {
-    const detail = intro.slice(intro.indexOf('Hubble in more detail.'), intro.indexOf('Some new words'))
-    expect(detail).not.toMatch(/0\.05 ?(of an )?arcsecond/)
-    expect(detail).not.toContain('10 billion')
-    expect(detail).not.toContain('117,551')
-    expect(detail).not.toMatch(/times (better|sharper|more light)/)
+  it('explains how Hubble works in eight numbered steps that follow the drawing’s labels, with the gaps stated', () => {
+    const how = intro.slice(intro.indexOf('data-testid="hubble-how-it-works"'), intro.indexOf('Some new words'))
+    expect(how).toContain('<ol')
+    for (const text of ['How Hubble works, step by step.', 'Follow the labels on the cutaway drawing above.', 'The aperture door.', 'at least 50 degrees away from the Sun', 'The two mirrors.', 'a beam about the size of a dinner plate', 'The instruments at the back record the light.',
+      'WFC3</strong> is the main imager', 'COS</strong> and <strong>STIS</strong> are spectrographs', 'the infrared camera in WFC3 has 1,000,000 of them', 'The Fine Guidance Sensors lock onto guide stars.', 'is rejected as a guide', 'Keeping steady.', '19,200 turns a minute', 'spinning bicycle wheel', 'turning the wheel one way makes the telescope turn the other',
+      'Power.', 'about 38 percent of the time (worked out for this page)', 'Sending the pictures home.', 'White Sands in New Mexico', 'Space Telescope Science Institute in Baltimore', '1 year of exclusive use', 'Staying in repair.', 'No page read gives Hubble’s focal length or says how a pixel turns light into a number', 'The bicycle-wheel comparison is NASA’s']) {
+      expect(how).toContain(text)
+    }
+    expect(count(how.slice(how.indexOf('<ol')), '</li></ul></li><li')).toBeGreaterThanOrEqual(1)
   })
 
-  it('names the three new words in the introduction and defines them in the Words box, with the trips-a-day example', () => {
-    for (const word of ['spectrograph', 'fine guidance sensor', 'reaction wheel']) expect(intro).toContain(word)
-    expect(intro).toContain('Spectrograph:')
-    expect(intro).toContain('Fine guidance sensor:')
-    expect(intro).toContain('Reaction wheel:')
+  it('gives neither prediction’s answer in the detail table or the steps (no resolution figure, no "times more light", no "times fainter than the eye")', () => {
+    const block = intro.slice(intro.indexOf('Hubble in more detail.'), intro.indexOf('Some new words')).replace(/<[^>]*>/g, ' ')
+    expect(block).not.toMatch(/0\.05 ?(of an )?arcsecond/)
+    expect(block).not.toContain('10 billion')
+    expect(block).not.toContain('40,000')
+    expect(block).not.toContain('117,551')
+    expect(block).not.toMatch(/times (better|sharper|more light)/)
+    expect(block).not.toMatch(/86 miles|138 k/)
+  })
+
+  it('names the new words in the introduction and defines them in the Words box, with the trips-a-day example', () => {
+    for (const word of ['spectrograph', 'fine guidance sensor', 'reaction wheel', 'aperture door', 'gyroscope', 'relay satellite', 'solid-state recorder']) expect(intro).toContain(word)
+    for (const entry of ['Spectrograph:', 'Fine guidance sensor:', 'Reaction wheel:', 'Aperture door:', 'Gyroscope:', 'Relay satellite:', 'Solid-state recorder:']) expect(intro).toContain(entry)
     expect(intro).toContain('Trips round Earth in a day')
     expect(intro).toContain('1,440 ÷ 95 ≈ 15.2')
+    for (const href of ['hubble/observatory/design/instruments/', 'hubble/observatory/design/pointing-control/', 'hubble/observatory/design/design-communications/']) expect(intro).toContain(href)
   })
 
   it('has the intro photo in place, a real JPEG of the stated size, with a description for people who cannot see it', () => {

@@ -1,11 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
+  HUBBLE_STORY,
   HUBBLE_TECH,
+  hubbleYearsSinceLaunch,
   LIGHT_CHOICES,
   MIRRORS,
   MIRROR_SLIDER_M,
   orbitsPerDay,
   PART_TWO_DEFAULTS,
+  shadowShare,
   SEPARATION_SLIDER_ARCSEC,
   SHARPNESS_CHOICES,
   TRIAL_PUPIL_CHOICES_M,
@@ -16,6 +19,7 @@ import {
   type SharpnessChoiceId,
 } from '../physics/hubbleChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
+import { ResultsTable } from './WideBinariesExperiment'
 import { DrawingTwoStars, drawingReadout, drawingTwoStarsCaption, lightGatheredText, PictureLight, pictureLightCaption, PictureSharpness, pictureSharpnessCaption, wavelengthText, widthText, withCommas } from './HubbleChapterPictures'
 import { HubbleChapterResults } from './HubbleChapterResults'
 import { HubbleChapterTutor } from './HubbleChapterTutor'
@@ -37,6 +41,12 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 }
 
 const paragraph = { marginTop: 0, marginBottom: '0.5rem' } as const
+const t = HUBBLE_TECH
+
+// A wide table scrolls sideways inside its own box on a narrow screen, with nothing to show that it does; this line says so (as in Chapters 0 and 2).
+function SwipeHint() {
+  return <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>On a narrow screen, slide the table sideways to see all its columns.</p>
+}
 const STAGE_MS = 1600
 const LAST_STAGE = 2
 const STAGE_NAMES = ['', 'How much light', 'How fine a detail']
@@ -121,6 +131,15 @@ export function HubbleChapterExperiment({ onComplete, onTutorComplete }: HubbleC
           </EvidenceHookBox>
 
           <p style={paragraph}>
+            <strong>The question.</strong> What does it take to see something that faint and that small? Two things: gathering enough light, and keeping the picture sharp. How good is Hubble’s mirror at each?
+          </p>
+
+          <p style={paragraph}>
+            <strong>What you will do.</strong> You will guess how many times more light Hubble’s mirror gathers than a human eye, and how much finer a detail Hubble can separate than a telescope on the ground. Then you will run the experiment, compare the numbers with your guesses, and try other
+            mirror sizes yourself.
+          </p>
+
+          <p style={paragraph}>
             <strong>Meet Hubble.</strong> The Hubble Space Telescope was launched on 24 April 1990 aboard the space shuttle Discovery. It circles Earth about 480 kilometres up, above the air that Chapter 0 showed blurs and blocks light. Its main mirror is 2.4 metres across: about as wide as
             a small car is long.
           </p>
@@ -148,22 +167,68 @@ export function HubbleChapterExperiment({ onComplete, onTutorComplete }: HubbleC
             </figcaption>
           </figure>
 
+          <figure data-testid="hubble-intro-drawing" style={{ margin: '1rem 0', padding: 0 }}>
+            <img
+              src={`${import.meta.env.BASE_URL}images/our-eyes-hubble/hubble-cutaway-labeled.jpg`}
+              alt="A labelled cutaway drawing of the Hubble Space Telescope: a long silver tube opened up to show the mirrors inside, with an open aperture door at the top left, four blue solar panels, and the instruments in a cluster at the back. Labels with short explanations name the aperture door, the communication antennas, the solar panels, the support systems, the secondary and primary mirrors, the Fine Guidance Sensors and the instruments."
+              width={2400}
+              height={1150}
+              loading="lazy"
+              decoding="async"
+              style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: '6px', width: '100%' }}
+            />
+            <figcaption style={{ marginTop: '0.5rem', fontSize: '0.8125rem', lineHeight: 1.6 }}>
+              <strong>
+                A labelled cutaway of Hubble. The light comes in at the top left, through the aperture door, and runs down the long tube to the mirrors; the instruments are the cluster of boxes at the back; the four blue panels are the solar arrays. The writing is part of the drawing and is small, so open the full-size
+                picture to read it.
+              </strong>{' '}
+              <em>
+                Credit: NASA’s Goddard Space Flight Center, via <ExternalLink href="https://science.nasa.gov/mission/hubble/observatory/design/">NASA Science, “Hubble Design”</ExternalLink> (caption: “Cutaway diagram of the Hubble Space Telescope”). NASA content, used for education under{' '}
+                <ExternalLink href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA’s media guidelines</ExternalLink>, with NASA acknowledged as the source. A resized copy (2400 × 1150 pixels, from 5640 × 2704), with no other change.{' '}
+                <ExternalLink href="https://science.nasa.gov/wp-content/uploads/2023/04/hstcutout-labels.gif">Open the full-size picture on NASA’s site</ExternalLink> (a large file, about 5 megabytes).
+              </em>
+              <br />
+              <strong>Where the real picture comes from.</strong> An artist’s cutaway drawing, not a photograph. Nothing in it is calculated by this page. It shows the high-gain antennas pressed against the telescope, as they were at launch, and it includes NICMOS, an instrument that is now inactive; the other
+              instruments it names are the ones described below.
+            </figcaption>
+          </figure>
+
+          <div data-testid="hubble-intro-detail">
+            <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
+              <strong>Hubble in more detail.</strong> Hubble at a glance:
+            </p>
+            <ResultsTable
+              minWidth={620}
+              head={['What', 'The facts', 'Where it comes from']}
+              rows={[
+                ['Launched', `${HUBBLE_STORY.launched}, on ${HUBBLE_STORY.launchedOn}.`, 'NASA'],
+                ['Servicing', `${t.servicingVisits} visits by shuttle astronauts. The last, in May 2009, added the Wide Field Camera 3 and new batteries, replaced all six gyroscopes, repaired two cameras and removed the corrective optics (COSTAR).`, 'NASA Science: About Hubble; Hubble Design'],
+                ['Size and mass', `${t.lengthM} m long and ${t.widthM} m across at its widest, about ${withCommas(t.massKg)} kg after the last visit. NASA: “approximately the same size and weight as a school bus”.`, 'About Hubble'],
+                ['Orbit', `About ${t.orbitAltitudeKm} km up, tilted ${t.inclinationDeg}° to the equator. One lap takes about ${t.orbitMinutes} minutes at about ${withCommas(t.speedKmPerHour)} km an hour, which is about ${Math.round(orbitsPerDay())} laps a day (1,440 minutes ÷ ${t.orbitMinutes}, worked out for this page). About ${t.shadowMinutes} minutes of each lap are spent in Earth’s shadow.`, 'About Hubble; Electrical Power'],
+                ['Power', `Two gallium-arsenide solar arrays give about ${withCommas(t.solarWattsLow)} to ${withCommas(t.solarPowerWatts)} watts (NASA’s pages differ). Average use is about ${withCommas(t.averageUseWatts)} watts, “roughly the same as five refrigerators”. Six batteries carry it through the shadow.`, 'Electrical Power; About Hubble'],
+                ['Mirrors', `The primary mirror is ${t.primaryMirrorM} m across and weighs ${t.primaryMassKg} kg, made of ultra-low-expansion glass with a honeycomb inside, and coated with aluminium under magnesium fluoride. The secondary mirror is ${t.secondaryMirrorM} m across. Both are kept near ${t.mirrorTempC} °C so that they do not warp. If a mirror were as wide as Earth, no bump on it would be taller than ${t.polishBumpOnEarthCm} cm.`, 'Hubble Optics; About Hubble'],
+                ['Colours it sees', `Ultraviolet to near-infrared, ${t.wavelengthRangeNm.min} to ${withCommas(t.wavelengthRangeNm.max)} nanometres, the same range as Chapter 0’s table.`, 'About Hubble'],
+                ['The main camera, WFC3', `A camera for visible and ultraviolet light, and a second for infrared, whose pixels rose from ${withCommas(t.wfc3InfraredPixelsBefore)} to ${withCommas(t.wfc3InfraredPixelsAfter)}. Installed in ${t.wfc3InstalledYear}.`, 'Hubble Instruments'],
+                ['The survey camera, ACS', `Wide-field pictures in visible light. Installed in ${t.acsInstalledYear}. Its main channels failed in 2007, and one was repaired in 2009.`, 'Hubble Instruments'],
+                ['The two spectrographs', 'COS looks only at ultraviolet light and is, NASA says, “the most sensitive ultraviolet spectrograph ever”. STIS is an all-purpose imager and spectrograph. A spectrograph splits light into its parts, like a prism.', 'Hubble Instruments'],
+                ['Fine Guidance Sensors', `${t.fineGuidanceSensors}. They lock onto guide stars to point the telescope; two are needed for that, and the third can measure star positions.`, 'Hubble Instruments; the drawing’s labels'],
+                ['Staying steady', `${t.reactionWheels} reaction wheels and ${t.torquerBars} magnetic torquer bars, and no fuel for steering, because exhaust could dirty the view. It turns no faster than a clock’s minute hand, ${t.fastestTurnDegrees}° in ${t.fastestTurnMinutes} minutes. It holds on a target to within ${t.pointingArcsec} arcsecond (an arcsecond is explained below).`, 'Pointing Control; Hubble Design'],
+                ['Gyroscopes', `${t.gyros}, of which ${t.gyrosFailed} have failed. NASA’s pages disagree on whether Hubble already uses one gyroscope, in a mode begun in ${t.oneGyroSinceYear} that costs about ${t.oneGyroLossPercent} percent in efficiency, or would switch to it if another fails.`, 'Pointing Control; Hubble Design; one-gyro page'],
+                ['Talking to Earth', `${t.lowGainAntennas} small antennas receive commands. ${t.highGainAntennas} dishes send the science data, at ${t.downlinkMbps} megabit a second, to relay satellites ${withCommas(t.relayAltitudeMiles)} miles up. It collects about ${t.weeklyDataGigabytes} gigabytes of science data a week.`, 'Hubble Communications'],
+                ['How long it has worked', `${hubbleYearsSinceLaunch(2026, 12, 21)} years, with about ${withCommas(HUBBLE_STORY.totals.observations)} observations and over ${withCommas(HUBBLE_STORY.totals.papers)} papers. NASA expects the instruments and main systems to keep working “through the latter part of the 2020s and possibly into the 2030s”.`, 'NASA Hubble overview; Hubble Design'],
+              ]}
+            />
+            <SwipeHint />
+            <p style={{ ...paragraph, fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+              From NASA Science’s “About Hubble” (updated 11 September 2026), “Hubble Design”, “Hubble Optics” (updated 5 August 2026), “Hubble Instruments” (updated 9 September 2024), “Pointing Control” and “Electrical Power” (both updated 21 January 2025) and “Communications” (updated 18 June 2026), read on 21 December
+              2026 through a tool that summarises pages. NASA’s pages differ in places: the arrays’ watts and sizes, the gyroscopes (see the table), and the comparison used for pointing steadiness (NASA’s pages use more than one). The laps a day is this page’s own sum. NASA’s figures for how much
+              light the mirror gathers and how fine a detail Hubble can tell apart are left for later in the chapter.
+            </p>
+          </div>
+
           <p style={paragraph}>
             <strong>What a mirror does.</strong> A telescope’s mirror is a light collector, like a satellite dish for light. The wide curved mirror catches light from far away and bends it to a point, where cameras record it. Two things decide how good the picture is: how much light the mirror
             collects, and how fine a detail it can separate. This chapter asks you to guess both.
-          </p>
-
-          <p style={paragraph}>
-            <strong>Astronauts have repaired Hubble five times.</strong> The last visit, in May 2009, is when this photograph was taken. Hubble was still working as of December 2026.
-          </p>
-
-          <p style={paragraph}>
-            <strong>The question.</strong> What does it take to see something that faint and that small? Two things: gathering enough light, and keeping the picture sharp. How good is Hubble’s mirror at each?
-          </p>
-
-          <p style={paragraph}>
-            <strong>What you will do.</strong> You will guess how many times more light Hubble’s mirror gathers than a human eye, and how much finer a detail Hubble can separate than a telescope on the ground. Then you will run the experiment, compare the numbers with your guesses, and try other
-            mirror sizes yourself.
           </p>
 
           <p style={paragraph}>
@@ -176,46 +241,55 @@ export function HubbleChapterExperiment({ onComplete, onTutorComplete }: HubbleC
             telescope on the ground, the shimmer of moving air.
           </p>
 
-          <div data-testid="hubble-intro-detail">
-            <p style={paragraph}>
-              <strong>Hubble in more detail.</strong>
+          <div data-testid="hubble-how-it-works">
+            <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
+              <strong>How Hubble works, step by step.</strong> Follow the labels on the cutaway drawing above.
             </p>
-            <p style={paragraph}>
-              <strong>Size.</strong> Hubble is {HUBBLE_TECH.lengthM} metres long and weighs about {withCommas(HUBBLE_TECH.massKg)} kilograms (about 27,000 pounds). NASA compares it to a school bus.
-            </p>
-            <p style={paragraph}>
-              <strong>Speed.</strong> It travels at about {withCommas(HUBBLE_TECH.speedKmPerHour)} kilometres an hour and goes once round Earth in about {HUBBLE_TECH.orbitMinutes} minutes. That is about {Math.round(orbitsPerDay())} trips round Earth every day (1,440 minutes in a day ÷{' '}
-              {HUBBLE_TECH.orbitMinutes}, worked out for this page).
-            </p>
-            <p style={paragraph}>
-              <strong>How the light travels.</strong> Light from a star first hits the big main mirror, {HUBBLE_TECH.primaryMirrorM} metres across, made of a special glass that hardly changes size when it warms or cools. The main mirror bounces the light to a much smaller second mirror,{' '}
-              {HUBBLE_TECH.secondaryMirrorM} metres across. That mirror sends it back through a hole in the middle of the main mirror, into the cameras. The main mirror is polished so smoothly that, if it were as wide as Earth, it would have no bump taller than{' '}
-              {HUBBLE_TECH.polishBumpOnEarthCm} centimetres (NASA).
-            </p>
-            <p style={paragraph}>
-              <strong>The cameras.</strong> The wide-field camera is the main one. It records visible and ultraviolet light, and a second camera in it records infrared. Another camera, for broad surveys, takes wide pictures. Two instruments are <strong>spectrographs</strong>: they spread light
-              into its colours, like a rainbow, to read what the light is made of. One of them looks only at ultraviolet. Three <strong>fine guidance sensors</strong> lock onto guide stars to point the telescope.
-            </p>
-            <p style={paragraph}>
-              <strong>Colours it sees.</strong> From ultraviolet to near-infrared, {HUBBLE_TECH.wavelengthRangeNm.min} to {withCommas(HUBBLE_TECH.wavelengthRangeNm.max)} nanometres, the same range as in Chapter 0’s table.
-            </p>
-            <p style={paragraph}>
-              <strong>Power.</strong> Two solar panels make about {withCommas(HUBBLE_TECH.solarPowerWatts)} watts in sunlight, and six batteries carry the telescope through the part of each orbit when Earth blocks the Sun.
-            </p>
-            <p style={paragraph}>
-              <strong>Staying steady.</strong> Hubble holds on a target to within {HUBBLE_TECH.pointingArcsec} of an arcsecond (7 thousandths). NASA compares that to aiming a laser at a human hair a mile away. It turns using four <strong>reaction wheels</strong>: spin a wheel one way and the
-              telescope turns the other way. Push off a wall on roller skates and you roll backwards, for the same reason.
-            </p>
-            <p style={paragraph}>
-              <strong>Sending pictures home.</strong> Hubble’s two dish antennas send data to NASA’s relay satellites, and from there it goes on to the Space Telescope Science Institute in Baltimore, where astronomers study it.
-            </p>
+            <ol style={{ margin: '0 0 0.75rem', paddingLeft: '1.5rem' }}>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The aperture door.</strong> The door at the front of the tube can close to keep sunlight out. Hubble must point at least {t.minSunAngleDegrees} degrees away from the Sun, because bright light could damage the detectors and spoil the black paint inside the tube that stops stray reflections.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The two mirrors.</strong> The primary mirror is bowl-shaped and catches the light. It reflects it to the secondary mirror, a smaller, dome-shaped one, which sends it back through a hole in the middle of the primary, in a beam about the size of a dinner plate, into the instruments.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The instruments at the back record the light.</strong> The light comes to a final focus inside an instrument and is recorded.
+                <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
+                  <li>
+                    <strong>WFC3</strong> is the main imager: one camera for visible and ultraviolet light and one for infrared. <strong>ACS</strong> takes wide pictures in visible light.
+                  </li>
+                  <li>
+                    <strong>COS</strong> and <strong>STIS</strong> are spectrographs: they spread light out into its colours, like a prism, to read what the light is made of.
+                  </li>
+                  <li>Each camera records the light as a grid of tiny squares, called pixels; the infrared camera in WFC3 has {withCommas(t.wfc3InfraredPixelsAfter)} of them.</li>
+                </ul>
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>The Fine Guidance Sensors lock onto guide stars.</strong> They use starlight caught by the mirrors. A star that is not a single point of light, such as a galaxy or a pair of stars, is rejected as a guide.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Keeping steady.</strong> A compass, Sun sensors, star trackers and gyroscopes tell Hubble where it points. Each gyroscope holds a wheel spinning at 19,200 turns a minute, which resists tilting as a spinning bicycle wheel does in your hands. To turn, Hubble spins a reaction wheel: turning the wheel one
+                way makes the telescope turn the other. The torquer bars push against Earth’s magnetic field to slow the wheels down.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Power.</strong> The solar arrays make electricity in sunlight and charge six batteries. The batteries carry Hubble through the {t.shadowMinutes} minutes, of each {t.orbitMinutes}-minute lap, that it spends in Earth’s shadow, which is about {Math.round(shadowShare() * 100)} percent of the time (worked out for this page).
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Sending the pictures home.</strong> Images and spectra are stored on solid-state recorders and beamed through a high-gain antenna to a NASA relay satellite, then down to White Sands in New Mexico and on to NASA’s Goddard centre in Maryland. From there all the data go to the Space Telescope Science
+                Institute in Baltimore, where they are processed, archived and shared. The astronomer who asked for the observation has {t.exclusiveYears} year of exclusive use; after that the data are open to everyone through a public archive.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                <strong>Staying in repair.</strong> Five visits by shuttle astronauts, the last in 2009, replaced worn parts and added new instruments.
+              </li>
+            </ol>
             <p style={{ ...paragraph, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              From NASA Science, “About Hubble” (updated 11 September 2026) and “Hubble Space Telescope Design” (updated 25 November 2024), read on 21 December 2026 through a tool that summarises pages. The trips-a-day sum and the roller-skates comparison are this page’s own.
+              From the cutaway drawing’s own labels and NASA Science’s “Hubble Optics”, “Hubble Instruments”, “Pointing Control”, “Electrical Power” and “Communications” pages, read on 21 December 2026 through a tool that summarises pages. No page read gives Hubble’s focal length or says how a pixel turns light into a number, and none
+              describes the aperture door beyond the drawing’s label and the Sun-angle rule, so this page does not. The bicycle-wheel comparison is NASA’s. The percentage of time in shadow is this page’s own sum.
             </p>
           </div>
 
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
-            <strong>Some new words</strong> are in the “Words and formulas” box below: diameter, area, mirror, pupil, light gathered, arcsecond, resolution, diffraction, diffraction limit, seeing, wavelength, spectrograph, fine guidance sensor, reaction wheel and log scale. The box also has the formulas this chapter uses, with an example worked
+            <strong>Some new words</strong> are in the “Words and formulas” box below: diameter, area, mirror, pupil, light gathered, arcsecond, resolution, diffraction, diffraction limit, seeing, wavelength, spectrograph, fine guidance sensor, reaction wheel, aperture door, gyroscope, relay satellite, solid-state recorder and log scale. The box also has the formulas this chapter uses, with an example worked
             for two imagined mirrors, and one for Hubble’s trips round Earth.
           </p>
           <HubbleChapterWordsBox afterRun={done} />
@@ -241,6 +315,15 @@ export function HubbleChapterExperiment({ onComplete, onTutorComplete }: HubbleC
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/hubble/observatory/design/">NASA Science: Hubble Space Telescope Design</ExternalLink>: how the mirrors, cameras, power and pointing work, with NASA’s own comparisons.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/hubble/observatory/design/instruments/">NASA Science: Hubble Instruments</ExternalLink>: what each camera and spectrograph does, and when it was installed.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/hubble/observatory/design/pointing-control/">NASA Science: Hubble Pointing Control</ExternalLink>: how Hubble finds its target and holds steady, with NASA’s comparisons.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/hubble/observatory/design/design-communications/">NASA Science: Hubble Communications</ExternalLink>: how commands go up and pictures come down, through the relay satellites.
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/">NASA Science: Hubble Deep Fields</ExternalLink>: the 1995 Deep Field behind this page’s opening, and the deeper fields that followed.

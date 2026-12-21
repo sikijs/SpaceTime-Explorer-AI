@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
+  fastestTurnDegreesPerMinute,
+  hubbleYearsSinceLaunch,
+  infraredPixelGrowth,
+  shadowShare,
   HUBBLE_TECH,
   orbitsPerDay,
   ARCSEC_PER_RADIAN,
@@ -449,3 +453,42 @@ describe('Hubble’s technical facts for the introduction', () => {
     expect(altitudeKm).toBeLessThan(560)
   })
 })
+
+describe('Hubble’s technical facts for the "at a glance" table', () => {
+  it('holds NASA’s additional figures as stated, with the choice made where pages differ', () => {
+    expect(HUBBLE_TECH.widthM).toBe(4.3)
+    expect(HUBBLE_TECH.orbitAltitudeKm).toBe(483)
+    expect(HUBBLE_TECH.inclinationDeg).toBe(28.5)
+    expect(HUBBLE_TECH.shadowMinutes).toBe(36)
+    expect([HUBBLE_TECH.solarWattsLow, HUBBLE_TECH.solarPowerWatts]).toEqual([5000, 5500])
+    expect(HUBBLE_TECH.averageUseWatts).toBe(2100)
+    expect(HUBBLE_TECH.gyros - HUBBLE_TECH.gyrosFailed).toBe(3)
+    expect(HUBBLE_TECH.servicingVisits).toBe(5)
+    expect(HUBBLE_TECH.oneGyroSinceYear).toBe(2021)
+  })
+
+  it('spends about 38 percent of each lap in Earth’s shadow: 36 of 95 minutes', () => {
+    expect(shadowShare()).toBeCloseTo(0.3789, 3)
+    expect(Math.round(shadowShare() * 100)).toBe(38)
+  })
+
+  it('turns at most 6 degrees a minute, 90 degrees in 15 minutes', () => {
+    expect(fastestTurnDegreesPerMinute()).toBe(6)
+  })
+
+  it('counts 36 whole years from launch to 21 December 2026, and 35 on 23 April 2026', () => {
+    expect(hubbleYearsSinceLaunch(2026, 12, 21)).toBe(36)
+    expect(hubbleYearsSinceLaunch(2026, 4, 23)).toBe(35)
+    expect(hubbleYearsSinceLaunch(2026, 4, 24)).toBe(36)
+  })
+
+  it('has an infrared camera whose pixel count grew about 15 times', () => {
+    expect(infraredPixelGrowth()).toBeCloseTo(15.38, 2)
+  })
+
+  it('gives neither prediction’s answer: no resolution, no "times more light", no "times fainter"', () => {
+    const keys = Object.keys(HUBBLE_TECH).join(' ')
+    expect(keys).not.toMatch(/resolution|lightRatio|times|fainter|nasa/i)
+  })
+})
+

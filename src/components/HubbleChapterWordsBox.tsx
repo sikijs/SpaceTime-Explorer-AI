@@ -76,6 +76,18 @@ export function HubbleChapterWordsBox({ afterRun }: { afterRun: boolean }) {
           <strong>Reaction wheel:</strong> a heavy wheel inside Hubble. Spin it one way and the telescope turns the other way. Push off a wall on roller skates and you roll backwards, for the same reason (a comparison made for this page, not from NASA). Hubble has {HUBBLE_TECH.reactionWheels}.
         </li>
         <li style={entry}>
+          <strong>Aperture door:</strong> the door at the front of Hubble’s tube. It can close to keep sunlight from entering the telescope and damaging it or its instruments (NASA’s drawing).
+        </li>
+        <li style={entry}>
+          <strong>Gyroscope:</strong> a heavy wheel spinning very fast, which resists being tilted, as a spinning bicycle wheel does in your hands. Hubble’s gyroscopes tell it whether it is turning, how fast and in which direction (NASA).
+        </li>
+        <li style={entry}>
+          <strong>Relay satellite:</strong> a satellite in a high orbit that passes messages between Hubble and the ground. NASA’s are called TDRS.
+        </li>
+        <li style={entry}>
+          <strong>Solid-state recorder:</strong> a data store with no moving parts, like a phone’s memory, where Hubble keeps its pictures until it can send them down.
+        </li>
+        <li style={entry}>
           <strong>Log scale:</strong> a scale where each step is ten times the one before, used when numbers range from very small to very large.
         </li>
       </ul>
