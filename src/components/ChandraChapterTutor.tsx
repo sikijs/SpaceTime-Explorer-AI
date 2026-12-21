@@ -22,12 +22,13 @@ import {
   visibleLightEnergyKeV,
   type EnergyChoiceId,
 } from '../physics/chandraChapter'
+import { ChandraChapterFieldGuide } from './ChandraChapterFieldGuide'
 import { degreesText, keVText, lowerFirst, millionsText } from './ChandraChapterPictures'
 
 // Our Eyes in Space, Chapter 2 (Chandra): Part 4, the tutor. The wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1). Three typed questions (observe, compare with the predictions,
 // one conceptual question), then the explanation, which marks both guesses first. Every number comes from the physics module (chandraChapter.ts), never typed in by hand (CLAUDE.md §9). The predictions are marked
 // only in the explanation (CLAUDE.md §12, §13). The tutor says what is known and what is not (the link between temperature and photon energy, and the angle rule, are this page's own; two sharpness figures disagree)
-// and gives no verdict between sources. The field guide follows the explanation in build step 7.
+// and gives no verdict between sources. The field guide (ChandraChapterFieldGuide.tsx) follows the explanation.
 
 type TutorStep = 'observe' | 'compare' | 'conceptual' | 'explained'
 
@@ -172,6 +173,7 @@ export function ChandraChapterTutor({ energyGuess, angleGuess, onExplained, init
           <p style={{ ...paragraphStyle, marginBottom: 0 }}>
             <strong>8. Where next?</strong> The next chapter looks at Planck, a telescope for microwaves: the faint glow left over from the early universe, and why its detectors had to be cooled to a tenth of a degree above absolute zero.
           </p>
+          <ChandraChapterFieldGuide />
         </div>
       )}
     </div>

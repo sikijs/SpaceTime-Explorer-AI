@@ -416,3 +416,30 @@ export function electronsFreed(energyKeV: number): number {
   return (energyKeV * 1000) / CHANDRA_WORKS.electronVoltsPerElectron
 }
 
+// ---- The field guide's numbers (step 7, owner approved 2026-12-21) ----
+// Cassiopeia A (the Chandra X-ray Center's 2006 page, read 2026-12-21): the picture's colour code, "Energy (Red: 0.5-1.5 keV; Green: 1.5-2.5; Blue 4.0-6.0)". The gap from 2.5 to 4.0 keV has no colour in the picture.
+export const CASA_COLOUR_BANDS = [
+  { colour: 'red', minKeV: 0.5, maxKeV: 1.5 },
+  { colour: 'green', minKeV: 1.5, maxKeV: 2.5 },
+  { colour: 'blue', minKeV: 4.0, maxKeV: 6.0 },
+] as const
+
+export type CasaColour = 'red' | 'green' | 'blue' | 'gap' | 'outside'
+
+/** Which colour of the Cassiopeia A picture a photon of the given energy would be drawn in: red, green or blue, "gap" between green and blue (2.5 to 4.0 keV, which the picture leaves out) or "outside" the picture's range. A band's edges count as inside; where red and green meet (1.5) it is red. */
+export function casaColour(energyKeV: number): CasaColour {
+  for (const b of CASA_COLOUR_BANDS) if (energyKeV >= b.minKeV && energyKeV <= b.maxKeV) return b.colour
+  if (energyKeV > 2.5 && energyKeV < 4.0) return 'gap'
+  return 'outside'
+}
+
+/** Facts from the Chandra X-ray Center's and NASA's pages that the guide quotes, with the date or page each is as of. Read 2026-12-21 through a summarising tool. */
+export const CHANDRA_GUIDE = {
+  casa: { distanceLightYears: 11_000, exposureText: '11 days and 14 hours', observations: 9, year: 2004, ageYearsAsOfJan2024: 340 },
+  perseus: { exposureHours: 53, distanceMillionLightYears: 250, cavityWidthThousandLightYears: 50, octavesBelowMiddleC: 57 },
+  abell2142: { acrossMillionLightYears: 6, temperaturesMillionDegrees: [50, 70, 100] as const, observationDate: '20 August 1999' },
+  story: { proposedYear: 1976, observationsAsOfJul2024: 25_000, papersAsOfJul2024: 10_000, phdsAsOfJul2024: 700, approvedShareOfRequests: 0.2 },
+  blackHolePair: { separationLightYears: 570, universeAgeBillionYears: 2, minMassSuns: 10_000_000, releaseDate: '9 December 2026' },
+  youngSun: { star: 'HD 61005, the “Moth”', distanceLightYears: 120, ageMillionYears: 100, bubbleWidthAu: 200, releaseDate: '23 February 2026' },
+} as const
+

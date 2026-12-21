@@ -101,9 +101,14 @@ describe('Chandra chapter: the tutor’s explanation', () => {
     expect(html).not.toMatch(/\b(wrong|incorrect|well done)\b/i)
   })
 
-  it('does not mention a field guide yet (it is built in the next step) and shows no questions or text box', () => {
-    expect(html).not.toContain('field guide')
+  it('is followed by the field guide, and shows no questions or text box', () => {
+    expect(html).toContain('data-testid="chandra-field-guide"')
+    expect(html.indexOf('8. Where next?')).toBeLessThan(html.indexOf('data-testid="chandra-field-guide"'))
     expect(html).not.toContain('<textarea')
+  })
+
+  it('shows no field guide while the questions are being asked', () => {
+    for (const step of ['observe', 'compare', 'conceptual'] as const) expect(render(step)).not.toContain('chandra-field-guide')
   })
 })
 

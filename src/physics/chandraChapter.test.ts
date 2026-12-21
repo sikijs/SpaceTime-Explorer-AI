@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
+  CASA_COLOUR_BANDS,
+  casaColour,
+  CHANDRA_GUIDE,
   CHANDRA_WORKS,
   electronsFreed,
   bandRows,
@@ -386,6 +389,45 @@ describe('Chandra: "How Chandra works", the numbers', () => {
   it('uses an example that is not the answer to Prediction 1', () => {
     expect(CHANDRA_WORKS.exampleXrayKeV).not.toBeCloseTo(chandraNumbers().clusterEnergyKeV, 0)
     expect(Math.round(electronsFreed(chandraNumbers().clusterEnergyKeV))).not.toBe(270)
+  })
+})
+
+describe('Chandra: the field guide’s numbers', () => {
+  it('holds the Cassiopeia A colour code as the Center prints it: red 0.5 to 1.5, green 1.5 to 2.5, blue 4.0 to 6.0 keV', () => {
+    expect(CASA_COLOUR_BANDS.map((b) => [b.colour, b.minKeV, b.maxKeV])).toEqual([['red', 0.5, 1.5], ['green', 1.5, 2.5], ['blue', 4, 6]])
+  })
+
+  it('says which colour a photon would be drawn in: the 50-million-degree gas (4.31 keV) is blue, the corona (0.17 keV) is outside the picture', () => {
+    expect(casaColour(chandraNumbers().clusterEnergyKeV)).toBe('blue')
+    expect(casaColour(chandraNumbers().coronaEnergyKeV)).toBe('outside')
+    expect(casaColour(1)).toBe('red')
+    expect(casaColour(2)).toBe('green')
+    expect(casaColour(3)).toBe('gap')
+    expect(casaColour(7)).toBe('outside')
+  })
+
+  it('counts a band’s edges as inside, and puts 1.5 keV in red', () => {
+    expect(casaColour(0.5)).toBe('red')
+    expect(casaColour(1.5)).toBe('red')
+    expect(casaColour(2.5)).toBe('green')
+    expect(casaColour(4)).toBe('blue')
+    expect(casaColour(6)).toBe('blue')
+    expect(casaColour(0.49)).toBe('outside')
+    expect(casaColour(6.01)).toBe('outside')
+  })
+
+  it('holds the pages’ figures as stated', () => {
+    expect(CHANDRA_GUIDE.casa.distanceLightYears).toBe(11_000)
+    expect(CHANDRA_GUIDE.perseus.exposureHours).toBe(53)
+    expect(CHANDRA_GUIDE.abell2142.temperaturesMillionDegrees).toEqual([50, 70, 100])
+    expect(CHANDRA_GUIDE.story.proposedYear).toBe(1976)
+    expect(CHANDRA_GUIDE.blackHolePair.separationLightYears).toBe(570)
+    expect(CHANDRA_GUIDE.youngSun.distanceLightYears).toBe(120)
+  })
+
+  it('has cluster temperatures that fall inside Chandra’s band: 50, 70 and 100 million degrees give 4.3, 6.0 and 8.6 keV', () => {
+    for (const million of CHANDRA_GUIDE.abell2142.temperaturesMillionDegrees) expect(bandPlace(thermalEnergyKeV(million * 1e6))).toBe('inside')
+    expect(thermalEnergyKeV(70e6)).toBeCloseTo(6.032, 2)
   })
 })
 

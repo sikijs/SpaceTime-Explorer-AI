@@ -10,7 +10,7 @@ import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
 
 // Our Eyes in Space, Chapter 2: Chandra, hot gas and mirrors like barrels (docs/experiments/our-eyes-in-space/chapter-02-chandra.md).
 // BUILD STEP 2 (2026-12-21): the introduction, the neutral "Want to know more?" links, the "Words and formulas" box, Part 1 (both guesses, Run, Start over, Picture 1 and its caption).
-// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run. BUILD STEP 4 (2026-12-21): Part 2 (the controls and the two drawings, in ChandraChapterPartTwo). BUILD STEP 5 (2026-12-21): Part 3, the results (ChandraChapterResults). BUILD STEP 6 (2026-12-21): Part 4, the tutor (ChandraChapterTutor); Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
+// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run. BUILD STEP 4 (2026-12-21): Part 2 (the controls and the two drawings, in ChandraChapterPartTwo). BUILD STEP 5 (2026-12-21): Part 3, the results (ChandraChapterResults). BUILD STEP 6 (2026-12-21): Part 4, the tutor (ChandraChapterTutor). BUILD STEP 7 (2026-12-21): the field guide (ChandraChapterFieldGuide, shown by the tutor after its explanation); Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1). Nothing here gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives neither the energy nor the angle, and does not say how large the angle is; the links that do say it are shown only after the run.
 // Presentation only: the timer paces the display; no number depends on it (CLAUDE.md §11).
@@ -427,7 +427,7 @@ export function ChandraChapterExperiment({ onComplete, onTutorComplete }: Chandr
                     <strong>No verdict until you have replied.</strong> The tutor will not say whether your guesses were close until you have answered all three, so you can think it through first.
                   </li>
                   <li>
-                    <strong>Then the explanation.</strong> It marks your two guesses, says what gives off X-rays, why the mirrors are barrels, how the angle is worked out, answers the bigger question, and says how sure the numbers are.
+                    <strong>Then the explanation.</strong> It marks your two guesses, says what gives off X-rays, why the mirrors are barrels, how the angle is worked out, answers the bigger question, and says how sure the numbers are. A field guide follows it, with two things to try, four credited pictures from NASA’s Chandra X-ray Center, the story of the mission, what it has found, and where it stands today.
                   </li>
                 </ul>
                 <ChandraChapterTutor energyGuess={energyGuess} angleGuess={angleGuess} onExplained={onTutorComplete} />
@@ -435,7 +435,7 @@ export function ChandraChapterExperiment({ onComplete, onTutorComplete }: Chandr
 
               {/* Temporary build note, removed when the chapter is finished. */}
               <p data-testid="chandra-build-note" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <em>Build note (to be removed): The field guide is built in the next step.</em>
+                <em>Build note (to be removed): Only the chapter’s final checks remain.</em>
               </p>
             </>
           )}
