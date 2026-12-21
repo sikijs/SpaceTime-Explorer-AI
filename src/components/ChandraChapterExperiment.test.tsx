@@ -2,10 +2,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ChandraChapterExperiment } from './ChandraChapterExperiment'
-import { PictureEnergy, pictureEnergyCaption, keVText } from './ChandraChapterPictures'
+import { degreesText, PictureAngle, pictureAngleCaption, PictureEnergy, pictureEnergyCaption, keVText } from './ChandraChapterPictures'
 import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
 import { existsSync, readFileSync } from 'node:fs'
-import { ANGLE_CHOICES, chandraNumbers, ENERGY_CHOICES } from '../physics/chandraChapter'
+import { ANGLE_CHOICES, chandraNumbers, coneCheckDeg, ENERGY_CHOICES } from '../physics/chandraChapter'
 
 // Render checks only (no browser): Our Eyes in Space, Chapter 2 (Chandra), build step 2: the introduction, the links, the Words box, Part 1 and Picture 1 with its caption. They do not check how the page looks.
 const clean = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
@@ -238,3 +238,61 @@ describe('Chandra chapter: Picture 1', () => {
     expect(cap).toContain('is held back for the results')
   })
 })
+
+describe('Chandra chapter: Picture 2', () => {
+  const n = chandraNumbers()
+  const pic = (id: (typeof ANGLE_CHOICES)[number]['id'] | null) => clean(renderToStaticMarkup(createElement(PictureAngle, { guessId: id })))
+
+  it('writes angles in degrees, with the plural except for exactly one', () => {
+    expect(degreesText(0.8748)).toBe('0.875 degrees')
+    expect(degreesText(1)).toBe('1 degree')
+    expect(degreesText(90)).toBe('90 degrees')
+    expect(degreesText(0.1)).toBe('0.1 degrees')
+  })
+
+  it('draws the scale, the outermost shell’s angle, its cross-check and the head-on reference, with numbers from the physics module', () => {
+    const html = pic(null)
+    const [lo, hi] = coneCheckDeg(1)
+    expect(html).toContain('Picture 2. At what angle do X-rays meet Chandra’s outermost mirror?')
+    expect(html).toContain(`${degreesText(n.outerShellAngleDeg)} (calculated here)`)
+    expect(html).toContain('The outermost shell, 1.23 m wide:')
+    expect(html).toContain(`about ${Math.round(n.headOnRatio)} times shallower than head-on`)
+    expect(html).toContain(`${lo.toFixed(3)} to ${hi.toFixed(3)} degree`)
+    expect(html).toContain('Head-on: 90 degrees')
+    expect(html).toContain('Calculated here (angle ≈ r ÷ 4f)')
+    expect(html).not.toContain('YOUR GUESS')
+  })
+
+  it('draws a white YOUR GUESS box and arrow only when a guess is made, at a different place for a different guess, with the unit’s wording', () => {
+    const low = pic('a0_1')
+    const high = pic('a90')
+    expect(pic(null)).not.toContain('YOUR GUESS')
+    expect(low).toContain('YOUR GUESS (Prediction 2):')
+    expect(low).toContain('about 0.1 degree from the surface')
+    expect(high).toContain('head-on, 90 degrees from the surface')
+    const arrowX = (html: string) => html.match(/<polygon points="([\d.]+),\d+ [\d.]+,\d+ [\d.]+,\d+" fill="#ffffff"/)?.[1]
+    expect(arrowX(low)).toBeDefined()
+    expect(arrowX(low)).not.toBe(arrowX(high))
+  })
+
+  it('draws the real marks the same whatever is guessed', () => {
+    const real = (html: string) => (html.match(/<polygon[^>]*fill="#22d3ee"[^>]*>/g) ?? []).join('') + (html.match(/<rect[^>]*fill="#22d3ee"[^>]*>/g) ?? []).join('') + (html.match(/<polygon[^>]*fill="#94a3b8"[^>]*>/g) ?? []).join('')
+    expect(real(pic('a0_1'))).toBe(real(pic('a90')))
+    expect(real(pic('a1'))).toBe(real(pic(null)))
+  })
+
+  it('has a caption that names every drawn element, works the rule step by step, gives three-part look-fors and says where the picture comes from, without a verdict', () => {
+    const cap = clean(renderToStaticMarkup(pictureAngleCaption()))
+    for (const text of ['How to read Picture 2.', 'The line with numbers', 'The cyan diamond', 'The cyan band', 'The grey diamond', 'The white arrow and its YOUR GUESS box', 'Units.', 'A worked moment.', 'angle ≈ r ÷ 4f', '0.6150 ÷ 40.28'.replace('0.6150', '0.615'), '0.0153 radians'.replace('0.0153', '0.0153'),
+      'What to look for.', 'Where the real picture comes from.', 'Stated, in NASA’s Chandra Proposers’ Observatory Guide (Table 4.1):', 'Calculated here:', 'Imagined:', 'this page’s own inference', 'the guide does not give a grazing angle']) {
+      expect(cap).toContain(text)
+    }
+    expect(count(cap, 'Look at:')).toBe(3)
+    expect(count(cap, 'What it means:')).toBe(3)
+    expect(count(cap, 'Why it matters:')).toBe(3)
+    expect(cap).toContain('0.875 degrees')
+    expect(cap).toContain('agree to within about 2 percent')
+    expect(cap).not.toMatch(/\b(you were right|wrong|matched|correct|well done)\b/i)
+  })
+})
+

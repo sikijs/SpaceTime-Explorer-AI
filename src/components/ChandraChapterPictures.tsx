@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react'
 import {
+  ANGLE_CHOICES,
+  angleGuessDeg,
+  coneCheckDeg,
+  FOCAL_LENGTH_M,
+  shellById,
+  type AngleChoiceId,
   BAND_KEV,
   CLUSTER_GAS_K,
   CLUSTER_RANGE_K,
@@ -200,6 +206,157 @@ export function pictureEnergyCaption(): ReactNode {
           <em>Measured, by the Chandra X-ray Center:</em> the gas temperatures, “about 50 million” and “30 to 100 million” degrees for cluster gas and “about 2 million” for the Sun’s corona, from the Center’s pages read on 21 December 2026 through a tool that summarises pages. <em>Calculated here:</em> every energy,
           by E ≈ kT with NIST’s exact constant; no official page states this link, so it is this page’s own rule of thumb. The photon energy of green light comes from the same conversion as Chapter 0 (hc ÷ wavelength). <em>Imagined:</em> nothing, except your own white guess. Chandra’s own energy range
           ({BAND_KEV.min} to {BAND_KEV.max} keV) is held back for the results, so that this picture shows only what the gas gives off. The Chandra X-ray Center says the Sun’s corona is “too close and bright for Chandra”, so it is drawn only for scale.
+        </>
+      }
+    />
+  )
+}
+
+// ---- Picture 2: at what angle do X-rays meet the outermost mirror? ----
+// A log scale in degrees from 0.1 to 100, shallow to the left. Real marks below the axis: the outermost shell's angle (cyan, calculated here from its published width and the published focal length), a narrow cyan
+// band for the cross-check (the published exit-cone angles divided by four, this page's own inference), and head-on, 90 degrees (grey, a reference). The learner's white arrow is above the axis, at the chosen angle.
+// Every number is the module's (CLAUDE.md §9). Colours: cyan is calculated here, grey is a reference, white is the guess (CLAUDE.md §14).
+const P2_W = 920
+const P2_H = 480
+const P2_AXIS_X = 90
+const P2_AXIS_W = 740
+const P2_AXIS_Y = 200
+const P2_LOG_MIN = -1 // 0.1 degree
+const P2_LOG_MAX = 2 // 100 degrees
+const x2 = (deg: number) => P2_AXIS_X + ((Math.log10(deg) - P2_LOG_MIN) / (P2_LOG_MAX - P2_LOG_MIN)) * P2_AXIS_W
+const P2_TICKS: { deg: number; label: string }[] = [
+  { deg: 0.1, label: '0.1' },
+  { deg: 1, label: '1' },
+  { deg: 10, label: '10' },
+  { deg: 100, label: '100' },
+]
+
+/** An angle in degrees with as few digits as read well: 0.8748 becomes "0.875 degree", 90 becomes "90 degrees". */
+export function degreesText(deg: number): string {
+  const text = deg >= 10 ? String(Number(deg.toPrecision(3))) : deg.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')
+  return `${text} degree${Number(text) === 1 ? '' : 's'}`
+}
+
+export function PictureAngle({ guessId }: { guessId: AngleChoiceId | null }) {
+  const n = chandraNumbers()
+  const outer = shellById(1)
+  const [coneLow, coneHigh] = coneCheckDeg(1)
+  const guess = guessId === null ? null : angleGuessDeg(guessId)
+  const guessLabel = guessId === null ? '' : lowerFirst(ANGLE_CHOICES.find((c) => c.id === guessId)!.label)
+  const guessX = guess === null ? 0 : x2(guess)
+  const boxW = 270
+  const boxX = Math.min(Math.max(guessX - boxW / 2, 20), P2_W - boxW - 20)
+  const realX = x2(n.outerShellAngleDeg)
+  const coneX0 = x2(coneLow)
+  const coneX1 = x2(coneHigh)
+  const headX = x2(90)
+  return (
+    <svg viewBox={`0 0 ${P2_W} ${P2_H}`} width="100%" style={svgStyle} role="img" aria-label="Picture 2: the angle at which X-rays meet Chandra's outermost mirror, in degrees from the surface, on a scale from 0.1 to 100 degrees, with a head-on beam at 90 degrees for comparison">
+      <SvgLines x={20} y={24} lines={['Picture 2. At what angle do X-rays meet Chandra’s outermost mirror?']} fill={TEXT_COLOR} size={13} bold />
+      <SvgLines x={20} y={42} lines={['The angle between the X-ray and the mirror’s surface, in degrees. Each step to the right is ten times more (a log scale). A beam straight at the mirror is 90 degrees.']} fill={MUTED_COLOR} size={10} />
+
+      {/* the axis */}
+      <line x1={P2_AXIS_X} y1={P2_AXIS_Y} x2={P2_AXIS_X + P2_AXIS_W} y2={P2_AXIS_Y} stroke={MUTED_COLOR} strokeWidth={2} />
+      {P2_TICKS.map((t) => (
+        <g key={t.deg}>
+          <line x1={x2(t.deg)} y1={P2_AXIS_Y - 6} x2={x2(t.deg)} y2={P2_AXIS_Y + 6} stroke={MUTED_COLOR} />
+          <SvgLines x={x2(t.deg)} y={P2_AXIS_Y + 22} lines={[t.label]} fill={MUTED_COLOR} size={10} anchor="middle" />
+        </g>
+      ))}
+      <SvgLines x={P2_AXIS_X} y={P2_AXIS_Y + 40} lines={['◀ glancing: a shallow angle']} fill={MUTED_COLOR} size={10} bold />
+      <SvgLines x={P2_AXIS_X + P2_AXIS_W} y={P2_AXIS_Y + 40} lines={['head-on ▶']} fill={MUTED_COLOR} size={10} bold anchor="end" />
+      <SvgLines x={x2(3)} y={P2_AXIS_Y + 40} lines={['degrees from the surface (log scale)']} fill={MUTED_COLOR} size={10} anchor="middle" />
+
+      {/* the reference: head-on (grey) */}
+      <line x1={headX} y1={P2_AXIS_Y + 9} x2={headX} y2={P2_AXIS_Y + 70} stroke={MUTED_COLOR} strokeWidth={1.5} strokeDasharray="3 3" />
+      <Diamond x={headX} y={P2_AXIS_Y} fill={MUTED_COLOR} />
+      <SvgLines x={headX - 8} y={P2_AXIS_Y + 84} lines={['Head-on: 90 degrees', '(a beam straight at the mirror)', 'for scale']} fill={TEXT_COLOR} size={10} bold anchor="end" />
+
+      {/* the outermost shell: the band (the cross-check) and the diamond (the calculation), both cyan = calculated here */}
+      <rect x={coneX0} y={P2_AXIS_Y - 6} width={Math.max(coneX1 - coneX0, 3)} height={12} fill={CYAN} fillOpacity={0.3} stroke={CYAN} strokeWidth={1.5} />
+      <line x1={coneX0} y1={P2_AXIS_Y + 7} x2={coneX0} y2={P2_AXIS_Y + 150} stroke={CYAN} strokeWidth={1} strokeDasharray="3 3" />
+      <SvgLines x={coneX0 - 8} y={P2_AXIS_Y + 164} lines={['Cross-check: the published exit-cone angles', `of this shell, divided by four: ${coneLow.toFixed(3)} to ${coneHigh.toFixed(3)} degrees`, '(calculated here from NASA’s numbers)']} fill={CYAN} size={10} bold anchor="end" />
+      <line x1={realX} y1={P2_AXIS_Y + 9} x2={realX} y2={P2_AXIS_Y + 60} stroke={CYAN} strokeWidth={1.5} strokeDasharray="3 3" />
+      <Diamond x={realX} y={P2_AXIS_Y} fill={CYAN} />
+      <SvgLines x={realX + 8} y={P2_AXIS_Y + 74} lines={[`The outermost shell, ${outer.diameterM} m wide:`, `${degreesText(n.outerShellAngleDeg)} (calculated here)`, `about ${Math.round(n.headOnRatio)} times shallower than head-on`]} fill={CYAN} size={10} bold />
+
+      {/* the learner's guess, above the axis, drawn after the real marks */}
+      {guess !== null && (
+        <g>
+          <line x1={guessX} y1={P2_AXIS_Y - 60} x2={guessX} y2={P2_AXIS_Y - 12} stroke={YOURS_COLOR} strokeWidth={4} />
+          <polygon points={`${guessX - 11},${P2_AXIS_Y - 22} ${guessX + 11},${P2_AXIS_Y - 22} ${guessX},${P2_AXIS_Y - 4}`} fill={YOURS_COLOR} />
+          <line x1={guessX} y1={P2_AXIS_Y - 60} x2={guessX} y2={P2_AXIS_Y - 78} stroke={YOURS_COLOR} strokeWidth={2} />
+          <rect x={boxX} y={P2_AXIS_Y - 126} width={boxW} height={48} rx={4} fill="#0b1020" stroke={YOURS_COLOR} strokeWidth={2.5} />
+          <SvgLines x={boxX + boxW / 2} y={P2_AXIS_Y - 108} lines={['YOUR GUESS (Prediction 2):', `${guessLabel} from the surface`]} fill={YOURS_COLOR} size={11} bold anchor="middle" />
+        </g>
+      )}
+
+      {/* legend */}
+      <Diamond x={34} y={P2_H - 26} fill={CYAN} />
+      <SvgLines x={50} y={P2_H - 22} lines={['Calculated here (angle ≈ r ÷ 4f)']} fill={TEXT_COLOR} size={10} />
+      <Diamond x={250} y={P2_H - 26} fill={MUTED_COLOR} />
+      <SvgLines x={266} y={P2_H - 22} lines={['A reference, for scale']} fill={TEXT_COLOR} size={10} />
+      <polygon points={`${414 - 8},${P2_H - 34} ${414 + 8},${P2_H - 34} ${414},${P2_H - 18}`} fill={YOURS_COLOR} />
+      <SvgLines x={430} y={P2_H - 22} lines={['Your guess (a marker only: it has no size of its own)']} fill={TEXT_COLOR} size={10} />
+    </svg>
+  )
+}
+
+// ---- The caption ("How to read Picture 2"), Claude's DRAFT of 2026-12-21 ----
+export function pictureAngleCaption(): ReactNode {
+  const n = chandraNumbers()
+  const outer = shellById(1)
+  const [coneLow, coneHigh] = coneCheckDeg(1)
+  const radius = outer.diameterM / 2
+  const radians = radius / (4 * FOCAL_LENGTH_M)
+  const lookFor: LookFor[] = [
+    {
+      look: 'the cyan diamond just left of 1, and the narrow cyan band at its left edge.',
+      means: `the outermost mirror, ${outer.diameterM} m wide with a focal length of ${FOCAL_LENGTH_M} m, meets the X-rays at ${degreesText(n.outerShellAngleDeg)}. The band is a cross-check: the guide’s published exit-cone angles for this shell, divided by four, give ${coneLow.toFixed(3)} to ${coneHigh.toFixed(3)} degrees. The two agree to within about 2 percent.`,
+      matters: 'the angle is less than one degree, a very glancing blow. It is the number your second guess is about, and it is why the mirrors have to be shaped like barrels lying almost along the beam.',
+    },
+    {
+      look: 'the grey diamond at the far right, at 90 degrees.',
+      means: `a beam straight at a mirror meets it at 90 degrees. Chandra’s outermost mirror is hit at an angle about ${Math.round(n.headOnRatio)} times shallower than that.`,
+      matters: 'at 90 degrees an X-ray goes straight into the mirror, as the Chandra X-ray Center says bullets go into a wall. The picture shows how far from head-on the real design sits.',
+    },
+    {
+      look: 'your white arrow above the axis, and how far it sits from the cyan diamond.',
+      means: 'where your guess falls on the same scale as the real number. It is only a marker: it has no size of its own.',
+      matters: 'it lets you compare your guess with the calculated angle at a glance. The tutor goes through it with you.',
+    },
+  ]
+  return (
+    <CaptionBlock
+      title="Picture 2"
+      intro="A single scale of angles, in degrees, from 0.1 to 100. The angle is measured from the mirror’s surface, so a small angle is a glancing one and 90 degrees is a beam coming straight in. Each step to the right is ten times more, so one scale can hold a very small angle and a large one together. It is the same for every learner; your guess does not change it."
+      bullets={[
+        <>
+          <strong>The line with numbers</strong> is the scale. 1 means one degree, 10 means ten degrees, and 100 is beyond a right angle, so only the left part up to 90 is used.
+        </>,
+        <>
+          <strong>The cyan diamond</strong> is the angle worked out here for the outermost mirror shell. <strong>The cyan band</strong> is the cross-check from the published exit-cone angles. <strong>The grey diamond</strong> is a beam straight at the mirror, for scale. Dashed lines join each mark to
+          its label.
+        </>,
+        <>
+          <strong>The white arrow and its YOUR GUESS box</strong> are your guess for Prediction 2. They sit above the axis, so that they never hide the real marks. The arrow only marks the place on the scale that you chose; it has no size of its own.
+        </>,
+        <>
+          <strong>Units.</strong> A degree is 1/360 of a full turn. “Radian” is another unit of angle: one radian is about 57.3 degrees. The rule below gives its answer in radians first.
+        </>,
+      ]}
+      worked={
+        <>
+          The rule is angle ≈ r ÷ 4f, where r is the shell’s radius and f is the focal length. The outermost shell is {outer.diameterM} m wide, so r = {radius} m, and f = {FOCAL_LENGTH_M} m. So r ÷ 4f = {radius} ÷ {(4 * FOCAL_LENGTH_M).toFixed(2)} = {radians.toFixed(4)} radians, and times 57.3 degrees to the radian
+          that is {degreesText(n.outerShellAngleDeg)}.
+        </>
+      }
+      lookFor={lookFor}
+      whereFrom={
+        <>
+          <em>Stated, in NASA’s Chandra Proposers’ Observatory Guide (Table 4.1):</em> the shell’s width, {outer.diameterM} m, the focal length, {FOCAL_LENGTH_M} m, and the exit-cone angles of the hyperboloid, 3.42 and 3.50 degrees for this shell. <em>Calculated here:</em> the cyan diamond, by the usual rule for this kind
+          of mirror (angle ≈ r ÷ 4f), which is an approximation; the guide does not give a grazing angle and no page states the rule. The cross-check divides the published cone angles by four, which is this page’s own inference. <em>Imagined:</em> nothing, except your own white guess. Chandra’s other shells
+          are narrower and meet the X-rays at shallower angles; Part 2 shows them.
         </>
       }
     />

@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ANGLE_CHOICES, bullseyeArcsec, CHANDRA_TECH, ENERGY_CHOICES, fahrenheitToCelsius, shellById, yearsSinceLaunch, type AngleChoiceId, type EnergyChoiceId } from '../physics/chandraChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
-import { lowerFirst, PictureEnergy, pictureEnergyCaption } from './ChandraChapterPictures'
+import { lowerFirst, PictureAngle, pictureAngleCaption, PictureEnergy, pictureEnergyCaption } from './ChandraChapterPictures'
 import { ResultsTable } from './WideBinariesExperiment'
 import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
 
 // Our Eyes in Space, Chapter 2: Chandra, hot gas and mirrors like barrels (docs/experiments/our-eyes-in-space/chapter-02-chandra.md).
 // BUILD STEP 2 (2026-12-21): the introduction, the neutral "Want to know more?" links, the "Words and formulas" box, Part 1 (both guesses, Run, Start over, Picture 1 and its caption).
-// Picture 2 and the second guess's mark come in step 3; Part 2 (the controls and the drawings) in step 4; Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
+// BUILD STEP 3 (2026-12-21): Picture 2 (the angle) and the second guess's mark, with a two-stage run; Part 2 (the controls and the drawings) in step 4; Part 3 (the results) in step 5; Part 4 (the tutor) in step 6; the field guide in step 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1). Nothing here gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives neither the energy nor the angle, and does not say how large the angle is; the links that do say it are shown only after the run.
 // Presentation only: the timer paces the display; no number depends on it (CLAUDE.md §11).
@@ -29,9 +29,13 @@ function SwipeHint() {
   return <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>On a narrow screen, slide the table sideways to see all its columns.</p>
 }
 const STAGE_MS = 1600
-const LAST_STAGE = 1
-const STAGE_NAMES = ['', 'How much energy']
-const STAGE_LINES = ['', 'Picture 1 is being drawn: the scale, the references, the numbers that the rule gives for the gas, and then your guess for Prediction 1.']
+const LAST_STAGE = 2
+const STAGE_NAMES = ['', 'How much energy', 'At what angle']
+const STAGE_LINES = [
+  '',
+  'Picture 1 is being drawn: the scale, the references, the numbers that the rule gives for the gas, and then your guess for Prediction 1.',
+  'Picture 2 is being drawn: the scale of angles, the head-on reference, the angle for the outermost mirror and its cross-check, and then your guess for Prediction 2.',
+]
 
 interface ChandraChapterExperimentProps {
   onComplete?: () => void
@@ -298,7 +302,7 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
             )}
             {done && (
               <span>
-                <strong>Run complete.</strong> Picture 1 is drawn. Your predictions are recorded and not marked here.
+                <strong>Run complete.</strong> Pictures 1 and 2 are drawn. Your predictions are recorded and not marked here.
               </span>
             )}
           </p>
@@ -307,6 +311,12 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
             <div>
               <PictureEnergy guessId={energyGuess} />
               {pictureEnergyCaption()}
+              {stage >= 2 && (
+                <>
+                  <PictureAngle guessId={angleGuess} />
+                  {pictureAngleCaption()}
+                </>
+              )}
             </div>
           )}
 
@@ -337,7 +347,7 @@ export function ChandraChapterExperiment({ onComplete }: ChandraChapterExperimen
               </ul>
               {/* Temporary build note, removed when the chapter is finished. */}
               <p data-testid="chandra-build-note" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <em>Build note (to be removed): Picture 2 (the angle), Parts 2, 3 and 4 and the field guide are built in the next steps.</em>
+                <em>Build note (to be removed): Parts 2, 3 and 4 and the field guide are built in the next steps.</em>
               </p>
             </>
           )}
