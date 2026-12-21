@@ -303,3 +303,7 @@ Total about 1.3 MB. No ESA/Hubble picture is used (its licence page could not be
 
 **Tests added.** Physics (3): NASA's figures as stated, the trips-a-day sum, and the speed and period agreeing with the stated altitude. Render (3): the block's facts, order, link and source line; no resolution, "fainter than the eye" or light-gathering figure in it; the three new words and the worked example. 161 tests pass in the two Hubble test files; the type check is clean. **Not checked:** the page in a browser, narrow widths, the full suite, `npm run build`.
 
+## Browser check and commit (2026-12-21)
+
+Both additions above (the photograph and opening fact, and "Hubble in more detail") were committed with the whole chapter as `d7f45fb`, after the type check, the full suite (253 files, 7,682 tests) and `npm run build` passed. **Checked in Chrome** (localhost:5173) afterwards: the new opening fact; the intro photograph loads at 1400 × 930, with its caption, credit and both links; the eight detail paragraphs read as drafted and the page does not scroll sideways; after choosing one answer for each of the first two predictions and pressing Run, Parts 2, 3 and 4 appear, Picture 1 draws its "YOUR GUESS" marks and legend, the locked note and Start over show, and no script error was caught. **Not checked:** the Part 2 controls, the results tables, the tutor and the field guide on screen in this pass; narrow widths; dark mode; other browsers; every combination of the nine prediction choices; a real learner.
+
