@@ -22,6 +22,11 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 }
 
 const paragraph = { marginTop: 0, marginBottom: '0.5rem' } as const
+
+// A wide table scrolls sideways inside its own box on a narrow screen, with nothing to show that it does; this line says so (added 2026-12-21 after the browser check).
+function SwipeHint() {
+  return <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>On a narrow screen, slide the table sideways to see all its columns.</p>
+}
 const STAGE_MS = 1150
 
 const CHOICE_LABELS: Record<Verdict, string> = {
@@ -119,6 +124,7 @@ export function WhyGoToSpaceExperiment({ onComplete, onTutorComplete }: WhyGoToS
             head={['Telescope', 'Looks mostly at', 'Where it is']}
             rows={TELESCOPE_INTRO_ROWS.map((row) => [TELESCOPE_BANDS.find((b) => b.id === row.id)!.name, row.looksAt, row.where])}
           />
+          <SwipeHint />
           <p style={{ ...paragraph, marginTop: '0.75rem' }}>
             <strong>What is L2?</strong> L2 is a spot about 1.5 million kilometres from Earth, directly behind Earth as seen from the Sun. That is about four times as far as the Moon. There, the pull of the Sun and Earth together balances so that a spacecraft goes round the Sun in step
             with Earth, and stays the same distance behind us all year. A craft there never passes into Earth’s shadow, and the Sun, Earth and Moon all lie in the same direction, so one shield can block all three. It is not perfectly steady, so telescopes there use small thrusts to stay in
@@ -132,6 +138,7 @@ export function WhyGoToSpaceExperiment({ onComplete, onTutorComplete }: WhyGoToS
             head={['Point', 'Where', 'Used for', 'Where this comes from']}
             rows={LAGRANGE_POINTS.map((p) => [p.id, p.where, p.usedFor, p.source])}
           />
+          <SwipeHint />
           <p style={{ ...paragraph, fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             Read on 21 December 2026. Neither agency page explains step by step why the balance of pulls matches Earth’s year; both only say that it does. Webb goes round L2 and does not sit exactly on it.
           </p>

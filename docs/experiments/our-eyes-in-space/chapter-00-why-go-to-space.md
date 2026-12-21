@@ -416,3 +416,8 @@ Heights and altitudes; blur and light pollution as models; telescope mirrors, re
 **Tests added.** Physics (4): same eight telescopes as `TELESCOPE_FACTS` in launch order; five at L2 and each agreeing with the facts; kinds of light with no digit and no word about the air; five Lagrange points in order, each with a source line. Render (2): the telescope table and its position before "Some new words" with no nanometre figure; the L2 paragraph, the five-point table, the unsourced marking, and both links.
 
 **Checked.** Type check clean; 135 tests in the two files pass. **Not checked:** the full suite and `npm run build`; the page in a browser; narrow widths. The links were read once through a summarising tool.
+
+## Narrow-screen check and the swipe hint (2026-12-21)
+
+**Checked in Chrome at about 500 pixels wide** (the L2 addition): the order of the new blocks, both tables (8 and 5 rows), both links (new tab), the Words-box entries, no sideways scroll of the page, no script error. **Found:** each new table scrolls sideways inside its own box, and with nothing to show that, the right-hand columns were cut off ("Where it is", "Used for", and the "Where this comes from" column that marks what is not from a source). **Fix (owner asked for the hint):** a small grey line under each of the two tables: "On a narrow screen, slide the table sideways to see all its columns." One test added (two hints, one under each table); 80 tests pass in the render file, type check clean; looked at again in Chrome. Older tables elsewhere in the project were not checked for the same problem. **Not checked:** dark mode, other browsers, the page at desktop width in this pass.
+

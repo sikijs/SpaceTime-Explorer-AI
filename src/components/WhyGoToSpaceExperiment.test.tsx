@@ -83,6 +83,12 @@ describe('Why go to space renders at rest', () => {
     expect(intro).toContain('L2_the_second_Lagrangian_Point')
   })
 
+  it('tells a narrow-screen reader to slide each of the two new tables sideways, once under each', () => {
+    expect(count(intro, 'On a narrow screen, slide the table sideways to see all its columns.')).toBe(2)
+    expect(intro.indexOf('On a narrow screen')).toBeGreaterThan(intro.indexOf('Looks mostly at'))
+    expect(intro.lastIndexOf('On a narrow screen')).toBeGreaterThan(intro.indexOf('Where this comes from'))
+  })
+
   it('includes the collapsed Words and formulas box, with the tinted-window comparison and the new words named in the introduction', () => {
     expect(intro).toContain('Words and formulas')
     expect(intro).toContain('Tinted window glass')
