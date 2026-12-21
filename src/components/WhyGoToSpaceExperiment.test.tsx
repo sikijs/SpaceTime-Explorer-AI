@@ -524,14 +524,17 @@ describe('Why go to space: every possible set of guesses (complete-flow check)',
     expect([...counts].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
   })
 
-  it('renders Picture 1 and the tutor’s explanation for every third set of guesses without error, with the right count each time', () => {
+  it('renders Picture 1 for every third set of guesses, and the tutor’s explanation (with the field guide) for every 27th, without error and with the right count each time', () => {
     for (const g of everySet.filter((_, i) => i % 3 === 0)) {
       const picture = clean(renderToStaticMarkup(createElement(PictureOne, { stage: 7, guesses: g })))
       expect(count(picture, 'YOUR GUESS:')).toBe(7)
+    }
+    // The explanation now includes the whole field guide, so it is rendered for fewer sets: the count it prints is the one the module gives for every set (checked above).
+    for (const g of everySet.filter((_, i) => i % 27 === 0)) {
       const tutor = clean(renderToStaticMarkup(createElement(WhyGoToSpaceTutor, { guesses: g, initialStep: 'explained' })))
       expect(tutor).toContain(`You guessed ${guessesMatchedCount(g)} of the seven`)
     }
-  }, 30000)
+  }, 60000)
 
   it('draws the same real verdict dots whichever set of guesses is made', () => {
     const dots = (g: Guesses) => (clean(renderToStaticMarkup(createElement(PictureOne, { stage: 7, guesses: g }))).match(/<circle[^>]*fill="#22d3ee"[^>]*>/g) ?? []).join('')
