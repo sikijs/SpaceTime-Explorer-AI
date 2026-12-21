@@ -432,11 +432,6 @@ export function ChandraChapterExperiment({ onComplete, onTutorComplete }: Chandr
                 </ul>
                 <ChandraChapterTutor energyGuess={energyGuess} angleGuess={angleGuess} onExplained={onTutorComplete} />
               </div>
-
-              {/* Temporary build note, removed when the chapter is finished. */}
-              <p data-testid="chandra-build-note" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <em>Build note (to be removed): Only the chapter’s final checks remain.</em>
-              </p>
             </>
           )}
         </div>

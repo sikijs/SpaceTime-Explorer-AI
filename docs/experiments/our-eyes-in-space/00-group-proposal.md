@@ -53,3 +53,5 @@ Everything. No code, no images, no `App.tsx` change.
 ## Update, 2026-12-21
 
 Chapter 0 is built and committed (see `chapter-00-why-go-to-space.md`). All eight telescopes now have a sourced wavelength range (`01-source-check.md`, addendum). The draft specification for Chapter 1 (Hubble) is `chapter-01-hubble.md`, with its source check `chapter-01-source-check.md`; it is awaiting the owner's review. From the first draft each chapter's specification includes a three-question tutor and a field guide.
+
+Update, 2026-12-21 (later): Chapter 2 (Chandra) is built through its eight steps (`chapter-02-chandra.md`, `chapter-02-source-check.md`). Next in order: Chapter 3 (Planck), which needs its own proposal, source check and approved specification first (§23 Stages 1 to 4).

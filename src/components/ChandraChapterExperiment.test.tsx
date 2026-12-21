@@ -46,7 +46,7 @@ describe('Chandra chapter renders at rest', () => {
     expect(html).not.toContain('Part 2: Now try it yourself')
     expect(html).not.toContain('Part 3: The results')
     expect(html).not.toContain('Part 4: The tutor')
-    expect(html).not.toContain('chandra-build-note')
+    expect(html).not.toContain('Build note')
   })
 
   it('introduces Chandra, its mirrors and detectors in plain words, with the facts as the pages state them', () => {

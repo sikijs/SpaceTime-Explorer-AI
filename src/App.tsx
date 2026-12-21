@@ -132,7 +132,7 @@ import { WhyGoToSpaceExperiment } from './components/WhyGoToSpaceExperiment'
 import { HubbleChapterExperiment } from './components/HubbleChapterExperiment'
 import { hubbleNumbers, widerMirror } from './physics/hubbleChapter'
 import { ChandraChapterExperiment } from './components/ChandraChapterExperiment'
-import { chandraNumbers } from './physics/chandraChapter'
+import { chandraNumbers, visibleLightEnergyKeV } from './physics/chandraChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -201,13 +201,13 @@ function hubbleChapterSummary(): string {
   )
 }
 
-// The chapter summary of Our Eyes in Space, Chapter 2 (Chandra) (DRAFT of 2026-12-21, for the owner's approval; shown only after the tutor's explanation, which is built in a later step). Every number is read from
+// The chapter summary of Our Eyes in Space, Chapter 2 (Chandra) (DRAFT of 2026-12-21, for the owner's approval; shown only after the tutor's explanation). Every number is read from
 // the physics module (src/physics/chandraChapter.ts), so the text cannot drift from the page.
 function chandraChapterSummary(): string {
   const n = chandraNumbers()
   return (
-    `Gas at 50 million degrees gives photons of about kT, which is ${n.clusterEnergyKeV.toFixed(1)} keV: thousands of times the energy of a photon of visible light, which is why very hot gas shows up in X-rays. That link is a rule of thumb that this page worked out, not a figure that an official page states. ` +
-    `X-rays go into an ordinary mirror like bullets into a wall and bounce only at a glancing angle, so Chandra’s mirrors are nested barrels: the outermost meets the X-rays at about ${n.outerShellAngleDeg.toFixed(2)} degrees, about ${Math.round(n.headOnRatio)} times shallower than head-on, by a rule of thumb that is an approximation.`
+    `Gas at 50 million degrees gives photons of about kT, which is ${n.clusterEnergyKeV.toFixed(2)} keV: about ${Math.round(n.clusterEnergyKeV / visibleLightEnergyKeV()).toLocaleString('en-US')} times the energy of a photon of green light, which is why very hot gas shows up in X-rays. That link is a rule of thumb that this page worked out, not a figure that an official page states. ` +
+    `X-rays go into an ordinary mirror like bullets into a wall and bounce only at a glancing angle, so Chandra’s mirrors are nested barrels: the outermost meets the X-rays at about ${n.outerShellAngleDeg.toFixed(3)} degrees, about ${Math.round(n.headOnRatio)} times shallower than head-on, by a rule of thumb that is an approximation.`
   )
 }
 
