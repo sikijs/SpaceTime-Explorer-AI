@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { guessesComplete, LIGHT_BANDS, TELESCOPE_BANDS, telescopeMiddleWavelengthM, VERDICT_LABELS, VERDICT_LANES, type Guesses, type LightBandId, type TelescopeId, type Verdict } from '../physics/whyGoToSpace'
+import { guessesComplete, LAGRANGE_POINTS, LIGHT_BANDS, TELESCOPE_BANDS, TELESCOPE_INTRO_ROWS, telescopeMiddleWavelengthM, VERDICT_LABELS, VERDICT_LANES, type Guesses, type LightBandId, type TelescopeId, type Verdict } from '../physics/whyGoToSpace'
 import { EvidenceHookBox } from './EvidenceHookBox'
+import { ResultsTable } from './WideBinariesExperiment'
 import { LAST_STAGE, PictureOne, PictureTwo, SLIDER_DEFAULT_LOG, SLIDER_LOG_MAX, SLIDER_LOG_MIN, bandRangeText, pictureOneCaption, pictureTwoCaption, readoutLines, telescopeLine, wavelengthText } from './WhyGoToSpacePictures'
 import { WhyGoToSpaceResults } from './WhyGoToSpaceResults'
 import { WhyGoToSpaceTutor } from './WhyGoToSpaceTutor'
@@ -110,8 +111,33 @@ export function WhyGoToSpaceExperiment({ onComplete, onTutorComplete }: WhyGoToS
             is a layer too.
           </p>
 
+          <p style={paragraph}>
+            <strong>Meet the eight space telescopes.</strong> The chapters after this one take eight space telescopes one at a time, and this page uses them as examples. They are listed in the order they were launched. The second column names the kinds of light each one looks at, mostly.
+          </p>
+          <ResultsTable
+            minWidth={560}
+            head={['Telescope', 'Looks mostly at', 'Where it is']}
+            rows={TELESCOPE_INTRO_ROWS.map((row) => [TELESCOPE_BANDS.find((b) => b.id === row.id)!.name, row.looksAt, row.where])}
+          />
+          <p style={{ ...paragraph, marginTop: '0.75rem' }}>
+            <strong>What is L2?</strong> L2 is a spot about 1.5 million kilometres from Earth, directly behind Earth as seen from the Sun. That is about four times as far as the Moon. There, the pull of the Sun and Earth together balances so that a spacecraft goes round the Sun in step
+            with Earth, and stays the same distance behind us all year. A craft there never passes into Earth’s shadow, and the Sun, Earth and Moon all lie in the same direction, so one shield can block all three. It is not perfectly steady, so telescopes there use small thrusts to stay in
+            place. Five of the eight telescopes are at L2.
+          </p>
+          <p style={paragraph}>
+            L2 is one of five such spots, called <strong>Lagrange points</strong>. L1 lies between Earth and the Sun and is used for watching the Sun. Our telescopes use L2. Here are all five:
+          </p>
+          <ResultsTable
+            minWidth={640}
+            head={['Point', 'Where', 'Used for', 'Where this comes from']}
+            rows={LAGRANGE_POINTS.map((p) => [p.id, p.where, p.usedFor, p.source])}
+          />
+          <p style={{ ...paragraph, fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+            Read on 21 December 2026. Neither agency page explains step by step why the balance of pulls matches Earth’s year; both only say that it does. Webb goes round L2 and does not sit exactly on it.
+          </p>
+
           <p style={{ ...paragraph, marginBottom: '0.25rem' }}>
-            <strong>Some new words</strong> are in the “Words and formulas” box below: wavelength, band, atmosphere, absorb, opacity (how much of the light a layer blocks), infrared, ultraviolet, X-ray, gamma ray, microwave, radio wave, spectrum, nanometre, micrometre and “the share that
+            <strong>Some new words</strong> are in the “Words and formulas” box below: L2, Lagrange point, wavelength, band, atmosphere, absorb, opacity (how much of the light a layer blocks), infrared, ultraviolet, X-ray, gamma ray, microwave, radio wave, spectrum, nanometre, micrometre and “the share that
             gets through”.
           </p>
           <WhyGoToSpaceWordsBox />
@@ -134,6 +160,12 @@ export function WhyGoToSpaceExperiment({ onComplete, onTutorComplete }: WhyGoToS
             </li>
             <li>
               <ExternalLink href="https://science.nasa.gov/ems/09_visiblelight/">NASA Science: Visible Light</ExternalLink>: the part of the spectrum your eyes can see, from about 380 to 700 nanometres.
+            </li>
+            <li>
+              <ExternalLink href="https://science.nasa.gov/mission/webb/orbit/">NASA Science: Webb’s Orbit</ExternalLink>: why Webb sits at L2, with a sunshield, steady communication and no Earth shadow.
+            </li>
+            <li>
+              <ExternalLink href="https://www.esa.int/Science_Exploration/Space_Science/Herschel/L2_the_second_Lagrangian_Point">ESA: L2, the second Lagrangian Point</ExternalLink>: where L2 is and why a telescope can stay there. An older page (2003); its facts have not changed.
             </li>
           </ul>
         </div>

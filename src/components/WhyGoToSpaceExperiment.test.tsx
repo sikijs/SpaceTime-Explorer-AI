@@ -65,6 +65,24 @@ describe('Why go to space renders at rest', () => {
     expect(html).not.toContain('More to read, now that you have made your guesses')
   })
 
+  it('introduces the eight telescopes in a table, before the new words, with kinds of light in words only', () => {
+    expect(intro).toContain('Meet the eight space telescopes')
+    for (const t of TELESCOPE_BANDS) expect(intro).toContain(`>${t.name}</td>`)
+    expect(intro.indexOf('Meet the eight space telescopes')).toBeLessThan(intro.indexOf('Some new words'))
+    expect(intro).not.toMatch(/Looks mostly at[\s\S]{0,1500}\d+ ?nm/)
+  })
+
+  it('explains L2 and shows all five Lagrange points, marking what is not from a source', () => {
+    expect(intro).toContain('What is L2?')
+    expect(intro).toContain('about four times as far as the Moon')
+    expect(intro).toContain('Five of the eight telescopes are at L2')
+    expect(intro).toContain('L2 is one of five such spots')
+    for (const id of ['L1', 'L2', 'L3', 'L4', 'L5']) expect(intro).toContain(`>${id}</td>`)
+    expect(intro).toContain('This page’s own explanation, not from a source.')
+    expect(intro).toContain('science.nasa.gov/mission/webb/orbit/')
+    expect(intro).toContain('L2_the_second_Lagrangian_Point')
+  })
+
   it('includes the collapsed Words and formulas box, with the tinted-window comparison and the new words named in the introduction', () => {
     expect(intro).toContain('Words and formulas')
     expect(intro).toContain('Tinted window glass')

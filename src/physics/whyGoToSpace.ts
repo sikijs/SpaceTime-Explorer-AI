@@ -448,6 +448,47 @@ export const TELESCOPE_FACTS: readonly TelescopeFacts[] = [
   },
 ]
 
+/**
+ * The introduction's "Meet the eight space telescopes" table (owner approved 2026-12-21): each telescope's kind of light in plain words (no numbers, so no hint about the air) and a short place.
+ * Launch order, the same as TELESCOPE_FACTS. The exact ranges stay in TELESCOPE_BANDS and the field guide.
+ */
+export interface TelescopeIntroRow {
+  id: TelescopeId
+  looksAt: string
+  where: string
+  atL2: boolean
+}
+
+export const TELESCOPE_INTRO_ROWS: readonly TelescopeIntroRow[] = [
+  { id: 'hubble', looksAt: 'ultraviolet, visible light and near-infrared', where: 'low Earth orbit, about 480 km up', atL2: false },
+  { id: 'chandra', looksAt: 'X-rays', where: 'a long oval orbit, from about 10,000 km to about 140,000 km from Earth', atL2: false },
+  { id: 'planck', looksAt: 'microwaves', where: 'around L2 (finished in 2013)', atL2: true },
+  { id: 'gaia', looksAt: 'visible light', where: 'around L2, then a retirement orbit around the Sun (finished in 2025)', atL2: true },
+  { id: 'tess', looksAt: 'red light and near-infrared', where: 'a high Earth orbit that goes round twice for each orbit of the Moon', atL2: false },
+  { id: 'webb', looksAt: 'infrared', where: 'around L2', atL2: true },
+  { id: 'euclid', looksAt: 'visible light and near-infrared', where: 'around L2', atL2: true },
+  { id: 'roman', looksAt: 'visible light and near-infrared', where: 'reached L2 on 8 December 2026', atL2: true },
+]
+
+/**
+ * The five Lagrange points, for the introduction's small table. `source` says what is sourced: only where a page read on 2026-12-21 says it (NASA, "Webb's Orbit": L1 lies towards the Sun, 1.5 million km from Earth;
+ * ESA, "L2, the second Lagrangian Point": L2 is directly behind Earth as seen from the Sun). The other rows are this page's own standard-physics explanation and are marked so.
+ */
+export interface LagrangePointRow {
+  id: 'L1' | 'L2' | 'L3' | 'L4' | 'L5'
+  where: string
+  usedFor: string
+  source: string
+}
+
+export const LAGRANGE_POINTS: readonly LagrangePointRow[] = [
+  { id: 'L1', where: 'between Earth and the Sun, also about 1.5 million km from Earth', usedFor: 'watching the Sun (SOHO sits there, for example)', source: 'Place: NASA, “Webb’s Orbit”. Use: this page’s own explanation.' },
+  { id: 'L2', where: 'directly behind Earth as seen from the Sun, about 1.5 million km away', usedFor: 'telescopes: the Sun, Earth and Moon all lie in one direction, so one shield can block them', source: 'ESA, “L2, the second Lagrangian Point”; NASA, “Webb’s Orbit”.' },
+  { id: 'L3', where: 'on the far side of the Sun, opposite Earth', usedFor: 'nothing in practice: the Sun would block the signal to Earth', source: 'This page’s own explanation, not from a source.' },
+  { id: 'L4', where: 'on Earth’s orbit, 60 degrees ahead of Earth', usedFor: 'no telescope is planned there', source: 'This page’s own explanation, not from a source.' },
+  { id: 'L5', where: 'on Earth’s orbit, 60 degrees behind Earth', usedFor: 'no telescope is planned there', source: 'This page’s own explanation, not from a source.' },
+]
+
 /** Frequency in hertz of light of the given wavelength in metres, f = c / lambda. */
 export function wavelengthToFrequencyHz(wavelengthM: number): number {
   return SPEED_OF_LIGHT_M_S / wavelengthM

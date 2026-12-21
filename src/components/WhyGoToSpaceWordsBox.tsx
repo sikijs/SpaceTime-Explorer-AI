@@ -53,6 +53,13 @@ export function WhyGoToSpaceWordsBox() {
           <strong>Band:</strong> one stretch of the spectrum. This page uses seven bands, with the boundaries shown under Picture 1. The boundaries are a choice made for this page; NASA’s pages give some of them and not others.
         </li>
         <li style={entry}>
+          <strong>L2 (second Lagrange point):</strong> a spot about 1.5 million kilometres from Earth, directly behind Earth as seen from the Sun, where the pull of the Sun and Earth together lets a spacecraft go round the Sun in step with Earth (ESA, NASA). Think of a runner who keeps pace
+          beside you on a track: neither of you gains or falls behind (a comparison made for this page, not from a source).
+        </li>
+        <li style={entry}>
+          <strong>Lagrange point:</strong> one of five spots, L1 to L5, near Earth’s path round the Sun where a small craft can stay in step with Earth. Our telescopes use L2.
+        </li>
+        <li style={entry}>
           <strong>Atmosphere:</strong> the layer of air around the Earth.
         </li>
         <li style={entry}>

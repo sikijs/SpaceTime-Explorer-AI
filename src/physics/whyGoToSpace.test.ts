@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
+  TELESCOPE_INTRO_ROWS,
+  LAGRANGE_POINTS,
   aboveAtmosphereOpacity,
   bandAtWavelength,
   bandSpanDecades,
@@ -523,5 +525,31 @@ describe('Why go to space: wavelength to frequency and energy', () => {
   it('makes a shorter wavelength a higher frequency and a higher energy', () => {
     expect(wavelengthToFrequencyHz(1e-9)).toBeGreaterThan(wavelengthToFrequencyHz(1e-6))
     expect(wavelengthToEnergyEV(1e-9)).toBeGreaterThan(wavelengthToEnergyEV(1e-6))
+  })
+})
+
+describe('the introduction\'s telescope and Lagrange-point tables', () => {
+  it('lists the same eight telescopes as the facts, in launch order', () => {
+    expect(TELESCOPE_INTRO_ROWS.map((r) => r.id)).toEqual(TELESCOPE_FACTS.map((f) => f.id))
+  })
+
+  it('puts five of the eight telescopes at L2, matching the facts', () => {
+    expect(TELESCOPE_INTRO_ROWS.filter((r) => r.atL2)).toHaveLength(5)
+    for (const row of TELESCOPE_INTRO_ROWS) {
+      const fact = TELESCOPE_FACTS.find((f) => f.id === row.id)!
+      expect(row.atL2).toBe(fact.where.includes('L2'))
+    }
+  })
+
+  it('gives kinds of light in words only, with no number and no word about what the air does', () => {
+    for (const row of TELESCOPE_INTRO_ROWS) {
+      expect(row.looksAt).not.toMatch(/\d/)
+      expect(row.looksAt).not.toMatch(/block|absorb|reach|ground|atmosphere|air/i)
+    }
+  })
+
+  it('lists the five Lagrange points in order, each with a source line', () => {
+    expect(LAGRANGE_POINTS.map((p) => p.id)).toEqual(['L1', 'L2', 'L3', 'L4', 'L5'])
+    for (const p of LAGRANGE_POINTS) expect(p.source.length).toBeGreaterThan(0)
   })
 })

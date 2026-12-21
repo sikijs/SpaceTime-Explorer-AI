@@ -209,8 +209,7 @@ export function WhyGoToSpaceFieldGuide() {
 
       <Section n={4} title="The eight eyes at a glance">
         <p style={paragraph}>
-          Here are the facts that the telescopes’ own pages give, as of 21 December 2026, listed in the order the telescopes were launched. Later chapters take each telescope up properly; this table is only a map. “L2” is a point about 1.5 million kilometres from Earth, on the side away from
-          the Sun, where a spacecraft can stay in step with Earth as it goes round the Sun; why that is a good place is a question for the chapters on Webb and Planck.
+          Here are the facts that the telescopes’ own pages give, as of 21 December 2026, listed in the order the telescopes were launched. Later chapters take each telescope up properly; this table is only a map. “L2” is explained in the introduction at the top of this page; why it is a good place is taken up further in the chapters on Webb and Planck.
         </p>
         <ResultsTable
           minWidth={900}
@@ -250,7 +249,7 @@ export function WhyGoToSpaceFieldGuide() {
       <p style={{ ...small, marginTop: '1.75rem', paddingTop: '1rem', borderTop: `2px solid ${GUIDE}`, color: 'var(--text-muted)' }}>
         <strong>Where this guide comes from.</strong> <em>Read by the author through a tool that summarises pages (so quotations are close paraphrase):</em> NASA’s spectrum pages; NASA Goddard’s Imagine the Universe page on observatories; NASA’s Earth Observatory page on remote
         sensing; NASA’s “Why Have a Telescope in Space?”; and each telescope’s own mission pages. <em>Calculated here:</em> every share, from NASA’s picture of the air, which is an illustration and approximate; the frequencies and energies in the converter; and the conversions of Chandra’s
-        and Planck’s ranges. <em>This page’s own explanation, not from a source:</em> the idea in section 1 that the three numbers describe the same light, and the sentence in section 4 that L2 keeps pace with Earth (both are standard physics, but no page read says them in these words). <em>No photograph
+        and Planck’s ranges. <em>This page’s own explanation, not from a source:</em> the idea in section 1 that the three numbers describe the same light (standard physics, but no page read says it in these words). The L2 facts come from ESA’s and NASA’s pages read on 21 December 2026; the other four Lagrange points are this page’s own explanation, as the introduction’s table says. <em>No photograph
         is used,</em> because the terms for NASA and ESA pictures have not been read yet; the chapters on each telescope will add credited pictures.
       </p>
     </div>

@@ -249,12 +249,14 @@ The tutor never invents physics and does not contradict the module.
 - NASA, the electromagnetic spectrum (science.nasa.gov/ems/)
 - Chandra, "Chandra 101" (chandra.harvard.edu/edu/chandra101.html)
 - Chandra, "X-ray absorption" (chandra.harvard.edu/xray_astro/absorption.html)
+- NASA, "Webb's Orbit" (science.nasa.gov/mission/webb/orbit/; updated 30 April 2025), added 2026-12-21: why Webb sits at L2. Read 2026-12-21 through a summarising tool.
+- ESA, "L2, the second Lagrangian Point" (esa.int/Science_Exploration/Space_Science/Herschel/L2_the_second_Lagrangian_Point; published 2003, facts unchanged), added 2026-12-21: where L2 is. Read 2026-12-21 through a summarising tool.
 
 **Gaps (§29 3(c), searched 2026-12-20):** no official page was found that ties infrared blocking to water vapour; the introduction does not claim it. No numeric dataset for atmospheric opacity exists. The Wikimedia vector's NASA original was not read.
 
 ## Words and formulas (collapsed box)
 
-wavelength, band, atmosphere, absorb, opacity, infrared, ultraviolet, X-ray, gamma ray, microwave, radio wave, nanometre, micrometre, "share that gets through". **Formulas, with a worked example from the page's own numbers:** wavelength from energy, λ = hc/E, used for Chandra's buttons (1.24 ÷ 0.2 keV ≈ 6.2 nm; the constant 1.24 keV·nm is `hc`, stated as such and checked in the tests); wavelength from frequency, λ = c/f, used for Planck's (300 mm·GHz ÷ 27 GHz ≈ 11 mm).
+wavelength, band, **L2, Lagrange point (added 2026-12-21)**, atmosphere, absorb, opacity, infrared, ultraviolet, X-ray, gamma ray, microwave, radio wave, nanometre, micrometre, "share that gets through". **Formulas, with a worked example from the page's own numbers:** wavelength from energy, λ = hc/E, used for Chandra's buttons (1.24 ÷ 0.2 keV ≈ 6.2 nm; the constant 1.24 keV·nm is `hc`, stated as such and checked in the tests); wavelength from frequency, λ = c/f, used for Planck's (300 mm·GHz ÷ 27 GHz ≈ 11 mm).
 
 ## Images
 
@@ -384,3 +386,33 @@ Heights and altitudes; blur and light pollution as models; telescope mirrors, re
 **The field guide** (`WhyGoToSpaceFieldGuide.tsx`, after the tutor's explanation; six sections in the style of the other guides, each with "Go deeper" links, and a "Where this guide comes from" note): (1) **the spectrum, end to end (try it)**: a wavelength slider that gives the frequency and the energy of the light, a table of the seven kinds with what NASA's pages say about each; (2) **what the ground can still do**, kind by kind, from NASA's pages (radio and rain, microwaves through clouds, infrared on high dry sites, visible with blur, UV and X-rays need space, gamma rays and the atmosphere as a detector); (3) **where the eight telescopes look**: Picture 3, all eight ranges under a copy of NASA's curve, with a full caption; (4) **the eight eyes at a glance**: a table of launch, place, mirror, range and status for each telescope, as of 21 December 2026, with a source per telescope and the facts not found; (5) **more than one reason to fly**; (6) **next**. Physics module: `TELESCOPE_FACTS`, `wavelengthToFrequencyHz()`, `wavelengthToEnergyEV()`, the three new ranges and the reordering by launch date (52 physics tests); 77 render tests in all. **No photograph is used** (no NASA or ESA picture's terms have been read yet); the telescope chapters will add credited pictures.
 
 **Checked in Chrome:** three questions then the explanation (the third question appears on the third reply); the field guide, the converter (550 nm gives 545 THz and 2.25 eV, and two display faults at the extremes found and fixed), and Picture 3 with all eight bars. **Not checked:** the other guide sections on screen, narrow widths, dark mode, other browsers, a real learner. **Open (source):** Planck's exact switch-off date was not confirmed on a page read; Euclid's filter edges disagree within one ESA page (only the combined range is used); every page was read through a summarising tool.
+
+## Owner's addition (2026-12-21): the introduction names the eight telescopes and explains L2
+
+**Request.** The owner asked for brief content in the introduction on the telescopes the group will deal with, their locations and ranges, and what L2 is. After a proposal, the owner approved the wording ("approved"), chose the table form, and then asked for two additions: a sentence saying that L2 is one of five Lagrange points, and the table of all five. Built in one step.
+
+**Where it sits.** After "A layer can treat different colours differently" and before "Some new words", still above Part 1 and with no Part heading. The "Some new words" line now names L2 and Lagrange point.
+
+**1. "Meet the eight space telescopes"** (a table, three columns: telescope; looks mostly at; where it is). Launch order. The kinds of light are in words only and the table carries no wavelength numbers and no statement about what the air does (§12); exact ranges stay in the field guide and Picture 3. Rows (data in `TELESCOPE_INTRO_ROWS`): Hubble, ultraviolet, visible light and near-infrared, low Earth orbit about 480 km up; Chandra, X-rays, a long oval orbit 10,000 to 140,000 km out; Planck, microwaves, around L2 (finished 2013); Gaia, visible light, around L2 then a retirement orbit (finished 2025); TESS, red light and near-infrared, a high Earth orbit with two laps per Moon orbit; Webb, infrared, around L2; Euclid, visible light and near-infrared, around L2; Roman, visible light and near-infrared, reached L2 on 8 December 2026. The places repeat `TELESCOPE_FACTS`; a test checks that the same eight telescopes appear and that exactly five are at L2.
+
+**2. "What is L2?"** L2 is about 1.5 million km from Earth, directly behind Earth as seen from the Sun, about four times as far as the Moon. The pull of the Sun and Earth together balances so that a craft goes round the Sun in step with Earth and stays the same distance behind us. It never passes into Earth's shadow; the Sun, Earth and Moon lie in one direction so one shield blocks all three; it is not perfectly steady, so telescopes there use small thrusts. Five of the eight are at L2. The paragraph gives only "balance of pulls" and no step-by-step reason, because neither agency page gives one.
+
+**3. "L2 is one of five such spots, called Lagrange points"** and a small table of L1 to L5 (data in `LAGRANGE_POINTS`) with a "Where this comes from" column. Note under it: read 21 December 2026; neither agency page explains step by step why the balance matches Earth's year; Webb goes round L2 and does not sit exactly on it.
+
+**Source status (read 2026-12-21, through a summarising tool).**
+
+| Statement | Source | Status |
+|---|---|---|
+| L2 is 1.5 million km from Earth, directly "behind" Earth as seen from the Sun, about four times as far as the Moon | ESA, "L2, the second Lagrangian Point" (2003) | Read |
+| A craft there "orbits the Sun at the same rate as the Earth"; no Earth-shadow heating and cooling | ESA, same page | Read |
+| The combined gravity of Sun and Earth balances, so Webb "keeps up with the Earth"; Sun, Earth and Moon in one direction so one sunshield blocks them; Webb orbits around L2; the points are metastable and need small thrusts; L1 is 1.5 million km towards the Sun | NASA, "Webb's Orbit" (updated 30 April 2025) | Read |
+| L3 on the far side of the Sun; L4 and L5 60 degrees ahead of and behind Earth and stable; SOHO at L1 | This page's own standard-physics explanation | Not from a page read; marked so in the table |
+| A runner keeping pace beside you (Words box) | This page's own comparison | Not from a source |
+
+**Gaps (§29 3(c)).** No page read gives a step-by-step reason why the balance of pulls matches Earth's year (both agencies only state it). ESA's Gaia and Euclid orbit pages returned 404 on 2026-12-21 (ESA appears to have changed its addresses; its L2 page names a new address, `esa.int/articles/about-us/directorates/science/l2-the-second-lagrangian-point`, which was not fetched). NASA's "What is a Lagrange Point?" was read but not linked: it still calls Webb a "future home" and gives no L2 distance. ESA's L2 page is dated 2003.
+
+**Field guide changes.** Section 4's L2 sentence now points back to the introduction. The "Where this guide comes from" note no longer says the L2 idea has no source; it says the L2 facts come from the two pages and that the other four Lagrange points are this page's own explanation.
+
+**Tests added.** Physics (4): same eight telescopes as `TELESCOPE_FACTS` in launch order; five at L2 and each agreeing with the facts; kinds of light with no digit and no word about the air; five Lagrange points in order, each with a source line. Render (2): the telescope table and its position before "Some new words" with no nanometre figure; the L2 paragraph, the five-point table, the unsourced marking, and both links.
+
+**Checked.** Type check clean; 135 tests in the two files pass. **Not checked:** the full suite and `npm run build`; the page in a browser; narrow widths. The links were read once through a summarising tool.

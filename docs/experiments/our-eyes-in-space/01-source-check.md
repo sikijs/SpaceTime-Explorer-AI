@@ -178,3 +178,14 @@ Found by a research agent (pages read through a summarising tool). They close th
 | Euclid | VIS 550 to 900 nm; NISP 900 to 2,000 nm (Y, J and H filters; grisms); mirror 1.2 m | ESA, "Euclid's instruments" (2 February 2023) | R. The ESA Science & Technology page for NISP gives two different sets of filter edges (920/1,146/1,372/2,000 nm and 900/1,192/1,544/2,000 nm): they cannot both be right, so only the combined range is used |
 
 Not fetched or not found: the Gaia overview page (404); the arXiv papers (binary files, unreadable here); a plain-language official page for TESS's wavelengths (the HEASARC page is technical).
+
+## Addendum, 2026-12-21: L2 and the Lagrange points (for chapter 0's introduction)
+
+| Idea | Page | Read |
+|---|---|---|
+| L2: 1.5 million km, "behind" Earth as seen from the Sun, about four times the Moon's distance; orbits the Sun at Earth's rate; no Earth-shadow swings | ESA, "L2, the second Lagrangian Point" (esa.int, Herschel section; published 2003) | R |
+| Combined Sun and Earth gravity balances at L2 so Webb "keeps up with the Earth"; Sun, Earth and Moon in one direction, one sunshield; orbit around L2; metastable, small thrusts; L1 is 1.5 million km towards the Sun | NASA, "Webb's Orbit" (science.nasa.gov/mission/webb/orbit/; updated 30 April 2025) | R |
+| Lagrange points in general | NASA, "What is a Lagrange Point?" (updated 1 November 2024) | R, not linked: it calls Webb a "future home" and gives no L2 distance |
+
+Not found or not fetched: a step-by-step official explanation of why the balance matches Earth's year; ESA's Gaia and Euclid orbit pages (404, ESA appears to have changed its addresses); ESA's new L2 address (named on the old page, not fetched). The positions of L3, L4 and L5 and the SOHO example are not from any page read.
+
