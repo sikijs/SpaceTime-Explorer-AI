@@ -131,6 +131,8 @@ import { ProjectConclusion } from './components/ProjectConclusion'
 import { WhyGoToSpaceExperiment } from './components/WhyGoToSpaceExperiment'
 import { HubbleChapterExperiment } from './components/HubbleChapterExperiment'
 import { hubbleNumbers, widerMirror } from './physics/hubbleChapter'
+import { ChandraChapterExperiment } from './components/ChandraChapterExperiment'
+import { chandraNumbers } from './physics/chandraChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -196,6 +198,16 @@ function hubbleChapterSummary(): string {
     `${Math.round(n.pupilNasaImpliesM * 1000)} millimetres across. For sharpness, the spreading of light waves limits a 2.4-metre mirror to about ${n.diffractionArcsec.toFixed(3)} arcseconds in visible light (NASA says ${n.nasaResolutionArcsec}), while the air limits a telescope on the ground to about ${n.groundArcsec}, so Hubble can ` +
     `separate details about ${Math.round(n.sharpnessCalculated)} times finer. A mirror four times wider would gather ${w.lightFactor} times as much light and, above the air, see ${w.finerFactor} times finer; on the ground the air’s blur would still set the limit. The pupil, the formula and the ground’s blur each rest on a weaker source ` +
     `than NASA’s own pages, and two of NASA’s own figures do not match arithmetic, so each number is approximate.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 2 (Chandra) (DRAFT of 2026-12-21, for the owner's approval; shown only after the tutor's explanation, which is built in a later step). Every number is read from
+// the physics module (src/physics/chandraChapter.ts), so the text cannot drift from the page.
+function chandraChapterSummary(): string {
+  const n = chandraNumbers()
+  return (
+    `Gas at 50 million degrees gives photons of about kT, which is ${n.clusterEnergyKeV.toFixed(1)} keV: thousands of times the energy of a photon of visible light, which is why very hot gas shows up in X-rays. That link is a rule of thumb that this page worked out, not a figure that an official page states. ` +
+    `X-rays go into an ordinary mirror like bullets into a wall and bounce only at a glancing angle, so Chandra’s mirrors are nested barrels: the outermost meets the X-rays at about ${n.outerShellAngleDeg.toFixed(2)} degrees, about ${Math.round(n.headOnRatio)} times shallower than head-on, by a rule of thumb that is an approximation.`
   )
 }
 
@@ -1343,6 +1355,15 @@ const chapters: Chapter[] = [
     Component: HubbleChapterExperiment,
     learned: hubbleChapterSummary(),
     next: 'The next chapter looks at Chandra, the X-ray telescope. Its mirrors are built differently from Hubble’s: they are nested like barrels, and X-rays “ricochet” off them at very shallow angles.',
+  },
+  // Appended at the end of the list so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-21, for the owner's approval.
+  // "What's next" is a planned direction only: Chapter 3 (Planck) has no specification yet.
+  {
+    title: 'Chandra: hot gas and mirrors like barrels (what makes X-rays, and how to catch them)',
+    group: 'Our Eyes in Space',
+    Component: ChandraChapterExperiment,
+    learned: chandraChapterSummary(),
+    next: 'The next chapter looks at Planck, a telescope for microwaves: the faint glow left over from the early universe, and why its detectors had to be cooled to a tenth of a degree above absolute zero.',
   },
 ]
 

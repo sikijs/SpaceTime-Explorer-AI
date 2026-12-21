@@ -1,0 +1,240 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { ChandraChapterExperiment } from './ChandraChapterExperiment'
+import { PictureEnergy, pictureEnergyCaption, keVText } from './ChandraChapterPictures'
+import { ChandraChapterWordsBox } from './ChandraChapterWordsBox'
+import { existsSync, readFileSync } from 'node:fs'
+import { ANGLE_CHOICES, chandraNumbers, ENERGY_CHOICES } from '../physics/chandraChapter'
+
+// Render checks only (no browser): Our Eyes in Space, Chapter 2 (Chandra), build step 2: the introduction, the links, the Words box, Part 1 and Picture 1 with its caption. They do not check how the page looks.
+const clean = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
+const count = (html: string, text: string) => html.split(text).length - 1
+
+describe('Chandra chapter renders at rest', () => {
+  const html = clean(renderToStaticMarkup(createElement(ChandraChapterExperiment, {})))
+  const intro = html.slice(0, html.indexOf('Part 1: Predict, then watch'))
+
+  it('has its title, the opening hook (with the Chandra X-ray Center as its source) and Part 1 with its lead', () => {
+    expect(html).toContain('Chandra: Hot Gas and Mirrors Like Barrels')
+    expect(html).toContain('data-testid="chandra-chapter-hook"')
+    expect(html).toContain('The gas that outweighs the galaxies')
+    expect(html).toContain('30 to 100 million degrees hot')
+    expect(html).toContain('weighs more than all the cluster’s galaxies')
+    expect(html).toContain('Chandra X-ray Center, “Groups and Clusters of Galaxies”')
+    expect(count(html, 'As of December 2026')).toBe(1)
+    expect(html).toContain('Part 1: Predict, then watch')
+    expect(html).toContain('What we are about to do.')
+  })
+
+  it('offers seven energy choices and five angle choices, and Run is not yet available', () => {
+    for (const c of ENERGY_CHOICES) expect(html).toContain(`aria-label="Prediction 1: ${c.label}"`)
+    for (const c of ANGLE_CHOICES) expect(html).toContain(`aria-label="Prediction 2: ${c.label}"`)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Run<\/button>/)
+    expect(html).toContain('Answer both predictions above to run the experiment.')
+  })
+
+  it('shows Start over from the first screen, greyed out, and no locked note yet', () => {
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
+    expect(html).not.toContain('Your prediction is locked')
+    expect(html).not.toContain('Change prediction')
+  })
+
+  it('does not show any picture, Part 2, 3 or 4, or any guess mark before the first run', () => {
+    expect(html).not.toContain('<svg')
+    expect(html).not.toContain('YOUR GUESS')
+    expect(html).not.toContain('Part 2: Now try it yourself')
+    expect(html).not.toContain('Part 3: The results')
+    expect(html).not.toContain('Part 4: The tutor')
+    expect(html).not.toContain('chandra-build-note')
+  })
+
+  it('introduces Chandra, its mirrors and detectors in plain words, with the facts as the pages state them', () => {
+    for (const text of ['23 July 1999', 'flagship mission for X-ray astronomy', 'about 10,000 kilometres to about 140,000 kilometres', 'Chandra in more detail.', 'Four pairs of mirrors, nested inside each other like glass barrels', 'the widest 1.23 metres across',
+      'each about 84 centimetres long', 'iridium', 'less than two metres tall', '10 chips (CCDs)', '16 millionths of a second', '0.5 arcsecond', 'From the Chandra X-ray Center’s “Chandra Specifications”', 'read on 21 December 2026', 'this page’s own']) {
+      expect(intro).toContain(text)
+    }
+    expect(intro).toContain('data-testid="chandra-intro-detail"')
+  })
+
+  it('shows a credited, labelled drawing of Chandra after "Meet Chandra", with the credit as the page prints it, the links, the original size and a "Where the real picture comes from" line', () => {
+    expect(intro).toContain('data-testid="chandra-intro-picture"')
+    expect(intro).toContain('images/our-eyes-chandra/chandra-spacecraft-labeled.jpg')
+    expect(intro).toContain('Credit: Illustration: NGST &amp; NASA/CXC') // the ampersand is escaped in the rendered markup
+    expect(intro).toContain('craftIllustrations.html')
+    expect(intro).toContain('NASA’s media guidelines')
+    expect(intro).toContain('image use policy')
+    expect(intro).toContain('The original size (765 × 417 pixels), with no change.')
+    expect(intro).toContain('Where the real picture comes from.')
+    expect(intro).toContain('An artist’s illustration, not a photograph.')
+    expect(intro).toMatch(/<img[^>]*alt="[^"]{60,}"/)
+    expect(intro.indexOf('Meet Chandra.')).toBeLessThan(intro.indexOf('data-testid="chandra-intro-picture"'))
+    expect(intro.indexOf('data-testid="chandra-intro-picture"')).toBeLessThan(intro.indexOf('Chandra in more detail.'))
+  })
+
+  it('has the picture file in place, a real JPEG of the stated size', () => {
+    const path = 'public/images/our-eyes-chandra/chandra-spacecraft-labeled.jpg'
+    expect(existsSync(path)).toBe(true)
+    const bytes = readFileSync(path)
+    expect(bytes[0]).toBe(0xff)
+    expect(bytes[1]).toBe(0xd8)
+    expect(intro).toContain('width="765" height="417"')
+  })
+
+  it('gives a "Chandra at a glance" table with the technical facts, each row with its source, and a note on where the pages differ', () => {
+    expect(intro).toContain('Chandra at a glance.')
+    for (const row of ['Launched', 'Length and width', 'Mass', 'Orbit', 'Power', 'Staying steady', 'Talking to Earth', 'Temperature', 'What catches X-rays', 'The main camera, ACIS', 'The fast camera, HRC', 'Gratings', 'How long it has worked']) {
+      expect(intro).toContain(`>${row}</td>`)
+    }
+    for (const text of ['on Space Shuttle Columbia', 'five burns of its own engine', '19.5 m wide', 'It is the largest satellite a shuttle has ever launched', 'About 4,800 kg', '63.5 hours', 'about 2 kilowatts', 'hair dryer', '2,350 W', '6 reaction wheels',
+      'within 3 mm, which is about 0.6 arcsecond', 'Deep Space Network about every 8 hours', 'about 16 hours of data', 'about 22 °C', '-120 °C', '400 cm²', 'less than one sheet of A4 paper', '1,024 × 1,024 pixels', '0.492 arcsecond', 'about 27 years after launch',
+      'fuel for its wheel-balancing thrusters for about 50 more years', 'Chandra Spacecraft” (revised 3 December 2026)', 'the specifications page gives 1.2 and 10 metres where the guide gives 1.23 and 10.07']) {
+      expect(intro).toContain(text)
+    }
+    expect(count(intro, 'Observatory Guide') + count(intro, 'Specifications page') + count(intro, 'Chandra Spacecraft')).toBeGreaterThanOrEqual(13)
+    expect(intro.indexOf('Chandra at a glance.')).toBeLessThan(intro.indexOf('How sharp.'))
+  })
+
+  it('tells a narrow-screen reader to slide the table sideways', () => {
+    expect(intro).toContain('On a narrow screen, slide the table sideways to see all its columns.')
+  })
+
+  it('holds the cameras’ energy ranges, the gratings’ energy ranges and the mirror angles out of the introduction (CLAUDE.md §12)', () => {
+    for (const text of ['0.2 to 10 keV', '0.08', '0.4 to 10', '0.09 to 3', '0.4–10', '0.2–10', 'grazing angle of']) expect(intro.replace('grazing angle of a mirror shell', '')).not.toContain(text)
+    expect(intro).not.toMatch(/\d(\.\d+)? ?(–|to) ?10 keV/)
+  })
+
+  it('names the new words in the introduction and defines them in the Words box, and links the two new plain pages', () => {
+    for (const word of ['reaction wheel', 'CCD', 'effective area', 'Deep Space Network', 'grating']) expect(intro).toContain(word)
+    for (const entry of ['Reaction wheel:', 'CCD:', 'Effective area:', 'Deep Space Network:', 'Grating:']) expect(intro).toContain(entry)
+    expect(intro).toContain('chandra.harvard.edu/about/spacecraft.html')
+    expect(intro).toContain('chandra.harvard.edu/about/top_ten.html')
+  })
+
+  it('explains hot gas, the keV and mirrors for X-rays before the new words, with the bullet-and-wall picture', () => {
+    for (const text of ['Hot gas and light.', 'Energy in keV.', 'Mirrors for X-rays.', 'the way bullets go into a wall', 'ricochet']) expect(intro).toContain(text)
+    expect(intro.indexOf('Mirrors for X-rays.')).toBeLessThan(intro.indexOf('Some new words'))
+  })
+
+  it('says that predictions never change the real pictures or tables, and names the Part 2 settings', () => {
+    expect(intro).toContain('Your predictions never change the real pictures or tables.')
+    expect(intro).toContain('drawn on them in white')
+    expect(intro).toContain('change two drawings')
+  })
+
+  it('gives neither prediction’s answer in the introduction, and does not name Chandra’s energy range or any angle (CLAUDE.md §12)', () => {
+    const n = chandraNumbers()
+    const hundredths = (x: number, d: number) => x.toFixed(d)
+    expect(intro).not.toContain(hundredths(n.clusterEnergyKeV, 1)) // 4.3
+    expect(intro).not.toContain(hundredths(n.clusterEnergyKeV, 2)) // 4.31
+    expect(intro).not.toContain('4,309')
+    expect(intro).not.toMatch(new RegExp(`${hundredths(n.outerShellAngleDeg, 2).replace('.', '\\.')} degrees?`)) // 0.87 degrees
+    expect(intro).not.toMatch(/0\.875 degrees?/)
+    expect(intro).not.toContain('0.2 to 10 keV')
+    expect(intro).not.toMatch(/about (1|one) degree/i)
+    expect(intro).not.toContain('105 times')
+    expect(intro).not.toContain('103 times')
+    // The links that give the numbers appear only after the run.
+    expect(intro).not.toContain('telescope_system.html')
+    expect(intro).not.toContain('galaxy_clusters.html')
+    expect(intro).not.toContain('specs.html')
+    expect(intro).toContain('chandra.harvard.edu/edu/chandra101.html')
+    expect(intro).toContain('chandra.harvard.edu/xray_astro/xrays.html')
+    expect(html).not.toContain('More to read, now that you have made your guesses')
+  })
+
+  it('opens every link in a new tab', () => {
+    const links = intro.match(/<a href="[^"]*"[^>]*>/g) ?? []
+    expect(links.length).toBeGreaterThanOrEqual(2)
+    for (const l of links) expect(l).toContain('target="_blank"')
+  })
+
+  it('includes the collapsed Words and formulas box with the new words named in the introduction', () => {
+    expect(intro).toContain('Words and formulas')
+    for (const word of ['photon', 'electron-volt', 'keV', 'kelvin', 'cluster of galaxies', 'kT', 'grazing angle', 'nested', 'focal length', 'log scale']) expect(intro).toContain(word)
+  })
+})
+
+describe('Chandra chapter: Words and formulas box', () => {
+  const before = clean(renderToStaticMarkup(createElement(ChandraChapterWordsBox, { afterRun: false })))
+  const after = clean(renderToStaticMarkup(createElement(ChandraChapterWordsBox, { afterRun: true })))
+
+  it('defines the terms and works both formulas with a neutral example before the run', () => {
+    for (const text of ['Photon:', 'Electron-volt (eV) and keV:', 'kT:', 'Grazing angle:', 'Nested:', 'Focal length:', 'E ≈ kT', 'angle ≈ r ÷ 4f', 'imagined gas at 10 million kelvin', '862 eV', 'r = 0.2 m and f = 5 m', '0.57 degrees', '11.6 million kelvin']) {
+      expect(before).toContain(text)
+    }
+  })
+
+  it('gives neither answer before the run, and gives both worked with this page’s numbers after it', () => {
+    expect(before).not.toContain('4,309 eV')
+    expect(before).not.toMatch(/0\.875 degrees?/)
+    expect(before).not.toContain('The same formulas with this page’s numbers')
+    expect(after).toContain('The same formulas with this page’s numbers')
+    expect(after).toContain('4,309 eV')
+    expect(after).toContain('4.31 keV')
+    expect(after).toContain('0.875 degrees')
+  })
+})
+
+describe('Chandra chapter: Picture 1', () => {
+  const n = chandraNumbers()
+  const pic = (id: (typeof ENERGY_CHOICES)[number]['id'] | null) => clean(renderToStaticMarkup(createElement(PictureEnergy, { guessId: id })))
+
+  it('draws the scale, the real marks and the references, with numbers from the physics module', () => {
+    const html = pic(null)
+    expect(html).toContain('Picture 1. How much energy does a typical X-ray photon from gas at 50 million degrees carry?')
+    expect(html).toContain(keVText(n.clusterEnergyKeV))
+    expect(html).toContain('Gas at 50 million degrees:')
+    expect(html).toContain(`${keVText(n.clusterEnergyLowKeV)} to ${keVText(n.clusterEnergyHighKeV)}`)
+    expect(html).toContain(keVText(n.coronaEnergyKeV))
+    expect(html).toContain('Green visible light (550 nm):')
+    expect(html).toContain('2.25 eV')
+    expect(html).toContain('Calculated here (E ≈ kT)')
+    expect(html).toContain('A reference, for scale')
+    expect(html).not.toContain('YOUR GUESS')
+  })
+
+  it('draws a white YOUR GUESS box and arrow only when a guess is made, and a different guess at a different place', () => {
+    const none = pic(null)
+    const low = pic('k0_1')
+    const high = pic('k100')
+    expect(none).not.toContain('YOUR GUESS')
+    expect(low).toContain('YOUR GUESS (Prediction 1):')
+    expect(low).toContain('about 0.1 keV per photon')
+    expect(high).toContain('about 100 keV per photon')
+    const arrowX = (html: string) => html.match(/<polygon points="([\d.]+),\d+ [\d.]+,\d+ [\d.]+,\d+" fill="#ffffff"/)?.[1]
+    expect(arrowX(low)).toBeDefined()
+    expect(arrowX(low)).not.toBe(arrowX(high))
+  })
+
+  it('keeps the unit’s capitals in a guess label (keV, not kev)', () => {
+    expect(pic('k3')).toContain('about 3 keV per photon')
+    expect(pic('k3')).not.toContain(' kev')
+  })
+
+  it('draws the real marks the same whatever is guessed (a guess never changes the picture)', () => {
+    const real = (html: string) => (html.match(/<polygon[^>]*fill="#22d3ee"[^>]*>/g) ?? []).join('') + (html.match(/<rect[^>]*fill="#22d3ee"[^>]*>/g) ?? []).join('')
+    expect(real(pic('k0_1'))).toBe(real(pic('k100')))
+    expect(real(pic('k3'))).toBe(real(pic(null)))
+  })
+
+  it('has a caption that names every drawn element, gives a worked moment and three-part look-fors, and says where the picture comes from', () => {
+    const cap = clean(renderToStaticMarkup(pictureEnergyCaption()))
+    for (const text of ['How to read Picture 1.', 'The line with numbers', 'The cyan diamond', 'The cyan band', 'The grey diamonds', 'The white arrow and its YOUR GUESS box', 'Units.', 'A worked moment.', 'What to look for.', 'Look at:', 'What it means:', 'Why it matters:',
+      'Where the real picture comes from.', 'Measured, by the Chandra X-ray Center:', 'Calculated here:', 'Imagined:', 'no official page states this link', 'too close and bright for Chandra']) {
+      expect(cap).toContain(text)
+    }
+    expect(count(cap, 'Look at:')).toBe(3)
+    expect(count(cap, 'What it means:')).toBe(3)
+    expect(count(cap, 'Why it matters:')).toBe(3)
+    expect(cap).toContain('4,309 eV')
+    expect(cap).toContain('4.31 keV')
+    expect(cap).not.toMatch(/\b(you were right|wrong|matched|correct|well done)\b/i)
+  })
+
+  it('holds Chandra’s own energy range back from the picture and its caption (it belongs to the results)', () => {
+    const cap = clean(renderToStaticMarkup(pictureEnergyCaption()))
+    expect(pic('k3')).not.toContain('Chandra’s band')
+    expect(cap).toContain('is held back for the results')
+  })
+})

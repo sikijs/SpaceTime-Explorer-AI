@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import {
+  A4_AREA_CM2,
   angleGuessDeg,
+  angleOfWidthArcsec,
+  bullseyeArcsec,
+  CHANDRA_TECH,
+  effectiveAreaInSheets,
+  fahrenheitToCelsius,
+  timesDesignLife,
+  yearsSinceLaunch,
   ANGLE_CHOICES,
   BAND_KEV,
   bandKelvin,
@@ -23,6 +31,7 @@ import {
   shellGrazingAngleDeg,
   temperatureFromKeV,
   thermalEnergyKeV,
+  visibleLightEnergyKeV,
   wavelengthNmFromKeV,
 } from './chandraChapter'
 import { wavelengthToEnergyEV } from './whyGoToSpace'
@@ -78,6 +87,13 @@ describe('Chandra: temperature and photon energy', () => {
     const nm = wavelengthNmFromKeV(thermalEnergyKeV(CLUSTER_GAS_K))
     expect(nm).toBeCloseTo(0.2878, 3)
     expect(wavelengthToEnergyEV(nm * 1e-9)).toBeCloseTo(4308.7, 0)
+  })
+})
+
+describe('Chandra: visible light as a reference', () => {
+  it('gives green light 2.25 eV, about 1,900 times less than 50-million-degree gas gives', () => {
+    expect(visibleLightEnergyKeV()).toBeCloseTo(0.002254, 5)
+    expect(thermalEnergyKeV(CLUSTER_GAS_K) / visibleLightEnergyKeV()).toBeCloseTo(1911, -1)
   })
 })
 
@@ -161,3 +177,47 @@ describe('Chandra: the guesses', () => {
     expect(JSON.stringify(chandraNumbers())).toBe(a)
   })
 })
+
+describe('Chandra: the technical facts', () => {
+  it('holds the figures as the pages state them, with the choice made where pages differ', () => {
+    expect(CHANDRA_TECH.massKg).toBe(4800)
+    expect(CHANDRA_TECH.widthWithArraysM).toBe(19.5)
+    expect(CHANDRA_TECH.periodHours).toBe(63.5)
+    expect(CHANDRA_TECH.perigeeKm).toBe(10_000)
+    expect(CHANDRA_TECH.apogeeKm).toBe(140_000)
+    expect(CHANDRA_TECH.powerKilowatts).toBe(2)
+    expect(CHANDRA_TECH.acisChips).toBe(10)
+    expect(CHANDRA_TECH.acisPixelArcsec).toBe(0.492)
+    expect(CHANDRA_TECH.hrcTimeMicroseconds).toBe(16)
+  })
+
+  it('turns NASA’s bull’s-eye comparison (3 mm at 1 km) into about 0.62 arcsecond, and is the inverse of the width rule', () => {
+    expect(bullseyeArcsec()).toBeCloseTo(0.6188, 3)
+    expect(angleOfWidthArcsec(halfMileWidthMm(), 0.804672)).toBeCloseTo(0.5, 9)
+  })
+
+  it('makes 400 square centimetres about 0.64 of an A4 sheet, so less than one sheet', () => {
+    expect(A4_AREA_CM2).toBeCloseTo(623.7, 1)
+    expect(effectiveAreaInSheets()).toBeCloseTo(0.641, 2)
+    expect(effectiveAreaInSheets()).toBeLessThan(1)
+  })
+
+  it('converts 71 degrees Fahrenheit to about 22 degrees Celsius', () => {
+    expect(fahrenheitToCelsius(71)).toBeCloseTo(21.67, 2)
+    expect(fahrenheitToCelsius(32)).toBe(0)
+    expect(fahrenheitToCelsius(212)).toBe(100)
+  })
+
+  it('counts 27 whole years from launch to 21 December 2026, and 26 on 22 July 2026', () => {
+    expect(yearsSinceLaunch(2026, 12, 21)).toBe(27)
+    expect(yearsSinceLaunch(2026, 7, 22)).toBe(26)
+    expect(yearsSinceLaunch(2026, 7, 23)).toBe(27)
+    expect(timesDesignLife(27)).toBeCloseTo(5.4, 5)
+  })
+
+  it('gives neither prediction’s answer: no energy range and no angle among the facts', () => {
+    const keys = Object.keys(CHANDRA_TECH).join(' ')
+    expect(keys).not.toMatch(/energyRange|band|angle|grazing/i) // the one keV in a key is the 1 keV at which the mirrors' effective area is quoted, not a range
+  })
+})
+

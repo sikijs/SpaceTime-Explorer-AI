@@ -1,0 +1,208 @@
+import type { ReactNode } from 'react'
+import {
+  BAND_KEV,
+  CLUSTER_GAS_K,
+  CLUSTER_RANGE_K,
+  CORONA_K,
+  ENERGY_CHOICES,
+  energyGuessKeV,
+  chandraNumbers,
+  visibleLightEnergyKeV,
+  type EnergyChoiceId,
+} from '../physics/chandraChapter'
+import { CaptionBlock } from './BlackHoleGrowthPictures'
+import type { LookFor } from './WideBinariesExperiment'
+
+// Our Eyes in Space, Chapter 2 (Chandra): Picture 1 ("How much energy does a typical X-ray photon from hot gas carry?") and its caption.
+// Spec: docs/experiments/our-eyes-in-space/chapter-02-chandra.md. The caption wording is Claude's DRAFT of 2026-12-21, for the owner's approval (CLAUDE.md §28.1).
+// Every number drawn or written here is read from the physics module (CLAUDE.md §9); this file only draws it. Colours: cyan is calculated here, grey is a reference for scale, and white is always the learner's
+// guess (CLAUDE.md §14). The real marks sit below the axis and the guess above it, so that a guess close to the real value cannot hide it. The guess is only a marker: it has no size or position of its own.
+// Deliberate change from the specification: the axis runs from 0.001 keV (not 0.01) so that visible light, at 0.00225 keV, can be drawn for scale.
+
+const TEXT_COLOR = '#e2e8f0'
+const MUTED_COLOR = '#94a3b8'
+const CYAN = '#22d3ee'
+const YOURS_COLOR = '#ffffff'
+
+const svgStyle = {
+  display: 'block',
+  maxWidth: '100%',
+  height: 'auto',
+  border: '1px solid var(--border-color, #ccc)',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  backgroundColor: '#0b1020',
+} as const
+
+function SvgLines({ x, y, lines, fill, size = 10, bold = false, anchor = 'start' }: { x: number; y: number; lines: string[]; fill: string; size?: number; bold?: boolean; anchor?: 'start' | 'middle' | 'end' }) {
+  return (
+    <text x={x} y={y} fill={fill} fontSize={size} fontWeight={bold ? 'bold' : 'normal'} textAnchor={anchor} stroke="#0b1020" strokeWidth={3} paintOrder="stroke" strokeLinejoin="round">
+      {lines.map((line, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? 0 : size + 3}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  )
+}
+
+/** An energy in keV, with as few digits as read well: 4.3087 becomes "4.31 keV", 0.1723 "0.172 keV", 0.002254 "0.00225 keV". */
+export function keVText(keV: number): string {
+  if (keV >= 10) return `${Number(keV.toPrecision(3))} keV`
+  if (keV >= 1) return `${keV.toFixed(2)} keV`
+  if (keV >= 0.1) return `${keV.toFixed(3)} keV`
+  return `${Number(keV.toPrecision(3))} keV`
+}
+
+/** The label with only its first letter lower-cased, so that units keep their capitals: "About 3 keV" becomes "about 3 keV". */
+export const lowerFirst = (label: string) => label.charAt(0).toLowerCase() + label.slice(1)
+
+/** A temperature in millions of kelvin: 50e6 becomes "50 million". */
+export const millionsText = (kelvin: number) => `${Number((kelvin / 1e6).toPrecision(3))} million`
+
+// ---- Picture 1: how much energy does a photon from hot gas carry? ----
+const P1_W = 920
+const P1_H = 500
+const AXIS_X = 90
+const AXIS_W = 740
+const AXIS_Y = 210
+const LOG_MIN = -3 // 0.001 keV
+const LOG_MAX = 3 // 1,000 keV
+const xOf = (keV: number) => AXIS_X + ((Math.log10(keV) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * AXIS_W
+
+const TICKS: { keV: number; label: string }[] = [
+  { keV: 0.001, label: '0.001' },
+  { keV: 0.01, label: '0.01' },
+  { keV: 0.1, label: '0.1' },
+  { keV: 1, label: '1' },
+  { keV: 10, label: '10' },
+  { keV: 100, label: '100' },
+  { keV: 1000, label: '1,000' },
+]
+
+function Diamond({ x, y, fill }: { x: number; y: number; fill: string }) {
+  return <polygon points={`${x},${y - 9} ${x + 9},${y} ${x},${y + 9} ${x - 9},${y}`} fill={fill} stroke="#0b1020" strokeWidth={2} />
+}
+
+export function PictureEnergy({ guessId }: { guessId: EnergyChoiceId | null }) {
+  const n = chandraNumbers()
+  const guess = guessId === null ? null : energyGuessKeV(guessId)
+  const guessLabel = guessId === null ? '' : lowerFirst(ENERGY_CHOICES.find((c) => c.id === guessId)!.label)
+  const guessX = guess === null ? 0 : xOf(guess)
+  const boxW = 250
+  const boxX = Math.min(Math.max(guessX - boxW / 2, 20), P1_W - boxW - 20)
+  const visible = visibleLightEnergyKeV()
+  return (
+    <svg viewBox={`0 0 ${P1_W} ${P1_H}`} width="100%" style={svgStyle} role="img" aria-label="Picture 1: the energy of a typical X-ray photon from gas at 50 million degrees, in keV, on a scale from 0.001 to 1,000 keV, with visible light and the Sun's corona for comparison">
+      <SvgLines x={20} y={24} lines={['Picture 1. How much energy does a typical X-ray photon from gas at 50 million degrees carry?']} fill={TEXT_COLOR} size={13} bold />
+      <SvgLines x={20} y={42} lines={['Energy of one photon, in keV. Each step to the right is ten times more. Equal distances on this scale are equal multiples (a log scale).']} fill={MUTED_COLOR} size={10} />
+
+      {/* the axis */}
+      <line x1={AXIS_X} y1={AXIS_Y} x2={AXIS_X + AXIS_W} y2={AXIS_Y} stroke={MUTED_COLOR} strokeWidth={2} />
+      {TICKS.map((t) => (
+        <g key={t.keV}>
+          <line x1={xOf(t.keV)} y1={AXIS_Y - 6} x2={xOf(t.keV)} y2={AXIS_Y + 6} stroke={MUTED_COLOR} />
+          <SvgLines x={xOf(t.keV)} y={AXIS_Y + 22} lines={[t.label]} fill={MUTED_COLOR} size={10} anchor="middle" />
+        </g>
+      ))}
+      {/* the axis title sits between the first two dashed lines, so that no line crosses it */}
+      <SvgLines x={xOf(0.01) - 14} y={AXIS_Y + 40} lines={['Photon energy, in keV']} fill={MUTED_COLOR} size={10} bold />
+
+      {/* references for scale (grey): visible light, and the Sun's corona */}
+      <Diamond x={xOf(visible)} y={AXIS_Y} fill={MUTED_COLOR} />
+      <line x1={xOf(visible)} y1={AXIS_Y + 9} x2={xOf(visible)} y2={AXIS_Y + 60} stroke={MUTED_COLOR} strokeWidth={1.5} strokeDasharray="3 3" />
+      <SvgLines x={xOf(visible) - 4} y={AXIS_Y + 74} lines={['Green visible light (550 nm):', `${keVText(visible)} (2.25 eV)`, 'for scale; calculated here']} fill={TEXT_COLOR} size={10} bold />
+      <Diamond x={xOf(n.coronaEnergyKeV)} y={AXIS_Y} fill={MUTED_COLOR} />
+      <line x1={xOf(n.coronaEnergyKeV)} y1={AXIS_Y + 9} x2={xOf(n.coronaEnergyKeV)} y2={AXIS_Y + 110} stroke={MUTED_COLOR} strokeWidth={1.5} strokeDasharray="3 3" />
+      <SvgLines x={xOf(n.coronaEnergyKeV) - 8} y={AXIS_Y + 124} lines={[`The Sun’s corona, ${millionsText(CORONA_K)} degrees:`, `${keVText(n.coronaEnergyKeV)} (calculated here)`]} fill={TEXT_COLOR} size={10} bold anchor="end" />
+
+      {/* the cluster gas: the 30 to 100 million range (a band) and the 50 million case (a diamond), both cyan = calculated here */}
+      <rect x={xOf(n.clusterEnergyLowKeV)} y={AXIS_Y - 6} width={xOf(n.clusterEnergyHighKeV) - xOf(n.clusterEnergyLowKeV)} height={12} fill={CYAN} fillOpacity={0.3} stroke={CYAN} strokeWidth={1.5} />
+      <line x1={xOf(n.clusterEnergyLowKeV)} y1={AXIS_Y + 7} x2={xOf(n.clusterEnergyLowKeV)} y2={AXIS_Y + 180} stroke={CYAN} strokeWidth={1} strokeDasharray="3 3" />
+      <SvgLines x={xOf(n.clusterEnergyLowKeV) + 8} y={AXIS_Y + 194} lines={[`Cluster gas, ${CLUSTER_RANGE_K.min / 1e6} to ${CLUSTER_RANGE_K.max / 1e6} million degrees:`, `${keVText(n.clusterEnergyLowKeV)} to ${keVText(n.clusterEnergyHighKeV)} (calculated here)`]} fill={CYAN} size={10} bold />
+      <line x1={xOf(n.clusterEnergyKeV)} y1={AXIS_Y + 9} x2={xOf(n.clusterEnergyKeV)} y2={AXIS_Y + 60} stroke={CYAN} strokeWidth={1.5} strokeDasharray="3 3" />
+      <Diamond x={xOf(n.clusterEnergyKeV)} y={AXIS_Y} fill={CYAN} />
+      <SvgLines x={xOf(n.clusterEnergyKeV) + 8} y={AXIS_Y + 74} lines={[`Gas at ${millionsText(CLUSTER_GAS_K)} degrees:`, `${keVText(n.clusterEnergyKeV)} (calculated here)`]} fill={CYAN} size={10} bold />
+
+      {/* the learner's guess, above the axis, drawn after the real marks */}
+      {guess !== null && (
+        <g>
+          <line x1={guessX} y1={AXIS_Y - 60} x2={guessX} y2={AXIS_Y - 12} stroke={YOURS_COLOR} strokeWidth={4} />
+          <polygon points={`${guessX - 11},${AXIS_Y - 22} ${guessX + 11},${AXIS_Y - 22} ${guessX},${AXIS_Y - 4}`} fill={YOURS_COLOR} />
+          <line x1={guessX} y1={AXIS_Y - 60} x2={guessX} y2={AXIS_Y - 78} stroke={YOURS_COLOR} strokeWidth={2} />
+          <rect x={boxX} y={AXIS_Y - 126} width={boxW} height={48} rx={4} fill="#0b1020" stroke={YOURS_COLOR} strokeWidth={2.5} />
+          <SvgLines x={boxX + boxW / 2} y={AXIS_Y - 108} lines={['YOUR GUESS (Prediction 1):', `${guessLabel} per photon`]} fill={YOURS_COLOR} size={11} bold anchor="middle" />
+        </g>
+      )}
+
+      {/* legend */}
+      <Diamond x={34} y={P1_H - 26} fill={CYAN} />
+      <SvgLines x={50} y={P1_H - 22} lines={['Calculated here (E ≈ kT)']} fill={TEXT_COLOR} size={10} />
+      <Diamond x={220} y={P1_H - 26} fill={MUTED_COLOR} />
+      <SvgLines x={236} y={P1_H - 22} lines={['A reference, for scale']} fill={TEXT_COLOR} size={10} />
+      <polygon points={`${384 - 8},${P1_H - 34} ${384 + 8},${P1_H - 34} ${384},${P1_H - 18}`} fill={YOURS_COLOR} />
+      <SvgLines x={400} y={P1_H - 22} lines={['Your guess (a marker only: it has no size of its own)']} fill={TEXT_COLOR} size={10} />
+    </svg>
+  )
+}
+
+// ---- The caption ("How to read Picture 1"), Claude's DRAFT of 2026-12-21 ----
+export function pictureEnergyCaption(): ReactNode {
+  const n = chandraNumbers()
+  const visible = visibleLightEnergyKeV()
+  const timesVisible = n.clusterEnergyKeV / visible
+  const withCommas = (x: number) => Math.round(x).toLocaleString('en-US')
+  const lookFor: LookFor[] = [
+    {
+      look: 'the cyan diamond at about 4, inside the cyan band.',
+      means: `the rule E ≈ kT gives ${keVText(n.clusterEnergyKeV)} for gas at ${millionsText(CLUSTER_GAS_K)} degrees. The band is the whole range the Chandra X-ray Center gives for cluster gas, ${CLUSTER_RANGE_K.min / 1e6} to ${CLUSTER_RANGE_K.max / 1e6} million degrees, which gives ${keVText(n.clusterEnergyLowKeV)} to ${keVText(n.clusterEnergyHighKeV)}.`,
+      matters: 'it is the number your first guess is about. A typical X-ray photon from this gas is a single light particle with thousands of electron-volts, which is why a telescope for it has to be built differently from one for visible light.',
+    },
+    {
+      look: 'the two grey diamonds, one at the far left and one near 0.2.',
+      means: `green visible light carries ${keVText(visible)} per photon, and gas at ${millionsText(CORONA_K)} degrees (the Sun’s corona) gives ${keVText(n.coronaEnergyKeV)}. The cluster gas’s ${keVText(n.clusterEnergyKeV)} is about ${withCommas(timesVisible)} times a photon of green light.`,
+      matters: 'every step up the picture is a hotter source. This is the ladder the chapter is about: the hotter the gas, the more energy each particle of light carries.',
+    },
+    {
+      look: 'your white arrow above the axis, and how far it sits from the cyan diamond.',
+      means: 'where your guess falls on the same scale as the real number. It is only a marker: it has no size of its own.',
+      matters: 'it lets you compare your guess with the calculated number at a glance. The tutor goes through it with you.',
+    },
+  ]
+  return (
+    <CaptionBlock
+      title="Picture 1"
+      intro="A single scale for the energy of one photon, a single particle of light, from 0.001 keV to 1,000 keV. Each step to the right is ten times more, so one scale can hold the faint energy of visible light and the large energy of an X-ray together. It is the same for every learner; your guess does not change it."
+      bullets={[
+        <>
+          <strong>The line with numbers</strong> is the scale. A keV is a thousand electron-volts; an electron-volt (eV) is the energy an electron gains moving across a 1-volt battery. 1 keV is 1,000 eV, and 10 keV is 10,000 eV.
+        </>,
+        <>
+          <strong>The cyan diamond</strong> is the typical photon energy for gas at {millionsText(CLUSTER_GAS_K)} degrees. <strong>The cyan band</strong> is the same calculation for the whole range of {CLUSTER_RANGE_K.min / 1e6} to {CLUSTER_RANGE_K.max / 1e6} million degrees. <strong>The grey diamonds</strong> are for scale: green
+          visible light, and the Sun’s corona. Dashed lines join each mark to its label.
+        </>,
+        <>
+          <strong>The white arrow and its YOUR GUESS box</strong> are your guess for Prediction 1. They sit above the axis, so that they never hide the real marks. The arrow only marks the place on the scale that you chose; it has no size of its own.
+        </>,
+        <>
+          <strong>Units.</strong> “keV” is a thousand electron-volts. “Million degrees” is the gas’s temperature; at millions of degrees, the difference between Celsius and kelvin is too small to matter.
+        </>,
+      ]}
+      worked={
+        <>
+          The rule is E = kT, where k is 8.617 × 10⁻⁵ electron-volts for every kelvin (NIST) and T is the temperature. For gas at {millionsText(CLUSTER_GAS_K)} degrees: 8.617 × 10⁻⁵ × 50,000,000 = {withCommas(n.clusterEnergyKeV * 1000)} eV, which is {keVText(n.clusterEnergyKeV)}. It is a rule of thumb for one
+          typical number, not a prediction of the whole spread of X-ray energies.
+        </>
+      }
+      lookFor={lookFor}
+      whereFrom={
+        <>
+          <em>Measured, by the Chandra X-ray Center:</em> the gas temperatures, “about 50 million” and “30 to 100 million” degrees for cluster gas and “about 2 million” for the Sun’s corona, from the Center’s pages read on 21 December 2026 through a tool that summarises pages. <em>Calculated here:</em> every energy,
+          by E ≈ kT with NIST’s exact constant; no official page states this link, so it is this page’s own rule of thumb. The photon energy of green light comes from the same conversion as Chapter 0 (hc ÷ wavelength). <em>Imagined:</em> nothing, except your own white guess. Chandra’s own energy range
+          ({BAND_KEV.min} to {BAND_KEV.max} keV) is held back for the results, so that this picture shows only what the gas gives off. The Chandra X-ray Center says the Sun’s corona is “too close and bright for Chandra”, so it is drawn only for scale.
+        </>
+      }
+    />
+  )
+}
+

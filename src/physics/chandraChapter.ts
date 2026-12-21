@@ -5,7 +5,7 @@
 // light" and the Sun's corona; NIST CODATA 2022 for the Boltzmann constant.
 
 import { ARCSEC_PER_RADIAN, compareValues, nearestChoiceId, widthAtDistanceMm, type Comparison } from './hubbleChapter'
-import { energyToWavelengthM } from './whyGoToSpace'
+import { energyToWavelengthM, wavelengthToEnergyEV } from './whyGoToSpace'
 
 export { compareValues, nearestChoiceId, widthAtDistanceMm }
 export type { Comparison }
@@ -67,6 +67,12 @@ export function bandPlace(energyKeV: number): BandPlace {
 /** The wavelength in nanometres of a photon of the given energy in keV, lambda = hc / E (the same conversion as Chapter 0). */
 export function wavelengthNmFromKeV(energyKeV: number): number {
   return energyToWavelengthM(energyKeV) * 1e9
+}
+
+/** Green light of 550 nm, the page's picture of visible light: its photon energy in keV (2.25 eV, by the same conversion as Chapter 0). A reference for scale. */
+export const VISIBLE_LIGHT_WAVELENGTH_M = 550e-9
+export function visibleLightEnergyKeV(): number {
+  return wavelengthToEnergyEV(VISIBLE_LIGHT_WAVELENGTH_M) / 1000
 }
 
 // ---- Grazing angle ----
@@ -183,3 +189,73 @@ export function markGuesses(energyGuess: EnergyChoiceId | null, angleGuess: Angl
     angle: { guess: angleGuess, answer: n.angleChoice, matched: angleGuess === n.angleChoice },
   }
 }
+
+// ---- Chandra's technical facts, for the introduction's "Chandra at a glance" table (owner approved 2026-12-21) ----
+// From the Chandra Proposers' Observatory Guide (chapters 2, 3, 6 and 7), the Chandra X-ray Center's "Chandra Specifications" (revised 2008), "Chandra Spacecraft" (revised 3 December 2026) and "The Facts Behind the
+// Top 10 Facts", and NASA's Chandra page (updated 14 April 2026), read 2026-12-21 through a summarising tool. The pages disagree in places; the choice made is noted beside each figure. None of these numbers gives
+// either prediction's answer: the instruments' energy ranges and the mirror shells' angles are left out on purpose (CLAUDE.md §12).
+export const CHANDRA_TECH = {
+  launchDate: '23 July 1999',
+  opticalBenchM: 10, // POG Table 2.1: "~10 meters"
+  widthWithArraysM: 19.5, // specifications and spacecraft pages
+  massKg: 4800, // specifications page (2008); the guide's "dry" mass is 4,790 kg
+  mirrorAssemblyKg: 956, // specifications page: 956.4 kg
+  perigeeKm: 10_000,
+  apogeeKm: 140_000, // specifications page 140,161 km; the "Top 10 facts" page says 140,000 km
+  inclinationDeg: 28.5,
+  periodHours: 63.5, // POG chapter 3, section 3.3.1
+  powerKilowatts: 2, // the 2026 spacecraft page, "approximately two kilowatts"; the 2008 specifications page says 2,350 W for the arrays
+  batteries: 3, // POG chapter 2: three NiH2 batteries
+  reactionWheels: 6, // specifications page
+  bullseyeMm: 3, // the spacecraft page: a bull's-eye one kilometre away to the precision of three millimetres
+  bullseyeKm: 1,
+  contactEveryHours: 8,
+  contactMinutes: { min: 45, max: 75 },
+  recorderHours: 16, // POG chapter 2: 1.8 Gbit, "equivalent to 16 hours of operation"
+  mirrorAssemblyTempF: 71,
+  focalPlaneC: -120, // ACIS focal plane, "regulated at -120 C"
+  effectiveAreaCm2At1keV: 400, // specifications page (2008), the mirrors alone
+  acisChips: 10,
+  acisChipPixels: 1024,
+  acisPixelArcsec: 0.492, // POG Table 6.2
+  hrcTimeMicroseconds: 16,
+  hrcImagingFieldArcmin: 30,
+  designYearsMinimum: 5, // specifications page, "Life: minimum 5 years"
+  fuelYears: 50, // POG chapter 2: fuel for "~ 50 further years of operation" at current usage
+} as const
+
+/** The angle in arcseconds that a width (mm) spans at a distance (km): the inverse of `widthAtDistanceMm`. */
+export function angleOfWidthArcsec(widthMm: number, distanceKm: number): number {
+  return (widthMm / 1e6 / distanceKm) * ARCSEC_PER_RADIAN
+}
+
+/** NASA's bull's-eye comparison as an angle: 3 mm at 1 km, about 0.62 arcsecond (worked out for this page; NASA does not state it). */
+export function bullseyeArcsec(): number {
+  return angleOfWidthArcsec(CHANDRA_TECH.bullseyeMm, CHANDRA_TECH.bullseyeKm)
+}
+
+/** A sheet of A4 paper in square centimetres (21.0 cm by 29.7 cm), a comparison for the effective area (this page's own). */
+export const A4_AREA_CM2 = 21 * 29.7
+
+/** The effective area as a fraction of one A4 sheet. */
+export function effectiveAreaInSheets(): number {
+  return CHANDRA_TECH.effectiveAreaCm2At1keV / A4_AREA_CM2
+}
+
+/** Degrees Fahrenheit to degrees Celsius. */
+export function fahrenheitToCelsius(f: number): number {
+  return ((f - 32) * 5) / 9
+}
+
+/** Whole years from launch (23 July 1999) to a date given as year, month (1 to 12) and day. */
+export function yearsSinceLaunch(year: number, month: number, day: number): number {
+  let years = year - 1999
+  if (month < 7 || (month === 7 && day < 23)) years -= 1
+  return years
+}
+
+/** How many times the minimum design life the years in service are. */
+export function timesDesignLife(years: number): number {
+  return years / CHANDRA_TECH.designYearsMinimum
+}
+
