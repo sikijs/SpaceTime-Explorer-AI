@@ -395,7 +395,7 @@ export const TELESCOPE_FACTS: readonly TelescopeFacts[] = [
     launched: '23 July 1999',
     where: 'a long oval orbit, from about 10,000 km to about 140,000 km from Earth',
     mirror: 'four nested pairs of mirrors, 1.2 m across at the widest',
-    status: 'Active (NASA, April 2026). Its funding is being debated in Congress.',
+    status: 'Active (NASA, April 2026).',
     source: 'Chandra X-ray Center pages and NASA’s Chandra page',
   },
   {

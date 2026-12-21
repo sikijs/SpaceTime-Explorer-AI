@@ -227,7 +227,7 @@ export function WhyGoToSpaceFieldGuide() {
           })}
         />
         <p style={{ ...small, color: 'var(--text-muted)' }}>
-          Sources, one per telescope: {TELESCOPE_FACTS.map((f) => `${TELESCOPE_BANDS.find((b) => b.id === f.id)!.name}: ${f.source}`).join('; ')}. Things that change are dated: Hubble’s future, Chandra’s funding, Gaia’s releases, Euclid’s releases, Roman’s first science and the distance
+          Sources, one per telescope: {TELESCOPE_FACTS.map((f) => `${TELESCOPE_BANDS.find((b) => b.id === f.id)!.name}: ${f.source}`).join('; ')}. Things that change are dated: Hubble’s future, Gaia’s releases, Euclid’s releases, Roman’s first science and the distance
           record that Webb holds. Not found in the pages read: Planck’s exact switch-off date (a search snippet gave 23 October 2013, which was not confirmed on a page read), and Euclid’s exact filter edges (two lines of the same ESA page disagree, so only the combined range is given).
         </p>
         <Deeper items={[LINK.hubble, LINK.chandra, LINK.planck, LINK.gaia, LINK.tess, LINK.webb, LINK.euclid, LINK.roman]} />

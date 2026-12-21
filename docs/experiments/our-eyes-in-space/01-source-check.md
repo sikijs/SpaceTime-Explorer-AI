@@ -52,7 +52,7 @@ Marks: **R** = fetched and read through the summary tool; **S** = search snippet
 | Energy range | instrument ranges only (ACIS 0.2 to 10 keV); no telescope-wide figure | specs.html | R |
 | Why space | "The Earth's atmosphere absorbs x-rays" | chandra.harvard.edu/edu/chandra101.html | R |
 | Status | "Active Mission" (NASA page, 14 Apr 2026) | science.nasa.gov/mission/chandra | R |
-| Funding | The only source read was a Planetary Society article (14 May 2026) about a House committee bill; not enacted law, not an official NASA source. **Say only "its funding is being debated", dated, or omit** | planetary.org | R |
+| Funding | The only source read was a Planetary Society article (14 May 2026) about a House committee bill; not enacted law, not an official NASA source. **Say only "its funding is being debated", dated, or omit.** *Update 2026-12-21: the sentence was removed from Chapter 0's table, because on a second search no official NASA or Chandra X-ray Center page states anything about Chandra's budget, and a news article about a committee bill is not enough to put on a learner's page.* | planetary.org | R |
 
 **Open:** Chandra's image-use policy text was never read (usage page 404). The Cassiopeia A image candidate (chandra.harvard.edu/photo/2025/casa/) cannot be used until it is.
 
@@ -161,7 +161,7 @@ No image may be added until its terms are read and the owner approves it.
 
 **Gaps:** numeric atmospheric transmission data; infrared absorption by water vapour on an official page; a page stating the transit depth formula; Euclid's wavelength range; DR4 parallax precision; the Hubble infrared field size; image terms listed above; a 2026 official statement of Webb's fuel and Hubble's gyro status.
 
-**May change:** Roman's first-images date and survey times; Gaia's DR5 date; Euclid's full DR1 (mid-2027) and survey progress; TESS counts and extended mission; Chandra's funding; Hubble's gyros, servicing decision and re-entry date; Webb's distance record.
+**May change:** Roman's first-images date and survey times; Gaia's DR5 date; Euclid's full DR1 (mid-2027) and survey progress; TESS counts and extended mission; Chandra's funding (no longer on any page); Hubble's gyros, servicing decision and re-entry date; Webb's distance record.
 
 ## Not checked
 
