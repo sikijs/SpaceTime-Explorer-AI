@@ -2,6 +2,9 @@ import type { ReactNode } from 'react'
 import {
   DEPTH_CHOICES,
   depthGuessPercent,
+  dipExceedsScale,
+  dipFractionOfScale,
+  EARTH_RADIUS_KM,
   JUPITER_RADIUS_KM,
   SUN_RADIUS_KM,
   tessNumbers,
@@ -20,14 +23,16 @@ import type { LookFor } from './WideBinariesExperiment'
 
 const YOURS_COLOR = '#ffffff'
 
-/** A dip in percent with as few digits as read well: 1.056 becomes "1.06 percent", 0.0084 "0.0084 percent", 10 "10 percent". */
+/** A dip in percent with as few digits as read well: 1.056 becomes "1.06 percent", 0.0084 "0.0084 percent" (two figures for a small dip), 10 "10 percent". */
 export function percentText(percent: number): string {
-  return `${Number(percent.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 6 })} percent`
+  const digits = percent < 0.1 ? 2 : 3
+  return `${Number(percent.toPrecision(digits)).toLocaleString('en-US', { maximumFractionDigits: 6 })} percent`
 }
 
 /** A dip in parts per million: 10,560 becomes "10,560 parts per million", 84 "84 parts per million". */
 export function ppmText(ppm: number): string {
-  return `${Number(ppm.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 3 })} parts per million`
+  const digits = ppm < 100 ? 2 : 3
+  return `${Number(ppm.toPrecision(digits)).toLocaleString('en-US', { maximumFractionDigits: 3 })} parts per million`
 }
 
 // ---- The labelled drawing of the spacecraft (drawn for this page; NASA's pictures have no printed labels) ----
@@ -246,6 +251,195 @@ export function pictureJupiterDipCaption(): ReactNode {
       whereFrom={
         <>
           <em>Stated by NASA:</em> the Sun’s and Jupiter’s radii (NASA’s planetary fact sheets: the Sun’s 695,700 km is the volumetric mean radius, and Jupiter’s 71,492 km is the equatorial radius). <em>Stated by the NASA Exoplanet Archive and ESA:</em> that the dip is the ratio of the two areas. <em>Calculated here:</em> the percent and the parts per million; no official page read gives them. <em>Imagined:</em> nothing, except your own white guess. These pages were read on 22 December 2026 through a tool that summarises pages.
+        </>
+      }
+    />
+  )
+}
+
+
+// ---- Picture 2: how much does an Earth-size planet dim the same star, and what do the two dips look like on one scale? ----
+const P2_W = 920
+const P2_H = 960
+const A_Y = 215 // panel A: the percent axis
+const B_TOP = 540 // panel B: the top of the vertical scale (100 percent of the star's light)
+const B_HEIGHT = 200 // panel B: the drawn height of the vertical scale
+const B_SCALE_PERCENT = 1.3 // panel B: the vertical scale spans 1.3 percent, from 100 percent down to 98.7 percent
+const WIN_W = 350
+const JUP_WIN_X = 90
+const EARTH_WIN_X = 480
+
+function lightCurvePath(x0: number, depthFraction: number): string {
+  // a flat line, a straight fall to the dip, a flat floor and a straight rise: the shape and the length are this page's own simplification
+  const yTop = B_TOP
+  const yBottom = B_TOP + depthFraction * B_HEIGHT
+  const a = x0 + WIN_W * 0.3
+  const b = x0 + WIN_W * 0.38
+  const c = x0 + WIN_W * 0.62
+  const d = x0 + WIN_W * 0.7
+  return `M ${x0} ${yTop} L ${a} ${yTop} L ${b} ${yBottom} L ${c} ${yBottom} L ${d} ${yTop} L ${x0 + WIN_W} ${yTop}`
+}
+
+export function PictureEarthDip({ guessId }: { guessId: DepthChoiceId | null }) {
+  const n = tessNumbers()
+  const guess = guessId === null ? null : depthGuessPercent(guessId)
+  const guessLabel = guessId === null ? '' : lowerFirst(DEPTH_CHOICES.find((c) => c.id === guessId)!.label)
+  const guessX = guess === null ? 0 : xOf(guess)
+  const boxW = 300
+  const boxX = Math.min(Math.max(guessX - boxW / 2, 20), P2_W - boxW - 20)
+  const earthX = xOf(n.earthPercent)
+  const jupX = xOf(n.jupiterPercent)
+  const jupFrac = dipFractionOfScale(n.jupiterPercent, B_SCALE_PERCENT)
+  const earthFrac = dipFractionOfScale(n.earthPercent, B_SCALE_PERCENT)
+  const guessFrac = guess === null ? 0 : dipFractionOfScale(guess, B_SCALE_PERCENT)
+  const guessOff = guess !== null && dipExceedsScale(guess, B_SCALE_PERCENT)
+  const guessBottomY = B_TOP + guessFrac * B_HEIGHT
+  const gBoxW = 330
+  const gBoxX = EARTH_WIN_X + WIN_W * 0.6 - gBoxW / 2
+  const yTicks = [0, 0.5, 1, 1.3]
+  return (
+    <svg viewBox={`0 0 ${P2_W} ${P2_H}`} width="100%" style={svgStyle} role="img" aria-label="Picture 2: the dip of an Earth-size planet on the same percent scale as Picture 1 beside Jupiter's, and below it, drawn to one vertical scale, the light of the star through a crossing by a Jupiter-size planet and by an Earth-size planet, with the learner's guess">
+      <SvgLines x={20} y={24} lines={['Picture 2. How much does an Earth-size planet dim the same star?']} fill={TEXT_COLOR} size={13} bold />
+      <SvgLines x={20} y={42} lines={['Panel A: the share of the star’s light that is blocked, in percent, on the same log scale as Picture 1. Panel B, below it: a different scale, the star’s brightness through a crossing.']} fill={MUTED_COLOR} size={10} />
+      <SvgLines x={20} y={66} lines={['A. How much of the star’s light does an Earth-size planet block?']} fill={TEXT_COLOR} size={11} bold />
+
+      {/* panel A: the percent axis */}
+      <line x1={AXIS_X} y1={A_Y} x2={AXIS_X + AXIS_W} y2={A_Y} stroke={MUTED_COLOR} strokeWidth={2} />
+      {PERCENT_TICKS.map((tk) => (
+        <g key={tk.label}>
+          <line x1={xOf(tk.p)} y1={A_Y - 6} x2={xOf(tk.p)} y2={A_Y + 6} stroke={MUTED_COLOR} />
+          <SvgLines x={xOf(tk.p)} y={A_Y + 22} lines={[tk.label]} fill={MUTED_COLOR} size={10} anchor="middle" />
+        </g>
+      ))}
+      <SvgLines x={AXIS_X} y={A_Y + 40} lines={['Light blocked while the planet crosses, in percent of the star’s light. More is to the right.']} fill={MUTED_COLOR} size={10} bold />
+
+      {/* Jupiter's dip from Picture 1 (grey: a reference) */}
+      <line x1={jupX} y1={A_Y + 52} x2={jupX} y2={A_Y + 66} stroke={MUTED_COLOR} strokeWidth={1.5} strokeDasharray="3 3" />
+      <Diamond x={jupX} y={A_Y} fill={MUTED_COLOR} />
+      <SvgLines x={jupX + 8} y={A_Y + 80} lines={['The Jupiter-size dip', `of Picture 1: ${percentText(n.jupiterPercent)}`]} fill={TEXT_COLOR} size={10} bold />
+      {/* the Earth-size dip (cyan: the real value) */}
+      <line x1={earthX} y1={A_Y + 52} x2={earthX} y2={A_Y + 66} stroke={CYAN} strokeWidth={1.5} strokeDasharray="3 3" />
+      <Diamond x={earthX} y={A_Y} fill={CYAN} />
+      <SvgLines x={earthX - 8} y={A_Y + 80} lines={['An Earth-size planet blocks', `${percentText(n.earthPercent)} of the light`, `(${ppmText(n.earthPpm)};`, 'calculated here)']} fill={CYAN} size={10} bold anchor="end" />
+      {/* how many times smaller: a bracket between the two */}
+      <line x1={earthX} y1={A_Y + 160} x2={jupX} y2={A_Y + 160} stroke={CYAN} strokeWidth={1.5} />
+      <line x1={earthX} y1={A_Y + 154} x2={earthX} y2={A_Y + 166} stroke={CYAN} strokeWidth={1.5} />
+      <line x1={jupX} y1={A_Y + 154} x2={jupX} y2={A_Y + 166} stroke={CYAN} strokeWidth={1.5} />
+      <SvgLines x={(earthX + jupX) / 2} y={A_Y + 184} lines={[`Jupiter’s dip is ${Number(n.jupiterOverEarth.toPrecision(4))} times Earth’s (calculated here)`]} fill={CYAN} size={10} bold anchor="middle" />
+
+      {/* the learner's guess, above axis A, drawn after the real marks */}
+      {guess !== null && (
+        <g>
+          <line x1={guessX} y1={A_Y - 60} x2={guessX} y2={A_Y - 12} stroke={YOURS_COLOR} strokeWidth={4} />
+          <polygon points={`${guessX - 11},${A_Y - 22} ${guessX + 11},${A_Y - 22} ${guessX},${A_Y - 4}`} fill={YOURS_COLOR} />
+          <line x1={guessX} y1={A_Y - 60} x2={guessX} y2={A_Y - 78} stroke={YOURS_COLOR} strokeWidth={2} />
+          <rect x={boxX} y={A_Y - 126} width={boxW} height={48} rx={4} fill="#0b1020" stroke={YOURS_COLOR} strokeWidth={2.5} />
+          <SvgLines x={boxX + boxW / 2} y={A_Y - 108} lines={['YOUR GUESS (Prediction 2):', `${guessLabel} for an Earth-size planet`]} fill={YOURS_COLOR} size={11} bold anchor="middle" />
+        </g>
+      )}
+
+      {/* panel B, on its own scale */}
+      <line x1={20} y1={B_TOP - 88} x2={P2_W - 20} y2={B_TOP - 88} stroke={MUTED_COLOR} strokeWidth={1} strokeDasharray="2 4" />
+      <SvgLines x={20} y={B_TOP - 68} lines={['B. The two dips drawn to one scale: the star’s brightness while each planet crosses it']} fill={TEXT_COLOR} size={11} bold />
+      <SvgLines x={20} y={B_TOP - 52} lines={[`Up is brighter. The vertical scale runs from 100 percent of the star’s light down to ${Number((100 - B_SCALE_PERCENT).toFixed(1))} percent, the same for both. Time runs to the right and is not to scale.`]} fill={MUTED_COLOR} size={10} />
+      {yTicks.map((tk) => {
+        const y = B_TOP + (tk / B_SCALE_PERCENT) * B_HEIGHT
+        return (
+          <g key={tk}>
+            <line x1={AXIS_X - 6} y1={y} x2={EARTH_WIN_X + WIN_W} y2={y} stroke={MUTED_COLOR} strokeWidth={0.6} strokeOpacity={0.5} strokeDasharray="2 4" />
+            <SvgLines x={AXIS_X - 10} y={y + 3} lines={[`${Number((100 - tk).toFixed(1))}`]} fill={MUTED_COLOR} size={9.5} anchor="end" />
+          </g>
+        )
+      })}
+      <SvgLines x={AXIS_X} y={B_TOP - 14} lines={['The star’s light, in percent of its full brightness']} fill={MUTED_COLOR} size={9.5} />
+      {/* the Jupiter-size crossing (cyan: real) */}
+      <path d={lightCurvePath(JUP_WIN_X, jupFrac)} fill="none" stroke={CYAN} strokeWidth={2.5} />
+      <SvgLines x={JUP_WIN_X + WIN_W / 2} y={B_TOP + B_HEIGHT + 22} lines={[`A Jupiter-size planet: ${percentText(n.jupiterPercent)}`]} fill={CYAN} size={10.5} bold anchor="middle" />
+      {/* the Earth-size crossing (cyan: real) */}
+      <path d={lightCurvePath(EARTH_WIN_X, earthFrac)} fill="none" stroke={CYAN} strokeWidth={2.5} />
+      <SvgLines x={EARTH_WIN_X} y={B_TOP + B_HEIGHT + 22} lines={['An Earth-size planet:', `${percentText(n.earthPercent)}, a dip`, `${Number(n.jupiterOverEarth.toPrecision(4))} times shorter`]} fill={CYAN} size={10.5} bold />
+
+      {/* the learner's second mark: the dip the guess would make on this scale (white, dashed, in the Earth window) */}
+      {guess !== null && (
+        <g>
+          <path d={lightCurvePath(EARTH_WIN_X, guessFrac)} fill="none" stroke={YOURS_COLOR} strokeWidth={3} strokeDasharray="7 4" />
+          {guessOff && <polygon points={`${EARTH_WIN_X + WIN_W / 2 - 8},${B_TOP + B_HEIGHT - 12} ${EARTH_WIN_X + WIN_W / 2 + 8},${B_TOP + B_HEIGHT - 12} ${EARTH_WIN_X + WIN_W / 2},${B_TOP + B_HEIGHT}`} fill={YOURS_COLOR} />}
+          <line x1={EARTH_WIN_X + WIN_W * 0.6} y1={guessBottomY + 4} x2={EARTH_WIN_X + WIN_W * 0.6} y2={B_TOP + B_HEIGHT + 72} stroke={YOURS_COLOR} strokeWidth={2} />
+          <rect x={gBoxX} y={B_TOP + B_HEIGHT + 72} width={gBoxW} height={guessOff ? 66 : 52} rx={4} fill="#0b1020" stroke={YOURS_COLOR} strokeWidth={2.5} />
+          <SvgLines
+            x={gBoxX + gBoxW / 2}
+            y={B_TOP + B_HEIGHT + 90}
+            lines={guessOff ? ['YOUR GUESS (Prediction 2), on this scale:', `${guessLabel}`, 'taller than this scale, so it runs off the bottom'] : ['YOUR GUESS (Prediction 2), on this scale:', `a dip of ${guessLabel.replace('about ', '')}`]}
+            fill={YOURS_COLOR}
+            size={10.5}
+            bold
+            anchor="middle"
+          />
+        </g>
+      )}
+      <SvgLines x={20} y={P2_H - 46} lines={['The dips are drawn flat-bottomed with straight sides, and the time is not to scale: the shape and the length of a real dip are not given on any page read.']} fill={MUTED_COLOR} size={10} />
+
+      {/* legend */}
+      <Diamond x={34} y={P2_H - 20} fill={CYAN} />
+      <SvgLines x={50} y={P2_H - 16} lines={['The real value (the label says how it was found)']} fill={TEXT_COLOR} size={10} />
+      <Diamond x={340} y={P2_H - 20} fill={MUTED_COLOR} />
+      <SvgLines x={356} y={P2_H - 16} lines={['A reference, from Picture 1']} fill={TEXT_COLOR} size={10} />
+      <polygon points={`${560 - 8},${P2_H - 28} ${560 + 8},${P2_H - 28} ${560},${P2_H - 12}`} fill={YOURS_COLOR} />
+      <SvgLines x={576} y={P2_H - 16} lines={['Your guess (a marker only: it has no size of its own)']} fill={TEXT_COLOR} size={10} />
+    </svg>
+  )
+}
+
+// ---- The caption ("How to read Picture 2"), Claude's DRAFT of 2026-12-22 ----
+export function pictureEarthDipCaption(): ReactNode {
+  const n = tessNumbers()
+  const ratio = EARTH_RADIUS_KM / SUN_RADIUS_KM
+  const lookFor: LookFor[] = [
+    {
+      look: 'the cyan diamond on the upper scale, and how far to the left of the grey diamond it sits.',
+      means: `an Earth-size planet in front of a Sun-size star blocks ${percentText(n.earthPercent)} of its light, which is ${ppmText(n.earthPpm)}. Jupiter’s dip, the grey diamond, is ${Number(n.jupiterOverEarth.toPrecision(4))} times bigger, a gap of just over two steps of ten on this scale.`,
+      matters: 'it is the number your second guess is about. A planet the size of ours makes a dip more than a hundred times smaller than a giant planet does, so a small planet is much harder to catch than a big one.',
+    },
+    {
+      look: 'the two light curves below: how deep the Jupiter-size dip is, and how small the Earth-size one is on the same scale.',
+      means: `both are drawn to the same scale, so heights can be compared. Jupiter’s dip is ${Number((dipFractionOfScale(n.jupiterPercent, B_SCALE_PERCENT) * 100).toFixed(0))} percent of the way down the scale; Earth’s is ${Number((dipFractionOfScale(n.earthPercent, B_SCALE_PERCENT) * 100).toFixed(1))} percent of the way, a line you can hardly tell from the flat top.`,
+      matters: 'this is what “a very small dip” looks like. It does not say whether TESS can see it: no page read gives how precisely TESS measures a star’s brightness, so this page does not say.',
+    },
+    {
+      look: 'the numbers in the labels: percent, parts per million and “times shorter”.',
+      means: `the same dip is ${percentText(n.earthPercent)}, ${ppmText(n.earthPpm)}, or one-${Math.round(n.jupiterOverEarth)}th of Jupiter’s. Which way you say it is up to you; they are one number.`,
+      matters: 'small dips are easiest to compare as parts per million or as a share of a bigger dip, because the numbers in percent have many zeros.',
+    },
+    {
+      look: 'your white arrow above the upper scale, and the white dashed dip below, in the Earth-size window.',
+      means: 'the arrow is where your guess falls on the same scale as the real number. The dashed dip is how deep a dip of that size would be on the lower scale, so a different guess gives a different dip. Both are only markers: they have no size of their own.',
+      matters: 'if your guess is far from the cyan diamond, the dashed dip is far from the cyan line, and you can see by how much. The tutor goes through it with you.',
+    },
+  ]
+  return (
+    <CaptionBlock
+      title="Picture 2"
+      intro="Two panels, each with its own scale. Panel A, at the top, is the same percent scale as Picture 1, with Earth’s dip added beside Jupiter’s. Panel B, below it, is a different picture altogether: the star’s brightness over time, with a crossing by a Jupiter-size planet and by an Earth-size planet drawn to one vertical scale. The picture is the same for every learner; your guess does not change it."
+      bullets={[
+        <>
+          <strong>Panel A’s line</strong> is the share of the star’s light that is blocked, in percent, from 0.00001 to 100. <strong>The cyan diamond</strong> is the Earth-size planet’s dip, and <strong>the grey diamond</strong> is Jupiter’s from Picture 1, as a reference. <strong>The cyan bracket</strong> between them says how many times bigger Jupiter’s dip is.
+        </>,
+        <>
+          <strong>Panel B’s two small graphs</strong> are called light curves: the star’s light going up the page, time going to the right. Each is flat at the top, where the star shines at its full brightness, then dips while the planet crosses, then comes back. <strong>The left graph</strong> is a Jupiter-size planet and <strong>the right graph</strong> an Earth-size planet; both use the same scale, from 100 percent of the star’s light down to 98.7 percent. The sides and floor of each dip are drawn straight; real dips are rounded, and the time is not to scale.
+        </>,
+        <>
+          <strong>The white arrow and its YOUR GUESS box</strong> in panel A, and <strong>the white dashed dip</strong> with its box in panel B, are your guess for Prediction 2. A guess taller than the scale runs off the bottom of panel B, and the box says so. They are only markers.
+        </>,
+      ]}
+      worked={
+        <>
+          For Earth and the Sun: {EARTH_RADIUS_KM} ÷ {SUN_RADIUS_KM.toLocaleString('en-US')} = {ratio.toFixed(6)}, and {ratio.toFixed(6)} × {ratio.toFixed(6)} = {n.earthDepth.toExponential(3).replace('e-5', ' × 10⁻⁵')}, which is {percentText(n.earthPercent)}, or {ppmText(n.earthPpm)}. Jupiter’s dip divided by Earth’s: {n.jupiterDepth.toFixed(5)} ÷ {n.earthDepth.toExponential(3).replace('e-5', ' × 10⁻⁵')} = {Number(n.jupiterOverEarth.toPrecision(4))}, which is also Jupiter’s radius over Earth’s, {(71_492 / EARTH_RADIUS_KM).toFixed(2)}, squared. These sums are this page’s own, from the same area rule as Picture 1.
+        </>
+      }
+      lookFor={lookFor}
+      whereFrom={
+        <>
+          <em>Stated by NASA:</em> the Sun’s, Jupiter’s and Earth’s radii (NASA’s planetary fact sheets; Earth’s 6,378.137 km is the equatorial radius). <em>Stated by the NASA Exoplanet Archive and ESA:</em> that the dip is the ratio of the two areas. <em>Calculated here:</em> every percent, parts-per-million figure and ratio, and the height of each dip on the vertical scale. <em>Imagined:</em> the shape and the length of the dips in panel B (the planet’s crossing is drawn as a flat-bottomed dip with straight sides), and your own white guess. These pages were read on 22 December 2026 through a tool that summarises pages.
         </>
       }
     />

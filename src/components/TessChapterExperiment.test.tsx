@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { TessChapterExperiment } from './TessChapterExperiment'
-import { percentText, PictureJupiterDip, pictureJupiterDipCaption, ppmText, TessDrawing } from './TessChapterPictures'
+import { percentText, PictureEarthDip, pictureEarthDipCaption, PictureJupiterDip, pictureJupiterDipCaption, ppmText, TessDrawing } from './TessChapterPictures'
 import { TessChapterWordsBox } from './TessChapterWordsBox'
 import { DEPTH_CHOICES } from '../physics/tessChapter'
 
@@ -177,5 +177,53 @@ describe('TESS Words box after the run', () => {
     expect(words).toContain('71,492 ÷ 695,700 = 0.1028')
     expect(words).toContain('0.01056')
     expect(words).toContain('1.01 percent')
+  })
+})
+
+describe('TESS Picture 2 and its caption', () => {
+  const svg = clean(renderToStaticMarkup(createElement(PictureEarthDip, { guessId: 'd0_1' })))
+  const caption = text(clean(renderToStaticMarkup(createElement('div', null, pictureEarthDipCaption()))))
+
+  it('has two panels with their own titles and scales, and the real values', () => {
+    expect(svg).toContain('Picture 2. How much does an Earth-size planet dim the same star?')
+    expect(svg).toContain('A. How much of the star’s light does an Earth-size planet block?')
+    expect(svg).toContain('B. The two dips drawn to one scale')
+    expect(svg).toContain('0.0084 percent of the light')
+    expect(svg).toContain('84 parts per million')
+    expect(svg).toContain('Jupiter’s dip is 125.6 times Earth’s (calculated here)')
+    expect(svg).toContain('A Jupiter-size planet: 1.06 percent')
+    expect(svg).toContain('An Earth-size planet:')
+    expect(svg).toContain('0.0084 percent, a dip')
+    expect(svg).toContain('125.6 times shorter')
+    expect(svg).toContain('the shape and the length of a real dip are not given on any page read')
+  })
+
+  it('draws the white guess on both panels, and a different guess gives different marks, with a note when it is taller than the scale', () => {
+    expect(count(svg, 'YOUR GUESS (Prediction 2)')).toBe(2)
+    expect(svg).toContain('a dip of 0.1 percent')
+    const small = clean(renderToStaticMarkup(createElement(PictureEarthDip, { guessId: 'd0_001' })))
+    expect(small).not.toEqual(svg)
+    expect(small).not.toContain('runs off the bottom')
+    const big = clean(renderToStaticMarkup(createElement(PictureEarthDip, { guessId: 'd10' })))
+    expect(big).toContain('taller than this scale, so it runs off the bottom')
+    const none = clean(renderToStaticMarkup(createElement(PictureEarthDip, { guessId: null })))
+    expect(none).not.toContain('YOUR GUESS')
+  })
+
+  it('names no verdict, and Picture 2 does not claim to say whether TESS can see the dip', () => {
+    for (const phrase of ['is right', 'was right', 'wrong', 'matched', 'correct']) expect((text(svg) + caption).toLowerCase()).not.toContain(phrase)
+    expect(caption).toContain('no page read gives how precisely TESS measures a star’s brightness, so this page does not say')
+  })
+
+  it('has a full caption with a worked moment, three-part look-fors and where the picture comes from', () => {
+    expect(caption).toContain('How to read Picture 2.')
+    expect(caption).toContain('6378.137 ÷ 695,700 = 0.009168')
+    expect(caption).toContain('light curves')
+    expect(count(caption, 'Look at:')).toBe(4)
+    expect(count(caption, 'What it means:')).toBe(4)
+    expect(count(caption, 'Why it matters:')).toBe(4)
+    expect(caption).toContain('Stated by NASA:')
+    expect(caption).toContain('Calculated here:')
+    expect(caption).toContain('Imagined:')
   })
 })

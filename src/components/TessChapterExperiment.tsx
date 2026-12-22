@@ -2,12 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { COUNTS, DEPTH_CHOICES, JUPITER_RADIUS_KM, EARTH_RADIUS_KM, SECTOR_DAYS, SUN_RADIUS_KM, TESS_ORBIT_DAYS, TESS_TECH, type DepthChoiceId } from '../physics/tessChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
-import { PictureJupiterDip, pictureJupiterDipCaption, TessDrawing } from './TessChapterPictures'
+import { PictureEarthDip, pictureEarthDipCaption, PictureJupiterDip, pictureJupiterDipCaption, TessDrawing } from './TessChapterPictures'
 import { TessChapterWordsBox } from './TessChapterWordsBox'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 5: TESS, the dip and the planet (docs/experiments/our-eyes-in-space/chapter-05-tess.md).
-// BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
+// BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
 // the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no dip for any planet, no formula and no area rule; the links and the formula that do are shown only after the run.
@@ -30,9 +30,13 @@ function SwipeHint() {
   return <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>On a narrow screen, slide the table sideways to see all its columns.</p>
 }
 const STAGE_MS = 1600
-const LAST_STAGE = 1
-const STAGE_NAMES = ['', 'How much a Jupiter-size planet dims its star']
-const STAGE_LINES = ['', 'Picture 1 is being drawn: the star and the planet to the same scale, the two scales, the real dip, and then your guess for Prediction 1.']
+const LAST_STAGE = 2
+const STAGE_NAMES = ['', 'How much a Jupiter-size planet dims its star', 'How much an Earth-size planet dims it']
+const STAGE_LINES = [
+  '',
+  'Picture 1 is being drawn: the star and the planet to the same scale, the two scales, the real dip, and then your guess for Prediction 1.',
+  'Picture 2 is being drawn: the Earth-size dip beside Jupiter’s, the two crossings drawn to one scale, and then your guess for Prediction 2.',
+]
 
 interface TessChapterExperimentProps {
   onComplete?: () => void
@@ -296,7 +300,7 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
 
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
-            {status === 'idle' && <span style={{ color: 'var(--text-muted)' }}>The picture fills in after you press Run.</span>}
+            {status === 'idle' && <span style={{ color: 'var(--text-muted)' }}>The pictures fill in, one at a time, after you press Run.</span>}
             {status === 'running' && (
               <span>
                 <strong>{`Stage ${stage} of ${LAST_STAGE}: ${STAGE_NAMES[stage]}.`}</strong> {STAGE_LINES[stage]}
@@ -304,7 +308,7 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
             )}
             {done && (
               <span>
-                <strong>Run complete.</strong> Picture 1 is drawn. Your predictions are recorded and not marked here.
+                <strong>Run complete.</strong> Pictures 1 and 2 are drawn. Your predictions are recorded and not marked here.
               </span>
             )}
           </p>
@@ -313,6 +317,12 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
             <div>
               <PictureJupiterDip guessId={jupiterGuess} />
               {pictureJupiterDipCaption()}
+              {stage >= 2 && (
+                <>
+                  <PictureEarthDip guessId={earthGuess} />
+                  {pictureEarthDipCaption()}
+                </>
+              )}
             </div>
           )}
 
@@ -342,7 +352,7 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
                 </li>
               </ul>
               <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 2 of 8: the introduction and Part 1 with Picture 1. Picture 2 (the Earth-size dip), Parts 2 to 4 and the field guide come in the next steps.
+                <strong>Build note (temporary).</strong> Build step 3 of 8: the introduction and Part 1 with Pictures 1 and 2. Parts 2 to 4 and the field guide come in the next steps.
               </p>
             </>
           )}

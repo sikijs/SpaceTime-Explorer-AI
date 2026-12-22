@@ -220,3 +220,15 @@ export function totalFieldLongDegrees(): number {
 export function totalCcds(): number {
   return TESS_TECH.cameras * TESS_TECH.ccdsPerCamera
 }
+
+// ---- Picture 2's light curves, drawn to one scale ----
+
+/** How much of a drawing's vertical scale a dip of the given percent fills, from 0 to 1: a dip taller than the scale fills it all (and is drawn running off the bottom, with a note). */
+export function dipFractionOfScale(dipPercent: number, scalePercent: number): number {
+  return Math.min(dipPercent / scalePercent, 1)
+}
+
+/** True when a dip is taller than the drawing's scale, so that it can only be drawn running off the bottom. */
+export function dipExceedsScale(dipPercent: number, scalePercent: number): boolean {
+  return dipPercent > scalePercent
+}

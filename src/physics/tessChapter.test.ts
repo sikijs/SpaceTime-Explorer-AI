@@ -194,3 +194,30 @@ describe('the introduction’s technical facts', () => {
     expect(TESS_TECH.bandNm.from).toBeLessThan(TESS_TECH.bandNm.to)
   })
 })
+
+describe('Picture 2’s light curves (one vertical scale for both planets)', () => {
+  it('fills 81 percent of a 1.3-percent scale with Jupiter’s dip and about 0.6 percent of it with Earth’s', async () => {
+    const { dipFractionOfScale, dipExceedsScale } = await import('./tessChapter')
+    const n = tessNumbers()
+    expect(dipFractionOfScale(n.jupiterPercent, 1.3)).toBeCloseTo(0.8123, 3)
+    expect(dipFractionOfScale(n.earthPercent, 1.3)).toBeCloseTo(0.00646, 4)
+    expect(dipFractionOfScale(n.jupiterPercent, 1.3) / dipFractionOfScale(n.earthPercent, 1.3)).toBeCloseTo(n.jupiterOverEarth, 6)
+    expect(dipExceedsScale(n.jupiterPercent, 1.3)).toBe(false)
+  })
+  it('fills the whole scale, and says so, for a guess taller than the scale', async () => {
+    const { dipFractionOfScale, dipExceedsScale } = await import('./tessChapter')
+    expect(dipFractionOfScale(10, 1.3)).toBe(1)
+    expect(dipExceedsScale(10, 1.3)).toBe(true)
+    expect(dipExceedsScale(1, 1.3)).toBe(false)
+    expect(dipFractionOfScale(0, 1.3)).toBe(0)
+  })
+  it('gives a bigger fraction of the scale for each larger choice, up to the top', async () => {
+    const { dipFractionOfScale } = await import('./tessChapter')
+    let last = -1
+    for (const c of DEPTH_CHOICES) {
+      const f = dipFractionOfScale(c.factor, 1.3)
+      expect(f).toBeGreaterThan(last)
+      last = f
+    }
+  })
+})
