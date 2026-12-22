@@ -232,3 +232,73 @@ export function dipFractionOfScale(dipPercent: number, scalePercent: number): nu
 export function dipExceedsScale(dipPercent: number, scalePercent: number): boolean {
   return dipPercent > scalePercent
 }
+
+// ---- Part 2: the learner's trial values (the settings change the two drawings and nothing else) ----
+
+/** The planet-size slider's range in Earth radii, on a log scale. Every value is the learner's own trial value, imagined for the question. */
+export const PLANET_SLIDER_EARTH_RADII = { min: 0.5, max: 20 } as const
+/** The star-size slider's range in Sun radii, on a log scale. */
+export const STAR_SLIDER_SUN_RADII = { min: 0.2, max: 3 } as const
+/** The orbit-time slider's range in days, on a log scale. */
+export const PERIOD_SLIDER_DAYS = { min: 1, max: 400 } as const
+/** The starting values of Part 2: the Jupiter-size planet of Picture 1 in front of a Sun-size star, with an orbit time of 10 days (TOI-700 b's). */
+export const PART_TWO_DEFAULTS = { planetEarthRadii: JUPITER_RADIUS_KM / EARTH_RADIUS_KM, starSunRadii: 1, periodDays: 10 } as const
+
+/** The jump buttons for the planet's size, in Earth radii: Earth, Jupiter (NASA's radii) and TOI-700's three planets as NASA states them (b "almost exactly Earth-size", c "2.6 times larger than Earth", d "20% larger than Earth"). */
+export const PLANET_JUMPS: readonly { id: string; label: string; earthRadii: number }[] = [
+  { id: 'earth', label: 'Earth', earthRadii: 1 },
+  { id: 'jupiter', label: 'Jupiter', earthRadii: JUPITER_RADIUS_KM / EARTH_RADIUS_KM },
+  { id: 'toi700b', label: 'TOI-700 b', earthRadii: TOI700_PLANETS[0].earthRadii },
+  { id: 'toi700d', label: 'TOI-700 d', earthRadii: TOI700_PLANETS[2].earthRadii },
+  { id: 'toi700c', label: 'TOI-700 c', earthRadii: TOI700_PLANETS[1].earthRadii },
+]
+/** The only star with a real jump button: the Sun (no page read gives another star's radius). */
+export const STAR_JUMPS: readonly { id: string; label: string; sunRadii: number }[] = [{ id: 'sun', label: 'The Sun', sunRadii: 1 }]
+/** The jump buttons for the orbit time: TOI-700's three planets (NASA). Earth's year is not a button until a page is read. */
+export const PERIOD_JUMPS: readonly { id: string; label: string; days: number }[] = TOI700_PLANETS.map((p) => ({ id: `toi700${p.id}`, label: `TOI-700 ${p.id}`, days: p.periodDays }))
+
+export interface DipReadout {
+  depth: number
+  percent: number
+  ppm: number
+}
+
+/** What a trial planet and star give: the depth of the dip as a fraction, in percent and in parts per million. */
+export function dipReadout(planetEarthRadii: number, starSunRadii: number): DipReadout {
+  const depth = trialDepth(planetEarthRadii, starSunRadii)
+  return { depth, percent: depthPercent(depth), ppm: depthPpm(depth) }
+}
+
+export interface PeriodReadout {
+  fewest: number
+  most: number
+  /** True when the orbit takes longer than a sector, so that a sector cannot hold two dips. */
+  longerThanSector: boolean
+}
+
+/** What a trial orbit time gives: the fewest and the most dips that one sector can hold, and whether the orbit is longer than the sector. */
+export function periodReadout(periodDays: number): PeriodReadout {
+  const r = dipRange(periodDays)
+  return { fewest: r.fewest, most: r.most, longerThanSector: periodDays > SECTOR_DAYS }
+}
+
+/** The days at which a planet's dips fall inside one sector, when its first dip of the sector is `firstDipDay` days in (a day exactly at the end is not counted). */
+export function dipDays(periodDays: number, firstDipDay: number, sectorDays: number = SECTOR_DAYS): number[] {
+  const days: number[] = []
+  for (let t = firstDipDay; t < sectorDays; t += periodDays) days.push(t)
+  return days
+}
+
+/** The first-dip day that gives the fewest dips (just before the end of the first orbit) and the one that gives the most (the very start of the sector): the two phases Drawing B shows. */
+export function extremePhases(periodDays: number): { most: number; fewest: number } {
+  return { most: 0, fewest: periodDays * 0.999 }
+}
+
+/** The vertical scale, in percent of the star's light, that a drawing of one dip uses: the next 1, 2 or 5 times a power of ten above the dip and a quarter more, so that the dip fills most of the picture (never more than 100, the whole of the star's light). */
+export function niceScalePercent(dipPercent: number): number {
+  const target = dipPercent * 1.25
+  const exp = Math.floor(Math.log10(target))
+  const base = Math.pow(10, exp)
+  for (const m of [1, 2, 5, 10]) if (m * base >= target) return Math.min(m * base, 100)
+  return Math.min(10 * base, 100)
+}

@@ -3,6 +3,18 @@ import {
   COUNTS,
   DEPTH_CHOICES,
   depthGuessPercent,
+  dipDays,
+  dipReadout,
+  extremePhases,
+  niceScalePercent,
+  PART_TWO_DEFAULTS,
+  PERIOD_JUMPS,
+  PERIOD_SLIDER_DAYS,
+  periodReadout,
+  PLANET_JUMPS,
+  PLANET_SLIDER_EARTH_RADII,
+  STAR_JUMPS,
+  STAR_SLIDER_SUN_RADII,
   depthPercent,
   depthPpm,
   dipKm,
@@ -218,6 +230,72 @@ describe('Picture 2’s light curves (one vertical scale for both planets)', () 
       const f = dipFractionOfScale(c.factor, 1.3)
       expect(f).toBeGreaterThan(last)
       last = f
+    }
+  })
+})
+
+describe('Part 2: the learner’s trial values', () => {
+  it('starts on the Jupiter-size planet of Picture 1 in front of a Sun-size star, with an orbit time of 10 days', () => {
+    expect(PART_TWO_DEFAULTS.planetEarthRadii).toBeCloseTo(11.209, 3)
+    expect(PART_TWO_DEFAULTS.starSunRadii).toBe(1)
+    expect(PART_TWO_DEFAULTS.periodDays).toBe(10)
+    const r = dipReadout(PART_TWO_DEFAULTS.planetEarthRadii, PART_TWO_DEFAULTS.starSunRadii)
+    expect(r.percent).toBeCloseTo(tessNumbers().jupiterPercent, 9)
+    expect(r.ppm).toBeCloseTo(tessNumbers().jupiterPpm, 4)
+  })
+  it('keeps every jump button inside its slider and gives TOI-700’s sizes and periods as NASA does', () => {
+    for (const j of PLANET_JUMPS) {
+      expect(j.earthRadii).toBeGreaterThanOrEqual(PLANET_SLIDER_EARTH_RADII.min)
+      expect(j.earthRadii).toBeLessThanOrEqual(PLANET_SLIDER_EARTH_RADII.max)
+    }
+    for (const j of STAR_JUMPS) {
+      expect(j.sunRadii).toBeGreaterThanOrEqual(STAR_SLIDER_SUN_RADII.min)
+      expect(j.sunRadii).toBeLessThanOrEqual(STAR_SLIDER_SUN_RADII.max)
+    }
+    for (const j of PERIOD_JUMPS) {
+      expect(j.days).toBeGreaterThanOrEqual(PERIOD_SLIDER_DAYS.min)
+      expect(j.days).toBeLessThanOrEqual(PERIOD_SLIDER_DAYS.max)
+    }
+    expect(PERIOD_JUMPS.map((j) => j.days)).toEqual([10, 16, 37])
+    expect(PLANET_JUMPS.find((j) => j.id === 'toi700c')!.earthRadii).toBe(2.6)
+    expect(PLANET_JUMPS.find((j) => j.id === 'toi700d')!.earthRadii).toBe(1.2)
+    expect(STAR_JUMPS).toHaveLength(1)
+  })
+  it('gives the dip for the Earth jump (0.0084 percent) and for TOI-700 d in front of the Sun (1.44 times Earth’s)', () => {
+    expect(dipReadout(1, 1).percent).toBeCloseTo(0.0084, 4)
+    expect(dipReadout(1.2, 1).depth / dipReadout(1, 1).depth).toBeCloseTo(1.44, 9)
+  })
+  it('gives a deeper dip for a bigger planet or a smaller star, in the same proportions as the radii squared', () => {
+    expect(dipReadout(2, 1).depth / dipReadout(1, 1).depth).toBeCloseTo(4, 9)
+    expect(dipReadout(1, 0.5).depth / dipReadout(1, 1).depth).toBeCloseTo(4, 9)
+    expect(dipReadout(1, 0.2).depth / dipReadout(1, 1).depth).toBeCloseTo(25, 9)
+  })
+  it('reads out the fewest and the most dips in a sector, and whether the orbit is longer than the sector', () => {
+    expect(periodReadout(10)).toEqual({ fewest: 2, most: 3, longerThanSector: false })
+    expect(periodReadout(16)).toEqual({ fewest: 1, most: 2, longerThanSector: false })
+    expect(periodReadout(37)).toEqual({ fewest: 0, most: 1, longerThanSector: true })
+    expect(periodReadout(27.4).longerThanSector).toBe(false)
+  })
+  it('lists the days of the dips for the two extreme phases, matching the fewest and the most', () => {
+    for (const period of [1, 5, 10, 16, 27, 37, 100, 400]) {
+      const ph = extremePhases(period)
+      expect(dipDays(period, ph.most).length).toBe(periodReadout(period).most)
+      expect(dipDays(period, ph.fewest).length).toBe(periodReadout(period).fewest)
+    }
+    expect(dipDays(10, 0)).toEqual([0, 10, 20])
+    expect(dipDays(37, 37 * 0.999)).toEqual([])
+  })
+  it('picks a drawing scale of 1, 2 or 5 times a power of ten that holds the dip and a quarter more', () => {
+    expect(niceScalePercent(1.056)).toBe(2)
+    expect(niceScalePercent(0.0084)).toBe(0.02)
+    expect(niceScalePercent(0.8)).toBe(1)
+    expect(niceScalePercent(84)).toBe(100)
+    expect(niceScalePercent(100)).toBe(100)
+    for (const p of [0.001, 0.0084, 0.05, 0.3, 1.056, 5, 33]) {
+      const sc = niceScalePercent(p)
+      expect(sc).toBeGreaterThanOrEqual(p * 1.25)
+      expect(sc).toBeLessThan(p * 1.25 * 2.5 + 1e-12)
+      expect(Math.log10(sc) % 1 === 0 || [2, 5].some((m) => Math.abs(Math.log10(sc / m) % 1) < 1e-9)).toBe(true)
     }
   })
 })

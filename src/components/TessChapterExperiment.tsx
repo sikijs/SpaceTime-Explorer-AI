@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { COUNTS, DEPTH_CHOICES, JUPITER_RADIUS_KM, EARTH_RADIUS_KM, SECTOR_DAYS, SUN_RADIUS_KM, TESS_ORBIT_DAYS, TESS_TECH, type DepthChoiceId } from '../physics/tessChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
+import { TessChapterPartTwo, TRIAL_START, type TrialState } from './TessChapterPartTwo'
 import { PictureEarthDip, pictureEarthDipCaption, PictureJupiterDip, pictureJupiterDipCaption, TessDrawing } from './TessChapterPictures'
 import { TessChapterWordsBox } from './TessChapterWordsBox'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 5: TESS, the dip and the planet (docs/experiments/our-eyes-in-space/chapter-05-tess.md).
-// BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
+// BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in TessChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
 // the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no dip for any planet, no formula and no area rule; the links and the formula that do are shown only after the run.
@@ -48,6 +49,7 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
   const [earthGuess, setEarthGuess] = useState<DepthChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [trial, setTrial] = useState<TrialState>(TRIAL_START)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothGuessed = jupiterGuess !== null && earthGuess !== null
@@ -75,6 +77,7 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
     setEarthGuess(null)
     setStatus('idle')
     setStage(0)
+    setTrial(TRIAL_START)
   }
 
   return (
@@ -351,8 +354,9 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
                   <ExternalLink href="https://arxiv.org/abs/1406.0151">Ricker and others (2015): The Transiting Exoplanet Survey Satellite</ExternalLink>: the TESS paper, on arXiv (a technical page for astronomers).
                 </li>
               </ul>
+              <TessChapterPartTwo trial={trial} onTrial={setTrial} />
               <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 3 of 8: the introduction and Part 1 with Pictures 1 and 2. Parts 2 to 4 and the field guide come in the next steps.
+                <strong>Build note (temporary).</strong> Build step 4 of 8: the introduction, Part 1 with Pictures 1 and 2, and Part 2. Parts 3 and 4 and the field guide come in the next steps.
               </p>
             </>
           )}

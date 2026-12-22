@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { TessChapterExperiment } from './TessChapterExperiment'
 import { percentText, PictureEarthDip, pictureEarthDipCaption, PictureJupiterDip, pictureJupiterDipCaption, ppmText, TessDrawing } from './TessChapterPictures'
 import { TessChapterWordsBox } from './TessChapterWordsBox'
+import { TessChapterPartTwo, TRIAL_START } from './TessChapterPartTwo'
+import { DrawingCrossing, drawingCrossingCaption, DrawingSector, drawingSectorCaption } from './TessChapterDrawings'
 import { DEPTH_CHOICES } from '../physics/tessChapter'
 
 // Render checks only (no browser): Our Eyes in Space, Chapter 5 (TESS), build step 2: the introduction, the labelled drawing, "TESS at a glance", "How TESS works", the links, the Words box, Part 1 and Picture 1 with its caption.
@@ -225,5 +227,104 @@ describe('TESS Picture 2 and its caption', () => {
     expect(caption).toContain('Stated by NASA:')
     expect(caption).toContain('Calculated here:')
     expect(caption).toContain('Imagined:')
+  })
+})
+
+describe('TESS Part 2 (the learner’s trial values)', () => {
+  const html = clean(renderToStaticMarkup(createElement(TessChapterPartTwo, {})))
+  const body = text(html)
+
+  it('has the pink Part 2 heading, its lead, and the note that the guesses change nothing but the settings do', () => {
+    expect(html).toContain('Part 2: Now try it yourself')
+    expect(html).toContain('#be185d')
+    expect(body).toContain('What we are about to do.')
+    expect(body).toContain('Your guesses do not change the drawings or any table, but these settings do.')
+    expect(body).toContain('while every setting is on its starting value it says “the same”')
+    expect(body).toContain('These are trial values.')
+    expect(body).not.toContain('what if')
+    expect(body).not.toContain('What if')
+  })
+
+  it('starts on the Jupiter-size planet of Picture 1 in front of a Sun-size star, with 10 days, and has three sliders with their jump buttons', () => {
+    expect(TRIAL_START.planetJump).toBe('jupiter')
+    expect(TRIAL_START.starJump).toBe('sun')
+    expect(TRIAL_START.periodJump).toBe('toi700b')
+    for (const id of ['tess-planet-slider', 'tess-star-slider', 'tess-period-slider']) expect(html).toContain(`id="${id}"`)
+    for (const label of ['Earth (1 Earth radii)', 'Jupiter (11.2 Earth radii)', 'TOI-700 b (1 Earth radii)', 'TOI-700 d (1.2 Earth radii)', 'TOI-700 c (2.6 Earth radii)', 'The Sun (1 Sun radius)', 'TOI-700 b (10 days)', 'TOI-700 c (16 days)', 'TOI-700 d (37 days)']) expect(body).toContain(label)
+    expect(body).toContain('No page read gives the radius of any other star')
+    expect(body).toContain('really orbit a smaller star than the Sun')
+  })
+
+  it('reads out the starting numbers from the physics module', () => {
+    expect(body).toMatch(/a planet of 11\.2 Earth radii in front of a star of 1 Sun radii blocks 1\.06 percent of the star’s light, which is 10,600 parts per million/)
+    expect(body).toMatch(/a planet that goes round every 10 days shows 2 to 3 dips in one 27\.4-day sector/)
+  })
+
+  it('draws both drawings with their captions, and no white guess mark', () => {
+    expect(body).toContain('Drawing A. A planet crossing a star, and the dip it makes')
+    expect(body).toContain('Drawing B. How many dips fall in one sector')
+    expect(body).toContain('How to read Drawing A.')
+    expect(body).toContain('How to read Drawing B.')
+    expect(html).not.toContain('YOUR GUESS')
+    expect(html).not.toContain('#ffffff')
+  })
+})
+
+describe('TESS Drawing A and Drawing B follow the settings', () => {
+  const drawA = (planet: number, star: number) => text(clean(renderToStaticMarkup(createElement(DrawingCrossing, { planetEarthRadii: planet, starSunRadii: star }))))
+  const drawB = (period: number) => text(clean(renderToStaticMarkup(createElement(DrawingSector, { periodDays: period }))))
+
+  it('draws the dip of the chosen planet and star, with a scale that follows it, and the Jupiter-size reference when it fits', () => {
+    const jup = drawA(11.209, 1)
+    expect(jup).toContain('Your trial dip: 1.06 percent')
+    expect(jup).toContain('from 100 percent down to 98 percent')
+    expect(jup).toContain('a Jupiter-size dip in front of the Sun: 1.06 percent')
+    const earth = drawA(1, 1)
+    expect(earth).toContain('Your trial dip: 0.0084 percent')
+    expect(earth).toContain('from 100 percent down to 99.98 percent')
+    expect(earth).not.toContain('a Jupiter-size dip in front of the Sun')
+    expect(earth).toContain('The planet is smaller than a pixel here; it is drawn 1.5 pixels wide')
+    const small = drawA(1, 0.5)
+    expect(small).toContain('Your trial dip: 0.034 percent')
+  })
+
+  it('says the planet and the star in their own units and the planet’s disc on the star’s scale', () => {
+    const t = drawA(2.6, 0.2)
+    expect(t).toContain('Your trial star: 0.2 Sun radii')
+    expect(t).toContain('Your trial planet: 2.6 Earth radii')
+    expect(drawA(11.209, 1)).toContain('The planet’s disc is drawn to the same scale as the star’s')
+  })
+
+  it('draws the dips of one sector for the two extreme phases and counts them for every orbit time', () => {
+    const ten = drawB(10)
+    expect(ten).toContain('3 dips, every 10 days')
+    expect(ten).toContain('2 dips, every 10 days')
+    expect(ten).toContain('between 2 and 3 dips in one sector')
+    expect(ten).toContain('Its orbit takes less than a sector, so one sector holds at least one dip.')
+    const thirtySeven = drawB(37)
+    expect(thirtySeven).toContain('1 dip, every 37 days')
+    expect(thirtySeven).toContain('no dip')
+    expect(thirtySeven).toContain('between 0 and 1 dips in one sector')
+    expect(thirtySeven).toContain('Its orbit takes longer than the sector, so one sector can hold at most one dip, and may hold none.')
+    expect(drawB(13.7)).toContain('Whenever its dips start, this planet gives 2 dips in one sector.')
+  })
+
+  it('marks TOI-700’s three planets and the sector’s length on the ruler, and says where the sector’s length comes from', () => {
+    const t = drawB(16)
+    for (const label of ['TOI-700 b: 10 days', 'TOI-700 c: 16 days', 'TOI-700 d: 37 days', 'one sector: 27.4 days', 'NASA: “at least 27 days”', 'your trial: 16 days']) expect(t).toContain(label)
+  })
+
+  it('has full captions: a worked moment, three-part look-fors and where the drawing comes from, with the rule and the sector length credited', () => {
+    for (const [cap, looks] of [[drawingCrossingCaption(), 3], [drawingSectorCaption(), 3]] as const) {
+      const t = text(clean(renderToStaticMarkup(createElement('div', null, cap))))
+      expect(t).toContain('A worked moment.')
+      expect(count(t, 'Look at:')).toBe(looks)
+      expect(count(t, 'What it means:')).toBe(looks)
+      expect(count(t, 'Why it matters:')).toBe(looks)
+      expect(t).toContain('Where the real picture comes from.')
+      expect(t).toContain('Imagined for the question:')
+    }
+    expect(text(clean(renderToStaticMarkup(createElement('div', null, drawingSectorCaption()))))).toContain('no page read says, so this page does not')
+    expect(text(clean(renderToStaticMarkup(createElement('div', null, drawingCrossingCaption()))))).toContain('0.034 percent')
   })
 })
