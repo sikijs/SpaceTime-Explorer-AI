@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { GAIA_TECH, GUESS_STAR_PARSEC, REACH_CHOICES, SHIFT_CHOICES, type ReachChoiceId, type ShiftChoiceId } from '../physics/gaiaChapter'
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
+import { GaiaChapterPartTwo, TRIAL_START, type TrialState } from './GaiaChapterPartTwo'
 import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
 import { GaiaDrawing, PictureReach, pictureReachCaption, PictureShift, pictureShiftCaption } from './GaiaChapterPictures'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 4: Gaia, the yearly shift and the map of the Milky Way (docs/experiments/our-eyes-in-space/chapter-04-gaia.md).
-// BUILD STEP 3 (2026-12-22): Picture 2 (the reach) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
+// BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in GaiaChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the reach) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
 // and the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no shift for any star, says nothing of "less than one arcsecond", gives no formula and no precision figure beyond the one the second prediction states; the links that do are shown only after the run.
@@ -48,6 +49,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
   const [reachGuess, setReachGuess] = useState<ReachChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
+  const [trial, setTrial] = useState<TrialState>(TRIAL_START)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothGuessed = shiftGuess !== null && reachGuess !== null
@@ -75,6 +77,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
     setReachGuess(null)
     setStatus('idle')
     setStage(0)
+    setTrial(TRIAL_START)
   }
 
   return (
@@ -161,7 +164,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
 
           <p style={paragraph}>
             <strong>Parallax.</strong> Your two eyes are about 6 centimetres apart, so each sees your finger against a slightly different part of the wall. The nearer the finger is, the bigger the jump. A star works the same way. Gaia looks at a star, waits six months while Earth moves halfway round its orbit, and looks again. ESA says that “Every 6 months, Earth moves halfway around its orbit”, which stretches the 6 centimetres between your eyes to “some 300 million kilometres”. The star seems to have moved a little
-            against the much more distant stars behind it. That apparent jump is the parallax. The size of the jump, and the width of Earth’s orbit, are enough to work out the distance, by what ESA calls “simple trigonometry”. This page does not say how big the jump is for any star: that is Prediction 1.
+            against the much more distant stars behind it. That apparent jump is the parallax. To be exact, the parallax is half of the full jump between the two views: they are on opposite sides of the Sun, so the jump between them is twice the parallax. The size of the parallax, and the width of Earth’s orbit, are enough to work out the distance, by what ESA calls “simple trigonometry”. This page does not say how big the parallax is for any star: that is Prediction 1.
           </p>
 
           <p style={paragraph}>
@@ -369,8 +372,9 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
                   <ExternalLink href="https://arxiv.org/abs/1609.04153">Gaia Collaboration (2016): The Gaia mission</ExternalLink>: the mission paper, on arXiv (a technical page for astronomers).
                 </li>
               </ul>
+              <GaiaChapterPartTwo trial={trial} onTrial={setTrial} />
               <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 3 of 8: the introduction and Part 1 with Pictures 1 and 2. Parts 2 to 4 and the field guide come in the next steps.
+                <strong>Build note (temporary).</strong> Build step 4 of 8: the introduction, Part 1 with Pictures 1 and 2, and Part 2. Parts 3 and 4 and the field guide come in the next steps.
               </p>
             </>
           )}

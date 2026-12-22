@@ -31,6 +31,14 @@ import {
   proximaParsec,
   reachGuessLightYears,
   reachLightYears,
+  DISTANCE_JUMPS,
+  DISTANCE_SLIDER_PC,
+  distanceReadout,
+  ERROR_JUMPS,
+  ERROR_SLIDER_MICRO_ARCSEC,
+  PART_TWO_DEFAULTS,
+  precisionReadout,
+  sixMonthSwingArcsec,
   shiftMicroArcsecAtLightYears,
   reachParsec,
   REACH_CHOICES,
@@ -261,5 +269,47 @@ describe('the shift at a distance in light-years (for Picture 2’s ruler)', () 
       expect(m).toBeGreaterThan(0.1)
       expect(m).toBeLessThan(1_000_000)
     }
+  })
+})
+
+describe('Part 2: the learner’s trial values', () => {
+  it('starts on the star of Picture 1 and the precision of Picture 2', () => {
+    expect(PART_TWO_DEFAULTS.distanceParsec).toBe(10)
+    expect(PART_TWO_DEFAULTS.errorMicroArcsec).toBe(24)
+    const r = distanceReadout(PART_TWO_DEFAULTS.distanceParsec)
+    expect(r.shiftArcsec).toBeCloseTo(0.1, 12)
+    expect(r.shiftMilliArcsec).toBeCloseTo(100, 9)
+    expect(r.shiftMicroArcsec).toBeCloseTo(100_000, 6)
+    expect(r.lightYears).toBeCloseTo(32.6, 9)
+  })
+  it('keeps every jump button inside its slider', () => {
+    for (const j of DISTANCE_JUMPS) {
+      expect(j.parsec).toBeGreaterThanOrEqual(DISTANCE_SLIDER_PC.min)
+      expect(j.parsec).toBeLessThanOrEqual(DISTANCE_SLIDER_PC.max)
+    }
+    for (const j of ERROR_JUMPS) {
+      expect(j.micro).toBeGreaterThanOrEqual(ERROR_SLIDER_MICRO_ARCSEC.min)
+      expect(j.micro).toBeLessThanOrEqual(ERROR_SLIDER_MICRO_ARCSEC.max)
+    }
+  })
+  it('has Proxima’s jump at 1.30 parsecs and the predictions labelled as predictions', () => {
+    expect(DISTANCE_JUMPS[0].parsec).toBeCloseTo(1.3006, 3)
+    expect(ERROR_JUMPS.filter((j) => j.prediction).map((j) => j.micro)).toEqual([10, 22, 59, 462])
+    expect(ERROR_JUMPS.find((j) => !j.prediction)!.micro).toBe(24)
+  })
+  it('gives a swing between the two views of twice the shift', () => {
+    expect(sixMonthSwingArcsec(10)).toBeCloseTo(0.2, 12)
+    expect(distanceReadout(1000).swingArcsec).toBeCloseTo(0.002, 12)
+  })
+  it('gives the error as a fraction and a percent of the shift, and the shift as a multiple of the error', () => {
+    const r = precisionReadout(22, 1000)
+    expect(r.fraction).toBeCloseTo(0.022, 9)
+    expect(r.percent).toBeCloseTo(2.2, 7)
+    expect(r.shiftOverError).toBeCloseTo(1000 / 22, 6)
+    expect(precisionReadout(24, reachParsec(24)).fraction).toBeCloseTo(1, 9)
+  })
+  it('gives the same answer from the slider’s ends as from the functions', () => {
+    expect(distanceReadout(DISTANCE_SLIDER_PC.max).shiftMicroArcsec).toBeCloseTo(10, 9)
+    expect(distanceReadout(DISTANCE_SLIDER_PC.min).shiftArcsec).toBeCloseTo(2, 12)
   })
 })

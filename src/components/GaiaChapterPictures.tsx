@@ -31,10 +31,11 @@ const YOURS_COLOR = '#ffffff'
 
 /** A shift in arcseconds, in the unit that reads best: 0.1 becomes "0.1 arcsecond", 0.01 "10 milliarcseconds" (mas), 0.000024 "24 microarcseconds" (µas). */
 export function shiftText(arcsec: number): string {
+  const plural = (value: number, unit: string) => `${value} ${unit}${value === 1 ? '' : 's'}`
   if (arcsec >= 0.1) return `${Number(arcsec.toPrecision(3))} arcsecond${arcsec <= 1 ? '' : 's'}`
   const mas = arcsecToMilli(arcsec)
-  if (mas >= 0.1) return `${Number(mas.toPrecision(3))} milliarcseconds`
-  return `${Number(arcsecToMicro(arcsec).toPrecision(3))} microarcseconds`
+  if (mas >= 0.1) return plural(Number(mas.toPrecision(3)), 'milliarcsecond')
+  return plural(Number(arcsecToMicro(arcsec).toPrecision(3)), 'microarcsecond')
 }
 
 /** The same shift in the short form used on the axes. */
@@ -273,6 +274,9 @@ export function pictureShiftCaption(): ReactNode {
         </>,
         <>
           <strong>The cyan diamonds</strong> are the star you guessed about, on both lines. <strong>The grey diamonds</strong> are Proxima Centauri, the nearest star, as a reference for scale.
+        </>,
+        <>
+          <strong>The shift p</strong> is half of the full jump between the star’s two positions six months apart. The two views are on opposite sides of the Sun, so the jump between them is p on one side and p on the other, 2 × p in all. Drawing A in Part 2 shows this.
         </>,
         <>
           <strong>The white arrow and its YOUR GUESS box</strong> are your guess for Prediction 1. They sit above the upper scale, so that they never hide the real marks. The arrow only marks the place on the scale that you chose; it has no size of its own.

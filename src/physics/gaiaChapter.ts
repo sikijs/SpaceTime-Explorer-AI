@@ -319,3 +319,63 @@ export const GAIA_TECH = {
   bp: { fromNm: 330, toNm: 680 },
   rp: { fromNm: 640, toNm: 1050 },
 } as const
+
+// ---- Part 2: the learner's trial values (the settings change the two drawings and nothing else) ----
+
+/** The distance slider's range in parsecs, on a log scale: from closer than the nearest star to far across the Milky Way. Every value is the learner's own trial value, imagined for the question. */
+export const DISTANCE_SLIDER_PC = { min: 0.5, max: 100_000 } as const
+/** The precision slider's range in micro-arcseconds, on a log scale. */
+export const ERROR_SLIDER_MICRO_ARCSEC = { min: 1, max: 1000 } as const
+/** The starting values of Part 2: the same star as Picture 1 and the same precision as Picture 2. */
+export const PART_TWO_DEFAULTS = { distanceParsec: GUESS_STAR_PARSEC, errorMicroArcsec: FACTSHEET_PRECISION_MICRO_ARCSEC } as const
+
+/** The jump buttons for the distance: Proxima Centauri (4.24 light-years, ESA's DR4 page, converted here) and three round distances. */
+export const DISTANCE_JUMPS: readonly { id: string; label: string; parsec: number }[] = [
+  { id: 'proxima', label: 'Proxima Centauri, the nearest star', parsec: lightYearsToParsec(PROXIMA_LIGHT_YEARS) },
+  { id: 'pc10', label: 'The star of Picture 1', parsec: GUESS_STAR_PARSEC },
+  { id: 'pc100', label: 'A star 100 parsecs away', parsec: 100 },
+  { id: 'pc1000', label: 'A star 1,000 parsecs away', parsec: 1000 },
+]
+
+/** The jump buttons for the precision: the factsheet's 24 µas, and ESA's PREDICTED Release 4 errors for four brightnesses (predictions, not measured values). */
+export const ERROR_JUMPS: readonly { id: string; label: string; micro: number; prediction: boolean }[] = [
+  { id: 'factsheet', label: 'Gaia’s smallest (ESA factsheet)', micro: FACTSHEET_PRECISION_MICRO_ARCSEC, prediction: false },
+  { id: 'g13', label: 'ESA’s prediction, brightness 13', micro: predictedDr4Error(13)!, prediction: true },
+  { id: 'g15', label: 'ESA’s prediction, brightness 15', micro: predictedDr4Error(15)!, prediction: true },
+  { id: 'g17', label: 'ESA’s prediction, brightness 17', micro: predictedDr4Error(17)!, prediction: true },
+  { id: 'g20', label: 'ESA’s prediction, brightness 20', micro: predictedDr4Error(20)!, prediction: true },
+]
+
+/** The swing in arcseconds between the star's two apparent positions, seen six months apart from opposite sides of Earth's orbit: twice the shift p, because the two views are one astronomical unit on either side of the Sun. */
+export function sixMonthSwingArcsec(distanceParsec: number): number {
+  return 2 * parallaxArcsec(distanceParsec)
+}
+
+export interface DistanceReadout {
+  shiftArcsec: number
+  shiftMilliArcsec: number
+  shiftMicroArcsec: number
+  swingArcsec: number
+  lightYears: number
+}
+
+/** What a trial distance gives: the star's shift in three units, the swing between the two views, and the distance in light-years. */
+export function distanceReadout(distanceParsec: number): DistanceReadout {
+  const p = parallaxArcsec(distanceParsec)
+  return { shiftArcsec: p, shiftMilliArcsec: arcsecToMilli(p), shiftMicroArcsec: arcsecToMicro(p), swingArcsec: sixMonthSwingArcsec(distanceParsec), lightYears: parsecToLightYears(distanceParsec) }
+}
+
+export interface PrecisionReadout {
+  /** The trial error divided by the trial star's shift: 1 means the error is as big as the shift. */
+  fraction: number
+  /** The same as a percent. */
+  percent: number
+  /** The shift divided by the error: how many times the shift is the error. */
+  shiftOverError: number
+}
+
+/** What a trial precision gives for a trial distance. No cut-off is named: the page says only how big the error is beside the shift. */
+export function precisionReadout(errorMicroArcsec: number, distanceParsec: number): PrecisionReadout {
+  const fraction = errorFraction(errorMicroArcsec, distanceParsec)
+  return { fraction, percent: fraction * 100, shiftOverError: 1 / fraction }
+}

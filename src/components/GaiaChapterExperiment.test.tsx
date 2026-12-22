@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { GaiaChapterExperiment } from './GaiaChapterExperiment'
 import { distanceText, GaiaDrawing, PictureReach, pictureReachCaption, PictureShift, pictureShiftCaption, shiftText, shortShiftText } from './GaiaChapterPictures'
 import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
+import { GaiaChapterPartTwo, TRIAL_START } from './GaiaChapterPartTwo'
+import { drawingRulerCaption, drawingViewsCaption, DrawingRuler, DrawingViews, drawnHalfAngleDegrees } from './GaiaChapterDrawings'
 import { gaiaNumbers, REACH_CHOICES, SHIFT_CHOICES } from '../physics/gaiaChapter'
 
 // Render checks only (no browser): Our Eyes in Space, Chapter 4 (Gaia), build step 2: the introduction, the labelled drawing, "Gaia at a glance", "How Gaia works", the links, the Words box, Part 1 and Picture 1 with its caption.
@@ -151,6 +153,8 @@ describe('text helpers', () => {
     expect(shiftText(1)).toBe('1 arcsecond')
     expect(shiftText(0.01)).toBe('10 milliarcseconds')
     expect(shiftText(0.000024)).toBe('24 microarcseconds')
+    expect(shiftText(0.001)).toBe('1 milliarcsecond')
+    expect(shiftText(0.000001)).toBe('1 microarcsecond')
     expect(shortShiftText(0.1)).toBe('0.1″')
     expect(shortShiftText(0.001)).toBe('1 mas')
     expect(shortShiftText(0.000024)).toBe('24 µas')
@@ -212,5 +216,83 @@ describe('Gaia Picture 2 and its caption', () => {
     expect(caption).toContain('Calculated here:')
     expect(caption).toContain('Imagined:')
     expect(n.reachLightYears).toBeGreaterThan(135_000)
+  })
+})
+
+describe('Gaia Part 2 (the learner’s trial values)', () => {
+  const html = clean(renderToStaticMarkup(createElement(GaiaChapterPartTwo, {})))
+  const body = text(html)
+
+  it('has the pink Part 2 heading, its lead, and the note that the guesses change nothing but the settings do', () => {
+    expect(html).toContain('Part 2: Now try it yourself')
+    expect(html).toContain('#be185d')
+    expect(body).toContain('What we are about to do.')
+    expect(body).toContain('Your guesses do not change the drawings or any table, but these settings do.')
+    expect(body).toContain('while both are on their starting values it says “the same”')
+    expect(body).toContain('These are trial values.')
+    expect(body).not.toContain('what if')
+    expect(body).not.toContain('What if')
+  })
+
+  it('starts on the star of Picture 1 and the precision of Picture 2, with both sliders and their jump buttons', () => {
+    expect(TRIAL_START.distanceJump).toBe('pc10')
+    expect(TRIAL_START.errorJump).toBe('factsheet')
+    expect(html).toContain('id="gaia-distance-slider"')
+    expect(html).toContain('id="gaia-error-slider"')
+    for (const label of ['Proxima Centauri, the nearest star', 'The star of Picture 1', 'A star 100 parsecs away', 'A star 1,000 parsecs away', 'Gaia’s smallest (ESA factsheet)', 'ESA’s prediction, brightness 13', 'ESA’s prediction, brightness 20']) expect(body).toContain(label)
+    expect(body).toContain('predictions made before Release 4')
+  })
+
+  it('reads out the starting numbers from the physics module', () => {
+    expect(body).toMatch(/a star 10 parsecs away shifts by 0\.1 arcsecond ?, which is 100 milliarcseconds or 100,000 microarcseconds/)
+    expect(body).toMatch(/differ by twice that, 0\.2 arcsecond/)
+    expect(body).toContain('an error of 24 µas on a star 10 parsecs away is 0.024 percent of its shift')
+    expect(body).toContain('4,167 times')
+  })
+
+  it('draws both drawings with their captions, and no white guess mark', () => {
+    expect(body).toContain('Drawing A. The two views of a star six months apart')
+    expect(body).toContain('Drawing B. How big is the shift beside the error of the measurement?')
+    expect(body).toContain('How to read Drawing A.')
+    expect(body).toContain('How to read Drawing B.')
+    expect(html).not.toContain('YOUR GUESS')
+    expect(html).not.toContain('#ffffff')
+  })
+})
+
+describe('Gaia Drawing A and Drawing B follow the settings', () => {
+  it('draws a smaller angle for a farther star, and the true swing twice the shift', () => {
+    expect(drawnHalfAngleDegrees(0.5)).toBeCloseTo(30, 9)
+    expect(drawnHalfAngleDegrees(100_000)).toBeCloseTo(1.5, 9)
+    expect(drawnHalfAngleDegrees(10)).toBeGreaterThan(drawnHalfAngleDegrees(100))
+    const near = text(clean(renderToStaticMarkup(createElement(DrawingViews, { distanceParsec: 10 }))))
+    expect(near).toContain('True angle between the two lines of sight: 0.2 arcsecond')
+    expect(near).toContain('twice the star’s shift of 0.1 arcsecond')
+    expect(near).toContain('The parallax p, the star’s shift, is half of it: 0.1 arcsecond')
+    const far = text(clean(renderToStaticMarkup(createElement(DrawingViews, { distanceParsec: 10_000 }))))
+    expect(far).toContain('far off the top of this drawing')
+    expect(near).not.toContain('far off the top of this drawing')
+    expect(far).not.toEqual(near)
+  })
+  it('moves the ruler’s marks and words with the settings', () => {
+    const a = text(clean(renderToStaticMarkup(createElement(DrawingRuler, { distanceParsec: 10, errorMicroArcsec: 24 }))))
+    const b = text(clean(renderToStaticMarkup(createElement(DrawingRuler, { distanceParsec: 10_000, errorMicroArcsec: 24 }))))
+    expect(a).toContain('The shift is 4,167 times the error')
+    expect(b).toContain('The shift is 4.2 times the error')
+    expect(b).toContain('The error is 24 percent of the shift.')
+    expect(a).toContain('YOUR TRIAL STAR’S SHIFT')
+    expect(a).toContain('YOUR TRIAL ERROR')
+    expect(a).toContain('predictions made before the release, not measured values')
+  })
+  it('has full captions: a worked moment, three-part look-fors and where the drawing comes from', () => {
+    for (const cap of [drawingViewsCaption(), drawingRulerCaption()]) {
+      const t = text(clean(renderToStaticMarkup(createElement('div', null, cap))))
+      expect(t).toContain('A worked moment.')
+      expect(count(t, 'Look at:')).toBe(3)
+      expect(count(t, 'What it means:')).toBe(3)
+      expect(count(t, 'Why it matters:')).toBe(3)
+      expect(t).toContain('Where the real picture comes from.')
+      expect(t).toContain('Imagined for the question:')
+    }
   })
 })
