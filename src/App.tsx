@@ -133,6 +133,8 @@ import { HubbleChapterExperiment } from './components/HubbleChapterExperiment'
 import { hubbleNumbers, widerMirror } from './physics/hubbleChapter'
 import { ChandraChapterExperiment } from './components/ChandraChapterExperiment'
 import { chandraNumbers, visibleLightEnergyKeV } from './physics/chandraChapter'
+import { PlanckChapterExperiment } from './components/PlanckChapterExperiment'
+import { planckNumbers } from './physics/planckChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -208,6 +210,16 @@ function chandraChapterSummary(): string {
   return (
     `Gas at 50 million degrees gives photons of about kT, which is ${n.clusterEnergyKeV.toFixed(2)} keV: about ${Math.round(n.clusterEnergyKeV / visibleLightEnergyKeV()).toLocaleString('en-US')} times the energy of a photon of green light, which is why very hot gas shows up in X-rays. That link is a rule of thumb that this page worked out, not a figure that an official page states. ` +
     `X-rays go into an ordinary mirror like bullets into a wall and bounce only at a glancing angle, so Chandra’s mirrors are nested barrels: the outermost meets the X-rays at about ${n.outerShellAngleDeg.toFixed(3)} degrees, about ${Math.round(n.headOnRatio)} times shallower than head-on, by a rule of thumb that is an approximation.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 3 (Planck) (DRAFT of 2026-12-21, for the owner's approval; shown only after the tutor's explanation). Every number is read from
+// the physics module (src/physics/planckChapter.ts), so the text cannot drift from the page.
+function planckChapterSummary(): string {
+  const n = planckNumbers()
+  return (
+    `The sky’s afterglow is at ${n.afterglowK} K, measured by COBE, and a glow that cold is brightest at waves about ${n.peakWavelengthMm.toFixed(2)} mm long (Wien’s law, worked out here): microwaves, which is what Planck’s instruments were built to see. Planck measured the tiny differences across the sky, about 1 part in 100,000, not the temperature itself. ` +
+    `A detector that senses heat must be colder than what it measures, or its own glow would drown the signal; Planck’s High Frequency Instrument ran at ${n.detectorK} K, about ${Math.round(n.detectorTimesColder)} times colder than the afterglow itself.`
   )
 }
 
@@ -1364,6 +1376,15 @@ const chapters: Chapter[] = [
     Component: ChandraChapterExperiment,
     learned: chandraChapterSummary(),
     next: 'The next chapter looks at Planck, a telescope for microwaves: the faint glow left over from the early universe, and why its detectors had to be cooled to a tenth of a degree above absolute zero.',
+  },
+  // Appended at the end of the list so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-21, for the owner's approval.
+  // "What's next" is a planned direction only: Chapter 4 (Gaia) has no specification yet.
+  {
+    title: 'Planck: the afterglow and the coldest detectors (how cold is the sky, and how cold must a detector be?)',
+    group: 'Our Eyes in Space',
+    Component: PlanckChapterExperiment,
+    learned: planckChapterSummary(),
+    next: 'The next chapter looks at Gaia, the telescope that is mapping the positions of stars: how far a star appears to shift in the sky over a year, and what that shift tells us about its distance.',
   },
 ]
 
