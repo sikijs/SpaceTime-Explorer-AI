@@ -1,0 +1,222 @@
+// Our Eyes in Space, Chapter 5 (TESS): the physics model (docs/experiments/our-eyes-in-space/chapter-05-tess.md). No React, no browser (CLAUDE.md §9).
+// Two ideas: a planet crossing its star's face blocks the fraction of the star's light that its disc covers, so the dip is the ratio of the two areas, the ratio of the radii squared; and a telescope that stares at one
+// patch of sky for a sector sees only the dips that fall inside it, so a planet whose orbit takes longer shows fewer. The depth rule is stated by the NASA Exoplanet Archive ("the ratio of the projected area of the
+// planet to that of the star") and ESA's Hack an Exoplanet, not by a plain NASA page; every percentage below is CALCULATED HERE from NASA's radii, since no official page read gives "Jupiter 1 percent, Earth 0.01
+// percent". The sector length of 27.4 days is this page's own sum (two orbits of 13.7 days; NASA says "at least 27 days").
+// Sources, read 2026-12-22 (chapter-05-source-check.md): NASA's planetary fact sheets (the Sun, Jupiter, Earth), the NASA Exoplanet Archive, ESA's Hack an Exoplanet, HEASARC's TESS pages, MIT's TESS pages, NASA's
+// TOI-700 release (7 Jan 2020) and the Exoplanet Archive's news item of 8 October 2026.
+
+import { compareValues, nearestChoiceId, type Comparison } from './hubbleChapter'
+
+export { compareValues, nearestChoiceId }
+export type { Comparison }
+
+// ---- Constants (each with its source) ----
+
+/** The Sun's radius, NASA planetary fact sheet (sunfact, updated 9 May 2024): 695,700 km, the volumetric mean radius and the only radius listed. */
+export const SUN_RADIUS_KM = 695_700
+/** Jupiter's equatorial radius (1 bar), NASA planetary fact sheet (updated 2 Oct 2024): 71,492 km. */
+export const JUPITER_RADIUS_KM = 71_492
+/** Jupiter's volumetric mean radius, the same fact sheet: 69,911 km. */
+export const JUPITER_VOLUMETRIC_RADIUS_KM = 69_911
+/** Earth's equatorial radius, NASA planetary fact sheet (updated 15 Nov 2024): 6,378.137 km. */
+export const EARTH_RADIUS_KM = 6378.137
+/** Earth's volumetric mean radius, the same fact sheet: 6,371.000 km. */
+export const EARTH_VOLUMETRIC_RADIUS_KM = 6371
+/** NASA's planet ratio table: Jupiter's diameter is 11.21 times Earth's. */
+export const NASA_JUPITER_OVER_EARTH_DIAMETER = 11.21
+/** TESS's orbit round Earth takes about 13.7 days (HEASARC, MIT); it is locked 2 to 1 with the Moon's orbit. */
+export const TESS_ORBIT_DAYS = 13.7
+/** Two orbits to a sector (MIT's "Two 13.7 day orbits per observation sector"): 27.4 days. This page's own sum; NASA says "at least 27 days". */
+export const SECTOR_DAYS = 2 * TESS_ORBIT_DAYS
+export const NASA_SECTOR_AT_LEAST_DAYS = 27
+/** TOI-700's planets (NASA, 7 Jan 2020): b "almost exactly Earth-size" every 10 days; c "2.6 times larger than Earth" every 16 days; d "20% larger than Earth" every 37 days. */
+export const TOI700_PLANETS: readonly { id: 'b' | 'c' | 'd'; earthRadii: number; periodDays: number }[] = [
+  { id: 'b', earthRadii: 1.0, periodDays: 10 },
+  { id: 'c', earthRadii: 2.6, periodDays: 16 },
+  { id: 'd', earthRadii: 1.2, periodDays: 37 },
+]
+/** The counts, each with its date: NASA's image story (13 May 2026) as of 9 September 2025, and the NASA Exoplanet Archive's news item of 8 October 2026. */
+export const COUNTS = {
+  nasa2025: { date: '9 September 2025', confirmed: 679, candidates: 5165 },
+  archive2026: { date: '8 October 2026', confirmed: 1000, candidates: 4823 },
+} as const
+
+// ---- The dip ----
+
+/** The area of a disc of the given radius, pi r squared (any unit; the ratio is what matters). */
+export function discArea(radius: number): number {
+  return Math.PI * radius * radius
+}
+
+/** The fraction of a star's light that a planet blocks when it crosses the star's face: (Rp / Rs) squared. The radii must be in the same unit. */
+export function transitDepth(planetRadius: number, starRadius: number): number {
+  const ratio = planetRadius / starRadius
+  return ratio * ratio
+}
+
+/** The same fraction worked from the two discs' areas, the way the Exoplanet Archive and ESA word it: the planet's disc over the star's disc. */
+export function transitDepthFromAreas(planetRadius: number, starRadius: number): number {
+  return discArea(planetRadius) / discArea(starRadius)
+}
+
+export function depthPercent(depth: number): number {
+  return depth * 100
+}
+
+/** Parts per million: a depth of 0.000084 is 84 parts per million. */
+export function depthPpm(depth: number): number {
+  return depth * 1_000_000
+}
+
+/** The planet's radius, in the star's unit, whose dip would have the given depth (the inverse): Rp = Rs times the square root of the depth. */
+export function radiusFromDepth(depth: number, starRadius: number): number {
+  return starRadius * Math.sqrt(depth)
+}
+
+/** The dip of a planet of the given radius in kilometres in front of a star of the given radius in kilometres. */
+export function dipKm(planetRadiusKm: number, starRadiusKm: number): number {
+  return transitDepth(planetRadiusKm, starRadiusKm)
+}
+
+/** A planet's radius in kilometres from its size in Earth radii (the equatorial radius of NASA's fact sheet). */
+export function earthRadiiToKm(earthRadii: number): number {
+  return earthRadii * EARTH_RADIUS_KM
+}
+
+/** How many times Jupiter's radius is Earth's: 11.21 (calculated; NASA gives the diameters' ratio as 11.21). */
+export function jupiterOverEarthRadius(): number {
+  return JUPITER_RADIUS_KM / EARTH_RADIUS_KM
+}
+
+/** The dip of a planet of `earthRadii` Earth radii in front of a star of `sunRadii` Sun radii: the page's trial case for Part 2. */
+export function trialDepth(earthRadii: number, sunRadii: number): number {
+  return transitDepth(earthRadiiToKm(earthRadii), sunRadii * SUN_RADIUS_KM)
+}
+
+// ---- Dips in a sector ----
+
+/** How many dips fall inside one sector for a planet whose orbit takes `periodDays`, if its first dip of the sector comes `firstDipDay` days after the sector begins (0 up to the period). A dip exactly at the end of the sector is not counted. */
+export function dipsInSector(periodDays: number, firstDipDay: number, sectorDays: number = SECTOR_DAYS): number {
+  if (firstDipDay >= sectorDays) return 0
+  return Math.ceil((sectorDays - firstDipDay) / periodDays)
+}
+
+/** The fewest and the most dips that one sector can hold for a planet of this orbit time, depending on when its first dip falls: floor and ceiling of the sector over the period. */
+export function dipRange(periodDays: number, sectorDays: number = SECTOR_DAYS): { fewest: number; most: number } {
+  const ratio = sectorDays / periodDays
+  return { fewest: Math.floor(ratio), most: Math.ceil(ratio) }
+}
+
+// ---- The two guesses ----
+
+export type DepthChoiceId = 'd0_0001' | 'd0_001' | 'd0_01' | 'd0_1' | 'd1' | 'd10'
+
+/** Both predictions use the same six choices: the dip as a percent of the star's light. `factor` is the value itself; the shared nearest-choice rule works on it. */
+export const DEPTH_CHOICES: readonly { id: DepthChoiceId; factor: number; label: string }[] = [
+  { id: 'd0_0001', factor: 0.0001, label: 'About 0.0001 percent' },
+  { id: 'd0_001', factor: 0.001, label: 'About 0.001 percent' },
+  { id: 'd0_01', factor: 0.01, label: 'About 0.01 percent' },
+  { id: 'd0_1', factor: 0.1, label: 'About 0.1 percent' },
+  { id: 'd1', factor: 1, label: 'About 1 percent' },
+  { id: 'd10', factor: 10, label: 'About 10 percent' },
+]
+
+/** Where a depth guess is drawn on a picture's axis: the percent itself. A guess has no size of its own, so this is only a marker. */
+export function depthGuessPercent(id: DepthChoiceId): number {
+  return DEPTH_CHOICES.find((c) => c.id === id)!.factor
+}
+
+// ---- The real numbers, for Picture 1, Picture 2 and (later) the check-up ----
+
+export interface TessNumbers {
+  jupiterDepth: number
+  jupiterPercent: number
+  jupiterPpm: number
+  earthDepth: number
+  earthPercent: number
+  earthPpm: number
+  /** Jupiter's dip over Earth's: about 125.7. */
+  jupiterOverEarth: number
+  jupiterChoice: DepthChoiceId
+  earthChoice: DepthChoiceId
+}
+
+export function tessNumbers(): TessNumbers {
+  const j = transitDepth(JUPITER_RADIUS_KM, SUN_RADIUS_KM)
+  const e = transitDepth(EARTH_RADIUS_KM, SUN_RADIUS_KM)
+  return {
+    jupiterDepth: j,
+    jupiterPercent: depthPercent(j),
+    jupiterPpm: depthPpm(j),
+    earthDepth: e,
+    earthPercent: depthPercent(e),
+    earthPpm: depthPpm(e),
+    jupiterOverEarth: j / e,
+    jupiterChoice: nearestChoiceId(DEPTH_CHOICES, depthPercent(j)),
+    earthChoice: nearestChoiceId(DEPTH_CHOICES, depthPercent(e)),
+  }
+}
+
+export interface GuessMark<T extends string> {
+  guess: T | null
+  answer: T
+  /** True when the guess is the choice nearest the real value. Used only by the tutor's explanation, never before it (CLAUDE.md §12). */
+  matched: boolean
+}
+
+/** Each guess marked against the choice nearest to the real numbers. */
+export function markGuesses(jupiterGuess: DepthChoiceId | null, earthGuess: DepthChoiceId | null): { jupiter: GuessMark<DepthChoiceId>; earth: GuessMark<DepthChoiceId> } {
+  const n = tessNumbers()
+  return {
+    jupiter: { guess: jupiterGuess, answer: n.jupiterChoice, matched: jupiterGuess === n.jupiterChoice },
+    earth: { guess: earthGuess, answer: n.earthChoice, matched: earthGuess === n.earthChoice },
+  }
+}
+
+// ---- TESS's technical facts, for the introduction's "TESS at a glance" table and "How TESS works" (build step 2) ----
+// From HEASARC's "What is TESS?" and "telescope_information" pages (© 2026), MIT's "TESS spacecraft", "mission-overview" and "science" pages (undated), NASA's reference page (7 Mar 2023), NASA Goddard's overview
+// (asd.gsfc.nasa.gov, undated, written before launch) and NASA's mission page (15 Dec 2026), read 2026-12-22 through summarising tools (chapter-05-source-check.md). The pages differ in places; the page says so.
+export const TESS_TECH = {
+  launchDate: '18 April 2018',
+  launchDateMit: '20 April 2018',
+  rocket: 'SpaceX Falcon 9',
+  launchSite: 'Cape Canaveral Air Force Station',
+  perigeeEarthRadii: 17,
+  apogeeEarthRadii: 59,
+  cameras: 4,
+  pupilCm: 10.5,
+  focalRatio: 1.4,
+  lenses: 7,
+  barrels: 2,
+  fieldPerCameraDegrees: 24,
+  fieldTotalDegrees: { long: 96, short: 24 },
+  fieldTotalMitDegrees: { long: 90, short: 24 },
+  ccdsPerCamera: 4,
+  ccdPixels: 2048,
+  ccdTemperatureC: -75,
+  bandNm: { from: 600, to: 1000 },
+  sectors: 26,
+  sectorsPerHemisphere: 13,
+  skyPercent: 85,
+  skyPercent2020: 75,
+  postageStampMinutes: 2,
+  fullFrameSeconds: 200,
+  fastSeconds: 20,
+  primaryMissionEnd: 'July 2020',
+  firstExtensionEnd: 'September 2022',
+  secondExtensionYears: 3,
+  currentSector: { number: 109, nextNumber: 110, nextStart: '31 October 2026' },
+  dataCentre: 'the Science Processing Operations Center (SPOC) at NASA Ames Research Center',
+  archive: 'MAST',
+} as const
+
+/** The four cameras' fields side by side: 4 times 24 degrees, 96 degrees (MIT's page rounds the strip to 90). */
+export function totalFieldLongDegrees(): number {
+  return TESS_TECH.cameras * TESS_TECH.fieldPerCameraDegrees
+}
+
+/** The CCDs in all four cameras: 4 per camera times 4 cameras (arithmetic; no page read states the total). */
+export function totalCcds(): number {
+  return TESS_TECH.cameras * TESS_TECH.ccdsPerCamera
+}
