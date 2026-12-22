@@ -10,7 +10,7 @@ import { TessChapterWordsBox } from './TessChapterWordsBox'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 5: TESS, the dip and the planet (docs/experiments/our-eyes-in-space/chapter-05-tess.md).
-// BUILD STEP 7 (2026-12-22): the field guide (TessChapterFieldGuide, shown by the tutor after its explanation). BUILD STEP 6 (2026-12-22): Part 4, the tutor (TessChapterTutor). BUILD STEP 5 (2026-12-22): Part 3, the results (TessChapterResults). BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in TessChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
+// BUILD STEP 8 (2026-12-22): the complete-flow check; the temporary build note is removed. BUILD STEP 7 (2026-12-22): the field guide (TessChapterFieldGuide, shown by the tutor after its explanation). BUILD STEP 6 (2026-12-22): Part 4, the tutor (TessChapterTutor). BUILD STEP 5 (2026-12-22): Part 3, the results (TessChapterResults). BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in TessChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
 // the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no dip for any planet, no formula and no area rule; the links and the formula that do are shown only after the run.
@@ -376,9 +376,6 @@ export function TessChapterExperiment({ onComplete, onTutorComplete }: TessChapt
                 </ul>
                 <TessChapterTutor jupiterGuess={jupiterGuess} earthGuess={earthGuess} onExplained={onTutorComplete} />
               </div>
-              <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 7 of 8: the introduction, Part 1 with Pictures 1 and 2, Parts 2 to 4 and the field guide. The complete-flow check comes in the next step.
-              </p>
             </>
           )}
         </div>
