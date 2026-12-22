@@ -3,12 +3,14 @@ import { GAIA_TECH, GUESS_STAR_PARSEC, REACH_CHOICES, SHIFT_CHOICES, type ReachC
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
 import { GaiaChapterPartTwo, TRIAL_START, type TrialState } from './GaiaChapterPartTwo'
+import { GaiaChapterResults } from './GaiaChapterResults'
+import { GaiaChapterTutor } from './GaiaChapterTutor'
 import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
 import { GaiaDrawing, PictureReach, pictureReachCaption, PictureShift, pictureShiftCaption } from './GaiaChapterPictures'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 4: Gaia, the yearly shift and the map of the Milky Way (docs/experiments/our-eyes-in-space/chapter-04-gaia.md).
-// BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in GaiaChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the reach) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
+// BUILD STEP 8 (2026-12-22): the complete-flow check; the temporary build note is removed. BUILD STEP 7 (2026-12-22): the field guide (GaiaChapterFieldGuide, shown by the tutor after its explanation). BUILD STEP 6 (2026-12-22): Part 4, the tutor (GaiaChapterTutor). BUILD STEP 5 (2026-12-22): Part 3, the results (GaiaChapterResults). BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in GaiaChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the reach) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
 // and the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no shift for any star, says nothing of "less than one arcsecond", gives no formula and no precision figure beyond the one the second prediction states; the links that do are shown only after the run.
@@ -44,7 +46,7 @@ interface GaiaChapterExperimentProps {
   onTutorComplete?: () => void
 }
 
-export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps) {
+export function GaiaChapterExperiment({ onComplete, onTutorComplete }: GaiaChapterExperimentProps) {
   const [shiftGuess, setShiftGuess] = useState<ShiftChoiceId | null>(null)
   const [reachGuess, setReachGuess] = useState<ReachChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
@@ -373,9 +375,25 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
                 </li>
               </ul>
               <GaiaChapterPartTwo trial={trial} onTrial={setTrial} />
-              <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 4 of 8: the introduction, Part 1 with Pictures 1 and 2, and Part 2. Parts 3 and 4 and the field guide come in the next steps.
-              </p>
+              <GaiaChapterResults shiftGuess={shiftGuess} reachGuess={reachGuess} distancePc={Math.pow(10, trial.distanceLog)} errorMicro={Math.pow(10, trial.errorLog)} />
+              <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #0066cc' }}>
+                <h3 style={{ margin: '0 0 0.5rem', color: '#0066cc' }}>Part 4: The tutor</h3>
+                <p style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <strong>What we are about to do.</strong> You have seen the pictures and the tables. This last part is a short conversation with a tutor.
+                </p>
+                <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <li>
+                    <strong>Three questions, one at a time.</strong> What you see in Pictures 1 and 2; how your own guesses (the white marks) compare with the real numbers; and one bigger question about why Gaia waits six months between two looks. Type a few words for each. Nothing is graded, and a short answer is fine.
+                  </li>
+                  <li>
+                    <strong>No verdict until you have replied.</strong> The tutor will not say whether your guesses were close until you have answered all three, so you can think it through first.
+                  </li>
+                  <li>
+                    <strong>Then the explanation.</strong> It marks your two guesses, then covers the finger and Earth’s orbit, the size of the shift, why such small angles are hard and how far they reach, what Gaia found, how Gaia relates to relativity, the answer to the bigger question, and how sure the numbers are. A field guide follows it, with two things to try, two credited pictures from ESA, the story of the mission, what it found, and where it stands today.
+                  </li>
+                </ul>
+                <GaiaChapterTutor shiftGuess={shiftGuess} reachGuess={reachGuess} onExplained={onTutorComplete} />
+              </div>
             </>
           )}
         </div>

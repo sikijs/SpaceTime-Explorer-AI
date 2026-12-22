@@ -6,6 +6,7 @@
 // table (predictions, last updated 2022); NASA's "Cosmic Distances".
 
 import { compareValues, nearestChoiceId, type Comparison } from './hubbleChapter'
+import { SPEED_OF_LIGHT_M_S } from './whyGoToSpace'
 
 export { compareValues, nearestChoiceId }
 export type { Comparison }
@@ -378,4 +379,161 @@ export interface PrecisionReadout {
 export function precisionReadout(errorMicroArcsec: number, distanceParsec: number): PrecisionReadout {
   const fraction = errorFraction(errorMicroArcsec, distanceParsec)
   return { fraction, percent: fraction * 100, shiftOverError: 1 / fraction }
+}
+
+// ---- Part 3: the check-up, the table of real shifts and the table that follows the settings ----
+
+/** The light-year worked out from the speed of light and a Julian year of 365.25 days (the astronomers' convention): this page's own sum, 9.46 million million km. ESA says "about 9.5 million million kilometres". */
+export const LIGHT_YEAR_KM = (SPEED_OF_LIGHT_M_S / 1000) * 365.25 * 86400
+export const AU_KM = AU_METRES / 1000
+/** The parsec in kilometres, worked out from its definition (the astronomical unit over the tangent of one arcsecond): 30.9 trillion km. ESA says "nearly 31 trillion kilometres". */
+export function parsecKm(): number {
+  return auPerParsec() * AU_KM
+}
+/** The width of Earth's orbit in kilometres, twice the astronomical unit: 299.2 million km. ESA says "some 300 million kilometres". */
+export function orbitWidthKm(): number {
+  return 2 * AU_KM
+}
+/** ESA, "Parallax": even for the nearest stars the shift is "less than one arcsecond". */
+export const ESA_NEAREST_SHIFT_LESS_THAN_ARCSEC = 1
+
+export interface CheckUpRow {
+  id: 'formulaVsGeometry' | 'proximaVsOne' | 'baselineVsEsa' | 'parsecKmVsEsa' | 'lightYearKmVsEsa' | 'parsecLyVsEsa'
+  /** The number worked out here. */
+  value: number
+  /** The number it is set beside. */
+  reference: number
+  /** The first against the second, in words: "the same", "more" or "less" (no cut-off). */
+  comparison: Comparison
+  /** value / reference. */
+  ratio: number
+}
+
+/** Table 1's rows: each number worked out here beside a number that a page states, or that the same physics gives by a second route. Every number is this module's. */
+export function checkUp(): CheckUpRow[] {
+  const row = (id: CheckUpRow['id'], value: number, reference: number): CheckUpRow => ({ id, value, reference, comparison: compareValues(value, reference), ratio: value / reference })
+  return [
+    row('formulaVsGeometry', parallaxArcsec(GUESS_STAR_PARSEC), parallaxArcsecGeometryParsec(GUESS_STAR_PARSEC)),
+    row('proximaVsOne', proximaParallaxArcsec(), ESA_NEAREST_SHIFT_LESS_THAN_ARCSEC),
+    row('baselineVsEsa', orbitWidthKm(), ESA_BASELINE_KM),
+    row('parsecKmVsEsa', parsecKm(), ESA_PARSEC_KM),
+    row('lightYearKmVsEsa', LIGHT_YEAR_KM, ESA_LIGHT_YEAR_KM),
+    row('parsecLyVsEsa', parsecKm() / LIGHT_YEAR_KM, LIGHT_YEARS_PER_PARSEC),
+  ]
+}
+
+export interface RealStarRow {
+  id: 'proxima' | 'pc10' | 'pc100' | 'pc1000' | 'reach'
+  parsec: number
+  lightYears: number
+  shiftArcsec: number
+  shiftMilliArcsec: number
+  shiftMicroArcsec: number
+  swingArcsec: number
+}
+
+/** Table 2's rows: the shift of Proxima Centauri, of stars at 10, 100 and 1,000 parsecs, and of a star at the reach of 24 microarcseconds, all calculated here (the reach row is where the shift equals the factsheet's error). */
+export function realStarRows(): RealStarRow[] {
+  const make = (id: RealStarRow['id'], parsec: number): RealStarRow => {
+    const r = distanceReadout(parsec)
+    return { id, parsec, lightYears: r.lightYears, shiftArcsec: r.shiftArcsec, shiftMilliArcsec: r.shiftMilliArcsec, shiftMicroArcsec: r.shiftMicroArcsec, swingArcsec: r.swingArcsec }
+  }
+  return [make('proxima', proximaParsec()), make('pc10', 10), make('pc100', 100), make('pc1000', 1000), make('reach', reachParsec(FACTSHEET_PRECISION_MICRO_ARCSEC))]
+}
+
+export interface TrialValue {
+  value: number
+  start: number
+  comparison: Comparison
+  ratio: number
+}
+
+export interface TrialComparison {
+  distanceParsec: TrialValue
+  shiftMicroArcsec: TrialValue
+  errorMicroArcsec: TrialValue
+  fraction: TrialValue
+  shiftOverError: TrialValue
+  /** True when both settings are on their starting values, so that every row reads "the same". */
+  allStart: boolean
+}
+
+/** Table 3 (it follows the learner's trial values): each trial number beside its starting value, with "more", "less" or "the same". At the starting values every row reads "the same". */
+export function trialComparison(distanceParsec: number, errorMicroArcsec: number): TrialComparison {
+  const d = distanceReadout(distanceParsec)
+  const d0 = distanceReadout(PART_TWO_DEFAULTS.distanceParsec)
+  const p = precisionReadout(errorMicroArcsec, distanceParsec)
+  const p0 = precisionReadout(PART_TWO_DEFAULTS.errorMicroArcsec, PART_TWO_DEFAULTS.distanceParsec)
+  const v = (value: number, start: number): TrialValue => ({ value, start, comparison: compareValues(value, start), ratio: value / start })
+  const distance = v(distanceParsec, PART_TWO_DEFAULTS.distanceParsec)
+  const error = v(errorMicroArcsec, PART_TWO_DEFAULTS.errorMicroArcsec)
+  return {
+    distanceParsec: distance,
+    shiftMicroArcsec: v(d.shiftMicroArcsec, d0.shiftMicroArcsec),
+    errorMicroArcsec: error,
+    fraction: v(p.fraction, p0.fraction),
+    shiftOverError: v(p.shiftOverError, p0.shiftOverError),
+    allStart: distance.comparison === 'the same' && error.comparison === 'the same',
+  }
+}
+
+export interface PredictedErrorRow {
+  g: number
+  dr4: number
+  dr5: number
+  /** ESA's predicted error divided by the trial star's shift, for each release. */
+  fractionDr4: number
+  fractionDr5: number
+}
+
+/** Table 3's second part: ESA's predicted errors by brightness set against the trial star's shift (predictions, not measured values), as a fraction of the shift. */
+export function predictedErrorRows(distanceParsec: number): PredictedErrorRow[] {
+  return PREDICTED_PARALLAX_ERRORS_MICRO_ARCSEC.map((r) => ({ g: r.g, dr4: r.dr4, dr5: r.dr5, fractionDr4: errorFraction(r.dr4, distanceParsec), fractionDr5: errorFraction(r.dr5, distanceParsec) }))
+}
+
+// ---- The tutor's conceptual question: why wait six months, and not take two photographs a day apart? ----
+
+/** How far Earth travels along its orbit in one day, as the straight-line distance in astronomical units between its two places: the orbit is treated as a circle of radius one astronomical unit (this page's own simplification), so a day is 2 pi / 365.25 of the circle. */
+export const ONE_DAY_BASELINE_AU = (2 * Math.PI) / 365.25
+/** The width of the orbit, two astronomical units: the baseline between the two views six months apart. */
+export const SIX_MONTH_BASELINE_AU = 2
+
+/** How many times longer the six-month baseline is than the one-day baseline: about 116 (this page's own sum, for a circular orbit). */
+export function baselineRatioSixMonthsToOneDay(): number {
+  return SIX_MONTH_BASELINE_AU / ONE_DAY_BASELINE_AU
+}
+
+/** The jump in arcseconds between a star's two positions seen a day apart: the six-month jump divided by the baseline ratio (a small-angle sum, this page's own). */
+export function oneDayJumpArcsec(distanceParsec: number): number {
+  return sixMonthSwingArcsec(distanceParsec) / baselineRatioSixMonthsToOneDay()
+}
+
+// ---- The field guide's facts (build step 7), shown after the tutor's explanation ----
+// From ESA's "Gaia unveils two-billion-star map of our Galaxy and beyond" (2 December 2026), ESA's DR4 black-holes and stars pages, "Gaia discovers a new family of black holes" (30 March 2023), "Sleeping giant
+// surprises Gaia scientists" (16 April 2024), "Gaia's decade of discoveries" (19 December 2023), "Farewell Gaia!", the Gaia fact sheet, the "Fundamental physics" page and the two image pages, read 2026-12-22
+// (chapter-04-source-check.md). The pages differ in places; each figure says which page it is from. Nothing here is used before the tutor's explanation.
+
+export const GAIA_RESULTS = {
+  bh1: { lightYears: 1560, suns: 10, constellation: 'Ophiuchus', release: 'Data Release 3' },
+  bh2: { lightYears: 3800, suns: 10, constellation: 'Centaurus', release: 'Data Release 3' },
+  bh3: { suns: 33, announced: '16 April 2024', previousMilkyWayRecordSuns: 20 },
+  dr4BlackHoles: { newOnes: 23, total: 26, heaviestSuns: 37, nearestLightYears: 650, moreThanSuns: 5, progenitorMinSuns: 20 },
+  dr4Exoplanets: 'several thousand possible exoplanets, hundreds of which are as good as confirmed',
+  proximaVelocityCmPerSecond: 33,
+  dr3Binaries: 800_000,
+  dr3Asteroids: 156_000,
+  dr3VariableStars: 10_000_000,
+  dr4VariableStars: 400_000_000,
+  dr4Terabytes: 400,
+  dr3Terabytes: 10,
+  gseMergerBillionYearsAgo: 10,
+  gseStars: 30_000,
+  sagittariusDiscPasses: 3,
+  fundamentalPhysics: { gamma: 1, aimedPrecision: 5e-7, page: 'sci.esa.int, "Fundamental physics", last updated 1 September 2019' },
+} as const
+
+/** The distance in parsecs at which a star's shift would equal ESA's PREDICTED Release 4 error for a brightness, or null for a brightness that is not a row of ESA's table. A maths edge, not a usable limit; the page says so. */
+export function edgeDistanceParsecForBrightness(g: number): number | null {
+  const error = predictedDr4Error(g)
+  return error === null ? null : reachParsec(error)
 }
