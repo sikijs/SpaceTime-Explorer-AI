@@ -2,7 +2,13 @@ import { describe, it, expect } from 'vitest'
 import {
   COUNTS,
   DEPTH_CHOICES,
+  candidatesPerConfirmed,
+  checkUp,
+  TESS_RESULTS,
+  toi700dEnergyFraction,
   depthGuessPercent,
+  planetRows,
+  trialComparison,
   dipDays,
   dipReadout,
   extremePhases,
@@ -297,5 +303,92 @@ describe('Part 2: the learner’s trial values', () => {
       expect(sc).toBeLessThan(p * 1.25 * 2.5 + 1e-12)
       expect(Math.log10(sc) % 1 === 0 || [2, 5].some((m) => Math.abs(Math.log10(sc / m) % 1) < 1e-9)).toBe(true)
     }
+  })
+})
+
+describe('Part 3: the check-up (every number set beside a page’s figure or a second route)', () => {
+  const row = (id: string) => checkUp().find((r) => r.id === id)!
+  it('gives the depth from the areas and from the radii squared as the same number', () => {
+    expect(row('areasVsRadii').comparison).toBe('the same')
+  })
+  it('gives Jupiter’s radius over Earth’s as 11.209, a hair under NASA’s rounded 11.21, and its square a hair under 11.21 squared', () => {
+    expect(row('diameterRatio').comparison).toBe('less')
+    expect(row('diameterRatio').ratio).toBeCloseTo(0.9999, 4)
+    expect(row('dipRatio').comparison).toBe('less')
+    expect(row('dipRatio').ratio).toBeCloseTo(0.9998, 4)
+  })
+  it('gives two orbits as 27.4 days, a little more than NASA’s "at least 27"', () => {
+    expect(row('sectorVsNasa').comparison).toBe('more')
+    expect(row('sectorVsNasa').ratio).toBeCloseTo(1.0148, 4)
+  })
+  it('sets the two dated counts of confirmed planets side by side: more in October 2026 than in September 2025', () => {
+    expect(row('confirmedCounts').comparison).toBe('more')
+    expect(row('confirmedCounts').ratio).toBeCloseTo(1.4728, 3)
+  })
+  it('shows what the choice of radius does: the volumetric means give a Jupiter dip 4 percent smaller and an Earth dip 0.2 percent smaller', () => {
+    expect(row('jupiterMean').comparison).toBe('less')
+    expect(row('jupiterMean').ratio).toBeCloseTo(0.9565, 3)
+    expect(row('earthMean').comparison).toBe('less')
+    expect(row('earthMean').ratio).toBeCloseTo(0.9978, 3)
+  })
+})
+
+describe('Part 3: the dips of real and chosen planets in front of the Sun', () => {
+  const rows = planetRows()
+  it('lists Earth, TOI-700 b, d and c, and Jupiter, with dips that grow with the size', () => {
+    expect(rows.map((r) => r.id)).toEqual(['earth', 'toi700b', 'toi700d', 'toi700c', 'jupiter'])
+    for (let i = 1; i < rows.length; i++) expect(rows[i].percent).toBeGreaterThanOrEqual(rows[i - 1].percent)
+  })
+  it('gives the numbers the pictures show and the times-Earth column the squares of the sizes', () => {
+    expect(rows[0].percent).toBeCloseTo(0.0084, 4)
+    expect(rows[0].timesEarth).toBe(1)
+    expect(rows[2].timesEarth).toBeCloseTo(1.44, 9)
+    expect(rows[3].timesEarth).toBeCloseTo(6.76, 9)
+    expect(rows[4].timesEarth).toBeCloseTo(125.65, 1)
+    expect(rows[4].percent).toBeCloseTo(1.056, 3)
+  })
+  it('gives TOI-700’s orbit times as NASA does and none for the others', () => {
+    expect(rows.map((r) => r.periodDays)).toEqual([null, 10, 37, 16, null])
+  })
+})
+
+describe('Part 3: the table that follows the settings', () => {
+  it('says "the same" in every row at the starting values', () => {
+    const t = trialComparison(PART_TWO_DEFAULTS.planetEarthRadii, 1, 10)
+    expect(t.allStart).toBe(true)
+    for (const r of [t.planetEarthRadii, t.starSunRadii, t.dipPercent, t.periodDays, t.mostDips]) expect(r.comparison).toBe('the same')
+  })
+  it('moves with the planet: a smaller planet has a smaller dip and the same orbit and counts', () => {
+    const t = trialComparison(1, 1, 10)
+    expect(t.allStart).toBe(false)
+    expect(t.planetEarthRadii.comparison).toBe('less')
+    expect(t.dipPercent.comparison).toBe('less')
+    expect(t.dipPercent.ratio).toBeCloseTo(1 / 125.65, 4)
+    expect(t.periodDays.comparison).toBe('the same')
+    expect(t.mostDips.comparison).toBe('the same')
+  })
+  it('moves with the star: a smaller star gives a deeper dip', () => {
+    const t = trialComparison(PART_TWO_DEFAULTS.planetEarthRadii, 0.5, 10)
+    expect(t.starSunRadii.comparison).toBe('less')
+    expect(t.dipPercent.comparison).toBe('more')
+    expect(t.dipPercent.ratio).toBeCloseTo(4, 9)
+  })
+  it('moves with the orbit time: a longer orbit gives fewer dips and the same depth', () => {
+    const t = trialComparison(PART_TWO_DEFAULTS.planetEarthRadii, 1, 37)
+    expect(t.periodDays.comparison).toBe('more')
+    expect(t.mostDips.comparison).toBe('less')
+    expect(t.dipPercent.comparison).toBe('the same')
+  })
+})
+
+describe('the field guide’s facts', () => {
+  it('has seven or eight times as many candidates as confirmed planets in NASA’s September 2025 count', () => {
+    expect(candidatesPerConfirmed()).toBeCloseTo(7.607, 2)
+    expect(TESS_RESULTS.allSky.confirmedBlue).toBe(COUNTS.nasa2025.confirmed)
+    expect(TESS_RESULTS.allSky.candidatesOrange).toBe(COUNTS.nasa2025.candidates)
+  })
+  it('has TOI-700 d at 20 percent larger than Earth, in a zone where it gets 86 percent of Earth’s sunlight', () => {
+    expect(toi700dEnergyFraction()).toBeCloseTo(0.86, 9)
+    expect(TOI700_PLANETS[2].earthRadii).toBeCloseTo(1 + TESS_RESULTS.toi700.dLargerThanEarthPercent / 100, 9)
   })
 })

@@ -302,3 +302,117 @@ export function niceScalePercent(dipPercent: number): number {
   for (const m of [1, 2, 5, 10]) if (m * base >= target) return Math.min(m * base, 100)
   return Math.min(10 * base, 100)
 }
+
+// ---- Part 3: the check-up, the dips of real and chosen planets, and the table that follows the settings ----
+
+export interface CheckUpRow {
+  id: 'areasVsRadii' | 'diameterRatio' | 'dipRatio' | 'sectorVsNasa' | 'confirmedCounts' | 'jupiterMean' | 'earthMean'
+  /** The number worked out here. */
+  value: number
+  /** The number it is set beside. */
+  reference: number
+  /** The first against the second, in words: "the same", "more" or "less" (no cut-off). */
+  comparison: Comparison
+  /** value / reference. */
+  ratio: number
+}
+
+/** Table 1's rows: each number worked out here beside a number that a page states, or beside the same number worked a second way. Every number is this module's. */
+export function checkUp(): CheckUpRow[] {
+  const row = (id: CheckUpRow['id'], value: number, reference: number): CheckUpRow => ({ id, value, reference, comparison: compareValues(value, reference), ratio: value / reference })
+  const n = tessNumbers()
+  return [
+    row('areasVsRadii', transitDepthFromAreas(JUPITER_RADIUS_KM, SUN_RADIUS_KM), n.jupiterDepth),
+    row('diameterRatio', jupiterOverEarthRadius(), NASA_JUPITER_OVER_EARTH_DIAMETER),
+    row('dipRatio', n.jupiterOverEarth, NASA_JUPITER_OVER_EARTH_DIAMETER ** 2),
+    row('sectorVsNasa', SECTOR_DAYS, NASA_SECTOR_AT_LEAST_DAYS),
+    row('confirmedCounts', COUNTS.archive2026.confirmed, COUNTS.nasa2025.confirmed),
+    row('jupiterMean', transitDepth(JUPITER_VOLUMETRIC_RADIUS_KM, SUN_RADIUS_KM), n.jupiterDepth),
+    row('earthMean', transitDepth(EARTH_VOLUMETRIC_RADIUS_KM, SUN_RADIUS_KM), n.earthDepth),
+  ]
+}
+
+export interface PlanetRow {
+  id: 'earth' | 'toi700b' | 'toi700d' | 'toi700c' | 'jupiter'
+  earthRadii: number
+  percent: number
+  ppm: number
+  /** This planet's dip divided by Earth's, in front of the same Sun-size star. */
+  timesEarth: number
+  /** The orbit time NASA gives, for TOI-700's three planets; null for the others (no page read is the source of an orbit time for them). */
+  periodDays: number | null
+}
+
+/** Table 2's rows: the dip of Earth, TOI-700's three planets and Jupiter in front of a Sun-size star, all calculated here. */
+export function planetRows(): PlanetRow[] {
+  const earthDepth = tessNumbers().earthDepth
+  const make = (id: PlanetRow['id'], earthRadii: number, periodDays: number | null): PlanetRow => {
+    const depth = trialDepth(earthRadii, 1)
+    return { id, earthRadii, percent: depthPercent(depth), ppm: depthPpm(depth), timesEarth: depth / earthDepth, periodDays }
+  }
+  const toi = (id: 'b' | 'c' | 'd') => TOI700_PLANETS.find((p) => p.id === id)!
+  return [
+    make('earth', 1, null),
+    make('toi700b', toi('b').earthRadii, toi('b').periodDays),
+    make('toi700d', toi('d').earthRadii, toi('d').periodDays),
+    make('toi700c', toi('c').earthRadii, toi('c').periodDays),
+    make('jupiter', jupiterOverEarthRadius(), null),
+  ]
+}
+
+export interface TrialValue {
+  value: number
+  start: number
+  comparison: Comparison
+  ratio: number
+}
+
+export interface TrialComparison {
+  planetEarthRadii: TrialValue
+  starSunRadii: TrialValue
+  dipPercent: TrialValue
+  periodDays: TrialValue
+  mostDips: TrialValue
+  /** True when all three settings are on their starting values, so that every row reads "the same". */
+  allStart: boolean
+}
+
+/** Table 3 (it follows the learner's trial values): each trial number beside its starting value, with "more", "less" or "the same". At the starting values every row reads "the same". */
+export function trialComparison(planetEarthRadii: number, starSunRadii: number, periodDays: number): TrialComparison {
+  const d = dipReadout(planetEarthRadii, starSunRadii)
+  const d0 = dipReadout(PART_TWO_DEFAULTS.planetEarthRadii, PART_TWO_DEFAULTS.starSunRadii)
+  const p = periodReadout(periodDays)
+  const p0 = periodReadout(PART_TWO_DEFAULTS.periodDays)
+  const v = (value: number, start: number): TrialValue => ({ value, start, comparison: compareValues(value, start), ratio: value / start })
+  const planet = v(planetEarthRadii, PART_TWO_DEFAULTS.planetEarthRadii)
+  const star = v(starSunRadii, PART_TWO_DEFAULTS.starSunRadii)
+  const period = v(periodDays, PART_TWO_DEFAULTS.periodDays)
+  return {
+    planetEarthRadii: planet,
+    starSunRadii: star,
+    dipPercent: v(d.percent, d0.percent),
+    periodDays: period,
+    mostDips: v(p.most, p0.most),
+    allStart: planet.comparison === 'the same' && star.comparison === 'the same' && period.comparison === 'the same',
+  }
+}
+
+// ---- The field guide's facts (build step 7), shown after the tutor's explanation ----
+// From NASA's TOI-700 release (7 Jan 2020), HEASARC's anniversary page (16 Apr 2020), NASA's "TESS Reveals Dazzling Night Sky" (13 May 2026), NASA's habitable-zone page (3 Sep 2025), HEASARC's "TESS reaches 1000 confirmed
+// exoplanets" (8 Oct 2026), the NASA mission page (15 Dec 2026) and the live sector page, read 2026-12-22 (chapter-05-source-check.md). Nothing here is used before the tutor's explanation.
+export const TESS_RESULTS = {
+  toi700: { lightYears: 100, constellation: 'Dorado', starType: 'an M dwarf', dEnergyPercent: 86, dLargerThanEarthPercent: 20, announced: '7 January 2020' },
+  toi1338b: { year: 2019, kind: 'its first circumbinary planetary system' },
+  allSky: { sectors: 96, endOfData: 'September 2025', published: '13 May 2026', confirmedBlue: 679, candidatesOrange: 5165, credit: 'NASA/MIT/TESS and Veselin Kostov (University of Maryland College Park)' },
+  habitableZone: 'The distance from a star at which liquid water could exist on orbiting planets’ surfaces.',
+} as const
+
+/** How many times more candidates than confirmed planets there were as of 9 September 2025 (this page's own sum): about 7.6. */
+export function candidatesPerConfirmed(): number {
+  return COUNTS.nasa2025.candidates / COUNTS.nasa2025.confirmed
+}
+
+/** The share of the energy that Earth gets from the Sun that TOI-700 d gets from its star, as a fraction: 0.86 (NASA: "86% of the energy that the Sun provides to Earth"). */
+export function toi700dEnergyFraction(): number {
+  return TESS_RESULTS.toi700.dEnergyPercent / 100
+}

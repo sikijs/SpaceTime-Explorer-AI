@@ -3,12 +3,14 @@ import { COUNTS, DEPTH_CHOICES, JUPITER_RADIUS_KM, EARTH_RADIUS_KM, SECTOR_DAYS,
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
 import { TessChapterPartTwo, TRIAL_START, type TrialState } from './TessChapterPartTwo'
+import { TessChapterResults } from './TessChapterResults'
+import { TessChapterTutor } from './TessChapterTutor'
 import { PictureEarthDip, pictureEarthDipCaption, PictureJupiterDip, pictureJupiterDipCaption, TessDrawing } from './TessChapterPictures'
 import { TessChapterWordsBox } from './TessChapterWordsBox'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 5: TESS, the dip and the planet (docs/experiments/our-eyes-in-space/chapter-05-tess.md).
-// BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in TessChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
+// BUILD STEP 7 (2026-12-22): the field guide (TessChapterFieldGuide, shown by the tutor after its explanation). BUILD STEP 6 (2026-12-22): Part 4, the tutor (TessChapterTutor). BUILD STEP 5 (2026-12-22): Part 3, the results (TessChapterResults). BUILD STEP 4 (2026-12-22): Part 2 (the controls and the two drawings, in TessChapterPartTwo). BUILD STEP 3 (2026-12-22): Picture 2 (the Earth-size dip) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet TESS", a labelled drawing, "TESS at a glance", "What a transit is", "How TESS works, step by step", the new words, the assumptions and
 // the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no dip for any planet, no formula and no area rule; the links and the formula that do are shown only after the run.
@@ -44,7 +46,7 @@ interface TessChapterExperimentProps {
   onTutorComplete?: () => void
 }
 
-export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps) {
+export function TessChapterExperiment({ onComplete, onTutorComplete }: TessChapterExperimentProps) {
   const [jupiterGuess, setJupiterGuess] = useState<DepthChoiceId | null>(null)
   const [earthGuess, setEarthGuess] = useState<DepthChoiceId | null>(null)
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
@@ -355,8 +357,27 @@ export function TessChapterExperiment({ onComplete }: TessChapterExperimentProps
                 </li>
               </ul>
               <TessChapterPartTwo trial={trial} onTrial={setTrial} />
+              <TessChapterResults jupiterGuess={jupiterGuess} earthGuess={earthGuess} planetEarthRadii={Math.pow(10, trial.planetLog)} starSunRadii={Math.pow(10, trial.starLog)} periodDays={Math.pow(10, trial.periodLog)} />
+              <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '6px solid #0066cc' }}>
+                <h3 style={{ margin: '0 0 0.5rem', color: '#0066cc' }}>Part 4: The tutor</h3>
+                <p style={{ ...paragraph, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <strong>What we are about to do.</strong> You have seen the pictures and the tables. This last part is a short conversation with a tutor.
+                </p>
+                <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  <li>
+                    <strong>Three questions, one at a time.</strong> What you see in Pictures 1 and 2; how your own guesses (the white marks) compare with the real numbers; and one bigger question about what a dip does and does not tell us. Type a few words for each. Nothing is graded, and a short answer is fine.
+                  </li>
+                  <li>
+                    <strong>No verdict until you have replied.</strong> The tutor will not say whether your guesses were close until you have answered all three, so you can think it through first.
+                  </li>
+                  <li>
+                    <strong>Then the explanation.</strong> It marks your two guesses, then covers what a transit is, how deep the dip is, why a small planet is hard to find, the orbit and the sector, how a dip becomes a planet, the answer to the bigger question, and how sure the numbers are. A field guide follows it, with two things to try, two credited pictures from NASA, the story of the mission, what it found, and where it stands today.
+                  </li>
+                </ul>
+                <TessChapterTutor jupiterGuess={jupiterGuess} earthGuess={earthGuess} onExplained={onTutorComplete} />
+              </div>
               <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 4 of 8: the introduction, Part 1 with Pictures 1 and 2, and Part 2. Parts 3 and 4 and the field guide come in the next steps.
+                <strong>Build note (temporary).</strong> Build step 7 of 8: the introduction, Part 1 with Pictures 1 and 2, Parts 2 to 4 and the field guide. The complete-flow check comes in the next step.
               </p>
             </>
           )}
