@@ -1,0 +1,171 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { GaiaChapterExperiment } from './GaiaChapterExperiment'
+import { distanceText, GaiaDrawing, PictureShift, pictureShiftCaption, shiftText, shortShiftText } from './GaiaChapterPictures'
+import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
+import { gaiaNumbers, REACH_CHOICES, SHIFT_CHOICES } from '../physics/gaiaChapter'
+
+// Render checks only (no browser): Our Eyes in Space, Chapter 4 (Gaia), build step 2: the introduction, the labelled drawing, "Gaia at a glance", "How Gaia works", the links, the Words box, Part 1 and Picture 1 with its caption.
+const clean = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"')
+const count = (html: string, text: string) => html.split(text).length - 1
+const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+
+describe('Gaia chapter renders at rest', () => {
+  const html = clean(renderToStaticMarkup(createElement(GaiaChapterExperiment, {})))
+  const intro = html.slice(0, html.indexOf('Part 1: Predict, then watch'))
+  const introText = text(intro)
+
+  it('has its title, the opening hook (with ESA as its source) and Part 1 with its lead', () => {
+    expect(html).toContain('Gaia: the Yearly Shift and the Map of the Milky Way')
+    expect(html).toContain('data-testid="gaia-chapter-hook"')
+    expect(html).toContain('The same trick as your two eyes')
+    expect(html).toContain('ESA, “Parallax”')
+    expect(html).toContain('Part 1: Predict, then watch')
+    expect(html).toContain('What we are about to do.')
+  })
+
+  it('offers six choices for each prediction, and Run is not yet available', () => {
+    for (const c of SHIFT_CHOICES) expect(html).toContain(`aria-label="Prediction 1: ${c.label}"`)
+    for (const c of REACH_CHOICES) expect(html).toContain(`aria-label="Prediction 2: ${c.label}"`)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Run<\/button>/)
+    expect(html).toContain('Answer both predictions above to run the experiment.')
+  })
+
+  it('shows Start over from the first screen, greyed out, no locked note and no "Change prediction"', () => {
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start over<\/button>/)
+    expect(html).not.toContain('Your prediction is locked')
+    expect(html).not.toContain('Change prediction')
+  })
+
+  it('shows no picture of the real result, no guess mark and no Part 2, 3 or 4 before the first run (the introduction has its own drawing)', () => {
+    expect(count(html, '<svg')).toBe(1)
+    expect(html).not.toContain('YOUR GUESS')
+    expect(html).not.toContain('Picture 1. How big')
+    expect(html).not.toContain('Part 2: Now try it yourself')
+    expect(html).not.toContain('Part 3: The results')
+    expect(html).not.toContain('Part 4: The tutor')
+    expect(html).not.toContain('Build note')
+  })
+
+  it('follows the introduction pattern: question, what you will do, meet Gaia, drawing, "Gaia at a glance", parallax, steps, new words, assumptions, links', () => {
+    const order = ['The question.', 'What you will do.', 'Meet Gaia.', 'data-testid="gaia-intro-picture"', 'Gaia at a glance.', 'Parallax.', 'Tiny angles.', 'How Gaia works, step by step.', 'Some new words', 'Assumptions.', 'Want to know more?']
+    let last = -1
+    for (const marker of order) {
+      const at = intro.indexOf(marker)
+      expect(at).toBeGreaterThan(last)
+      last = at
+    }
+  })
+
+  it('has a "Gaia at a glance" table with a swipe hint and eleven-or-fewer rows, and a numbered "How Gaia works" that follows the drawing', () => {
+    expect(introText).toContain('Where it comes from')
+    expect(introText).toContain('slide the table sideways')
+    expect((intro.match(/<tr[ >]/g) ?? []).length - 1).toBe(10)
+    const steps = intro.slice(intro.indexOf('data-testid="gaia-how-it-works"'))
+    expect(count(steps, '<ol')).toBe(1)
+    for (const label of ['The sunshield and solar panels.', 'The service module.', 'The payload module.', 'Two telescopes.', 'The camera, in groups of chips.', 'Spinning and scanning (not drawn).']) expect(steps).toContain(label)
+  })
+
+  it('draws the labelled drawing with its five labels and the angle between the lines of sight', () => {
+    const svg = clean(renderToStaticMarkup(createElement(GaiaDrawing)))
+    for (const label of ['1  Sunshield with solar panels', '2  Service module', '3  Payload module', '4  Two telescopes', '5  Focal plane']) expect(svg).toContain(label)
+    expect(svg).toContain('106.5°')
+    expect(introText).toContain('How to read this drawing.')
+    expect(introText).toContain('Where the real picture comes from.')
+  })
+
+  it('gives neither answer before the run (CLAUDE.md §12): no shift for any star, no "less than one arcsecond", no formula, no reach', () => {
+    for (const phrase of ['less than one arcsecond', '1 ÷', 'shift = ', '0.1 arcsecond', '0.77', '136,000', '41,6', 'Proxima Centauri, the nearest star', 'hair']) expect(introText).not.toContain(phrase)
+    const words = text(clean(renderToStaticMarkup(createElement(GaiaChapterWordsBox, { afterRun: false }))))
+    expect(words).toContain('appears here after you press Run')
+    expect(words).not.toContain('1 ÷')
+    expect(words).not.toContain('0.1 arcsecond')
+  })
+
+  it('has only neutral links before the run, each opening in a new tab', () => {
+    const links = intro.slice(intro.indexOf('Want to know more?'))
+    expect(count(links, 'target="_blank"')).toBe(3)
+    expect(links).toContain('science.nasa.gov/universe/cosmic-distances')
+    expect(links).not.toContain('Parallax</a>')
+    expect(links).not.toContain('arxiv.org')
+  })
+
+  it('says in plain words that the guesses never change the pictures or tables', () => {
+    expect(introText).toContain('Your predictions never change the real pictures or tables.')
+    expect(introText).toContain('drawn on them in white')
+  })
+})
+
+describe('Gaia Picture 1 and its caption', () => {
+  const n = gaiaNumbers()
+  const svg = clean(renderToStaticMarkup(createElement(PictureShift, { guessId: 'p0_01' })))
+  const caption = text(clean(renderToStaticMarkup(createElement('div', null, pictureShiftCaption()))))
+
+  it('draws the real star and Proxima in the real values, and the white guess with its YOUR GUESS box', () => {
+    expect(svg).toContain('Picture 1. How big is a star’s yearly shift')
+    expect(svg).toContain('YOUR GUESS (Prediction 1):')
+    expect(svg).toContain('about 0.01 arcseconds for a star 10 parsecs away')
+    expect(svg).toContain('shift 0.1″')
+    expect(svg).toContain('shift 0.769″')
+    expect(svg).toContain('(calculated here)')
+  })
+
+  it('draws no guess mark when nothing is chosen, and a different guess gives a different mark', () => {
+    const none = clean(renderToStaticMarkup(createElement(PictureShift, { guessId: null })))
+    expect(none).not.toContain('YOUR GUESS')
+    const other = clean(renderToStaticMarkup(createElement(PictureShift, { guessId: 'p1' })))
+    expect(other).not.toEqual(svg)
+    expect(other).toContain('about 1 arcsecond for a star 10 parsecs away')
+  })
+
+  it('names a verdict nowhere: no "right", "wrong" or "matched"', () => {
+    for (const phrase of ['is right', 'was right', 'wrong', 'matched', 'correct']) expect(svg.toLowerCase()).not.toContain(phrase)
+  })
+
+  it('has a full caption: definitions, a worked moment, three-part look-fors and where the picture comes from', () => {
+    expect(caption).toContain('How to read Picture 1.')
+    expect(caption).toContain('milliarcsecond')
+    expect(caption).toContain('microarcsecond')
+    expect(caption).toContain('A worked moment.')
+    expect(caption).toContain('1 ÷ 10 = 0.1 arcsecond')
+    expect(caption).toContain('this page’s own sum')
+    expect(count(caption, 'Look at:')).toBe(4)
+    expect(count(caption, 'What it means:')).toBe(4)
+    expect(count(caption, 'Why it matters:')).toBe(4)
+    expect(caption).toContain('Where the real picture comes from.')
+    expect(caption).toContain('Measured:')
+    expect(caption).toContain('Calculated here:')
+    expect(caption).toContain('Imagined:')
+  })
+
+  it('does not explain the reach before it is drawn (Picture 2 comes in the next step)', () => {
+    for (const phrase of ['24 micro', '136,000', 'reach', 'hair']) expect(caption).not.toContain(phrase)
+    expect(n.reachLightYears).toBeGreaterThan(0)
+  })
+})
+
+describe('text helpers', () => {
+  it('reads shifts and distances in the unit that suits them', () => {
+    expect(shiftText(0.1)).toBe('0.1 arcsecond')
+    expect(shiftText(1)).toBe('1 arcsecond')
+    expect(shiftText(0.01)).toBe('10 milliarcseconds')
+    expect(shiftText(0.000024)).toBe('24 microarcseconds')
+    expect(shortShiftText(0.1)).toBe('0.1″')
+    expect(shortShiftText(0.001)).toBe('1 mas')
+    expect(shortShiftText(0.000024)).toBe('24 µas')
+    expect(distanceText(10)).toBe('10 parsecs (32.6 light-years)')
+    expect(distanceText(1)).toBe('1 parsec (3.26 light-years)')
+  })
+})
+
+describe('Gaia Words box after the run', () => {
+  const words = text(clean(renderToStaticMarkup(createElement(GaiaChapterWordsBox, { afterRun: true }))))
+  it('adds the formula with worked examples, labelled as the page’s own', () => {
+    expect(words).toContain('Yearly shift (in arcseconds) = 1 ÷ distance (in parsecs).')
+    expect(words).toContain('this page’s own formula')
+    expect(words).toContain('1 ÷ 10 = 0.1 arcsecond')
+    expect(words).toContain('10 parsecs × 3.26 = 32.6 light-years')
+    expect(words).toContain('2.2 percent')
+  })
+})

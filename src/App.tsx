@@ -135,6 +135,8 @@ import { ChandraChapterExperiment } from './components/ChandraChapterExperiment'
 import { chandraNumbers, visibleLightEnergyKeV } from './physics/chandraChapter'
 import { PlanckChapterExperiment } from './components/PlanckChapterExperiment'
 import { planckNumbers } from './physics/planckChapter'
+import { GaiaChapterExperiment } from './components/GaiaChapterExperiment'
+import { gaiaNumbers } from './physics/gaiaChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -220,6 +222,16 @@ function planckChapterSummary(): string {
   return (
     `The sky’s afterglow is at ${n.afterglowK} K, measured by COBE, and a glow that cold is brightest at waves about ${n.peakWavelengthMm.toFixed(2)} mm long (Wien’s law, worked out here): microwaves, which is what Planck’s instruments were built to see. Planck measured the tiny differences across the sky, about 1 part in 100,000, not the temperature itself. ` +
     `A detector that senses heat must be colder than what it measures, or its own glow would drown the signal; Planck’s High Frequency Instrument ran at ${n.detectorK} K, about ${Math.round(n.detectorTimesColder)} times colder than the afterglow itself.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 4 (Gaia) (DRAFT of 2026-12-22, for the owner's approval; shown only after the tutor's explanation). Every number is read from
+// the physics module (src/physics/gaiaChapter.ts), so the text cannot drift from the page.
+function gaiaChapterSummary(): string {
+  const n = gaiaNumbers()
+  return (
+    `A nearby star seems to shift against the far-away stars as Earth goes round the Sun, the same trick as your finger and two eyes. A star ${n.guessStarParsec} parsecs away (${n.guessStarLightYears.toFixed(1)} light-years) shifts by ${n.shiftArcsec} arcsecond, and even the nearest star, Proxima Centauri, shifts by only about ${n.proximaShiftArcsec.toFixed(2)} arcsecond (calculated here: shift = 1 ÷ distance in parsecs, which follows from ESA’s definition of the parsec). ` +
+    `A shift as small as the ${n.factsheetErrorMicroArcsec} microarcseconds that ESA’s factsheet gives for Gaia’s faint stars belongs to a star about ${Math.round(n.reachLightYears / 1000)},000 light-years away, but at that edge the error is as big as the shift, so a useful distance needs a shift well above the error.`
   )
 }
 
@@ -1385,6 +1397,15 @@ const chapters: Chapter[] = [
     Component: PlanckChapterExperiment,
     learned: planckChapterSummary(),
     next: 'The next chapter looks at Gaia, the telescope that is mapping the positions of stars: how far a star appears to shift in the sky over a year, and what that shift tells us about its distance.',
+  },
+  // Appended after Planck so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-22, for the owner's approval.
+  // "What's next" is a planned direction only: Chapter 5 (TESS) has no specification yet.
+  {
+    title: 'Gaia: the yearly shift and the map of the Milky Way (how big is a star’s shift, and how far can it reach?)',
+    group: 'Our Eyes in Space',
+    Component: GaiaChapterExperiment,
+    learned: gaiaChapterSummary(),
+    next: 'The next chapter looks at TESS, a telescope that watches for the tiny dimming of a star when a planet passes in front of it, and what that dimming tells us about the planet’s size.',
   },
 ]
 
