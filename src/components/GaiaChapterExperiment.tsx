@@ -3,11 +3,11 @@ import { GAIA_TECH, GUESS_STAR_PARSEC, REACH_CHOICES, SHIFT_CHOICES, type ReachC
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { lowerFirst } from './ChandraChapterPictures'
 import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
-import { GaiaDrawing, PictureShift, pictureShiftCaption } from './GaiaChapterPictures'
+import { GaiaDrawing, PictureReach, pictureReachCaption, PictureShift, pictureShiftCaption } from './GaiaChapterPictures'
 import { ResultsTable } from './WideBinariesExperiment'
 
 // Our Eyes in Space, Chapter 4: Gaia, the yearly shift and the map of the Milky Way (docs/experiments/our-eyes-in-space/chapter-04-gaia.md).
-// BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
+// BUILD STEP 3 (2026-12-22): Picture 2 (the reach) and the second guess's mark, with a two-stage run. BUILD STEP 2 (2026-12-22): the introduction (the opening fact, the question, "Meet Gaia", a labelled drawing, "Gaia at a glance", the idea of parallax, "How Gaia works, step by step", the new words, the assumptions
 // and the neutral links), the "Words and formulas" box, and Part 1 (both guesses, Run, Start over, Picture 1 and its caption). Picture 2, Parts 2 to 4 and the field guide come in steps 3 to 7.
 // All learner-facing wording is Claude's DRAFT of 2026-12-22, for the owner's approval (CLAUDE.md §28.1). Nothing before the run gives either answer, because the predictions ask for exactly that (CLAUDE.md §12):
 // the introduction gives no shift for any star, says nothing of "less than one arcsecond", gives no formula and no precision figure beyond the one the second prediction states; the links that do are shown only after the run.
@@ -30,9 +30,13 @@ function SwipeHint() {
   return <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>On a narrow screen, slide the table sideways to see all its columns.</p>
 }
 const STAGE_MS = 1600
-const LAST_STAGE = 1
-const STAGE_NAMES = ['', 'How big is the shift']
-const STAGE_LINES = ['', 'Picture 1 is being drawn: the two scales, the nearest star for comparison, the real shift of the star you guessed about, and then your guess for Prediction 1.']
+const LAST_STAGE = 2
+const STAGE_NAMES = ['', 'How big is the shift', 'How far can Gaia reach']
+const STAGE_LINES = [
+  '',
+  'Picture 1 is being drawn: the two scales, the nearest star for comparison, the real shift of the star you guessed about, and then your guess for Prediction 1.',
+  'Picture 2 is being drawn: the distance of a star whose shift is as small as Gaia’s smallest, the ruler of shifts beside ESA’s predicted errors, and then your guess for Prediction 2.',
+]
 
 interface GaiaChapterExperimentProps {
   onComplete?: () => void
@@ -314,7 +318,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
 
           {/* The run's stage, named (CLAUDE.md §14): what the learner is looking at now. */}
           <p style={{ fontSize: '0.875rem', margin: '1.5rem 0 0.75rem', minHeight: '1.5rem' }}>
-            {status === 'idle' && <span style={{ color: 'var(--text-muted)' }}>The picture fills in after you press Run.</span>}
+            {status === 'idle' && <span style={{ color: 'var(--text-muted)' }}>The pictures fill in, one at a time, after you press Run.</span>}
             {status === 'running' && (
               <span>
                 <strong>{`Stage ${stage} of ${LAST_STAGE}: ${STAGE_NAMES[stage]}.`}</strong> {STAGE_LINES[stage]}
@@ -322,7 +326,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
             )}
             {done && (
               <span>
-                <strong>Run complete.</strong> Picture 1 is drawn. Your predictions are recorded and not marked here.
+                <strong>Run complete.</strong> Pictures 1 and 2 are drawn. Your predictions are recorded and not marked here.
               </span>
             )}
           </p>
@@ -331,6 +335,12 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
             <div>
               <PictureShift guessId={shiftGuess} />
               {pictureShiftCaption()}
+              {stage >= 2 && (
+                <>
+                  <PictureReach guessId={reachGuess} />
+                  {pictureReachCaption()}
+                </>
+              )}
             </div>
           )}
 
@@ -360,7 +370,7 @@ export function GaiaChapterExperiment({ onComplete }: GaiaChapterExperimentProps
                 </li>
               </ul>
               <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Build note (temporary).</strong> Build step 2 of 8: the introduction and Part 1 with Picture 1. Picture 2 (the reach), Parts 2 to 4 and the field guide come in the next steps.
+                <strong>Build note (temporary).</strong> Build step 3 of 8: the introduction and Part 1 with Pictures 1 and 2. Parts 2 to 4 and the field guide come in the next steps.
               </p>
             </>
           )}

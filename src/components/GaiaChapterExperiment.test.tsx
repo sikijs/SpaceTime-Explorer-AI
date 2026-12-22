@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { GaiaChapterExperiment } from './GaiaChapterExperiment'
-import { distanceText, GaiaDrawing, PictureShift, pictureShiftCaption, shiftText, shortShiftText } from './GaiaChapterPictures'
+import { distanceText, GaiaDrawing, PictureReach, pictureReachCaption, PictureShift, pictureShiftCaption, shiftText, shortShiftText } from './GaiaChapterPictures'
 import { GaiaChapterWordsBox } from './GaiaChapterWordsBox'
 import { gaiaNumbers, REACH_CHOICES, SHIFT_CHOICES } from '../physics/gaiaChapter'
 
@@ -167,5 +167,50 @@ describe('Gaia Words box after the run', () => {
     expect(words).toContain('1 ÷ 10 = 0.1 arcsecond')
     expect(words).toContain('10 parsecs × 3.26 = 32.6 light-years')
     expect(words).toContain('2.2 percent')
+  })
+})
+
+describe('Gaia Picture 2 and its caption', () => {
+  const n = gaiaNumbers()
+  const svg = clean(renderToStaticMarkup(createElement(PictureReach, { guessId: 'r10k' })))
+  const caption = text(clean(renderToStaticMarkup(createElement('div', null, pictureReachCaption()))))
+
+  it('has two panels with their own titles and scales, and the real values', () => {
+    expect(svg).toContain('Picture 2. How far away is a star whose shift is as small as Gaia’s smallest?')
+    expect(svg).toContain('A. How far away is a star whose yearly shift is 24 microarcseconds?')
+    expect(svg).toContain('B. How small a shift can Gaia measure, beside the shifts of some stars?')
+    expect(svg).toContain('about 136,000 light-years')
+    expect(svg).toContain('41,667 parsecs away')
+    expect(svg).toContain('Gaia’s smallest: 24 µas')
+    expect(svg).toContain('predictions made before the release, not measured values')
+    expect(svg).toContain('(calculated here)')
+  })
+
+  it('draws the white guess on both panels, and a different guess gives different marks', () => {
+    expect(count(svg, 'YOUR GUESS (Prediction 2)')).toBe(2)
+    expect(svg).toContain('326 µas (calculated here)')
+    const other = clean(renderToStaticMarkup(createElement(PictureReach, { guessId: 'r1m' })))
+    expect(other).not.toEqual(svg)
+    expect(other).toContain('3.26 µas (calculated here)')
+    const none = clean(renderToStaticMarkup(createElement(PictureReach, { guessId: null })))
+    expect(none).not.toContain('YOUR GUESS')
+  })
+
+  it('names no verdict', () => {
+    for (const phrase of ['is right', 'was right', 'wrong', 'matched', 'correct']) expect(svg.toLowerCase()).not.toContain(phrase)
+  })
+
+  it('has a full caption with a worked moment, three-part look-fors and where the picture comes from', () => {
+    expect(caption).toContain('How to read Picture 2.')
+    expect(caption).toContain('1,000,000 ÷ 24 = 41,667 parsecs')
+    expect(caption).toContain('this page’s own sum')
+    expect(count(caption, 'Look at:')).toBe(4)
+    expect(count(caption, 'What it means:')).toBe(4)
+    expect(count(caption, 'Why it matters:')).toBe(4)
+    expect(caption).toContain('predictions and not measured values')
+    expect(caption).toContain('Stated by ESA:')
+    expect(caption).toContain('Calculated here:')
+    expect(caption).toContain('Imagined:')
+    expect(n.reachLightYears).toBeGreaterThan(135_000)
   })
 })

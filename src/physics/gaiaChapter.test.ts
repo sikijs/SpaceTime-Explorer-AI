@@ -31,6 +31,7 @@ import {
   proximaParsec,
   reachGuessLightYears,
   reachLightYears,
+  shiftMicroArcsecAtLightYears,
   reachParsec,
   REACH_CHOICES,
   shiftGuessArcsec,
@@ -236,5 +237,29 @@ describe('the introduction’s technical facts', () => {
     expect(g.wavefront + g.skyMapper + g.astrometric + g.photometer + g.radialVelocity).toBe(GAIA_TECH.ccds)
     expect(GAIA_TECH.precessionDays).toBe(GAIA_FACTS.precessionDays)
     expect(GAIA_TECH.dr3.sources).toBe(GAIA_FACTS.dr3.sources)
+  })
+})
+
+describe('the shift at a distance in light-years (for Picture 2’s ruler)', () => {
+  it('gives 32.6 micro-arcseconds at 100,000 light-years and 326 at 10,000', () => {
+    expect(shiftMicroArcsecAtLightYears(100_000)).toBeCloseTo(32.6, 6)
+    expect(shiftMicroArcsecAtLightYears(10_000)).toBeCloseTo(326, 6)
+    expect(shiftMicroArcsecAtLightYears(100)).toBeCloseTo(32_600, 4)
+  })
+  it('gives the factsheet’s 24 micro-arcseconds at the reach, and a smaller shift for every farther guess', () => {
+    expect(shiftMicroArcsecAtLightYears(reachLightYears(24))).toBeCloseTo(24, 6)
+    let last = Infinity
+    for (const c of REACH_CHOICES) {
+      const m = shiftMicroArcsecAtLightYears(c.factor)
+      expect(m).toBeLessThan(last)
+      last = m
+    }
+  })
+  it('keeps every guess inside the ruler of 0.1 micro-arcsecond to 1 arcsecond', () => {
+    for (const c of REACH_CHOICES) {
+      const m = shiftMicroArcsecAtLightYears(c.factor)
+      expect(m).toBeGreaterThan(0.1)
+      expect(m).toBeLessThan(1_000_000)
+    }
   })
 })

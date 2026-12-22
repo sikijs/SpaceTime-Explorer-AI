@@ -186,6 +186,11 @@ export function widthForAngleKm(arcsec: number, distanceKm: number): number {
   return arcsec * arcsecToRadians(1) * distanceKm
 }
 
+/** The yearly shift in micro-arcseconds of a star at the given distance in light-years (this page's own sum: light-years to parsecs, then 1 / d). Used to draw the learner's Prediction 2 guess on Picture 2's ruler of shifts. */
+export function shiftMicroArcsecAtLightYears(lightYears: number): number {
+  return arcsecToMicro(parallaxArcsec(lightYearsToParsec(lightYears)))
+}
+
 // ---- The two guesses ----
 
 export type ShiftChoiceId = 'p0_0001' | 'p0_001' | 'p0_01' | 'p0_1' | 'p1' | 'p10'
