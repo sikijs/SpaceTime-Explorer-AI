@@ -5,6 +5,7 @@ import { PictureField, pictureFieldCaption, PicturePixels, picturePixelsCaption 
 import { RomanChapterWordsBox } from './RomanChapterWordsBox'
 import { RomanChapterResults } from './RomanChapterResults'
 import { RomanChapterTutor } from './RomanChapterTutor'
+import { TelescopeMap } from './TelescopeMap'
 import { ROMAN_TRIAL_START, RomanChapterPartTwo, type RomanTrialState } from './RomanChapterPartTwo'
 import { EvidenceHookBox } from './EvidenceHookBox'
 import { RomanPicture } from './RomanChapterPicture'
@@ -80,6 +81,8 @@ export function RomanChapterExperiment({ onComplete, onTutorComplete }: RomanCha
   const [status, setStatus] = useState<'idle' | 'running' | 'complete'>('idle')
   const [stage, setStage] = useState(0)
   const [trial, setTrial] = useState<RomanTrialState>(ROMAN_TRIAL_START)
+  // The closing recap (the telescope map) appears only once the tutor's explanation is reached.
+  const [explained, setExplained] = useState(false)
   const recorded = status !== 'idle'
   const done = status === 'complete'
   const bothGuessed = fieldGuess !== null && pixelGuess !== null
@@ -108,6 +111,7 @@ export function RomanChapterExperiment({ onComplete, onTutorComplete }: RomanCha
     setStatus('idle')
     setStage(0)
     setTrial(ROMAN_TRIAL_START)
+    setExplained(false)
   }
 
   return (
@@ -389,6 +393,10 @@ export function RomanChapterExperiment({ onComplete, onTutorComplete }: RomanCha
             <strong>Your predictions never change the real pictures or tables.</strong> Your guesses are drawn on them in white and shown again beside the results. The settings in Part 2, once it appears, change two drawings, and nothing else.
           </p>
 
+          <p style={paragraph}>
+            <strong>One more thing.</strong> Roman is the last of the eight telescopes in this group. Once you have run the experiment and talked to the tutor, scroll down to “The Telescope Map” below. It puts all eight on one page: which light each sees, where each flies and what each has found.
+          </p>
+
           <p style={{ marginTop: 0, marginBottom: '0.75rem' }}>
             <strong>Want to know more?</strong> Plainer-language pages from NASA are listed here. Links open in a new tab. This page was checked as of December 2026. More pages, including ones that compare Roman with other telescopes, are listed after the run.
           </p>
@@ -515,8 +523,12 @@ export function RomanChapterExperiment({ onComplete, onTutorComplete }: RomanCha
                     <strong>Then the explanation.</strong> It marks your two guesses and goes through the numbers, the sharpness, what a wide view is for, what Roman is for, the data, Roman beside Webb and Euclid, and how sure the numbers are. A field guide follows it, with two things to try and more pictures from NASA.
                   </li>
                 </ul>
-                <RomanChapterTutor fieldGuess={fieldGuess} pixelGuess={pixelGuess} onExplained={onTutorComplete} />
+                <RomanChapterTutor fieldGuess={fieldGuess} pixelGuess={pixelGuess} onExplained={() => {
+                  setExplained(true)
+                  onTutorComplete?.()
+                }} />
               </div>
+              {explained && <TelescopeMap />}
             </>
           )}
         </div>

@@ -1488,7 +1488,7 @@ const chapters: Chapter[] = [
     group: 'Our Eyes in Space',
     Component: RomanChapterExperiment,
     learned: romanChapterSummary(),
-    next: 'The closing chapter of this group will bring the telescopes together on one map.',
+    next: '“The Telescope Map”, below on this page, puts all eight telescopes side by side.',
   },
 ]
 
