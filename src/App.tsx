@@ -141,6 +141,8 @@ import { TessChapterExperiment } from './components/TessChapterExperiment'
 import { tessNumbers } from './physics/tessChapter'
 import { WebbChapterExperiment } from './components/WebbChapterExperiment'
 import { webbNumbers } from './physics/webbChapter'
+import { EuclidChapterExperiment } from './components/EuclidChapterExperiment'
+import { euclidNumbers } from './physics/euclidChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -256,6 +258,16 @@ function webbChapterSummary(): string {
   return (
     `Light that travels through expanding space is stretched: a wave arrives (1 + z) times longer than it left, where z is the galaxy’s redshift (this page’s own working from the definition; no agency page states it). For MoM-z14, at z = ${n.z}, every wave is stretched ${n.stretch.toFixed(2)} times, so green light of 550 nm arrives at ${n.green.observedUm.toFixed(2)} micrometres and ultraviolet light of 121.6 nm at ${n.ultraviolet.observedUm.toFixed(2)} micrometres. ` +
     `That is why Webb looks in the infrared, and why it has to be kept very cold.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 7 (Euclid) (DRAFT of 2026-12-23, for the owner's approval; shown only after the tutor's explanation). Every number is read from
+// the physics module (src/physics/euclidChapter.ts), so the text cannot drift from the page.
+function euclidChapterSummary(): string {
+  const n = euclidNumbers()
+  return (
+    `A survey lays one picture beside another until a share of the sky is covered. The whole sky is about ${Math.round(n.skyDeg2).toLocaleString('en-US')} square degrees (this page’s own sum), so Euclid’s planned ${n.surveyDeg2.toLocaleString('en-US')} square degrees is ${n.surveyPercent.toFixed(1)} percent of it, a little more than a third. ` +
+    `The first big release, of about ${n.releaseDeg2.toLocaleString('en-US')} square degrees, would take about ${Math.round(n.releaseMoons).toLocaleString('en-US')} full Moons to cover (ESA says 9,500). Euclid sees a wide field and, ESA says, fewer fine details than Hubble: a wide survey is how a question about dark matter and dark energy, found only by statistics over very many galaxies, can be asked.`
   )
 }
 
@@ -1448,6 +1460,15 @@ const chapters: Chapter[] = [
     Component: WebbChapterExperiment,
     learned: webbChapterSummary(),
     next: 'The next chapter looks at Euclid, a telescope that is mapping a huge part of the sky, and how much of it it can cover compared with Hubble.',
+  },
+  // Appended after Webb so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-23, for the owner's approval.
+  // "What's next" is a planned direction only: Chapter 8 (Roman) has no specification yet.
+  {
+    title: 'Euclid: the wide sky and the Moon (how much of the sky can one telescope map?)',
+    group: 'Our Eyes in Space',
+    Component: EuclidChapterExperiment,
+    learned: euclidChapterSummary(),
+    next: 'The next chapter looks at Roman, a telescope launched in 2026 that takes wide pictures like Euclid’s, and how many Hubble pictures fit in one of Roman’s.',
   },
 ]
 
