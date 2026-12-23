@@ -139,6 +139,8 @@ import { GaiaChapterExperiment } from './components/GaiaChapterExperiment'
 import { gaiaNumbers } from './physics/gaiaChapter'
 import { TessChapterExperiment } from './components/TessChapterExperiment'
 import { tessNumbers } from './physics/tessChapter'
+import { WebbChapterExperiment } from './components/WebbChapterExperiment'
+import { webbNumbers } from './physics/webbChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -244,6 +246,16 @@ function tessChapterSummary(): string {
   return (
     `A planet that crosses in front of its star blocks the part of the star’s face that it covers, so the dip is the ratio of the two discs’ areas, the radii squared (worded by the NASA Exoplanet Archive and ESA; the sums here are this page’s own). A Jupiter-size planet in front of a Sun-size star blocks ${n.jupiterPercent.toFixed(2)} percent of its light, and an Earth-size one only ${n.earthPercent.toFixed(4)} percent (${Math.round(n.earthPpm)} parts per million), about ${Math.round(n.jupiterOverEarth)} times less. ` +
     `A dip tells the planet’s size, not its weight, and a candidate has to be followed up before it is called a planet.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 6 (Webb) (DRAFT of 2026-12-23, for the owner's approval; shown only after the tutor's explanation). Every number is read from
+// the physics module (src/physics/webbChapter.ts), so the text cannot drift from the page.
+function webbChapterSummary(): string {
+  const n = webbNumbers()
+  return (
+    `Light that travels through expanding space is stretched: a wave arrives (1 + z) times longer than it left, where z is the galaxy’s redshift (this page’s own working from the definition; no agency page states it). For MoM-z14, at z = ${n.z}, every wave is stretched ${n.stretch.toFixed(2)} times, so green light of 550 nm arrives at ${n.green.observedUm.toFixed(2)} micrometres and ultraviolet light of 121.6 nm at ${n.ultraviolet.observedUm.toFixed(2)} micrometres. ` +
+    `That is why Webb looks in the infrared, and why it has to be kept very cold.`
   )
 }
 
@@ -1427,6 +1439,15 @@ const chapters: Chapter[] = [
     Component: TessChapterExperiment,
     learned: tessChapterSummary(),
     next: 'The next chapter looks at the James Webb Space Telescope: how the light of a very distant galaxy is stretched on its way to us, and where in the spectrum it lands when it reaches Webb.',
+  },
+  // Appended after TESS so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-23, for the owner's approval.
+  // "What's next" is a planned direction only: Chapter 7 (Euclid) has no specification yet.
+  {
+    title: 'Webb: the stretched light (where does a galaxy’s light land?)',
+    group: 'Our Eyes in Space',
+    Component: WebbChapterExperiment,
+    learned: webbChapterSummary(),
+    next: 'The next chapter looks at Euclid, a telescope that is mapping a huge part of the sky, and how much of it it can cover compared with Hubble.',
   },
 ]
 
