@@ -142,7 +142,9 @@ import { tessNumbers } from './physics/tessChapter'
 import { WebbChapterExperiment } from './components/WebbChapterExperiment'
 import { webbNumbers } from './physics/webbChapter'
 import { EuclidChapterExperiment } from './components/EuclidChapterExperiment'
+import { RomanChapterExperiment } from './components/RomanChapterExperiment'
 import { euclidNumbers } from './physics/euclidChapter'
+import { cameraFieldDeg2, romanNumbers, WFI } from './physics/romanChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
 
 interface Chapter {
@@ -268,6 +270,16 @@ function euclidChapterSummary(): string {
   return (
     `A survey lays one picture beside another until a share of the sky is covered. The whole sky is about ${Math.round(n.skyDeg2).toLocaleString('en-US')} square degrees (this page’s own sum), so Euclid’s planned ${n.surveyDeg2.toLocaleString('en-US')} square degrees is ${n.surveyPercent.toFixed(1)} percent of it, a little more than a third. ` +
     `The first big release, of about ${n.releaseDeg2.toLocaleString('en-US')} square degrees, would take about ${Math.round(n.releaseMoons).toLocaleString('en-US')} full Moons to cover (ESA says 9,500). Euclid sees a wide field and, ESA says, fewer fine details than Hubble: a wide survey is how a question about dark matter and dark energy, found only by statistics over very many galaxies, can be asked.`
+  )
+}
+
+// The chapter summary of Our Eyes in Space, Chapter 8 (Roman) (DRAFT of 2026-12-23, for the owner's approval; shown only after the tutor's explanation). Every number is read from
+// the physics module (src/physics/romanChapter.ts), so the text cannot drift from the page.
+function romanChapterSummary(): string {
+  const n = romanNumbers()
+  return (
+    `A camera's field of view is its number of detectors times the square of the pixels on a side, times the square of each pixel's width on the sky. Roman's camera has 18 detectors of 4,096 by 4,096 pixels, each pixel 0.11 arcsecond wide, so it sees ${cameraFieldDeg2(WFI.detectors, WFI.pixelsPerSide, WFI.pixelScaleArcsec).toFixed(3)} square degrees at once, about ${Math.round(n.fieldRatio)} times Hubble's infrared camera's field (this page's own calculation). ` +
+    `It has about ${Math.round(n.pixelRatio)} times as many pixels, but each pixel is a little larger on the sky, which is why it sees a wide view and not a finer one.`
   )
 }
 
@@ -1469,6 +1481,14 @@ const chapters: Chapter[] = [
     Component: EuclidChapterExperiment,
     learned: euclidChapterSummary(),
     next: 'The next chapter looks at Roman, a telescope launched in 2026 that takes wide pictures like Euclid’s, and how many Hubble pictures fit in one of Roman’s.',
+  },
+  // Appended after Euclid so that the saved progress (kept by position) is not disturbed. Chapter summary and "What's next": Claude's DRAFT of 2026-12-23, for the owner's approval.
+  {
+    title: 'Roman: Hubble’s sharpness over a much wider view (how many Hubble pictures fit in one?)',
+    group: 'Our Eyes in Space',
+    Component: RomanChapterExperiment,
+    learned: romanChapterSummary(),
+    next: 'The closing chapter of this group will bring the telescopes together on one map.',
   },
 ]
 
