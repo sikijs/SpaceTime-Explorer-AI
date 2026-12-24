@@ -98,6 +98,9 @@ export function TelescopeMap() {
       <p style={paragraph}>
         A snapshot of December 2026. Missions end, are extended or are repaired, and new results come out. The “Want to know more?” links on each chapter, and NASA’s and ESA’s mission pages, are where to look for what is new.
       </p>
+      <p style={paragraph} data-testid="toolbox-pointer-map">
+        The map shows what each telescope sees and where it flies. How each one looks, with techniques such as lensing, coronagraphs and spectra, is in the next chapter, “The Toolbox”.
+      </p>
     </section>
   )
 }

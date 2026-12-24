@@ -105,6 +105,10 @@ export function WhyGoToSpaceExperiment({ onComplete, onTutorComplete }: WhyGoToS
             the whole spectrum to check any kind of light for yourself.
           </p>
 
+          <p style={paragraph} data-testid="toolbox-pointer">
+            <strong>Where this group goes.</strong> The telescopes in the chapters that follow use many techniques, such as gravitational lensing, coronagraphs and splitting light into spectra. They are explained, with the telescopes that use each, in the last chapter of this group, “The Toolbox”.
+          </p>
+
           <p style={paragraph}>
             <strong>Light comes in more kinds than we can see.</strong> Light travels as waves. The <strong>wavelength</strong> is the distance from the top of one wave to the top of the next. Your eyes can see only wavelengths from about 380 to 700 nanometres (a nanometre is a
             billionth of a metre): violet at the short end, red at the long end. Longer than red is <strong>infrared</strong> (you feel it as warmth), then <strong>microwaves</strong> (the kind a microwave oven uses) and <strong>radio waves</strong>. Shorter than violet is{' '}
