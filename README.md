@@ -6,6 +6,8 @@ Frontier and Beyond is an educational interactive laboratory designed to help
 learners understand relativity and its connections to gravity, astronomy,
 aerospace, and cosmology.
 
+**Live site:** <https://space-time-explorer-ai.vercel.app/>
+
 Instead of simply reading explanations, learners conduct experiments.
 
 The central learning cycle is:
