@@ -192,7 +192,7 @@ No prediction, no Part 1 to 4 layout and no tutor: see decision 3.
 5. **Unverified pairings.** Default: shown to nobody; kept in a "to check" list in this file until read.
 6. **Wording of "used by".** Default: bare names plus the chapter link, as the owner asked ("just mention them"). No ranking, no "best at", no counts of discoveries as a comparison.
 7. **A pointer from Chapter 0** and **from the end of Chapter 9**. Default: yes, one sentence each, at the build step that touches those pages, with the owner's approval of the exact wording.
-8. **Status refreshes found in the research (not part of this chapter).** Gaia's Data Release 4 (2 December 2026), Euclid's first big release (12 November 2026) and Roman's launch (30 August 2026) are newer than our chapters. Default: **list only; change nothing** until the owner asks. These are recorded here so they are not lost.
+8. **Status refreshes found in the research (not part of this chapter).** Gaia's Data Release 4 (2 December 2026), Euclid's first big release (12 November 2026) and Roman's launch (30 August 2026) came up in the research. **Checked on 2026-12-24 after the chapter was built: Chapters 4, 7, 8 and 9 already carry all three** (Chapter 4's source check and field guide, Chapter 7's `FIRST_RELEASE`, Chapter 8's mission dates and Chapter 9's table of statuses). The earlier wording that they were "newer than our chapters" was a mistake. Nothing needs to change.
 
 ## Physics and tests
 

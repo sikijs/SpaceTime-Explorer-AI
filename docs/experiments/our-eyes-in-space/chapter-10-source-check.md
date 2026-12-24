@@ -145,7 +145,7 @@
 | TESS | The NASA page says "second extended mission"; a search said third, with a budget cut. **The two disagree and neither is used until resolved.** |
 | Planck | The ESA page returned 404. Planck's operations ended in 2013 per earlier chapters; the chapter links to the page already in Chapter 3. |
 
-These affect Chapters 3 to 9 only as possible later updates. The owner decided on 2026-12-24 to list them and change nothing.
+**Correction (2026-12-24, after the chapter was built):** these three items are already in the telescope chapters (Chapter 4 cites Gaia's fourth data release, Chapter 7 gives Euclid's first big release as 12 November 2026, Chapter 8 gives Roman's launch and its arrival at L2, and Chapter 9's table gives each telescope's status in December 2026, with TESS as "in its extended mission" and no count of extended missions). The statement above, that they were newer than the chapters, was a mistake: nothing needs to change.
 
 ## 9. Plain official pages still missing (§29 rule 3(c))
 
