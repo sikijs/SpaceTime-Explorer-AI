@@ -101,4 +101,4 @@ npm run build      # the finished site, written to the dist folder
 npm run preview    # look at the finished site locally
 ```
 
-The site is published with Netlify, which reads `netlify.toml` (build command `npm run build`, publish folder `dist`, Node 22). Netlify rebuilds and republishes the site each time the `main` branch on GitHub changes.
+The site is published with Vercel, which reads `vercel.json` (a Vite project; build command `npm run build`, output folder `dist`; the files in `/assets` have names that change whenever they change, so browsers may keep them for a year). Vercel rebuilds and republishes the site each time the `main` branch on GitHub changes.
