@@ -143,6 +143,7 @@ import { WebbChapterExperiment } from './components/WebbChapterExperiment'
 import { webbNumbers } from './physics/webbChapter'
 import { EuclidChapterExperiment } from './components/EuclidChapterExperiment'
 import { RomanChapterExperiment } from './components/RomanChapterExperiment'
+import { ToolboxChapter } from './components/ToolboxChapter'
 import { euclidNumbers } from './physics/euclidChapter'
 import { cameraFieldDeg2, romanNumbers, WFI } from './physics/romanChapter'
 import { bandShareThrough } from './physics/whyGoToSpace'
@@ -1489,6 +1490,15 @@ const chapters: Chapter[] = [
     Component: RomanChapterExperiment,
     learned: romanChapterSummary(),
     next: '“The Telescope Map”, below on this page, puts all eight telescopes side by side. The next chapter, “The Toolbox”, explains the techniques that they use.',
+  },
+  // Appended after Roman so that the saved progress (kept by position) is not disturbed. A reference chapter (Chapter 10 of this group): no prediction, no tutor, so no summary.
+  // Built in eight steps (2026-12-24); see docs/experiments/our-eyes-in-space/chapter-10-toolbox.md.
+  {
+    title: 'The Toolbox: how the eight telescopes look (techniques, and who uses them)',
+    group: 'Our Eyes in Space',
+    Component: ToolboxChapter,
+    learned: '',
+    next: '',
   },
 ]
 

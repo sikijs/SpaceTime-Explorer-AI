@@ -54,7 +54,8 @@ describe('the telescope map: all eight, in every part', () => {
   it('has the table’s chapters match the group’s chapter list in the app, in order', () => {
     const app = readFileSync('src/App.tsx', 'utf8')
     const titles = [...app.matchAll(/title: '([^']+)',\s*group: 'Our Eyes in Space'/g)].map((m) => m[1])
-    expect(titles).toHaveLength(9) // Chapter 0 and the eight telescopes
+    expect(titles).toHaveLength(10) // Chapter 0, the eight telescopes and Chapter 10, the toolbox (added 2026-12-24)
+    expect(titles[9].startsWith('The Toolbox:')).toBe(true)
     NAMES.forEach((n, i) => expect(titles[i + 1].startsWith(`${n}:`)).toBe(true))
     MAP_ROWS.forEach((r, i) => expect(r.chapter).toBe(i + 1))
   })
