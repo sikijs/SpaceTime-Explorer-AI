@@ -86,3 +86,19 @@ This project is intended for education and independent learning.
 
 It is not intended to replace a university physics course, textbook, or
 professional scientific software.
+
+## Running and publishing the site
+
+The application is a static website (React, TypeScript and Vite). It needs no server, no account and no key: everything runs in the browser, and a learner's progress is saved in that browser only.
+
+To run it on your own computer you need Node.js 22 or newer:
+
+```bash
+npm install        # once
+npm run dev        # a live copy at http://localhost:5173
+npm test           # the test suite
+npm run build      # the finished site, written to the dist folder
+npm run preview    # look at the finished site locally
+```
+
+The site is published with Netlify, which reads `netlify.toml` (build command `npm run build`, publish folder `dist`, Node 22). Netlify rebuilds and republishes the site each time the `main` branch on GitHub changes.
